@@ -757,7 +757,8 @@ export const CAMPAIGN_EVIDENCE = Object.freeze({
     'LENR_SIM_APP_v2/docs/v0.3.7-beta/paper/simulation_evidence.json',
   /** Mirrors simulation_evidence.json paper_revision (HIP-08). */
   paper_revision: '2026-11-21-hip08-honesty-fold-in',
-  liquid_phase_status: 'ON_HOLD',
+  /** Phase B ADR accepted (tip-dev); TheoryModules still unregistered. */
+  liquid_phase_status: 'PHASE_B_ADR',
   lab_ask_met_closes_eq_open: false,
   n_experiments: 22,
   n_theory_runs: 22,
@@ -1468,9 +1469,9 @@ export function assertScienceEvidenceHonesty(honesty = SCIENCE_EVIDENCE_HONESTY)
       'Science evidence UI must mirror HIP-08 simulation_evidence paper_revision',
     );
   }
-  if (CAMPAIGN_EVIDENCE.liquid_phase_status !== 'ON_HOLD') {
+  if (CAMPAIGN_EVIDENCE.liquid_phase_status !== 'PHASE_B_ADR') {
     throw new Error(
-      'Science evidence UI must keep liquid_phase_status ON_HOLD (HIP-08)',
+      'Science evidence UI must keep liquid_phase_status PHASE_B_ADR (Phase B ADR; TheoryModules still pending)',
     );
   }
   if (CAMPAIGN_EVIDENCE.lab_ask_met_closes_eq_open !== false) {
