@@ -3,10 +3,10 @@
 Machine-readable twin of
 ``docs/v0.4.1-beta/ADR_LIQUID_PHASE_PD_NI.md``.
 
-This module intentionally does **not** implement TheoryModules, invent liquid
-surface work functions, invent H/D liquid ``Z*``, fabricate ``σ_Q``, close
-EQ-OPEN-*, or flip ``lenr_proved``. Physics Prefer-merges wire
-``liquid_phase_pd`` / ``liquid_phase_ni`` later.
+This module intentionally does **not** invent liquid surface work functions,
+invent H/D liquid ``Z*``, fabricate ``σ_Q``, close EQ-OPEN-*, or flip
+``lenr_proved``. TheoryModules ``liquid_phase_pd`` / ``liquid_phase_ni`` are
+wired separately and must never blend host coefficients.
 """
 
 from __future__ import annotations
@@ -25,9 +25,9 @@ LIQUID_PHASE_STATUS = "PHASE_B_ADR"  # was ON_HOLD (HIP-08)
 CLAIM_TIER = "speculative_exploratory"
 LENR_PROVED = False
 
-# Reserved TheoryModule ids (Pd Prefer-merge may register; Ni still follow-up)
+# Reserved TheoryModule ids (Pd + Ni Prefer-merges register separately; never blend)
 LIQUID_PHASE_THEORY_IDS: Tuple[str, ...] = ("liquid_phase_pd", "liquid_phase_ni")
-LIQUID_PHASE_REGISTERED_IDS: Tuple[str, ...] = ("liquid_phase_pd",)
+LIQUID_PHASE_REGISTERED_IDS: Tuple[str, ...] = ("liquid_phase_pd", "liquid_phase_ni")
 FORBIDDEN_BLENDED_THEORY_IDS: FrozenSet[str] = frozenset(
     {
         "liquid_phase",
@@ -109,6 +109,8 @@ GAP_REFUSE_KEYS: FrozenSet[str] = frozenset(
         "literature_reported_sigma_q_from_melt_helpers",
         "blended_pd_ni_theory_module",
         "letts_mw_as_pd_melt_validation",
+        "mw_laser_as_ni_melt_validation",
+        "constantan_as_pure_ni_liquid",
     }
 )
 
