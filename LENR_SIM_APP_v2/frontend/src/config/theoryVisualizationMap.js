@@ -321,7 +321,7 @@ export const THEORY_VISUALIZATION_MAP = {
     fidelity: 'schematic',
     displayName: 'Liquid-phase Pd (P_joule / P_resistive / P_photonic)',
     description:
-      'Pd-only heating-mode + local f_L helper. Solid EM/thermionic; liquid Wf/Z* GAP. Never blends Ni; no nuclear rate / σ_Q.',
+      'Pd-only VIZ-12…16 overlays: local f_L film, schematic catalyst Points, P_* markers, EM/thermionic flux when finite. Liquid Wf/Z* GAP. Never blends Ni.',
     reference:
       'ADR_LIQUID_PHASE_PD_NI; Michaelson 1977; DuBridge 1932; Cagran 2006; Verbruggen 1984',
   },
@@ -333,7 +333,7 @@ export const THEORY_VISUALIZATION_MAP = {
     fidelity: 'schematic',
     displayName: 'Liquid-phase Ni (P_joule / P_resistive / P_photonic)',
     description:
-      'Ni-only heating-mode + local f_L helper. Solid EM/thermionic; liquid Wf/Z* GAP. Never blends Pd/Constantan; no nuclear rate / σ_Q.',
+      'Ni-only VIZ-12…16 overlays: local f_L film, schematic catalyst Points, P_* markers, EM/thermionic flux when finite. Liquid Wf/Z* GAP. Never blends Pd/Constantan.',
     reference:
       'ADR_LIQUID_PHASE_PD_NI; Michaelson 1977; Wahlin 1933; Ishikawa 2004; RSC Ni',
   },
@@ -387,8 +387,7 @@ export const HEURISTIC_OVERLAYS = {
       'Per-instance matrix/color path for loading tint and future schematic displacement. Pd/Ni colors exclusive; occupancy tint is schematic unless engine exports site occupancy.',
     reference: 'VIZ-06 InstancedMesh DynamicDraw; prerequisite for VIZ-08/09',
   },
-  // VIZ-07 / VIZ-12 scaffold — heating glyphs remain heuristic; Pd/Ni
-  // TheoryModules map via THEORY_VISUALIZATION_MAP.liquid_phase_{pd,ni}.
+  // VIZ-07 glyphs + densified VIZ-12…16 LiquidPhaseGroup (Pd/Ni TheoryModules).
   heating_mode_glyphs: {
     vizLayer: null,
     legendGroup: 'Heating modes',
@@ -397,8 +396,8 @@ export const HEURISTIC_OVERLAYS = {
     fidelity: 'schematic',
     displayName: 'Heating-mode gap glyphs (P_joule / P_resistive / P_photonic)',
     description:
-      'UX trinity placeholders with gap chips when engine powers are null. Never invent power.',
-    reference: 'Liquid-phase research packs (Pd/Ni heating regimes); VIZ-07',
+      'UX trinity + theory-id chips; gap when engine powers are null. Never invent power. VIZ-14 3D markers arm only on finite P_*.',
+    reference: 'Liquid-phase research packs (Pd/Ni heating regimes); VIZ-07/14',
   },
   liquid_phase_host_film: {
     vizLayer: 'LiquidPhaseGroup',
@@ -408,8 +407,8 @@ export const HEURISTIC_OVERLAYS = {
     fidelity: 'schematic',
     displayName: 'Host liquid-fraction film (Pd XOR Ni)',
     description:
-      'Local film/pool morph when engine supplies f_L; gap otherwise. Never blended Pd/Ni; not bulk melt proof. Prefer liquid_phase_pd / liquid_phase_ni map entries.',
-    reference: 'Liquid-phase research packs; VIZ-12 scaffold',
+      'Densified VIZ-12…16: local f_L film, catalyst Points, P_* markers, flux arrows when finite. Never blended Pd/Ni; not bulk melt proof.',
+    reference: 'Liquid-phase research packs; VIZ-12…16 densify',
   },
 };
 

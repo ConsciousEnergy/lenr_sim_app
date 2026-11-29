@@ -1,12 +1,14 @@
 /**
- * VIZ-07 — Heating-mode gap glyphs (P_joule / P_resistive / P_photonic).
+ * VIZ-07 + VIZ-16 — Heating-mode gap glyphs + host TheoryModule chips.
  * Locks the UX trinity without inventing melt or power values.
+ * Pd XOR Ni — never blended; claim_tier speculative_exploratory.
  */
 import React from 'react';
 import PropTypes from 'prop-types';
 import { Box, Chip, Stack, Tooltip, Typography } from '@mui/material';
 import {
   HEATING_MODE_GLYPHS,
+  LIQUID_PHASE_VIZ_CLAIM_TIER,
   resolveHostMeltMeta,
 } from '../../utils/liquidPhaseViz';
 import { resolveHudReadout } from '../../utils/vizChannelBindings';
@@ -61,7 +63,7 @@ export default function HeatingModeGapGlyphs({
         sx={{ mb: 1, fontSize: '0.65rem' }}
       >
         Three source terms forever — never one joule knob. Excess heat ≠ melt switch.
-        TheoryModules pending; gap chips refuse invented values.
+        Bound to liquid_phase_pd / liquid_phase_ni; gap chips refuse invented values.
       </Typography>
 
       <Stack direction="row" spacing={0.75} useFlexGap flexWrap="wrap" sx={{ mb: 1 }}>
@@ -80,6 +82,28 @@ export default function HeatingModeGapGlyphs({
             sx={{ height: 22, fontSize: '0.65rem' }}
           />
         </Tooltip>
+        {meltMeta.theoryId && (
+          <Tooltip title={`Host TheoryModule · ${LIQUID_PHASE_VIZ_CLAIM_TIER}`}>
+            <Chip
+              size="small"
+              variant="outlined"
+              label={meltMeta.theoryId}
+              data-testid="liquid-phase-theory-id-chip"
+              data-theory-id={meltMeta.theoryId}
+              sx={{ height: 22, fontSize: '0.65rem' }}
+            />
+          </Tooltip>
+        )}
+        <Chip
+          size="small"
+          label={LIQUID_PHASE_VIZ_CLAIM_TIER}
+          data-testid="liquid-phase-claim-tier-chip"
+          sx={{
+            height: 22,
+            fontSize: '0.65rem',
+            bgcolor: 'rgba(120, 80, 40, 0.18)',
+          }}
+        />
         {fractionReadout && (
           <Tooltip title={`${fractionReadout.label} · ${fractionReadout.claim_tier}`}>
             <Chip

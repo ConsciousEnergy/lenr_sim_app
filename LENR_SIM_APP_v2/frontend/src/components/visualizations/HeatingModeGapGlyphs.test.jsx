@@ -41,4 +41,20 @@ describe('HeatingModeGapGlyphs (VIZ-07)', () => {
     expect(screen.getByTestId('heating-mode-glyph-P_joule')).toHaveAttribute('data-kind', 'value');
     expect(screen.getByTestId('liquid-phase-fl-chip')).toHaveAttribute('data-kind', 'value');
   });
+
+  test('VIZ-16 theory-id + claim-tier chips for Pd XOR Ni', () => {
+    const { rerender } = render(<HeatingModeGapGlyphs hostMaterial="palladium" compact />);
+    expect(screen.getByTestId('liquid-phase-theory-id-chip')).toHaveAttribute(
+      'data-theory-id',
+      'liquid_phase_pd',
+    );
+    expect(screen.getByTestId('liquid-phase-claim-tier-chip')).toHaveTextContent(
+      'speculative_exploratory',
+    );
+    rerender(<HeatingModeGapGlyphs hostMaterial="nickel" compact />);
+    expect(screen.getByTestId('liquid-phase-theory-id-chip')).toHaveAttribute(
+      'data-theory-id',
+      'liquid_phase_ni',
+    );
+  });
 });
