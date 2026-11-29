@@ -325,6 +325,18 @@ export const THEORY_VISUALIZATION_MAP = {
     reference:
       'ADR_LIQUID_PHASE_PD_NI; Michaelson 1977; DuBridge 1932; Cagran 2006; Verbruggen 1984',
   },
+  liquid_phase_ni: {
+    vizLayer: 'LiquidPhaseGroup',
+    legendGroup: 'Host melt (Ni)',
+    has3DOverlay: true,
+    claimTier: 'speculative_exploratory',
+    fidelity: 'schematic',
+    displayName: 'Liquid-phase Ni (P_joule / P_resistive / P_photonic)',
+    description:
+      'Ni-only heating-mode + local f_L helper. Solid EM/thermionic; liquid Wf/Z* GAP. Never blends Pd/Constantan; no nuclear rate / σ_Q.',
+    reference:
+      'ADR_LIQUID_PHASE_PD_NI; Michaelson 1977; Wahlin 1933; Ishikawa 2004; RSC Ni',
+  },
 };
 
 /**
@@ -375,8 +387,8 @@ export const HEURISTIC_OVERLAYS = {
       'Per-instance matrix/color path for loading tint and future schematic displacement. Pd/Ni colors exclusive; occupancy tint is schematic unless engine exports site occupancy.',
     reference: 'VIZ-06 InstancedMesh DynamicDraw; prerequisite for VIZ-08/09',
   },
-  // VIZ-07 / VIZ-12 scaffold — heating glyphs remain heuristic; Pd TheoryModule
-  // now maps via THEORY_VISUALIZATION_MAP.liquid_phase_pd (Ni still pending).
+  // VIZ-07 / VIZ-12 scaffold — heating glyphs remain heuristic; Pd/Ni
+  // TheoryModules map via THEORY_VISUALIZATION_MAP.liquid_phase_{pd,ni}.
   heating_mode_glyphs: {
     vizLayer: null,
     legendGroup: 'Heating modes',
@@ -396,7 +408,7 @@ export const HEURISTIC_OVERLAYS = {
     fidelity: 'schematic',
     displayName: 'Host liquid-fraction film (Pd XOR Ni)',
     description:
-      'Local film/pool morph when engine supplies f_L; gap otherwise. Never blended Pd/Ni; not bulk melt proof. Prefer liquid_phase_pd map entry for Pd.',
+      'Local film/pool morph when engine supplies f_L; gap otherwise. Never blended Pd/Ni; not bulk melt proof. Prefer liquid_phase_pd / liquid_phase_ni map entries.',
     reference: 'Liquid-phase research packs; VIZ-12 scaffold',
   },
 };

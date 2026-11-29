@@ -50,18 +50,18 @@ def test_two_reserved_theory_ids_never_blended():
     assert not lpg.is_forbidden_theory_id("liquid_phase_ni")
 
 
-def test_theory_pipeline_registers_pd_only_not_ni_or_blended():
-    """Pd Prefer-merge registers liquid_phase_pd; Ni + blended stay out."""
+def test_theory_pipeline_registers_pd_and_ni_never_blended():
+    """Pd + Ni Prefer-merges register both hosts; blended ids stay out."""
     import app.physics_engine.theory_pipeline as tp
 
     tp._default_pipeline = None
     pipeline = get_default_pipeline()
     registered = set(pipeline.registered_ids)
     assert "liquid_phase_pd" in registered
-    assert "liquid_phase_ni" not in registered
+    assert "liquid_phase_ni" in registered
     for bad_id in lpg.FORBIDDEN_BLENDED_THEORY_IDS:
         assert bad_id not in registered
-    assert lpg.LIQUID_PHASE_REGISTERED_IDS == ("liquid_phase_pd",)
+    assert lpg.LIQUID_PHASE_REGISTERED_IDS == ("liquid_phase_pd", "liquid_phase_ni")
 
 
 def test_three_heating_source_terms_locked():
@@ -116,8 +116,8 @@ def test_honesty_provenance_never_closes_eq_open():
     prov = lpg.honesty_provenance()
     assert prov["lenr_proved"] is False
     assert prov["eq_open_closed"] is False
-    assert prov["theory_modules_registered"] == ["liquid_phase_pd"]
-    assert prov["theory_modules_pending"] == ["liquid_phase_ni"]
+    assert prov["theory_modules_registered"] == ["liquid_phase_pd", "liquid_phase_ni"]
+    assert prov["theory_modules_pending"] == []
     assert prov["no_fabricated_sigma_q"] is True
     assert prov["claim_tier"] == "speculative_exploratory"
     assert prov["max_enhancement_factor"] == MAX_ENHANCEMENT_FACTOR

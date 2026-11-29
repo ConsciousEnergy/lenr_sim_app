@@ -110,8 +110,8 @@ Helpers must return explicit GAP / refuse metadata rather than silent defaults.
 
 - Science evidence `liquid_phase_status` moves **ON_HOLD → PHASE_B_ADR**
   (ADR accepted; physics Prefer-merges follow).
-- Frontend may map `liquid_phase_pd` after its Prefer-merge; `liquid_phase_ni`
-  stays unmapped until the Ni physics Prefer-merge.
+- Frontend maps `liquid_phase_pd` and `liquid_phase_ni` after their respective
+  Prefer-merges (never a blended viz entry).
 - Spacetime / viz channels `host.phase_fraction_liquid`, `heat.P_joule`,
   `heat.P_resistive`, `heat.P_photonic` stay **null / gap** until modules export
   values.

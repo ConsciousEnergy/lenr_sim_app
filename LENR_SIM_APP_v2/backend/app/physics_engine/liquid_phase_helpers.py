@@ -29,6 +29,34 @@ _PD_HOST_TOKENS = frozenset(
     }
 )
 
+_NI_HOST_TOKENS = frozenset(
+    {
+        "ni",
+        "nickel",
+        "ni-h",
+        "nih",
+        "nickel_hydride",
+        "ni_h2",
+        "ni-h2",
+    }
+)
+
+# Alloys / plated hosts are related experiment classes — not pure-Ni liquid sims.
+_NI_REJECT_TOKENS = frozenset(
+    {
+        "constantan",
+        "cu_ni",
+        "cu-ni",
+        "cunimn",
+        "ni_plated",
+        "ni-plated",
+        "pd_ni",
+        "pd-ni",
+        "ni_pd",
+        "ni-pd",
+    }
+)
+
 
 def truthy(value: Any) -> bool:
     if isinstance(value, bool):
@@ -67,6 +95,21 @@ def is_pd_host(token: str) -> bool:
     if "ni" in token or "nickel" in token:
         return False
     return "palladium" in token or token.startswith("pd")
+
+
+def is_ni_host(token: str) -> bool:
+    """Pure Ni host only — never Constantan / Cu–Ni / Pd blend."""
+    if not token:
+        return False
+    if token in _NI_REJECT_TOKENS:
+        return False
+    if "constantan" in token or "cu_ni" in token or "cu-ni" in token:
+        return False
+    if "pd" in token or "palladium" in token:
+        return False
+    if token in _NI_HOST_TOKENS:
+        return True
+    return "nickel" in token or token == "ni" or token.startswith("ni_")
 
 
 def mode_to_source_term(mode: str) -> str:
@@ -176,6 +219,49 @@ def phase_fraction_liquid_pd(
     if mode == "photonic":
         if p_photonic_w * 1e3 <= LETTS_CLASS_LASER_MW_CEILING and not cite_gated_melt:
             return 0.0, "photonic_letts_class_not_melt"
+
+    if not cite_gated_melt and temperature_k < tm:
+        return 0.0, "below_tm_solid"
+
+    if cite_gated_melt and temperature_k >= tm:
+        overshoot = (temperature_k - tm) / max(tm, 1.0)
+        return min(1.0, max(0.05, overshoot * 5.0)), "cite_gated_local_film"
+
+    if temperature_k >= tm and not cite_gated_melt:
+        return 0.0, "tm_reached_without_cite_gated_melt_flag"
+
+    return 0.0, "default_solid"
+
+
+def phase_fraction_liquid_ni(
+    temperature_k: float,
+    conditions: Mapping[str, Any],
+    config: Mapping[str, Any],
+    *,
+    mode: str,
+    p_photonic_w: float,
+) -> Tuple[float, str]:
+    """Local Ni film fraction. Never invent melt from ambient T or mW laser."""
+    tm = float(lpg.HOST_ANCHORS["ni"]["melting_point_k"])
+    supplied = conditions.get(
+        "phase_fraction_liquid",
+        conditions.get("host.phase_fraction_liquid", config.get("phase_fraction_liquid")),
+    )
+    if supplied is not None:
+        try:
+            f_l = float(supplied)
+            if math.isfinite(f_l):
+                return min(max(f_l, 0.0), 1.0), "engine_supplied"
+        except (TypeError, ValueError):
+            pass
+
+    cite_gated_melt = truthy(
+        conditions.get("cite_gated_melt", config.get("cite_gated_melt"))
+    )
+    if mode == "photonic":
+        # MS-LASER Ni melt needs cite-gated fluence; mW-class is not melt validation.
+        if p_photonic_w * 1e3 <= LETTS_CLASS_LASER_MW_CEILING and not cite_gated_melt:
+            return 0.0, "photonic_mw_class_not_ni_melt"
 
     if not cite_gated_melt and temperature_k < tm:
         return 0.0, "below_tm_solid"
