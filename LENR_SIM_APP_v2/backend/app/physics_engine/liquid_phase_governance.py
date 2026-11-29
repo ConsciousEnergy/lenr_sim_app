@@ -21,12 +21,13 @@ from app.physics_engine.constants import MAX_ENHANCEMENT_FACTOR
 
 ADR_ID = "ADR_LIQUID_PHASE_PD_NI"
 ADR_STATUS = "accepted"
-LIQUID_PHASE_STATUS = "PHASE_B_ADR"  # was ON_HOLD (HIP-08); TheoryModules still pending
+LIQUID_PHASE_STATUS = "PHASE_B_ADR"  # was ON_HOLD (HIP-08)
 CLAIM_TIER = "speculative_exploratory"
 LENR_PROVED = False
 
-# Reserved TheoryModule ids (not registered in theory_pipeline until physics PRs)
+# Reserved TheoryModule ids (Pd Prefer-merge may register; Ni still follow-up)
 LIQUID_PHASE_THEORY_IDS: Tuple[str, ...] = ("liquid_phase_pd", "liquid_phase_ni")
+LIQUID_PHASE_REGISTERED_IDS: Tuple[str, ...] = ("liquid_phase_pd",)
 FORBIDDEN_BLENDED_THEORY_IDS: FrozenSet[str] = frozenset(
     {
         "liquid_phase",
@@ -164,7 +165,12 @@ def honesty_provenance() -> Dict[str, Any]:
         "claim_tier": CLAIM_TIER,
         "lenr_proved": LENR_PROVED,
         "eq_open_closed": False,
-        "theory_modules_registered": False,
+        "theory_modules_registered": list(LIQUID_PHASE_REGISTERED_IDS),
+        "theory_modules_pending": [
+            tid
+            for tid in LIQUID_PHASE_THEORY_IDS
+            if tid not in LIQUID_PHASE_REGISTERED_IDS
+        ],
         "max_enhancement_factor": float(MAX_ENHANCEMENT_FACTOR),
         "heating_source_terms": list(HEATING_SOURCE_TERMS),
         "theory_ids_reserved": list(LIQUID_PHASE_THEORY_IDS),

@@ -118,6 +118,9 @@ THEORY_COMPOSITION_GROUPS: Dict[str, str] = {
     # Santilli ICNF — arc / warm D+C→N hadronic-synthesis path (phenomenological).
     # Distinct from lattice D+D and lattice-transmutation routes; keep isolated.
     "santilli_icnf": "hadronic_synthesis",
+    # Liquid-phase Pd materials / heating helper (Phase B). Own group so melt /
+    # EM / thermionic exploratory factors never compound with barrier theories.
+    "liquid_phase_pd": "liquid_phase_host",
 }
 
 DEFAULT_COMBINATION_RULE = "grouped_max_confidence_product"
@@ -896,6 +899,12 @@ def get_default_pipeline() -> TheoryPipeline:
         pipeline.register(SantilliICNFTheory())
     except Exception:
         logger.exception("Failed to register SantilliICNFTheory")
+
+    try:
+        from app.physics_engine.theories.liquid_phase_pd import LiquidPhasePdTheory
+        pipeline.register(LiquidPhasePdTheory())
+    except Exception:
+        logger.exception("Failed to register LiquidPhasePdTheory")
 
     # --- Phase 1C: Extended Theories ---
 

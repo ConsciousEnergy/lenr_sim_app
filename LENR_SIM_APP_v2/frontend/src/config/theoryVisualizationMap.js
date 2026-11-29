@@ -313,6 +313,18 @@ export const THEORY_VISUALIZATION_MAP = {
       'Arc / warm D+C→N ICNF stub. Speculative exploratory; not lattice D+D→He⁴; no invented rate law.',
     reference: 'Kadeisvili et al. (2013) — kadeisvili2013; related Santilli (2007) — santilli2007',
   },
+  liquid_phase_pd: {
+    vizLayer: 'LiquidPhaseGroup',
+    legendGroup: 'Host melt (Pd)',
+    has3DOverlay: true,
+    claimTier: 'speculative_exploratory',
+    fidelity: 'schematic',
+    displayName: 'Liquid-phase Pd (P_joule / P_resistive / P_photonic)',
+    description:
+      'Pd-only heating-mode + local f_L helper. Solid EM/thermionic; liquid Wf/Z* GAP. Never blends Ni; no nuclear rate / σ_Q.',
+    reference:
+      'ADR_LIQUID_PHASE_PD_NI; Michaelson 1977; DuBridge 1932; Cagran 2006; Verbruggen 1984',
+  },
 };
 
 /**
@@ -363,7 +375,8 @@ export const HEURISTIC_OVERLAYS = {
       'Per-instance matrix/color path for loading tint and future schematic displacement. Pd/Ni colors exclusive; occupancy tint is schematic unless engine exports site occupancy.',
     reference: 'VIZ-06 InstancedMesh DynamicDraw; prerequisite for VIZ-08/09',
   },
-  // VIZ-07 / VIZ-12 scaffold — heuristic until liquid_phase_pd / liquid_phase_ni TheoryModules land.
+  // VIZ-07 / VIZ-12 scaffold — heating glyphs remain heuristic; Pd TheoryModule
+  // now maps via THEORY_VISUALIZATION_MAP.liquid_phase_pd (Ni still pending).
   heating_mode_glyphs: {
     vizLayer: null,
     legendGroup: 'Heating modes',
@@ -372,7 +385,7 @@ export const HEURISTIC_OVERLAYS = {
     fidelity: 'schematic',
     displayName: 'Heating-mode gap glyphs (P_joule / P_resistive / P_photonic)',
     description:
-      'UX trinity placeholders with gap chips. Never invent power; TheoryModules still pending.',
+      'UX trinity placeholders with gap chips when engine powers are null. Never invent power.',
     reference: 'Liquid-phase research packs (Pd/Ni heating regimes); VIZ-07',
   },
   liquid_phase_host_film: {
@@ -383,7 +396,7 @@ export const HEURISTIC_OVERLAYS = {
     fidelity: 'schematic',
     displayName: 'Host liquid-fraction film (Pd XOR Ni)',
     description:
-      'Local film/pool morph when engine supplies f_L; gap otherwise. Never blended Pd/Ni; not bulk melt proof.',
+      'Local film/pool morph when engine supplies f_L; gap otherwise. Never blended Pd/Ni; not bulk melt proof. Prefer liquid_phase_pd map entry for Pd.',
     reference: 'Liquid-phase research packs; VIZ-12 scaffold',
   },
 };
