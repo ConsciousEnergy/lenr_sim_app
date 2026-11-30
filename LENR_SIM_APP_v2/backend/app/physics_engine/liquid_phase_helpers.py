@@ -1,0 +1,298 @@
+"""Shared liquid-phase heating / phase-fraction / thermionic helpers.
+
+Host coefficients are injected by TheoryModules — never blend Pd/Ni here.
+"""
+
+from __future__ import annotations
+
+import math
+from typing import Any, Dict, Mapping, Optional, Tuple
+
+from scipy import constants as const
+
+from app.physics_engine.heating_mode import resolve_heating_mode
+from app.physics_engine import liquid_phase_governance as lpg
+
+KB = const.k
+E_CHARGE = const.e
+LETTS_CLASS_LASER_MW_CEILING = 30.0
+
+_PD_HOST_TOKENS = frozenset(
+    {
+        "pd",
+        "palladium",
+        "pd-d",
+        "pdd",
+        "palladium_deuteride",
+        "pd_d2o",
+        "pd-d2o",
+    }
+)
+
+_NI_HOST_TOKENS = frozenset(
+    {
+        "ni",
+        "nickel",
+        "ni-h",
+        "nih",
+        "nickel_hydride",
+        "ni_h2",
+        "ni-h2",
+    }
+)
+
+# Alloys / plated hosts are related experiment classes — not pure-Ni liquid sims.
+_NI_REJECT_TOKENS = frozenset(
+    {
+        "constantan",
+        "cu_ni",
+        "cu-ni",
+        "cunimn",
+        "ni_plated",
+        "ni-plated",
+        "pd_ni",
+        "pd-ni",
+        "ni_pd",
+        "ni-pd",
+    }
+)
+
+
+def truthy(value: Any) -> bool:
+    if isinstance(value, bool):
+        return value
+    if isinstance(value, (int, float)):
+        return value != 0
+    if isinstance(value, str):
+        return value.strip().lower() in {"1", "true", "yes", "on"}
+    return bool(value)
+
+
+def as_float(value: Any, default: float = 0.0) -> float:
+    try:
+        if value is None:
+            return default
+        return float(value)
+    except (TypeError, ValueError):
+        return default
+
+
+def normalize_host(conditions: Mapping[str, Any], config: Mapping[str, Any]) -> str:
+    raw = (
+        conditions.get("host_material")
+        or conditions.get("electrode_material")
+        or config.get("host_material")
+        or ""
+    )
+    return str(raw).strip().lower().replace(" ", "_")
+
+
+def is_pd_host(token: str) -> bool:
+    if not token:
+        return False
+    if token in _PD_HOST_TOKENS:
+        return True
+    if "ni" in token or "nickel" in token:
+        return False
+    return "palladium" in token or token.startswith("pd")
+
+
+def is_ni_host(token: str) -> bool:
+    """Pure Ni host only — never Constantan / Cu–Ni / Pd blend."""
+    if not token:
+        return False
+    if token in _NI_REJECT_TOKENS:
+        return False
+    if "constantan" in token or "cu_ni" in token or "cu-ni" in token:
+        return False
+    if "pd" in token or "palladium" in token:
+        return False
+    if token in _NI_HOST_TOKENS:
+        return True
+    return "nickel" in token or token == "ni" or token.startswith("ni_")
+
+
+def mode_to_source_term(mode: str) -> str:
+    if mode == "photonic":
+        return "P_photonic"
+    if mode == "resistive":
+        return "P_resistive"
+    return "P_joule"
+
+
+def resolve_mode(conditions: Mapping[str, Any], config: Mapping[str, Any]) -> str:
+    bag = dict(conditions)
+    if "heating_mode" in config and "heating_mode" not in conditions:
+        bag["heating_mode"] = config["heating_mode"]
+    return resolve_heating_mode(bag)
+
+
+def resolve_powers(
+    conditions: Mapping[str, Any], config: Mapping[str, Any], mode: str
+) -> Dict[str, float]:
+    """Three source-term powers; zero inactive knobs unless report_all."""
+    p_joule = as_float(
+        config.get("P_joule", conditions.get("P_joule", conditions.get("p_joule"))), 0.0
+    )
+    p_resistive = as_float(
+        config.get(
+            "P_resistive", conditions.get("P_resistive", conditions.get("p_resistive"))
+        ),
+        0.0,
+    )
+    p_photonic = as_float(
+        config.get(
+            "P_photonic", conditions.get("P_photonic", conditions.get("p_photonic"))
+        ),
+        0.0,
+    )
+
+    if mode == "joule" and p_joule <= 0.0:
+        current_a = as_float(conditions.get("current_A", config.get("current_A")), 0.0)
+        voltage_v = as_float(conditions.get("voltage_V", config.get("voltage_V")), 0.0)
+        v_th = as_float(config.get("V_th", conditions.get("V_th")), 1.54)
+        if current_a > 0.0 and voltage_v > 0.0:
+            p_joule = max(0.0, current_a * (voltage_v - v_th))
+
+    if mode == "resistive" and p_resistive <= 0.0:
+        i_h = as_float(
+            conditions.get("heater_current_A", config.get("heater_current_A")), 0.0
+        )
+        r_h = as_float(
+            conditions.get("heater_resistance_ohm", config.get("heater_resistance_ohm")),
+            0.0,
+        )
+        if i_h > 0.0 and r_h > 0.0:
+            p_resistive = (i_h**2) * r_h
+
+    if mode == "photonic" and p_photonic <= 0.0:
+        p_laser = as_float(
+            conditions.get("laser_power_W", config.get("laser_power_W")), 0.0
+        )
+        if p_laser <= 0.0:
+            p_laser = as_float(
+                conditions.get("laser_power_mW", config.get("laser_power_mW")), 0.0
+            ) * 1e-3
+        eta = min(
+            max(as_float(config.get("absorptance", conditions.get("absorptance")), 0.3), 0.0),
+            1.0,
+        )
+        p_photonic = eta * max(p_laser, 0.0)
+
+    report_all = truthy(conditions.get("report_all_heating_knobs"))
+    return {
+        "P_joule": max(0.0, p_joule) if (mode == "joule" or report_all) else 0.0,
+        "P_resistive": max(0.0, p_resistive) if (mode == "resistive" or report_all) else 0.0,
+        "P_photonic": max(0.0, p_photonic) if (mode == "photonic" or report_all) else 0.0,
+    }
+
+
+def active_power(powers: Mapping[str, float], mode: str) -> float:
+    return float(powers.get(mode_to_source_term(mode), 0.0))
+
+
+def phase_fraction_liquid_pd(
+    temperature_k: float,
+    conditions: Mapping[str, Any],
+    config: Mapping[str, Any],
+    *,
+    mode: str,
+    p_photonic_w: float,
+) -> Tuple[float, str]:
+    """Local Pd film fraction. Never invent melt from ambient T or Letts-class mW."""
+    tm = float(lpg.HOST_ANCHORS["pd"]["melting_point_k"])
+    supplied = conditions.get(
+        "phase_fraction_liquid",
+        conditions.get("host.phase_fraction_liquid", config.get("phase_fraction_liquid")),
+    )
+    if supplied is not None:
+        try:
+            f_l = float(supplied)
+            if math.isfinite(f_l):
+                return min(max(f_l, 0.0), 1.0), "engine_supplied"
+        except (TypeError, ValueError):
+            pass
+
+    cite_gated_melt = truthy(
+        conditions.get("cite_gated_melt", config.get("cite_gated_melt"))
+    )
+    if mode == "photonic":
+        if p_photonic_w * 1e3 <= LETTS_CLASS_LASER_MW_CEILING and not cite_gated_melt:
+            return 0.0, "photonic_letts_class_not_melt"
+
+    if not cite_gated_melt and temperature_k < tm:
+        return 0.0, "below_tm_solid"
+
+    if cite_gated_melt and temperature_k >= tm:
+        overshoot = (temperature_k - tm) / max(tm, 1.0)
+        return min(1.0, max(0.05, overshoot * 5.0)), "cite_gated_local_film"
+
+    if temperature_k >= tm and not cite_gated_melt:
+        return 0.0, "tm_reached_without_cite_gated_melt_flag"
+
+    return 0.0, "default_solid"
+
+
+def phase_fraction_liquid_ni(
+    temperature_k: float,
+    conditions: Mapping[str, Any],
+    config: Mapping[str, Any],
+    *,
+    mode: str,
+    p_photonic_w: float,
+) -> Tuple[float, str]:
+    """Local Ni film fraction. Never invent melt from ambient T or mW laser."""
+    tm = float(lpg.HOST_ANCHORS["ni"]["melting_point_k"])
+    supplied = conditions.get(
+        "phase_fraction_liquid",
+        conditions.get("host.phase_fraction_liquid", config.get("phase_fraction_liquid")),
+    )
+    if supplied is not None:
+        try:
+            f_l = float(supplied)
+            if math.isfinite(f_l):
+                return min(max(f_l, 0.0), 1.0), "engine_supplied"
+        except (TypeError, ValueError):
+            pass
+
+    cite_gated_melt = truthy(
+        conditions.get("cite_gated_melt", config.get("cite_gated_melt"))
+    )
+    if mode == "photonic":
+        # MS-LASER Ni melt needs cite-gated fluence; mW-class is not melt validation.
+        if p_photonic_w * 1e3 <= LETTS_CLASS_LASER_MW_CEILING and not cite_gated_melt:
+            return 0.0, "photonic_mw_class_not_ni_melt"
+
+    if not cite_gated_melt and temperature_k < tm:
+        return 0.0, "below_tm_solid"
+
+    if cite_gated_melt and temperature_k >= tm:
+        overshoot = (temperature_k - tm) / max(tm, 1.0)
+        return min(1.0, max(0.05, overshoot * 5.0)), "cite_gated_local_film"
+
+    if temperature_k >= tm and not cite_gated_melt:
+        return 0.0, "tm_reached_without_cite_gated_melt_flag"
+
+    return 0.0, "default_solid"
+
+
+def richardson_j_a_cm2(
+    temperature_k: float, *, work_function_eV: float, richardson_a: float
+) -> float:
+    """Richardson–Dushman J (A cm^-2) with host-keyed solid Wf / A."""
+    if temperature_k <= 0.0:
+        return 0.0
+    exponent = -(work_function_eV * E_CHARGE) / (KB * temperature_k)
+    if exponent < -700:
+        return 0.0
+    return richardson_a * (temperature_k**2) * math.exp(exponent)
+
+
+def exploratory_enhancement(*, f_l: float, temperature_k: float, j_thermionic: float) -> float:
+    melt_boost = 1.0 + 0.5 * f_l
+    thermionic_boost = 1.0
+    if temperature_k >= 1000.0 and j_thermionic > 1e-6:
+        thermionic_boost = 1.0 + min(
+            0.5, math.log10(max(j_thermionic, 1e-30) + 1.0) * 0.05
+        )
+    return lpg.cap_enhancement(melt_boost * thermionic_boost)

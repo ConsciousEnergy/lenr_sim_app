@@ -620,6 +620,98 @@ export default function ReferencesSection() {
 
             <ListItem sx={{ flexDirection: 'column', alignItems: 'flex-start', mb: 2 }}>
               <Typography variant="body1" sx={{ fontWeight: 'bold', mb: 0.5 }}>
+                [michaelson1977] Michaelson, H.B. (1977)
+              </Typography>
+              <Typography variant="body2" paragraph>
+                The work function of the elements and its periodicity. <em>Journal of Applied Physics</em>, 48, 4729.
+                Preferred polycrystal Pd/Ni work-function anchors for liquid-phase thermionic helpers
+                (<code>liquid_phase_pd</code> / <code>liquid_phase_ni</code>); liquid-surface Wf remains GAP.
+              </Typography>
+              <MuiLink href="https://doi.org/10.1063/1.323539" target="_blank" rel="noopener noreferrer" sx={{ fontSize: '0.875rem' }}>
+                doi:10.1063/1.323539
+              </MuiLink>
+            </ListItem>
+
+            <ListItem sx={{ flexDirection: 'column', alignItems: 'flex-start', mb: 2 }}>
+              <Typography variant="body1" sx={{ fontWeight: 'bold', mb: 0.5 }}>
+                [dubridge1932] DuBridge, L.A. &amp; Roehr, W.W. (1932)
+              </Typography>
+              <Typography variant="body2" paragraph>
+                Photoelectric and thermionic properties of palladium. <em>Physical Review</em>, 39, 99.
+                Pd Richardson A ≈60 A cm⁻² K⁻² anchor for <code>liquid_phase_pd</code> (solid surface).
+              </Typography>
+              <MuiLink href="https://doi.org/10.1103/PhysRev.39.99" target="_blank" rel="noopener noreferrer" sx={{ fontSize: '0.875rem' }}>
+                doi:10.1103/PhysRev.39.99
+              </MuiLink>
+            </ListItem>
+
+            <ListItem sx={{ flexDirection: 'column', alignItems: 'flex-start', mb: 2 }}>
+              <Typography variant="body1" sx={{ fontWeight: 'bold', mb: 0.5 }}>
+                [cagran2006] Cagran, C. &amp; Pottlacher, G. (2006)
+              </Typography>
+              <Typography variant="body2" paragraph>
+                Thermophysical properties of liquid palladium. <em>Platinum Metals Review</em>, 50, 144–149.
+                Pulse-heating melt / liquid Pd thermophysics cite for <code>liquid_phase_pd</code> Tm/enthalpy planning.
+              </Typography>
+              <MuiLink href="https://doi.org/10.1595/147106706X129079" target="_blank" rel="noopener noreferrer" sx={{ fontSize: '0.875rem' }}>
+                doi:10.1595/147106706X129079
+              </MuiLink>
+            </ListItem>
+
+            <ListItem sx={{ flexDirection: 'column', alignItems: 'flex-start', mb: 2 }}>
+              <Typography variant="body1" sx={{ fontWeight: 'bold', mb: 0.5 }}>
+                [verbruggen1984] Verbruggen, A.H. et al. (1984)
+              </Typography>
+              <Typography variant="body2" paragraph>
+                Hall-type measurement of hydrogen electromigration in palladium. <em>Physical Review Letters</em>, 52, 1625.
+                Solid Pd–H Z* ≈1 anchor used only while <code>phase_fraction_liquid = 0</code>; liquid H/D Z* is GAP.
+              </Typography>
+              <MuiLink href="https://doi.org/10.1103/PhysRevLett.52.1625" target="_blank" rel="noopener noreferrer" sx={{ fontSize: '0.875rem' }}>
+                doi:10.1103/PhysRevLett.52.1625
+              </MuiLink>
+            </ListItem>
+
+            <ListItem sx={{ flexDirection: 'column', alignItems: 'flex-start', mb: 2 }}>
+              <Typography variant="body1" sx={{ fontWeight: 'bold', mb: 0.5 }}>
+                [wahlin1933] Wahlin, H.B. &amp; Whitney, L.V. (1933)
+              </Typography>
+              <Typography variant="body2" paragraph>
+                Temperature scale and thermionic constants of nickel. <em>Physical Review</em>, 44, 345.
+                Ni Richardson A ≈1.38×10³ A cm⁻² K⁻² anchor for <code>liquid_phase_ni</code> (solid surface; never reuse Pd DuBridge A).
+              </Typography>
+              <MuiLink href="https://doi.org/10.1103/PhysRev.44.345" target="_blank" rel="noopener noreferrer" sx={{ fontSize: '0.875rem' }}>
+                doi:10.1103/PhysRev.44.345
+              </MuiLink>
+            </ListItem>
+
+            <ListItem sx={{ flexDirection: 'column', alignItems: 'flex-start', mb: 2 }}>
+              <Typography variant="body1" sx={{ fontWeight: 'bold', mb: 0.5 }}>
+                [ishikawa2004] Ishikawa, T., Paradis, P.-F. &amp; Yoda, S. (2004)
+              </Typography>
+              <Typography variant="body2" paragraph>
+                Noncontact thermophysical property measurements of liquid nickel using an electrostatic levitator.
+                <em> Journal of the Japan Institute of Metals</em>, 68, 781.
+                ESL liquid-Ni density / thermophysics cite for <code>liquid_phase_ni</code> Tm planning.
+              </Typography>
+              <MuiLink href="https://doi.org/10.2320/jinstmet.68.781" target="_blank" rel="noopener noreferrer" sx={{ fontSize: '0.875rem' }}>
+                doi:10.2320/jinstmet.68.781
+              </MuiLink>
+            </ListItem>
+
+            <ListItem sx={{ flexDirection: 'column', alignItems: 'flex-start', mb: 2 }}>
+              <Typography variant="body1" sx={{ fontWeight: 'bold', mb: 0.5 }}>
+                [rsc_ni] Royal Society of Chemistry — Nickel
+              </Typography>
+              <Typography variant="body2" paragraph>
+                Periodic Table elemental melting point Tm = 1728 K anchor for <code>liquid_phase_ni</code>.
+              </Typography>
+              <MuiLink href="https://periodic-table.rsc.org/element/28/nickel" target="_blank" rel="noopener noreferrer" sx={{ fontSize: '0.875rem' }}>
+                periodic-table.rsc.org/element/28/nickel
+              </MuiLink>
+            </ListItem>
+
+            <ListItem sx={{ flexDirection: 'column', alignItems: 'flex-start', mb: 2 }}>
+              <Typography variant="body1" sx={{ fontWeight: 'bold', mb: 0.5 }}>
                 [santilli2007] Santilli, R.M. (2007)
               </Typography>
               <Typography variant="body2" paragraph>
