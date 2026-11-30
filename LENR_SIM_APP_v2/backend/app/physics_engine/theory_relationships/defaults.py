@@ -312,6 +312,44 @@ def _build_default_nodes() -> List[TheoryNode]:
             material_systems=["C-D2 arc", "graphite-D2"],
         ),
         TheoryNode(
+            theory_id="liquid_phase_pd",
+            theory_name="Liquid-phase Pd (joule / resistive / photonic)",
+            researcher="Phase B ADR / materials helpers",
+            year=2026,
+            category="mechanism",
+            key_predictions=[
+                "Three heating source terms P_joule / P_resistive / P_photonic",
+                "Local phase_fraction_liquid (cite-gated / engine-supplied)",
+                "Solid EM + thermionic; liquid Wf / H-D Z* GAP refuse",
+            ],
+            physical_properties=[
+                "host_melt_fraction",
+                "electromigration",
+                "thermionic_emission",
+                "heating_mode_trinity",
+            ],
+            material_systems=["Pd", "Pd-D", "Pd-D2O"],
+        ),
+        TheoryNode(
+            theory_id="liquid_phase_ni",
+            theory_name="Liquid-phase Ni (joule / resistive / photonic)",
+            researcher="Phase B ADR / materials helpers",
+            year=2026,
+            category="mechanism",
+            key_predictions=[
+                "Three heating source terms P_joule / P_resistive / P_photonic",
+                "Local phase_fraction_liquid (cite-gated / engine-supplied)",
+                "Solid EM + thermionic; liquid Wf / H-D Z* GAP refuse",
+            ],
+            physical_properties=[
+                "host_melt_fraction",
+                "electromigration",
+                "thermionic_emission",
+                "heating_mode_trinity",
+            ],
+            material_systems=["Ni", "Ni-H", "Ni-H2"],
+        ),
+        TheoryNode(
             theory_id="kasagi_radiant",
             theory_name="Kasagi Radiant BREMS Calorimetry",
             researcher="Kasagi et al.",
@@ -502,6 +540,80 @@ def _build_default_edges() -> List[TheoryEdge]:
         description=(
             "Distinct path: ICNF arc D+C→N vs Holmlid ultra-dense H(0)/D(0) "
             "laser/TOF regime"
+        ),
+    ))
+
+    # --- Liquid-phase Pd materials helper ---
+    edges.append(TheoryEdge(
+        source_id="liquid_phase_pd", target_id="letts_laser",
+        relationship_type="complements",
+        shared_properties=["electromagnetic_triggering", "heating_mode_trinity"],
+        strength=0.45,
+        description=(
+            "Photonic P_photonic bookkeeping complements Letts dual-laser arm; "
+            "Letts-class mW is not Pd melt validation"
+        ),
+    ))
+    edges.append(TheoryEdge(
+        source_id="liquid_phase_pd", target_id="miles_heat_helium",
+        relationship_type="orthogonal",
+        shared_properties=[],
+        strength=0.2,
+        description=(
+            "Materials / heating helper does not mint heat-helium MoE or "
+            "nuclear wattage; Miles remains separate empirical correlation"
+        ),
+    ))
+    edges.append(TheoryEdge(
+        source_id="liquid_phase_pd", target_id="piantelli_ni_h",
+        relationship_type="orthogonal",
+        shared_properties=["elevated_temperature"],
+        strength=0.15,
+        description=(
+            "Hard host split: liquid_phase_pd is Pd-only; Piantelli is Ni-H — "
+            "never blend coefficients"
+        ),
+    ))
+    edges.append(TheoryEdge(
+        source_id="liquid_phase_pd", target_id="liquid_phase_ni",
+        relationship_type="orthogonal",
+        shared_properties=["heating_mode_trinity", "host_melt_fraction"],
+        strength=0.2,
+        description=(
+            "Hard host split: Pd and Ni liquid-phase modules share heating-mode "
+            "templates only — never blend Tm / Wf / Richardson A / Z*"
+        ),
+    ))
+
+    # --- Liquid-phase Ni materials helper ---
+    edges.append(TheoryEdge(
+        source_id="liquid_phase_ni", target_id="piantelli_ni_h",
+        relationship_type="complements",
+        shared_properties=["elevated_temperature", "heating_mode_trinity"],
+        strength=0.45,
+        description=(
+            "Resistive P_resistive bookkeeping complements Piantelli / Focardi "
+            "Ni–H gaseous heater geometry; published T ≪ Ni Tm unless cite-gated"
+        ),
+    ))
+    edges.append(TheoryEdge(
+        source_id="liquid_phase_ni", target_id="kasagi_radiant",
+        relationship_type="orthogonal",
+        shared_properties=["elevated_temperature"],
+        strength=0.25,
+        description=(
+            "Materials / heating helper does not mint Kasagi radiant MoE or "
+            "nuclear wattage; calorimetry remains separate"
+        ),
+    ))
+    edges.append(TheoryEdge(
+        source_id="liquid_phase_ni", target_id="miles_heat_helium",
+        relationship_type="orthogonal",
+        shared_properties=[],
+        strength=0.2,
+        description=(
+            "Materials / heating helper does not mint heat-helium MoE or "
+            "nuclear wattage; Miles remains separate empirical correlation"
         ),
     ))
 

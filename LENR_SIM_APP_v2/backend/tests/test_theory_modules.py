@@ -975,3 +975,198 @@ class TestSantilliICNF:
         ids = get_default_pipeline().registered_ids
         assert "santilli_icnf" in ids
         assert THEORY_COMPOSITION_GROUPS["santilli_icnf"] == "hadronic_synthesis"
+
+
+class TestLiquidPhasePd:
+    """Pd liquid-phase materials helper — three heating modes + GAP refuse."""
+
+    PD_JOULE = {
+        **STANDARD_CONDITIONS,
+        "host_material": "palladium",
+        "heating_mode": "joule",
+        "current_A": 0.5,
+        "voltage_V": 5.0,
+    }
+
+    def setup_method(self):
+        from app.physics_engine.theories.liquid_phase_pd import LiquidPhasePdTheory
+        self.theory = LiquidPhasePdTheory()
+
+    def test_protocol_and_calc(self):
+        assert_theory_protocol(self.theory)
+        contrib = self.theory.calculate(self.PD_JOULE)
+        assert_valid_contribution(contrib)
+        assert contrib.theory_id == "liquid_phase_pd"
+        assert contrib.is_applicable is True
+        assert contrib.claim_tier == "speculative_exploratory"
+        assert contrib.enhancement_factor <= 1e5
+        assert contrib.energy_output_watts == 0.0
+        assert contrib.observables.get("product_He4") == 0.0
+        assert contrib.provenance.get("lenr_proved") is False
+        assert contrib.provenance.get("eq_open_closed") is False
+        assert contrib.provenance.get("discovery_moe") is False
+        assert contrib.provenance.get("no_invented_rate_law") is True
+        assert contrib.parameters_used.get("source_term") == "P_joule"
+        assert contrib.observables.get("P_joule", 0) > 0.0
+        assert contrib.observables.get("P_resistive") == 0.0
+        assert contrib.observables.get("P_photonic") == 0.0
+
+    def test_rejects_ni_host(self):
+        contrib = self.theory.calculate({**STANDARD_CONDITIONS, "host_material": "nickel"})
+        assert contrib.is_applicable is False
+
+    def test_rejects_blended_host(self):
+        contrib = self.theory.calculate(
+            {**STANDARD_CONDITIONS, "host_material": "pd_ni_alloy"}
+        )
+        assert contrib.is_applicable is False
+
+    def test_photonic_letts_mw_not_melt(self):
+        contrib = self.theory.calculate(
+            {
+                **STANDARD_CONDITIONS,
+                "host_material": "palladium",
+                "heating_mode": "photonic",
+                "laser_power_mW": 30.0,
+            }
+        )
+        assert contrib.is_applicable is True
+        assert contrib.observables.get("phase_fraction_liquid") == 0.0
+        assert contrib.provenance.get("letts_melt_refuse", {}).get("status") == "REFUSE"
+
+    def test_liquid_zstar_gap_when_f_l_positive(self):
+        contrib = self.theory.calculate(
+            {
+                **STANDARD_CONDITIONS,
+                "host_material": "palladium",
+                "phase_fraction_liquid": 0.4,
+                "e_field_V_m": 1e4,
+            }
+        )
+        assert contrib.observables.get("phase_fraction_liquid") == 0.4
+        em = contrib.provenance.get("em_status") or {}
+        assert em.get("status") == "REFUSE"
+        assert em.get("gap") is True
+        wf = contrib.provenance.get("liquid_wf_gap") or {}
+        assert wf.get("status") == "REFUSE"
+
+    def test_resistive_mode_source_term(self):
+        contrib = self.theory.calculate(
+            {
+                **STANDARD_CONDITIONS,
+                "host_material": "pd",
+                "heating_mode": "resistive",
+                "heater_current_A": 2.0,
+                "heater_resistance_ohm": 10.0,
+            }
+        )
+        assert contrib.parameters_used.get("source_term") == "P_resistive"
+        assert contrib.observables.get("P_resistive") == 40.0
+        assert contrib.observables.get("P_joule") == 0.0
+
+    def test_pipeline_registers_liquid_phase_host_group(self):
+        from app.physics_engine.theory_pipeline import (
+            THEORY_COMPOSITION_GROUPS,
+            get_default_pipeline,
+        )
+        import app.physics_engine.theory_pipeline as tp
+        tp._default_pipeline = None
+        ids = get_default_pipeline().registered_ids
+        assert "liquid_phase_pd" in ids
+        assert "liquid_phase_ni" in ids
+        assert THEORY_COMPOSITION_GROUPS["liquid_phase_pd"] == "liquid_phase_host"
+        assert THEORY_COMPOSITION_GROUPS["liquid_phase_ni"] == "liquid_phase_host"
+
+
+class TestLiquidPhaseNi:
+    """Ni liquid-phase materials helper — three heating modes + GAP refuse."""
+
+    NI_RESISTIVE = {
+        **STANDARD_CONDITIONS,
+        "host_material": "nickel",
+        "heating_mode": "resistive",
+        "heater_current_A": 2.0,
+        "heater_resistance_ohm": 10.0,
+    }
+
+    def setup_method(self):
+        from app.physics_engine.theories.liquid_phase_ni import LiquidPhaseNiTheory
+        self.theory = LiquidPhaseNiTheory()
+
+    def test_protocol_and_calc(self):
+        assert_theory_protocol(self.theory)
+        contrib = self.theory.calculate(self.NI_RESISTIVE)
+        assert_valid_contribution(contrib)
+        assert contrib.theory_id == "liquid_phase_ni"
+        assert contrib.is_applicable is True
+        assert contrib.claim_tier == "speculative_exploratory"
+        assert contrib.enhancement_factor <= 1e5
+        assert contrib.energy_output_watts == 0.0
+        assert contrib.observables.get("product_He4") == 0.0
+        assert contrib.provenance.get("lenr_proved") is False
+        assert contrib.provenance.get("eq_open_closed") is False
+        assert contrib.provenance.get("discovery_moe") is False
+        assert contrib.provenance.get("no_invented_rate_law") is True
+        assert contrib.parameters_used.get("source_term") == "P_resistive"
+        assert contrib.observables.get("P_resistive") == 40.0
+        assert contrib.observables.get("P_joule") == 0.0
+        assert contrib.observables.get("P_photonic") == 0.0
+        assert contrib.observables.get("melting_point_k") == 1728.0
+        assert contrib.observables.get("work_function_eV") == pytest.approx(5.15)
+        assert contrib.observables.get("richardson_A_A_cm2_K2") == pytest.approx(1.38e3)
+
+    def test_rejects_pd_host(self):
+        contrib = self.theory.calculate(
+            {**STANDARD_CONDITIONS, "host_material": "palladium"}
+        )
+        assert contrib.is_applicable is False
+
+    def test_rejects_constantan_and_blended(self):
+        for host in ("constantan", "cu_ni", "pd_ni_alloy", "ni_pd"):
+            contrib = self.theory.calculate(
+                {**STANDARD_CONDITIONS, "host_material": host}
+            )
+            assert contrib.is_applicable is False, host
+
+    def test_photonic_mw_not_melt(self):
+        contrib = self.theory.calculate(
+            {
+                **STANDARD_CONDITIONS,
+                "host_material": "nickel",
+                "heating_mode": "photonic",
+                "laser_power_mW": 30.0,
+            }
+        )
+        assert contrib.is_applicable is True
+        assert contrib.observables.get("phase_fraction_liquid") == 0.0
+        assert contrib.provenance.get("photonic_melt_refuse", {}).get("status") == "REFUSE"
+
+    def test_liquid_zstar_gap_when_f_l_positive(self):
+        contrib = self.theory.calculate(
+            {
+                **STANDARD_CONDITIONS,
+                "host_material": "nickel",
+                "phase_fraction_liquid": 0.4,
+                "e_field_V_m": 1e4,
+            }
+        )
+        assert contrib.observables.get("phase_fraction_liquid") == 0.4
+        em = contrib.provenance.get("em_status") or {}
+        assert em.get("status") == "REFUSE"
+        assert em.get("gap") is True
+        wf = contrib.provenance.get("liquid_wf_gap") or {}
+        assert wf.get("status") == "REFUSE"
+
+    def test_joule_mode_source_term(self):
+        contrib = self.theory.calculate(
+            {
+                **STANDARD_CONDITIONS,
+                "host_material": "ni",
+                "heating_mode": "joule",
+                "current_A": 0.5,
+                "voltage_V": 5.0,
+            }
+        )
+        assert contrib.parameters_used.get("source_term") == "P_joule"
+        assert contrib.observables.get("P_joule", 0) > 0.0
+        assert contrib.observables.get("P_resistive") == 0.0

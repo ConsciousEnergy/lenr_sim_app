@@ -65,6 +65,7 @@ import {
   extractLiquidPhaseChannels,
   resolveHostMeltMeta,
   resolveLiquidPhaseOverlayState,
+  HOST_MELT_OVERLAY_COLORS,
 } from '../../utils/liquidPhaseViz';
 import {
   DYNAMIC_LATTICE_BUFFER_USAGE,
@@ -734,7 +735,7 @@ const UnifiedBubbleLatticeVisualization = ({
     [hostMaterial, latticeSpacingVisUnits],
   );
 
-  // VIZ-07 / VIZ-12 — never invent f_L / P_* from ambient T or excess heat.
+  // VIZ-07 / VIZ-12…16 — never invent f_L / P_* from ambient T or excess heat.
   const liquidPhaseChannels = useMemo(
     () => extractLiquidPhaseChannels(simulationData),
     [simulationData],
@@ -747,8 +748,15 @@ const UnifiedBubbleLatticeVisualization = ({
     () => resolveLiquidPhaseOverlayState({
       hostMaterial,
       phaseFractionLiquid: liquidPhaseChannels.phaseFractionLiquid,
+      heat: liquidPhaseChannels.heat,
+      flux: liquidPhaseChannels.flux,
     }),
-    [hostMaterial, liquidPhaseChannels.phaseFractionLiquid],
+    [
+      hostMaterial,
+      liquidPhaseChannels.phaseFractionLiquid,
+      liquidPhaseChannels.heat,
+      liquidPhaseChannels.flux,
+    ],
   );
 
   const latticeBaselineLengthVisUnits = useMemo(
@@ -994,20 +1002,34 @@ const UnifiedBubbleLatticeVisualization = ({
   }, [hostMaterial, hostAtomRadiusVisUnits, latticeSize, latticeSpacingVisUnits, loadingRatio]);
 
   /**
-   * VIZ-12 scaffold — local liquid film group (Pd XOR Ni).
-   * Hidden (gap) until engine supplies finite f_L; never invents melt from T.
+   * VIZ-12…16 densified liquid-phase group (Pd XOR Ni).
+   * Film + catalyst Points + P_* markers + flux arrows.
+   * Hidden/gap until engine supplies finite channels; never invents melt from T.
    */
   const createLiquidPhaseOverlay = useCallback((scene) => {
     const group = new THREE.Group();
     group.name = 'LiquidPhaseGroup';
     group.visible = false;
+    const meltMeta = resolveHostMeltMeta(hostMaterial);
     group.userData = {
       mode: 'gap',
       claim_tier: 'speculative_exploratory',
       fidelity: 'schematic',
+      theory_id: meltMeta.theoryId,
+      hostKey: meltMeta.hostKey,
+      lenr_proved: false,
+      eq_open_closed: false,
     };
 
-    const hostColor = HOST_MATERIAL_COLORS[hostMaterial] || 0x888888;
+    const hostColor =
+      meltMeta.overlayColor
+      || HOST_MELT_OVERLAY_COLORS.unsupported
+      || HOST_MATERIAL_COLORS[hostMaterial]
+      || 0x888888;
+    const latticeSurfaceY =
+      PHYSICS_CONFIG.LATTICE_Y_OFFSET + PHYSICS_CONFIG.LATTICE_SURFACE_OFFSET;
+
+    // VIZ-12 — local film / pool (never bulk electrode melt copy)
     const filmGeometry = new THREE.SphereGeometry(1, 24, 16);
     const filmMaterial = new THREE.MeshPhongMaterial({
       color: hostColor,
@@ -1022,10 +1044,98 @@ const UnifiedBubbleLatticeVisualization = ({
     const film = new THREE.Mesh(filmGeometry, filmMaterial);
     film.name = 'LiquidPhaseFilm';
     film.scale.set(1.2, 0.22, 1.2);
-    const latticeSurfaceY =
-      PHYSICS_CONFIG.LATTICE_Y_OFFSET + PHYSICS_CONFIG.LATTICE_SURFACE_OFFSET;
     film.position.set(0, latticeSurfaceY + 0.15, 0);
+    film.visible = false;
     group.add(film);
+
+    // VIZ-13 — schematic liquid-catalyst Points (tagged Brownian; not MD)
+    const atomCount = 28;
+    const atomPositions = new Float32Array(atomCount * 3);
+    for (let i = 0; i < atomCount; i += 1) {
+      const a = (i / atomCount) * Math.PI * 2;
+      const r = 0.35 + (i % 5) * 0.08;
+      atomPositions[i * 3] = Math.cos(a) * r;
+      atomPositions[i * 3 + 1] = latticeSurfaceY + 0.2 + (i % 3) * 0.04;
+      atomPositions[i * 3 + 2] = Math.sin(a) * r;
+    }
+    const atomGeo = new THREE.BufferGeometry();
+    atomGeo.setAttribute('position', new THREE.BufferAttribute(atomPositions, 3));
+    atomGeo.userData = { basePositions: atomPositions.slice(0) };
+    const atomMat = new THREE.PointsMaterial({
+      color: hostColor,
+      size: 0.08,
+      transparent: true,
+      opacity: 0.85,
+      depthWrite: false,
+      sizeAttenuation: true,
+    });
+    const atoms = new THREE.Points(atomGeo, atomMat);
+    atoms.name = 'LiquidPhaseCatalystAtoms';
+    atoms.visible = false;
+    atoms.userData = {
+      fidelity: 'schematic',
+      claim_tier: 'speculative_exploratory',
+      note: 'schematic_liquid_atom_motion_not_md',
+    };
+    group.add(atoms);
+
+    // VIZ-14 — distinct P_* heat-source markers (never one collapsed heat knob)
+    const heatGroup = new THREE.Group();
+    heatGroup.name = 'LiquidPhaseHeatingMarkers';
+    const joule = new THREE.Mesh(
+      new THREE.TorusGeometry(0.35, 0.04, 8, 24),
+      new THREE.MeshBasicMaterial({ color: 0xe67e22, transparent: true, opacity: 0.7 }),
+    );
+    joule.name = 'HeatingMarker_P_joule';
+    joule.rotation.x = Math.PI / 2;
+    joule.position.set(-1.1, latticeSurfaceY + 0.35, 0);
+    joule.visible = false;
+    heatGroup.add(joule);
+
+    const resistive = new THREE.Mesh(
+      new THREE.CylinderGeometry(0.03, 0.03, 0.9, 8),
+      new THREE.MeshBasicMaterial({ color: 0xf1c40f, transparent: true, opacity: 0.75 }),
+    );
+    resistive.name = 'HeatingMarker_P_resistive';
+    resistive.position.set(0, latticeSurfaceY + 0.55, 1.1);
+    resistive.visible = false;
+    heatGroup.add(resistive);
+
+    const photonic = new THREE.Mesh(
+      new THREE.ConeGeometry(0.12, 0.7, 12),
+      new THREE.MeshBasicMaterial({ color: 0x9b59b6, transparent: true, opacity: 0.75 }),
+    );
+    photonic.name = 'HeatingMarker_P_photonic';
+    photonic.position.set(1.1, latticeSurfaceY + 0.9, 0);
+    photonic.rotation.z = Math.PI;
+    photonic.visible = false;
+    heatGroup.add(photonic);
+    group.add(heatGroup);
+
+    // VIZ-15 — thermionic / EM flux arrows (only when observables exist)
+    const fluxGroup = new THREE.Group();
+    fluxGroup.name = 'LiquidPhaseFluxArrows';
+    const arrowMat = new THREE.MeshBasicMaterial({
+      color: 0x1abc9c,
+      transparent: true,
+      opacity: 0.65,
+    });
+    for (let i = 0; i < 4; i += 1) {
+      const shaft = new THREE.Mesh(
+        new THREE.CylinderGeometry(0.02, 0.02, 0.55, 6),
+        arrowMat.clone(),
+      );
+      const a = (i / 4) * Math.PI * 2;
+      shaft.position.set(Math.cos(a) * 0.7, latticeSurfaceY + 0.55, Math.sin(a) * 0.7);
+      shaft.name = `FluxArrow_${i}`;
+      fluxGroup.add(shaft);
+    }
+    fluxGroup.visible = false;
+    fluxGroup.userData = {
+      claim_tier: 'speculative_exploratory',
+      note: 'thermionic_em_flux_schematic_capped',
+    };
+    group.add(fluxGroup);
 
     scene.add(group);
     liquidPhaseGroupRef.current = group;
@@ -4460,31 +4570,76 @@ const UnifiedBubbleLatticeVisualization = ({
   }, [createLattice, createLiquidPhaseOverlay, createBubble, createProtons, createFieldVisualization, createEffects, createVortexFlow, createCasimirField, createRydbergOrbitals, createHaloElectrons, createScaleBar, latticeMetersPerVisUnit, isMobile, qualitySettings]);
   // Note: updateAnimation removed from deps - using updateAnimationRef to prevent camera reset on cycle change
 
-  // VIZ-12 — apply overlay state without inventing melt when f_L is absent.
+  // VIZ-12…16 — apply densified overlay without inventing melt when f_L is absent.
   useEffect(() => {
     const group = liquidPhaseGroupRef.current;
     if (!group) return;
     const film = group.getObjectByName('LiquidPhaseFilm');
+    const atoms = group.getObjectByName('LiquidPhaseCatalystAtoms');
+    const heatGroup = group.getObjectByName('LiquidPhaseHeatingMarkers');
+    const fluxGroup = group.getObjectByName('LiquidPhaseFluxArrows');
     const state = liquidPhaseOverlayState;
     group.userData = {
       mode: state.mode,
       claim_tier: state.claimTier,
       fidelity: state.fidelity,
       hostKey: state.hostKey,
+      theory_id: state.theoryId,
       phaseFractionLiquid: state.phaseFractionLiquid,
       message: state.message,
+      lenr_proved: false,
+      eq_open_closed: false,
+      activeHeatingModes: state.activeHeatingModes,
     };
-    if (state.mode !== 'schematic_film' || !film) {
-      group.visible = false;
-      return;
+
+    const showGroup = showLattice && (
+      state.mode === 'schematic_film'
+      || state.activeHeatingModes.length > 0
+      || state.showFluxArrows
+    );
+    group.visible = showGroup;
+
+    if (film) {
+      const filmOn = state.mode === 'schematic_film';
+      film.visible = filmOn;
+      if (filmOn) {
+        const scale = 0.8 + 1.4 * state.filmScale;
+        film.scale.set(scale, 0.18 + 0.2 * state.filmScale, scale);
+        if (film.material) {
+          film.material.color.setHex(state.overlayColor);
+          film.material.emissive.setHex(state.overlayColor);
+          film.material.opacity = 0.2 + 0.45 * state.filmScale;
+          film.material.emissiveIntensity = 0.25 + 0.5 * state.filmScale;
+        }
+      }
     }
-    const scale = 0.8 + 1.4 * state.filmScale;
-    film.scale.set(scale, 0.18 + 0.2 * state.filmScale, scale);
-    if (film.material) {
-      film.material.opacity = 0.2 + 0.45 * state.filmScale;
-      film.material.emissiveIntensity = 0.25 + 0.5 * state.filmScale;
+
+    if (atoms) {
+      atoms.visible = Boolean(state.showCatalystAtoms && state.mode === 'schematic_film');
+      if (atoms.visible && atoms.material) {
+        atoms.material.color.setHex(state.overlayColor);
+        atoms.material.opacity = 0.55 + 0.35 * state.filmScale;
+      }
     }
-    group.visible = showLattice;
+
+    if (heatGroup) {
+      ['P_joule', 'P_resistive', 'P_photonic'].forEach((mode) => {
+        const marker = heatGroup.getObjectByName(`HeatingMarker_${mode}`);
+        if (marker) marker.visible = state.activeHeatingModes.includes(mode);
+      });
+    }
+
+    if (fluxGroup) {
+      fluxGroup.visible = Boolean(state.showFluxArrows);
+      if (fluxGroup.visible) {
+        const intens = 0.35 + 0.55 * (state.fluxIntensity || 0);
+        fluxGroup.traverse((child) => {
+          if (child.isMesh && child.material) {
+            child.material.opacity = intens;
+          }
+        });
+      }
+    }
   }, [liquidPhaseOverlayState, showLattice]);
 
   // Update visibility based on toggles - immediate update with force refresh
