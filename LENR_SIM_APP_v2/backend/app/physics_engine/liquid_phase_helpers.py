@@ -50,6 +50,12 @@ _NI_REJECT_TOKENS = frozenset(
         "cunimn",
         "ni_plated",
         "ni-plated",
+        "nickel_plated",
+        "nickel-plated",
+        "plated_ni",
+        "plated-ni",
+        "plated_nickel",
+        "plated-nickel",
         "pd_ni",
         "pd-ni",
         "ni_pd",
@@ -98,10 +104,12 @@ def is_pd_host(token: str) -> bool:
 
 
 def is_ni_host(token: str) -> bool:
-    """Pure Ni host only — never Constantan / Cu–Ni / Pd blend."""
+    """Pure Ni host only — never Constantan / Cu–Ni / Pd blend / plated Ni."""
     if not token:
         return False
     if token in _NI_REJECT_TOKENS:
+        return False
+    if "plated" in token:
         return False
     if "constantan" in token or "cu_ni" in token or "cu-ni" in token:
         return False
@@ -120,11 +128,65 @@ def mode_to_source_term(mode: str) -> str:
     return "P_joule"
 
 
-def resolve_mode(conditions: Mapping[str, Any], config: Mapping[str, Any]) -> str:
+def _has_heating_mode_selection(
+    conditions: Mapping[str, Any], config: Mapping[str, Any]
+) -> bool:
+    """True when an explicit mode or stimulation arm selected a heating class."""
+    if conditions.get("heating_mode") is not None or conditions.get("stimulation_mode") is not None:
+        return True
+    if config.get("heating_mode") is not None or config.get("stimulation_mode") is not None:
+        return True
+    if (
+        truthy(conditions.get("letts_laser"))
+        or truthy(config.get("letts_laser"))
+        or truthy(conditions.get("laser_stimulation"))
+        or truthy(config.get("laser_stimulation"))
+        or truthy(conditions.get("photonic_heating"))
+        or truthy(config.get("photonic_heating"))
+        or as_float(conditions.get("P_photonic", config.get("P_photonic", conditions.get("p_photonic"))), 0.0) > 0.0
+        or as_float(config.get("p_photonic"), 0.0) > 0.0
+    ):
+        return True
+    if (
+        truthy(conditions.get("resistive_heater"))
+        or truthy(config.get("resistive_heater"))
+        or as_float(conditions.get("P_resistive", config.get("P_resistive", conditions.get("p_resistive"))), 0.0) > 0.0
+        or as_float(config.get("p_resistive"), 0.0) > 0.0
+    ):
+        return True
+    if truthy(conditions.get("radiant_calorimetry")) or truthy(config.get("radiant_calorimetry")):
+        return True
+    if (
+        as_float(conditions.get("P_joule", config.get("P_joule", conditions.get("p_joule"))), 0.0) > 0.0
+        or as_float(config.get("p_joule"), 0.0) > 0.0
+    ):
+        return True
+    return False
+
+
+def resolve_mode(
+    conditions: Mapping[str, Any],
+    config: Mapping[str, Any],
+    *,
+    no_selection_fallback: Optional[str] = None,
+) -> str:
+    """Resolve heating mode.
+
+    When ``no_selection_fallback`` is set (Ni resistive default), it applies only
+    on the shared joule fallthrough — never by injecting a config ``heating_mode``
+    default that would override photonic / P_joule inference.
+    """
     bag = dict(conditions)
+    # Copy intentional config heating_mode only; callers that need a metadata
+    # default must use no_selection_fallback instead of stuffing heating_mode.
     if "heating_mode" in config and "heating_mode" not in conditions:
         bag["heating_mode"] = config["heating_mode"]
-    return resolve_heating_mode(bag)
+    mode = resolve_heating_mode(bag)
+    if no_selection_fallback and mode == "joule" and not _has_heating_mode_selection(
+        conditions, config
+    ):
+        return no_selection_fallback
+    return mode
 
 
 def resolve_powers(
@@ -224,6 +286,7 @@ def phase_fraction_liquid_pd(
         return 0.0, "below_tm_solid"
 
     if cite_gated_melt and temperature_k >= tm:
+        # model assumption: local-film floor 0.05 and overshoot×5 heuristic (not a cite)
         overshoot = (temperature_k - tm) / max(tm, 1.0)
         return min(1.0, max(0.05, overshoot * 5.0)), "cite_gated_local_film"
 
@@ -267,6 +330,7 @@ def phase_fraction_liquid_ni(
         return 0.0, "below_tm_solid"
 
     if cite_gated_melt and temperature_k >= tm:
+        # model assumption: local-film floor 0.05 and overshoot×5 heuristic (not a cite)
         overshoot = (temperature_k - tm) / max(tm, 1.0)
         return min(1.0, max(0.05, overshoot * 5.0)), "cite_gated_local_film"
 
@@ -289,6 +353,8 @@ def richardson_j_a_cm2(
 
 
 def exploratory_enhancement(*, f_l: float, temperature_k: float, j_thermionic: float) -> float:
+    # model assumption: melt_boost 0.5·f_L; thermionic log10×0.05 capped at 0.5;
+    # arm when T≥1000 K and J>1e-6 A/cm² (not primary-cite calibrated).
     melt_boost = 1.0 + 0.5 * f_l
     thermionic_boost = 1.0
     if temperature_k >= 1000.0 and j_thermionic > 1e-6:

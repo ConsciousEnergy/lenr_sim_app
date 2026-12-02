@@ -1064,7 +1064,7 @@ class TestLiquidPhasePd:
         assert contrib.observables.get("P_resistive") == 40.0
         assert contrib.observables.get("P_joule") == 0.0
 
-    def test_pipeline_registers_liquid_phase_host_group(self):
+    def test_pipeline_registers_liquid_phase_in_screening_group(self):
         from app.physics_engine.theory_pipeline import (
             THEORY_COMPOSITION_GROUPS,
             get_default_pipeline,
@@ -1074,8 +1074,11 @@ class TestLiquidPhasePd:
         ids = get_default_pipeline().registered_ids
         assert "liquid_phase_pd" in ids
         assert "liquid_phase_ni" in ids
-        assert THEORY_COMPOSITION_GROUPS["liquid_phase_pd"] == "liquid_phase_host"
-        assert THEORY_COMPOSITION_GROUPS["liquid_phase_ni"] == "liquid_phase_host"
+        # Share screening so exploratory melt factors do not multiply with
+        # electron_screening / quantum_tunneling; Pd≠Ni still exclusive via max.
+        assert THEORY_COMPOSITION_GROUPS["liquid_phase_pd"] == "screening"
+        assert THEORY_COMPOSITION_GROUPS["liquid_phase_ni"] == "screening"
+        assert THEORY_COMPOSITION_GROUPS["electron_screening"] == "screening"
 
 
 class TestLiquidPhaseNi:
@@ -1127,6 +1130,28 @@ class TestLiquidPhaseNi:
                 {**STANDARD_CONDITIONS, "host_material": host}
             )
             assert contrib.is_applicable is False, host
+
+    def test_rejects_plated_nickel_hosts(self):
+        for host in ("nickel_plated", "ni_plated", "ni-plated", "plated_nickel"):
+            contrib = self.theory.calculate(
+                {**STANDARD_CONDITIONS, "host_material": host}
+            )
+            assert contrib.is_applicable is False, host
+
+    def test_resistive_no_selection_fallback_uses_heater_i2r(self):
+        contrib = self.theory.calculate(
+            {
+                **STANDARD_CONDITIONS,
+                "host_material": "nickel",
+                "heater_current_A": 2.0,
+                "heater_resistance_ohm": 10.0,
+            }
+        )
+        assert contrib.is_applicable is True
+        assert contrib.parameters_used.get("heating_mode") == "resistive"
+        assert contrib.parameters_used.get("source_term") == "P_resistive"
+        assert contrib.observables.get("P_resistive") == 40.0
+        assert contrib.observables.get("P_joule") == 0.0
 
     def test_photonic_mw_not_melt(self):
         contrib = self.theory.calculate(
