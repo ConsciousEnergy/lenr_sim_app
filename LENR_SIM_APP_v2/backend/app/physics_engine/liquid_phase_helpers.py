@@ -202,25 +202,32 @@ def resolve_mode(
     return mode
 
 
+def _power_alias(
+    conditions: Mapping[str, Any],
+    config: Mapping[str, Any],
+    *keys: str,
+) -> float:
+    """Read a power knob from config or conditions; conditions win on key clash.
+
+    Canonical (``P_*``) and lowercase (``p_*``) aliases are accepted in both
+    mappings so mode selection and watt reporting stay consistent.
+    """
+    for key in keys:
+        if key in conditions:
+            return as_float(conditions[key], 0.0)
+    for key in keys:
+        if key in config:
+            return as_float(config[key], 0.0)
+    return 0.0
+
+
 def resolve_powers(
     conditions: Mapping[str, Any], config: Mapping[str, Any], mode: str
 ) -> Dict[str, float]:
     """Three source-term powers; zero inactive knobs unless report_all."""
-    p_joule = as_float(
-        config.get("P_joule", conditions.get("P_joule", conditions.get("p_joule"))), 0.0
-    )
-    p_resistive = as_float(
-        config.get(
-            "P_resistive", conditions.get("P_resistive", conditions.get("p_resistive"))
-        ),
-        0.0,
-    )
-    p_photonic = as_float(
-        config.get(
-            "P_photonic", conditions.get("P_photonic", conditions.get("p_photonic"))
-        ),
-        0.0,
-    )
+    p_joule = _power_alias(conditions, config, "P_joule", "p_joule")
+    p_resistive = _power_alias(conditions, config, "P_resistive", "p_resistive")
+    p_photonic = _power_alias(conditions, config, "P_photonic", "p_photonic")
 
     if mode == "joule" and p_joule <= 0.0:
         current_a = as_float(conditions.get("current_A", config.get("current_A")), 0.0)

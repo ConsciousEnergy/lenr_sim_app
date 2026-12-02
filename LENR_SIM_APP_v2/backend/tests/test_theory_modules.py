@@ -1064,6 +1064,14 @@ class TestLiquidPhasePd:
         assert contrib.observables.get("P_resistive") == 40.0
         assert contrib.observables.get("P_joule") == 0.0
 
+    def test_config_lowercase_power_aliases_keep_watts(self):
+        contrib = self.theory.calculate(
+            {**STANDARD_CONDITIONS, "host_material": "palladium"},
+            config={"p_resistive": 40.0},
+        )
+        assert contrib.parameters_used.get("heating_mode") == "resistive"
+        assert contrib.observables.get("P_resistive") == 40.0
+
     def test_pipeline_registers_liquid_phase_in_screening_group(self):
         from app.physics_engine.theory_pipeline import (
             THEORY_COMPOSITION_GROUPS,
@@ -1172,6 +1180,20 @@ class TestLiquidPhaseNi:
         assert contrib.parameters_used.get("heating_mode") == "photonic"
         assert contrib.parameters_used.get("source_term") == "P_photonic"
         assert contrib.observables.get("P_photonic") == pytest.approx(0.02)
+
+    def test_config_lowercase_power_aliases_keep_watts(self):
+        resistive = self.theory.calculate(
+            {**STANDARD_CONDITIONS, "host_material": "nickel"},
+            config={"p_resistive": 40.0},
+        )
+        assert resistive.parameters_used.get("heating_mode") == "resistive"
+        assert resistive.observables.get("P_resistive") == 40.0
+        photonic = self.theory.calculate(
+            {**STANDARD_CONDITIONS, "host_material": "nickel"},
+            config={"p_photonic": 0.02},
+        )
+        assert photonic.parameters_used.get("heating_mode") == "photonic"
+        assert photonic.observables.get("P_photonic") == pytest.approx(0.02)
 
     def test_photonic_mw_not_melt(self):
         contrib = self.theory.calculate(
