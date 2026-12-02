@@ -118,11 +118,12 @@ THEORY_COMPOSITION_GROUPS: Dict[str, str] = {
     # Santilli ICNF — arc / warm D+C→N hadronic-synthesis path (phenomenological).
     # Distinct from lattice D+D and lattice-transmutation routes; keep isolated.
     "santilli_icnf": "hadronic_synthesis",
-    # Liquid-phase Pd/Ni materials / heating helpers (Phase B). Shared group so
-    # melt / EM / thermionic exploratory factors never compound with barrier
-    # theories; host coefficients stay exclusive per TheoryModule.
-    "liquid_phase_pd": "liquid_phase_host",
-    "liquid_phase_ni": "liquid_phase_host",
+    # Liquid-phase Pd/Ni materials / heating helpers (Phase B). Share the
+    # screening composition group so exploratory melt / thermionic factors
+    # never multiply with electron_screening / quantum_tunneling; Pd≠Ni host
+    # exclusivity remains via max-within-group.
+    "liquid_phase_pd": "screening",
+    "liquid_phase_ni": "screening",
 }
 
 DEFAULT_COMBINATION_RULE = "grouped_max_confidence_product"

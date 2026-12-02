@@ -638,7 +638,12 @@ export default function ReferencesSection() {
               </Typography>
               <Typography variant="body2" paragraph>
                 Photoelectric and thermionic properties of palladium. <em>Physical Review</em>, 39, 99.
-                Pd Richardson A ≈60 A cm⁻² K⁻² anchor for <code>liquid_phase_pd</code> (solid surface).
+                Pd Richardson A ≈60 A cm⁻² K⁻²{' '}
+                <ClaimTierChip
+                  tier="established_reference"
+                  testId="references-dubridge-richardson-a-claim-tier"
+                />{' '}
+                anchor for <code>liquid_phase_pd</code> (solid surface).
               </Typography>
               <MuiLink href="https://doi.org/10.1103/PhysRev.39.99" target="_blank" rel="noopener noreferrer" sx={{ fontSize: '0.875rem' }}>
                 doi:10.1103/PhysRev.39.99
@@ -650,7 +655,7 @@ export default function ReferencesSection() {
                 [cagran2006] Cagran, C. &amp; Pottlacher, G. (2006)
               </Typography>
               <Typography variant="body2" paragraph>
-                Thermophysical properties of liquid palladium. <em>Platinum Metals Review</em>, 50, 144–149.
+                Thermophysical Properties of Palladium. <em>Platinum Metals Review</em>, 50, 144–149.
                 Pulse-heating melt / liquid Pd thermophysics cite for <code>liquid_phase_pd</code> Tm/enthalpy planning.
               </Typography>
               <MuiLink href="https://doi.org/10.1595/147106706X129079" target="_blank" rel="noopener noreferrer" sx={{ fontSize: '0.875rem' }}>
@@ -663,8 +668,13 @@ export default function ReferencesSection() {
                 [verbruggen1984] Verbruggen, A.H. et al. (1984)
               </Typography>
               <Typography variant="body2" paragraph>
-                Hall-type measurement of hydrogen electromigration in palladium. <em>Physical Review Letters</em>, 52, 1625.
-                Solid Pd–H Z* ≈1 anchor used only while <code>phase_fraction_liquid = 0</code>; liquid H/D Z* is GAP.
+                Hall Voltage Induced by Hydrogen Diffusion in Palladium. <em>Physical Review Letters</em>, 52, 1625.
+                Solid Pd–H Z* ≈1{' '}
+                <ClaimTierChip
+                  tier="established_reference"
+                  testId="references-verbruggen-zstar-claim-tier"
+                />{' '}
+                anchor used only while <code>phase_fraction_liquid = 0</code>; liquid H/D Z* is GAP.
               </Typography>
               <MuiLink href="https://doi.org/10.1103/PhysRevLett.52.1625" target="_blank" rel="noopener noreferrer" sx={{ fontSize: '0.875rem' }}>
                 doi:10.1103/PhysRevLett.52.1625
@@ -673,11 +683,17 @@ export default function ReferencesSection() {
 
             <ListItem sx={{ flexDirection: 'column', alignItems: 'flex-start', mb: 2 }}>
               <Typography variant="body1" sx={{ fontWeight: 'bold', mb: 0.5 }}>
-                [wahlin1933] Wahlin, H.B. &amp; Whitney, L.V. (1933)
+                [fox1933] Fox, G.W. &amp; Bowie, R.M. (1933)
               </Typography>
               <Typography variant="body2" paragraph>
-                Temperature scale and thermionic constants of nickel. <em>Physical Review</em>, 44, 345.
-                Ni Richardson A ≈1.38×10³ A cm⁻² K⁻² anchor for <code>liquid_phase_ni</code> (solid surface; never reuse Pd DuBridge A).
+                A New Method for Determining the Thermionic Work Functions of Metals and Its Application to Nickel.{' '}
+                <em>Physical Review</em>, 44, 345–348.
+                Ni Richardson A ≈1.38×10³ A cm⁻² K⁻²{' '}
+                <ClaimTierChip
+                  tier="established_reference"
+                  testId="references-fox-richardson-a-claim-tier"
+                />{' '}
+                anchor for <code>liquid_phase_ni</code> (solid surface; never reuse Pd DuBridge A).
               </Typography>
               <MuiLink href="https://doi.org/10.1103/PhysRev.44.345" target="_blank" rel="noopener noreferrer" sx={{ fontSize: '0.875rem' }}>
                 doi:10.1103/PhysRev.44.345
@@ -686,11 +702,11 @@ export default function ReferencesSection() {
 
             <ListItem sx={{ flexDirection: 'column', alignItems: 'flex-start', mb: 2 }}>
               <Typography variant="body1" sx={{ fontWeight: 'bold', mb: 0.5 }}>
-                [ishikawa2004] Ishikawa, T., Paradis, P.-F. &amp; Yoda, S. (2004)
+                [ishikawa2004] Ishikawa, T., Paradis, P.-F. &amp; Saita, Y. (2004)
               </Typography>
               <Typography variant="body2" paragraph>
-                Noncontact thermophysical property measurements of liquid nickel using an electrostatic levitator.
-                <em> Journal of the Japan Institute of Metals</em>, 68, 781.
+                Thermophysical Property Measurements of Molten Nickel Using an Electrostatic Levitation Furnace.
+                <em> Journal of the Japan Institute of Metals</em>, 68, 781–786.
                 ESL liquid-Ni density / thermophysics cite for <code>liquid_phase_ni</code> Tm planning.
               </Typography>
               <MuiLink href="https://doi.org/10.2320/jinstmet.68.781" target="_blank" rel="noopener noreferrer" sx={{ fontSize: '0.875rem' }}>
@@ -703,7 +719,13 @@ export default function ReferencesSection() {
                 [rsc_ni] Royal Society of Chemistry — Nickel
               </Typography>
               <Typography variant="body2" paragraph>
-                Periodic Table elemental melting point Tm = 1728 K anchor for <code>liquid_phase_ni</code>.
+                Periodic Table elemental melting point Tm = 1728 K{' '}
+                <ClaimTierChip
+                  tier="established_reference"
+                  testId="references-rsc-ni-tm-claim-tier"
+                />{' '}
+                anchor for <code>liquid_phase_ni</code>.
+                {/* Key kept as rsc_ni until a verified AuthorYear publication date is established. */}
               </Typography>
               <MuiLink href="https://periodic-table.rsc.org/element/28/nickel" target="_blank" rel="noopener noreferrer" sx={{ fontSize: '0.875rem' }}>
                 periodic-table.rsc.org/element/28/nickel
