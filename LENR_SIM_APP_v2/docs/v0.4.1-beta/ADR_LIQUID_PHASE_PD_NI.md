@@ -56,7 +56,7 @@ distinct knobs. Collapsing to one `heat_power` knob is a falsifier.
 - **Thermionic:** Richardson–Dushman \(J = A T^2 \exp(-W_f / k_B T)\) with
   **per-host** solid polycrystal anchors (Pd \(W_f \approx 5.12\,\mathrm{eV}\),
   \(A \approx 60\,\mathrm{A\,cm^{-2}\,K^{-2}}\); Ni \(W_f \approx 5.15\,\mathrm{eV}\),
-  Wahlin \(A \approx 1.38\times10^3\,\mathrm{A\,cm^{-2}\,K^{-2}}\)).
+  Fox \& Bowie \(A \approx 1.38\times10^3\,\mathrm{A\,cm^{-2}\,K^{-2}}\)).
 - **Electromigration:** solid H/D-in-host \(Z^*\) only while
   `phase_fraction_liquid = 0`. Liquid-metal impurity cites are solute-specific
   and host-keyed.

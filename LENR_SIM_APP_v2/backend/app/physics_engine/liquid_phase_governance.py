@@ -86,9 +86,9 @@ HOST_ANCHORS: Mapping[str, Mapping[str, Any]] = {
         "theory_id": "liquid_phase_ni",
         "melting_point_k": 1728.0,
         "work_function_eV": 5.15,  # Michaelson preferred polycrystal; REPO
-        "richardson_A_A_cm2_K2": 1.38e3,  # Wahlin 1933 TE
+        "richardson_A_A_cm2_K2": 1.38e3,  # Fox & Bowie 1933 TE (doi:10.1103/PhysRev.44.345)
         "work_function_cite": "michaelson1977",
-        "richardson_A_cite": "wahlin1933",
+        "richardson_A_cite": "fox1933",
         "melting_point_cite": "rsc_ni",
     },
 }
