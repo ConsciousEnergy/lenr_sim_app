@@ -202,22 +202,16 @@ def resolve_mode(
     return mode
 
 
-def _power_alias(
-    conditions: Mapping[str, Any],
-    config: Mapping[str, Any],
-    *keys: str,
-) -> float:
-    """Read a power knob from config or conditions; conditions win on key clash.
+def _power_from_bag(bag: Mapping[str, Any], canonical: str, alias: str) -> float:
+    """Read watts from the merged heating bag (canonical key before lowercase).
 
-    Canonical (``P_*``) and lowercase (``p_*``) aliases are accepted in both
-    mappings so mode selection and watt reporting stay consistent.
+    Matches ``resolve_heating_mode`` precedence: same-key condition overrides
+    land in the bag first via ``_heating_mode_bag``; then ``P_*`` beats ``p_*``.
     """
-    for key in keys:
-        if key in conditions:
-            return as_float(conditions[key], 0.0)
-    for key in keys:
-        if key in config:
-            return as_float(config[key], 0.0)
+    if canonical in bag:
+        return as_float(bag[canonical], 0.0)
+    if alias in bag:
+        return as_float(bag[alias], 0.0)
     return 0.0
 
 
@@ -225,9 +219,10 @@ def resolve_powers(
     conditions: Mapping[str, Any], config: Mapping[str, Any], mode: str
 ) -> Dict[str, float]:
     """Three source-term powers; zero inactive knobs unless report_all."""
-    p_joule = _power_alias(conditions, config, "P_joule", "p_joule")
-    p_resistive = _power_alias(conditions, config, "P_resistive", "p_resistive")
-    p_photonic = _power_alias(conditions, config, "P_photonic", "p_photonic")
+    bag = _heating_mode_bag(conditions, config)
+    p_joule = _power_from_bag(bag, "P_joule", "p_joule")
+    p_resistive = _power_from_bag(bag, "P_resistive", "p_resistive")
+    p_photonic = _power_from_bag(bag, "P_photonic", "p_photonic")
 
     if mode == "joule" and p_joule <= 0.0:
         current_a = as_float(conditions.get("current_A", config.get("current_A")), 0.0)

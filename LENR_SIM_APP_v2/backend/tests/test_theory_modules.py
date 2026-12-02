@@ -1195,6 +1195,19 @@ class TestLiquidPhaseNi:
         assert photonic.parameters_used.get("heating_mode") == "photonic"
         assert photonic.observables.get("P_photonic") == pytest.approx(0.02)
 
+    def test_mixed_case_alias_precedence_matches_mode(self):
+        """conditions p_photonic=0 must not zero out config P_photonic watts."""
+        contrib = self.theory.calculate(
+            {
+                **STANDARD_CONDITIONS,
+                "host_material": "nickel",
+                "p_photonic": 0.0,
+            },
+            config={"P_photonic": 0.02},
+        )
+        assert contrib.parameters_used.get("heating_mode") == "photonic"
+        assert contrib.observables.get("P_photonic") == pytest.approx(0.02)
+
     def test_photonic_mw_not_melt(self):
         contrib = self.theory.calculate(
             {
