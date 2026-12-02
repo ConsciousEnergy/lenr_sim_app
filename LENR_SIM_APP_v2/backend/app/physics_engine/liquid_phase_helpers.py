@@ -128,38 +128,56 @@ def mode_to_source_term(mode: str) -> str:
     return "P_joule"
 
 
-def _has_heating_mode_selection(
+_HEATING_BAG_KEYS = (
+    "heating_mode",
+    "stimulation_mode",
+    "letts_laser",
+    "laser_stimulation",
+    "photonic_heating",
+    "P_photonic",
+    "p_photonic",
+    "resistive_heater",
+    "P_resistive",
+    "p_resistive",
+    "radiant_calorimetry",
+    "P_joule",
+    "p_joule",
+)
+
+
+def _heating_mode_bag(
     conditions: Mapping[str, Any], config: Mapping[str, Any]
-) -> bool:
+) -> Dict[str, Any]:
+    """Merge config heating arms under conditions (conditions win on key clash)."""
+    bag: Dict[str, Any] = {}
+    for key in _HEATING_BAG_KEYS:
+        if key in config:
+            bag[key] = config[key]
+    for key in _HEATING_BAG_KEYS:
+        if key in conditions:
+            bag[key] = conditions[key]
+    return bag
+
+
+def _has_heating_mode_selection(bag: Mapping[str, Any]) -> bool:
     """True when an explicit mode or stimulation arm selected a heating class."""
-    if conditions.get("heating_mode") is not None or conditions.get("stimulation_mode") is not None:
-        return True
-    if config.get("heating_mode") is not None or config.get("stimulation_mode") is not None:
+    if bag.get("heating_mode") is not None or bag.get("stimulation_mode") is not None:
         return True
     if (
-        truthy(conditions.get("letts_laser"))
-        or truthy(config.get("letts_laser"))
-        or truthy(conditions.get("laser_stimulation"))
-        or truthy(config.get("laser_stimulation"))
-        or truthy(conditions.get("photonic_heating"))
-        or truthy(config.get("photonic_heating"))
-        or as_float(conditions.get("P_photonic", config.get("P_photonic", conditions.get("p_photonic"))), 0.0) > 0.0
-        or as_float(config.get("p_photonic"), 0.0) > 0.0
+        truthy(bag.get("letts_laser"))
+        or truthy(bag.get("laser_stimulation"))
+        or truthy(bag.get("photonic_heating"))
+        or as_float(bag.get("P_photonic", bag.get("p_photonic")), 0.0) > 0.0
     ):
         return True
     if (
-        truthy(conditions.get("resistive_heater"))
-        or truthy(config.get("resistive_heater"))
-        or as_float(conditions.get("P_resistive", config.get("P_resistive", conditions.get("p_resistive"))), 0.0) > 0.0
-        or as_float(config.get("p_resistive"), 0.0) > 0.0
+        truthy(bag.get("resistive_heater"))
+        or as_float(bag.get("P_resistive", bag.get("p_resistive")), 0.0) > 0.0
     ):
         return True
-    if truthy(conditions.get("radiant_calorimetry")) or truthy(config.get("radiant_calorimetry")):
+    if truthy(bag.get("radiant_calorimetry")):
         return True
-    if (
-        as_float(conditions.get("P_joule", config.get("P_joule", conditions.get("p_joule"))), 0.0) > 0.0
-        or as_float(config.get("p_joule"), 0.0) > 0.0
-    ):
+    if as_float(bag.get("P_joule", bag.get("p_joule")), 0.0) > 0.0:
         return True
     return False
 
@@ -172,19 +190,14 @@ def resolve_mode(
 ) -> str:
     """Resolve heating mode.
 
-    When ``no_selection_fallback`` is set (Ni resistive default), it applies only
-    on the shared joule fallthrough — never by injecting a config ``heating_mode``
-    default that would override photonic / P_joule inference.
+    Config and conditions are merged once (conditions win). When
+    ``no_selection_fallback`` is set (Ni resistive default), it applies only on
+    the shared joule fallthrough — never by stuffing a metadata
+    ``heating_mode`` default that would override photonic / P_joule inference.
     """
-    bag = dict(conditions)
-    # Copy intentional config heating_mode only; callers that need a metadata
-    # default must use no_selection_fallback instead of stuffing heating_mode.
-    if "heating_mode" in config and "heating_mode" not in conditions:
-        bag["heating_mode"] = config["heating_mode"]
+    bag = _heating_mode_bag(conditions, config)
     mode = resolve_heating_mode(bag)
-    if no_selection_fallback and mode == "joule" and not _has_heating_mode_selection(
-        conditions, config
-    ):
+    if no_selection_fallback and mode == "joule" and not _has_heating_mode_selection(bag):
         return no_selection_fallback
     return mode
 

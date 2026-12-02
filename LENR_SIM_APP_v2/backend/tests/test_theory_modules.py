@@ -1153,6 +1153,26 @@ class TestLiquidPhaseNi:
         assert contrib.observables.get("P_resistive") == 40.0
         assert contrib.observables.get("P_joule") == 0.0
 
+    def test_config_only_resistive_arm_reaches_mode_resolver(self):
+        """theory_configs.liquid_phase_ni.P_resistive must not fall through to joule."""
+        contrib = self.theory.calculate(
+            {**STANDARD_CONDITIONS, "host_material": "nickel"},
+            config={"P_resistive": 40.0},
+        )
+        assert contrib.parameters_used.get("heating_mode") == "resistive"
+        assert contrib.parameters_used.get("source_term") == "P_resistive"
+        assert contrib.observables.get("P_resistive") == 40.0
+        assert contrib.observables.get("P_joule") == 0.0
+
+    def test_config_only_photonic_arm_reaches_mode_resolver(self):
+        contrib = self.theory.calculate(
+            {**STANDARD_CONDITIONS, "host_material": "nickel"},
+            config={"P_photonic": 0.02},
+        )
+        assert contrib.parameters_used.get("heating_mode") == "photonic"
+        assert contrib.parameters_used.get("source_term") == "P_photonic"
+        assert contrib.observables.get("P_photonic") == pytest.approx(0.02)
+
     def test_photonic_mw_not_melt(self):
         contrib = self.theory.calculate(
             {
