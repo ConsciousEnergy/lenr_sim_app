@@ -142,6 +142,9 @@ _HEATING_BAG_KEYS = (
     "radiant_calorimetry",
     "P_joule",
     "p_joule",
+    # Electrolytic electrode I×V — joule selection, not heater I²R.
+    "current_A",
+    "voltage_V",
 )
 
 
@@ -178,6 +181,14 @@ def _has_heating_mode_selection(bag: Mapping[str, Any]) -> bool:
     if truthy(bag.get("radiant_calorimetry")):
         return True
     if as_float(bag.get("P_joule", bag.get("p_joule")), 0.0) > 0.0:
+        return True
+    # Valid electrode current + voltage is electrolytic joule selection.
+    # Heater-only (heater_current_A / heater_resistance_ohm) stays unselected
+    # so Ni no_selection_fallback can still default to resistive I²R.
+    if (
+        as_float(bag.get("current_A"), 0.0) > 0.0
+        and as_float(bag.get("voltage_V"), 0.0) > 0.0
+    ):
         return True
     return False
 
