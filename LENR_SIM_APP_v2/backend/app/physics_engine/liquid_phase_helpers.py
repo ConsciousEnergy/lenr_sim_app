@@ -50,6 +50,12 @@ _NI_REJECT_TOKENS = frozenset(
         "cunimn",
         "ni_plated",
         "ni-plated",
+        "nickel_plated",
+        "nickel-plated",
+        "plated_ni",
+        "plated-ni",
+        "plated_nickel",
+        "plated-nickel",
         "pd_ni",
         "pd-ni",
         "ni_pd",
@@ -98,10 +104,12 @@ def is_pd_host(token: str) -> bool:
 
 
 def is_ni_host(token: str) -> bool:
-    """Pure Ni host only — never Constantan / Cu–Ni / Pd blend."""
+    """Pure Ni host only — never Constantan / Cu–Ni / Pd blend / plated Ni."""
     if not token:
         return False
     if token in _NI_REJECT_TOKENS:
+        return False
+    if "plated" in token:
         return False
     if "constantan" in token or "cu_ni" in token or "cu-ni" in token:
         return False
@@ -120,32 +128,101 @@ def mode_to_source_term(mode: str) -> str:
     return "P_joule"
 
 
-def resolve_mode(conditions: Mapping[str, Any], config: Mapping[str, Any]) -> str:
-    bag = dict(conditions)
-    if "heating_mode" in config and "heating_mode" not in conditions:
-        bag["heating_mode"] = config["heating_mode"]
-    return resolve_heating_mode(bag)
+_HEATING_BAG_KEYS = (
+    "heating_mode",
+    "stimulation_mode",
+    "letts_laser",
+    "laser_stimulation",
+    "photonic_heating",
+    "P_photonic",
+    "p_photonic",
+    "resistive_heater",
+    "P_resistive",
+    "p_resistive",
+    "radiant_calorimetry",
+    "P_joule",
+    "p_joule",
+)
+
+
+def _heating_mode_bag(
+    conditions: Mapping[str, Any], config: Mapping[str, Any]
+) -> Dict[str, Any]:
+    """Merge config heating arms under conditions (conditions win on key clash)."""
+    bag: Dict[str, Any] = {}
+    for key in _HEATING_BAG_KEYS:
+        if key in config:
+            bag[key] = config[key]
+    for key in _HEATING_BAG_KEYS:
+        if key in conditions:
+            bag[key] = conditions[key]
+    return bag
+
+
+def _has_heating_mode_selection(bag: Mapping[str, Any]) -> bool:
+    """True when an explicit mode or stimulation arm selected a heating class."""
+    if bag.get("heating_mode") is not None or bag.get("stimulation_mode") is not None:
+        return True
+    if (
+        truthy(bag.get("letts_laser"))
+        or truthy(bag.get("laser_stimulation"))
+        or truthy(bag.get("photonic_heating"))
+        or as_float(bag.get("P_photonic", bag.get("p_photonic")), 0.0) > 0.0
+    ):
+        return True
+    if (
+        truthy(bag.get("resistive_heater"))
+        or as_float(bag.get("P_resistive", bag.get("p_resistive")), 0.0) > 0.0
+    ):
+        return True
+    if truthy(bag.get("radiant_calorimetry")):
+        return True
+    if as_float(bag.get("P_joule", bag.get("p_joule")), 0.0) > 0.0:
+        return True
+    return False
+
+
+def resolve_mode(
+    conditions: Mapping[str, Any],
+    config: Mapping[str, Any],
+    *,
+    no_selection_fallback: Optional[str] = None,
+) -> str:
+    """Resolve heating mode.
+
+    Config and conditions are merged once (conditions win). When
+    ``no_selection_fallback`` is set (Ni resistive default), it applies only on
+    the shared joule fallthrough — never by stuffing a metadata
+    ``heating_mode`` default that would override photonic / P_joule inference.
+    """
+    bag = _heating_mode_bag(conditions, config)
+    mode = resolve_heating_mode(bag)
+    if no_selection_fallback and mode == "joule" and not _has_heating_mode_selection(bag):
+        return no_selection_fallback
+    return mode
+
+
+def _power_from_bag(bag: Mapping[str, Any], canonical: str, alias: str) -> float:
+    """Read watts from the merged heating bag (canonical key before lowercase).
+
+    Matches ``resolve_heating_mode`` precedence: same-key condition overrides
+    land in the bag first via ``_heating_mode_bag``; then ``P_*`` beats ``p_*``.
+    """
+    if canonical in bag:
+        return as_float(bag[canonical], 0.0)
+    if alias in bag:
+        return as_float(bag[alias], 0.0)
+    return 0.0
 
 
 def resolve_powers(
     conditions: Mapping[str, Any], config: Mapping[str, Any], mode: str
 ) -> Dict[str, float]:
     """Three source-term powers; zero inactive knobs unless report_all."""
-    p_joule = as_float(
-        config.get("P_joule", conditions.get("P_joule", conditions.get("p_joule"))), 0.0
-    )
-    p_resistive = as_float(
-        config.get(
-            "P_resistive", conditions.get("P_resistive", conditions.get("p_resistive"))
-        ),
-        0.0,
-    )
-    p_photonic = as_float(
-        config.get(
-            "P_photonic", conditions.get("P_photonic", conditions.get("p_photonic"))
-        ),
-        0.0,
-    )
+    bag = _heating_mode_bag(conditions, config)
+    p_joule = _power_from_bag(bag, "P_joule", "p_joule")
+    p_resistive = _power_from_bag(bag, "P_resistive", "p_resistive")
+    p_photonic = _power_from_bag(bag, "P_photonic", "p_photonic")
 
     if mode == "joule" and p_joule <= 0.0:
         current_a = as_float(conditions.get("current_A", config.get("current_A")), 0.0)
@@ -224,6 +301,7 @@ def phase_fraction_liquid_pd(
         return 0.0, "below_tm_solid"
 
     if cite_gated_melt and temperature_k >= tm:
+        # model assumption: local-film floor 0.05 and overshoot×5 heuristic (not a cite)
         overshoot = (temperature_k - tm) / max(tm, 1.0)
         return min(1.0, max(0.05, overshoot * 5.0)), "cite_gated_local_film"
 
@@ -267,6 +345,7 @@ def phase_fraction_liquid_ni(
         return 0.0, "below_tm_solid"
 
     if cite_gated_melt and temperature_k >= tm:
+        # model assumption: local-film floor 0.05 and overshoot×5 heuristic (not a cite)
         overshoot = (temperature_k - tm) / max(tm, 1.0)
         return min(1.0, max(0.05, overshoot * 5.0)), "cite_gated_local_film"
 
@@ -289,6 +368,8 @@ def richardson_j_a_cm2(
 
 
 def exploratory_enhancement(*, f_l: float, temperature_k: float, j_thermionic: float) -> float:
+    # model assumption: melt_boost 0.5·f_L; thermionic log10×0.05 capped at 0.5;
+    # arm when T≥1000 K and J>1e-6 A/cm² (not primary-cite calibrated).
     melt_boost = 1.0 + 0.5 * f_l
     thermionic_boost = 1.0
     if temperature_k >= 1000.0 and j_thermionic > 1e-6:

@@ -4640,7 +4640,7 @@ const UnifiedBubbleLatticeVisualization = ({
         });
       }
     }
-  }, [liquidPhaseOverlayState, showLattice]);
+  }, [liquidPhaseOverlayState, showLattice, latticeSceneEpoch]);
 
   // Update visibility based on toggles - immediate update with force refresh
   useEffect(() => {

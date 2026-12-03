@@ -53,12 +53,16 @@ export async function waitForPreviewReady(page, { timeout = 30000 } = {}) {
  * @param {{ timeout?: number }} [opts]
  */
 export async function seekAndWaitForRender(page, elapsedSec, { timeout = 15000 } = {}) {
-  const before = await page.evaluate(() => window.__previewRenderState?.frameId ?? 0);
-  const hasSetter = await page.evaluate(() => typeof window.__setElapsedSec === 'function');
-  if (!hasSetter) {
-    throw new Error('__setElapsedSec missing — init script did not install seek clock');
-  }
-  await page.evaluate((sec) => window.__setElapsedSec(sec), elapsedSec);
+  // Read baseline + seek in one evaluate so an intervening RAF cannot
+  // advance frameId at the old elapsed time and satisfy the wait early.
+  const before = await page.evaluate((sec) => {
+    if (typeof window.__setElapsedSec !== 'function') {
+      throw new Error('__setElapsedSec missing — init script did not install seek clock');
+    }
+    const baseline = window.__previewRenderState?.frameId ?? 0;
+    window.__setElapsedSec(sec);
+    return baseline;
+  }, elapsedSec);
   await page.waitForFunction(
     (prevFrameId) => {
       const state = window.__previewRenderState;

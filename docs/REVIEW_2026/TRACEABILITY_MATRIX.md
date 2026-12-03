@@ -31,6 +31,9 @@ model assumption).
 | Miles heat-helium correlation (2.62e11 /s/W) | 5.2 | constants.py MILES_HEAT_HELIUM_RATE, theories/miles_heat_helium.py | miles1993, mckubre2008, storms2015 | Phase 4 gate | RR-010 |
 | Screened Oppenheimer-Phillips channel | 2.7 | theories (O-P), parkhomov_validation.py | steinetz2020exp, pines2020theory | Phase 4 NASA LCF gate | RR-009 |
 | Shell-structure nucleon-pairing prior | (Part 2 6.1, new) | Phase 7: parkhomov_validation.py | nguyen2026 | Phase 7 tests | RR-013 |
+| Liquid-phase local-film fraction (floor 0.05, overshoot×5) | ADR_LIQUID_PHASE_PD_NI | `liquid_phase_helpers.phase_fraction_liquid_{pd,ni}` | (model assumption) | test_theory_modules.py | Phase B |
+| Liquid-phase exploratory melt/thermionic boost (0.5·f_L; log10×0.05 cap 0.5; T≥1000 K / J>1e-6) | ADR_LIQUID_PHASE_PD_NI | `liquid_phase_helpers.exploratory_enhancement` | (model assumption) | test_theory_modules.py | Phase B |
+| Ni Richardson A ≈1.38e3 A cm⁻² K⁻² (solid) | ADR_LIQUID_PHASE_PD_NI | `liquid_phase_governance.HOST_ANCHORS["ni"]` | fox1933 | test_theory_modules.py | Phase B |
 
 ---
 
@@ -62,6 +65,8 @@ model assumption).
 | kim2009 | — | Y. E. Kim, Bose-Einstein condensate nuclear fusion theory (2009). |
 | gamow1928 | — | G. Gamow, Z. Phys. 51, 204 (1928). |
 | nacreii | Nucl. Phys. A | NACRE II compilation of astrophysical S-factors. |
+| fox1933 | doi:10.1103/PhysRev.44.345 | G. W. Fox & R. M. Bowie, "A New Method for Determining the Thermionic Work Functions of Metals and Its Application to Nickel," Phys. Rev. 44, 345–348 (1933). Ni Richardson A anchor for `liquid_phase_ni`. |
+| ishikawa2004 | doi:10.2320/jinstmet.68.781 | T. Ishikawa, P.-F. Paradis & Y. Saita, "Thermophysical Property Measurements of Molten Nickel Using an Electrostatic Levitation Furnace," J. Jpn. Inst. Met. 68, 781–786 (2004). |
 
 > Keys without DOIs are flagged for Phase 13 DOI lookup. Existing paper refs
 > 1-17 will be merged into this register during Phase 13.

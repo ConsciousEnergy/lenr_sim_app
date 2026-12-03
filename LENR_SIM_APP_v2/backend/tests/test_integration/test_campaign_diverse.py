@@ -46,8 +46,8 @@ def test_diverse_theory_group_axis_hits_multiple_theory_ids() -> None:
     }
     groups = {case["composition_group"] for case in cases}
     # One case per composition-group representative × short condition cells.
-    # Grows when ARA P0 / Phase B adds groups (ultra_dense, liquid_phase_host, …).
-    # 17 groups × 4 cells = 68 after liquid_phase_pd Prefer-merge.
+    # Grows when ARA P0 / Phase B adds groups (ultra_dense, …).
+    # liquid_phase_pd/ni share the screening group (non-compound with barrier).
     assert len(cases) == diverse_theory_group_count()
     assert len(cases) >= 20
     assert len(cases) <= 72

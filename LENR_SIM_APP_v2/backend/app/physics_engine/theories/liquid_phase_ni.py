@@ -10,8 +10,8 @@ No invented nuclear rate law, no fabricated ``σ_Q``, EQ-OPEN-* stay OPEN,
 
 References:
     Michaelson (1977), J. Appl. Phys. 48, 4729 — michaelson1977
-    Wahlin & Whitney (1933), Phys. Rev. 44, 345 — wahlin1933
-    Ishikawa et al. (2004), J. Jpn. Inst. Met. 68, 781 — ishikawa2004
+    Fox & Bowie (1933), Phys. Rev. 44, 345 — fox1933
+    Ishikawa, Paradis & Saita (2004), J. Jpn. Inst. Met. 68, 781–786 — ishikawa2004
     RSC Periodic Table Ni — rsc_ni
     ADR_LIQUID_PHASE_PD_NI — adr_liquid_phase_pd_ni
 """
@@ -54,8 +54,8 @@ Z_STAR_SOLID_H_NI = 1.0
 
 _PRIMARY = [
     "Michaelson (1977), J. Appl. Phys. 48, 4729 — michaelson1977",
-    "Wahlin & Whitney (1933), Phys. Rev. 44, 345 — wahlin1933",
-    "Ishikawa et al. (2004), J. Jpn. Inst. Met. 68, 781 — ishikawa2004",
+    "Fox & Bowie (1933), Phys. Rev. 44, 345 — fox1933",
+    "Ishikawa, Paradis & Saita (2004), J. Jpn. Inst. Met. 68, 781–786 — ishikawa2004",
     "RSC Periodic Table Ni Tm=1728 K — rsc_ni",
 ]
 _REFS = _PRIMARY + [
@@ -147,7 +147,12 @@ class LiquidPhaseNiTheory:
         temperature_k = as_float(
             conditions.get("temperature", config.get("temperature")), 300.0
         )
-        mode = resolve_mode(conditions, config)
+        # Ni gaseous-class default is resistive when no mode/arm is selected.
+        # Do not inject configurable_parameters heating_mode into resolve_mode —
+        # that would override photonic / P_joule inference.
+        mode = resolve_mode(
+            conditions, config, no_selection_fallback="resistive"
+        )
         powers = resolve_powers(conditions, config, mode)
         p_in = active_power(powers, mode)
         source_term = mode_to_source_term(mode)
