@@ -1,0 +1,21 @@
+id: EQ-LIQUID-ZSTAR-NC-01
+latex: "Z^{*\\mathrm{solid}}_{\\mathrm{model\\ assumption}}\\land E_{\\mathrm{mW}}=0\\nRightarrow\\mathrm{wattage}\\lor\\mathrm{EQ\\text{-}OPEN}\\,\\mathrm{discharge};\\quad \\mathrm{liquid}\\,Z^{*}\\colon\\mathrm{GAP\\ REFUSE}"
+symbols:
+  Z_star_solid_model: "solid host–H total electromigration Z* labelled model assumption"
+  wattage: "energy_output_watts / milli-watt lock (must stay 0 for helpers)"
+  liquid_Z_star_refuse: "liquid H/D Z* GAP refuse when f_L > 0"
+units: "dimensionless (honesty / non-closure)"
+tag: AX
+paper_ref: "Phase B liquid-phase ADR; Verbruggen Hall ≠ total Z*; Lodder-class Ni placeholder"
+code_refs:
+  - LENR_SIM_APP_v2/backend/app/physics_engine/theories/liquid_phase_pd.py
+  - LENR_SIM_APP_v2/backend/app/physics_engine/theories/liquid_phase_ni.py
+citation_keys:
+  - verbruggen1984
+  - adr_liquid_phase_pd_ni
+lean_target: LenrFormal.LiquidPhaseHonesty
+lean_decls:
+  - "LenrFormal.LiquidPhaseHonesty.solid_zstar_model_assumption_not_wattage_driver"
+  - "LenrFormal.LiquidPhaseHonesty.liquid_phase_pd_solid_zstar_not_wattage"
+  - "LenrFormal.LiquidPhaseHonesty.liquid_phase_ni_solid_zstar_not_wattage"
+notes: "AX honesty: solid total Z*≈1 is a model assumption for both Pd and Ni helpers; never a wattage driver; never EQ-OPEN discharge. Liquid Z* remains GAP-refused. Complements EQ-LIQUID-PHASE-PD-NC-01 / EQ-LIQUID-PHASE-NI-NC-01."

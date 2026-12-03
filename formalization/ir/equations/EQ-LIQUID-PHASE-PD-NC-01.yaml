@@ -1,0 +1,31 @@
+id: EQ-LIQUID-PHASE-PD-NC-01
+latex: "\\mathrm{liquid\\_phase\\_pd}\\land\\neg\\mathrm{inventedRate}\\land E_{\\mathrm{mW}}=0\\land\\neg\\mathrm{discoveryMoe}\\land Z^{*\\mathrm{solid}}_{\\mathrm{model}}\\land\\mathrm{liquid}Z^{*}\\mathrm{REFUSE}\\nRightarrow\\mathrm{lenrProved}\\lor\\mathrm{EQ\\text{-}OPEN}\\,\\mathrm{discharge};\\quad Z^{*\\mathrm{solid}}_{\\mathrm{model}}\\nRightarrow\\mathrm{wattage}"
+symbols:
+  liquid_phase_pd: "Pd-host liquid-phase / heating-mode materials helper"
+  inventedRate: "hasInventedRateLaw (must stay false)"
+  discoveryMoe: "discovery-grade MoE underwrite flag"
+  Z_star_solid_model: "solid Pd–H total Z* ≈ 1 labelled model assumption (Verbruggen Hall ≠ total Z*)"
+  liquid_Z_star_refuse: "GAP refuse for liquid H/D Z*"
+  lenrProved: "global nature-proof token (stays false)"
+units: "dimensionless (honesty / non-closure)"
+tag: AX
+paper_ref: "§2 / Phase B liquid-phase Pd ADR; ENG-THEORY-PIPELINE-01; EQ-OPEN-* runway"
+code_refs:
+  - LENR_SIM_APP_v2/backend/app/physics_engine/theories/liquid_phase_pd.py
+  - LENR_SIM_APP_v2/backend/app/physics_engine/liquid_phase_governance.py
+citation_keys:
+  - verbruggen1984
+  - michaelson1977
+  - adr_liquid_phase_pd_ni
+lean_target: LenrFormal.LiquidPhaseHonesty
+lean_decls:
+  - "LenrFormal.LiquidPhaseHonesty.LiquidPhaseMaterialsHelper"
+  - "LenrFormal.LiquidPhaseHonesty.liquidPhasePdHelper"
+  - "LenrFormal.LiquidPhaseHonesty.liquid_phase_pd_has_no_invented_rate"
+  - "LenrFormal.LiquidPhaseHonesty.liquid_phase_pd_zero_watts"
+  - "LenrFormal.LiquidPhaseHonesty.liquid_phase_pd_not_discovery_moe"
+  - "LenrFormal.LiquidPhaseHonesty.liquid_phase_pd_solid_zstar_is_model_assumption"
+  - "LenrFormal.LiquidPhaseHonesty.liquid_phase_pd_solid_zstar_not_wattage"
+  - "LenrFormal.LiquidPhaseHonesty.liquid_phase_helper_does_not_discharge_eq_open"
+  - "LenrFormal.LiquidPhaseHonesty.liquid_phase_pd_does_not_discharge_eq_open"
+notes: "AX honesty: liquid_phase_pd is a materials helper (joule/resistive/photonic + solid EM/thermionic); no invented nuclear rate; energy_output_watts=0; solid Z*≈1 is a model assumption (verbruggen1984 is Hall/direct-force, not total Z*); liquid Z*/Wf GAP refuse. Helper applicability ⇏ discovery MoE, ⇏ lenr_proved, ⇏ any EQ-OPEN-* discharge. Instantiates EQ-LIQUID-PHASE-NC-01 for Pd."

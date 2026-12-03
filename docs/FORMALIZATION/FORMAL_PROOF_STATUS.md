@@ -1,6 +1,6 @@
 # Formal Proof Status — Unified LENR Theory
 
-**Updated:** 2026-11-17  
+**Updated:** 2026-12-03  
 **Epistemic scope:** Lean certifies *mathematical consistency* of tagged claims under stated definitions and axioms. It does **not** prove that LENR occurs in nature, that contested experiments are correct, or that §5A open challenges are solved. `lenr_proved` stays **false**; no `EQ-OPEN-*` closures in this pass.
 
 ## Oracle stack (siblings, not substitutes)
@@ -31,6 +31,9 @@
 | EQ-SHOULDERS-STUB-NC-01 | Shoulders EVO P0 stub (no invented rate; zero watts; no discovery MoE; free `cluster_charge_q` ⇏ wattage) ⇏ `lenr_proved` / any of Q1–Q5 | `TheoryStubHonesty` | **PROVED** (non-closure / honesty; does **not** close any `EQ-OPEN-*`) |
 | EQ-HOLMLID-STUB-NC-01 | Holmlid UDH P0 stub (≠ Kim BECNF; no invented rate; zero watts; free `internuclear_pm` ⇏ wattage) ⇏ `lenr_proved` / any of Q1–Q5 | `TheoryStubHonesty` | **PROVED** (non-closure / honesty; does **not** close any `EQ-OPEN-*`) |
 | EQ-SCHWINGER-STUB-NC-01 | Schwinger NEAL P0 scaffold (no invented rate; zero watts; free `h_fraction_in_d2o` ⇏ wattage) ⇏ `lenr_proved` / any of Q1–Q5 | `TheoryStubHonesty` | **PROVED** (non-closure / honesty; does **not** close any `EQ-OPEN-*`) |
+| EQ-LIQUID-PHASE-PD-NC-01 | Pd liquid-phase materials helper (no invented rate; zero watts; solid \(Z^*\) model assumption; liquid \(Z^*\) GAP refuse) ⇏ `lenr_proved` / any of Q1–Q5 | `LiquidPhaseHonesty` | **PROVED** (non-closure / honesty; does **not** close any `EQ-OPEN-*`) |
+| EQ-LIQUID-PHASE-NI-NC-01 | Ni liquid-phase materials helper (no invented rate; zero watts; solid \(Z^*\) model assumption; never blends Pd) ⇏ `lenr_proved` / any of Q1–Q5 | `LiquidPhaseHonesty` | **PROVED** (non-closure / honesty; does **not** close any `EQ-OPEN-*`) |
+| EQ-LIQUID-ZSTAR-NC-01 | Solid host–H total \(Z^*\) labelled model assumption ⇏ wattage / EQ-OPEN discharge; liquid \(Z^*\) GAP refuse | `LiquidPhaseHonesty` | **PROVED** (non-closure / honesty; does **not** close any `EQ-OPEN-*`) |
 | EQ-PHONON-N-01 | \(N=Q/(\hbar\omega)\) for 23.8 MeV / 50 meV | `Phonon` | **PROVED** |
 | EQ-NAIVE-GN-01 | Nat-floor of \((1/2)^n=0\) for \(n\ge 1\) | `Phonon` | **PROVED** |
 | EQ-RATE-2B-NC-01 | Two-body \(\log_{10}N_{\mathrm{events}}=-40<0\) | `RateBudget` | **PROVED** |
