@@ -1050,6 +1050,26 @@ class TestLiquidPhasePd:
         wf = contrib.provenance.get("liquid_wf_gap") or {}
         assert wf.get("status") == "REFUSE"
 
+    def test_solid_zstar_labelled_model_assumption(self):
+        """Verbruggen cite alone must not present total Z* as measured."""
+        contrib = self.theory.calculate(
+            {
+                **STANDARD_CONDITIONS,
+                "host_material": "palladium",
+                "phase_fraction_liquid": 0.0,
+                "e_field_V_m": 1e4,
+            }
+        )
+        em = contrib.provenance.get("em_status") or {}
+        assert em.get("status") == "SOLID_OK"
+        assert em.get("gap") is False
+        assert em.get("z_star") == 1.0
+        assert em.get("cite") == "verbruggen1984"
+        assert em.get("label") == "model assumption"
+        note = em.get("note") or ""
+        assert "model_assumption" in note
+        assert "not_total_zstar_measurement" in note
+
     def test_resistive_mode_source_term(self):
         contrib = self.theory.calculate(
             {
