@@ -48,7 +48,9 @@ _PD = lpg.HOST_ANCHORS["pd"]
 T_M_PD_K = float(_PD["melting_point_k"])
 W_F_PD_EV = float(_PD["work_function_eV"])
 RICHARDSON_A_PD = float(_PD["richardson_A_A_cm2_K2"])
-Z_STAR_SOLID_H_PD = 1.0  # Verbruggen PRL 1984 Hall-class ≈ 1
+# Verbruggen PRL 1984 Hall supports a direct-force contribution; total
+# electromigration Z* ≈ 1 is a model assumption (not a total-Z* measurement).
+Z_STAR_SOLID_H_PD = 1.0  # model assumption
 
 _PRIMARY = [
     "Michaelson (1977), J. Appl. Phys. 48, 4729 — michaelson1977",
@@ -179,7 +181,11 @@ class LiquidPhasePdTheory:
                 "z_star": z_star,
                 "force_N": z_star * E_CHARGE * e_field,
                 "cite": "verbruggen1984",
-                "note": "solid_pd_h_zstar_only_while_f_L_zero",
+                "label": "model assumption",
+                "note": (
+                    "solid_pd_h_zstar_model_assumption_while_f_L_zero;"
+                    "verbruggen_hall_direct_force_not_total_zstar_measurement"
+                ),
             }
 
         enhancement = exploratory_enhancement(
