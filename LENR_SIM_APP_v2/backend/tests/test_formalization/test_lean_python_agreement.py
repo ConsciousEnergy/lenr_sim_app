@@ -824,3 +824,69 @@ def test_calorimetry_significance_exploratory_milli_anchors_agree_with_lean() ->
     assert _lean_definition_rhs(lean_path, "daqSampleIngestPlannedNotAttested") == "true"
     assert _lean_definition_rhs(lean_path, "daqSamplePlannedIsEqOpenDischarge") == "false"
     assert _lean_definition_rhs(lean_path, "labAskMetIsEqOpenDischarge") == "false"
+
+
+def test_liquid_phase_honesty_locks_agree_with_lean() -> None:
+    """EQ-LIQUID-PHASE-*-NC / EQ-LIQUID-ZSTAR-NC: Lean mirrors Python helper locks."""
+    from app.physics_engine.theories.liquid_phase_ni import (
+        Z_STAR_SOLID_H_NI,
+        LiquidPhaseNiTheory,
+    )
+    from app.physics_engine.theories.liquid_phase_pd import (
+        Z_STAR_SOLID_H_PD,
+        LiquidPhasePdTheory,
+    )
+
+    lean_path = LEAN_DIR / "LiquidPhaseHonesty.lean"
+    assert lean_path.is_file()
+    lean_text = lean_path.read_text(encoding="utf-8")
+
+    pd = LiquidPhasePdTheory().calculate(
+        {
+            "temperature": 300.0,
+            "pressure": 1.0,
+            "loading_ratio": 0.9,
+            "host_material": "palladium",
+            "phase_fraction_liquid": 0.0,
+            "e_field_V_m": 1e4,
+        }
+    )
+    ni = LiquidPhaseNiTheory().calculate(
+        {
+            "temperature": 300.0,
+            "pressure": 1.0,
+            "loading_ratio": 0.9,
+            "host_material": "nickel",
+            "heating_mode": "resistive",
+            "heater_current_A": 1.0,
+            "heater_resistance_ohm": 1.0,
+            "phase_fraction_liquid": 0.0,
+            "e_field_V_m": 1e4,
+        }
+    )
+
+    assert pd.theory_id == "liquid_phase_pd"
+    assert ni.theory_id == "liquid_phase_ni"
+    assert pd.energy_output_watts == 0.0
+    assert ni.energy_output_watts == 0.0
+    assert pd.provenance.get("lenr_proved") is False
+    assert ni.provenance.get("lenr_proved") is False
+    assert pd.provenance.get("eq_open_closed") is False
+    assert ni.provenance.get("eq_open_closed") is False
+    assert pd.provenance.get("no_invented_rate_law") is True
+    assert ni.provenance.get("no_invented_rate_law") is True
+    assert pd.provenance.get("discovery_moe") is False
+    assert ni.provenance.get("discovery_moe") is False
+    assert (pd.provenance.get("em_status") or {}).get("label") == "model assumption"
+    assert (ni.provenance.get("em_status") or {}).get("label") == "model assumption"
+    assert Z_STAR_SOLID_H_PD == 1.0
+    assert Z_STAR_SOLID_H_NI == 1.0
+
+    # Lean locks Z*=1.0 as milli-unit 1000 for both hosts
+    assert lean_text.count("solidZStarMilli := 1000") >= 2
+    assert lean_text.count("solidZStarIsModelAssumption := true") >= 2
+    assert lean_text.count("liquidZStarRefused := true") >= 2
+    assert lean_text.count("energyOutputMilliWatts := 0") >= 2
+    assert lean_text.count('theoryId := "liquid_phase_pd"') == 1
+    assert lean_text.count('theoryId := "liquid_phase_ni"') == 1
+    assert _lean_definition_rhs(lean_path, "lenrProved") == "false"
