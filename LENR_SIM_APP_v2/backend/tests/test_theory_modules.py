@@ -1161,6 +1161,24 @@ class TestLiquidPhaseNi:
         assert contrib.observables.get("P_resistive") == 40.0
         assert contrib.observables.get("P_joule") == 0.0
 
+    def test_electrode_iv_keeps_joule_despite_resistive_fallback(self):
+        """current_A + voltage_V is electrolytic joule — not heater no-selection."""
+        contrib = self.theory.calculate(
+            {
+                **STANDARD_CONDITIONS,
+                "host_material": "ni",
+                "current_A": 0.5,
+                "voltage_V": 5.0,
+            }
+        )
+        assert contrib.is_applicable is True
+        assert contrib.parameters_used.get("heating_mode") == "joule"
+        assert contrib.parameters_used.get("source_term") == "P_joule"
+        # I×(V−V_th) with default V_th=1.54 → 0.5×3.46 = 1.73 W
+        assert contrib.observables.get("P_joule") == pytest.approx(1.73)
+        assert contrib.observables.get("P_in") == pytest.approx(1.73)
+        assert contrib.observables.get("P_resistive") == 0.0
+
     def test_config_only_resistive_arm_reaches_mode_resolver(self):
         """theory_configs.liquid_phase_ni.P_resistive must not fall through to joule."""
         contrib = self.theory.calculate(

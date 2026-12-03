@@ -669,12 +669,12 @@ export default function ReferencesSection() {
               </Typography>
               <Typography variant="body2" paragraph>
                 Hall Voltage Induced by Hydrogen Diffusion in Palladium. <em>Physical Review Letters</em>, 52, 1625.
-                Solid Pd–H Z* ≈1{' '}
+                Verbruggen Hall measurement supports a direct-force contribution; total electromigration Z* ≈1{' '}
                 <ClaimTierChip
-                  tier="established_reference"
+                  tier="speculative_exploratory"
                   testId="references-verbruggen-zstar-claim-tier"
                 />{' '}
-                anchor used only while <code>phase_fraction_liquid = 0</code>; liquid H/D Z* is GAP.
+                used as a model assumption while <code>phase_fraction_liquid = 0</code> (not a total-Z* measurement); liquid H/D Z* is GAP.
               </Typography>
               <MuiLink href="https://doi.org/10.1103/PhysRevLett.52.1625" target="_blank" rel="noopener noreferrer" sx={{ fontSize: '0.875rem' }}>
                 doi:10.1103/PhysRevLett.52.1625
