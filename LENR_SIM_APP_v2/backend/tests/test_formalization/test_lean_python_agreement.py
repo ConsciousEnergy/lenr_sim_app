@@ -381,6 +381,20 @@ def test_open_question_affirmative_underwrite_locks_agree_with_lean() -> None:
     assert "q3_log_nonneg_alone_not_Eligible" in lean_text
     assert "q4_energy_alone_not_Eligible" in lean_text
     assert "q5_remainder_zero_alone_not_Eligible" in lean_text
+    # Constructive Eligible constructors (Q1–Q5 parity) + witness projections
+    assert "q1_affirmative_when_remainder_zero_and_constrained" in lean_text
+    assert "q2_affirmative_when_lattice_cited" in lean_text
+    assert "q2_affirmative_when_detector_calibrated" in lean_text
+    assert "q2_lattice_eligible_is_Eligible" in lean_text
+    assert "q2_detector_eligible_is_Eligible" in lean_text
+    assert "q3_affirmative_when_log_and_constrained" in lean_text
+    assert "q4_affirmative_when_measured_above_threshold" in lean_text
+    assert "q5_affirmative_when_remainder_zero_and_paired" in lean_text
+    assert "q1_affirmative_implies_still_missing_witnesses" in lean_text
+    assert "q2_detector_affirmative_implies_still_missing_witnesses" in lean_text
+    assert "q3_affirmative_implies_still_missing_witnesses" in lean_text
+    assert "q4_affirmative_implies_still_missing_witnesses" in lean_text
+    assert "q5_affirmative_implies_still_missing_witnesses" in lean_text
 
     _assert_agreement(
         lean_path=lean_path,

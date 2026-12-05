@@ -14,6 +14,10 @@ Named MeV-gap hypotheses are labels, not proofs.
 Pass 2 (`EQ-OPEN-AFFIRM-01`): runway-accurate affirmative underwrites require
 IR `still_missing` witnesses beside the numeric half; legacy numeric halves
 alone are not Eligible; even Eligible underwrites keep `lenr_proved` false.
+
+Pass 3: constructive Eligible constructors for Q2/Q3/Q5 (parity with Q1/Q4)
+plus Eligible ⇒ still_missing witness projections — lake-checkable would-close-if
+paths; still does **not** discharge any EQ-OPEN-*.
 -/
 
 namespace LenrFormal.OpenQuestionBounds
@@ -448,6 +452,12 @@ theorem q1_affirmative_when_remainder_zero_and_constrained
     u.Eligible :=
   ⟨hr, hm, ho⟩
 
+/-- Intermediate: Eligible implies the MEV still_missing witnesses. -/
+theorem q1_affirmative_implies_still_missing_witnesses
+    {u : Q1AffirmativeUnderwrite} (h : u.Eligible) :
+    u.matrixElementConstrained = true ∧ u.occupationConstrained = true :=
+  ⟨h.2.1, h.2.2⟩
+
 /-- Positive remainder blocks affirmative Eligible (clearer deficit ⇒ ¬closed). -/
 theorem q1_positive_remainder_not_affirmative
     {u : Q1AffirmativeUnderwrite} (h : 0 < u.openRemainder) :
@@ -533,6 +543,52 @@ theorem q2_detector_affirmative_implies_br_closed
     q2RadiationSuppressionClosed u.measuredBrMilli u.detectorUlMilli :=
   h.1
 
+/-- Constructive lattice path: ratio≥target ∧ cited absorption ⇒ LatticeEligible. -/
+theorem q2_affirmative_when_lattice_cited
+    {u : Q2AffirmativeUnderwrite}
+    (hR : latticeGammaTarget ≤ u.phononOverGamma)
+    (hA : u.absorptionModelCited = true) :
+    u.LatticeEligible :=
+  ⟨hR, hA⟩
+
+/-- Constructive detector path: BR≤UL ∧ UL>0 ∧ efficiency ∧ geometry ∧
+    heat coincidence ⇒ DetectorEligible. -/
+theorem q2_affirmative_when_detector_calibrated
+    {u : Q2AffirmativeUnderwrite}
+    (hBr : u.measuredBrMilli ≤ u.detectorUlMilli)
+    (hUl : 0 < u.detectorUlMilli)
+    (hEff : u.efficiencyCalibrated = true)
+    (hGeom : u.geometryDocumented = true)
+    (hCoin : u.heatCoincidence = true) :
+    u.DetectorEligible :=
+  ⟨hBr, hUl, hEff, hGeom, hCoin⟩
+
+/-- LatticeEligible lifts to affirmative Eligible (left runway path). -/
+theorem q2_lattice_eligible_is_Eligible
+    {u : Q2AffirmativeUnderwrite} (h : u.LatticeEligible) :
+    u.Eligible :=
+  Or.inl h
+
+/-- DetectorEligible lifts to affirmative Eligible (right runway path). -/
+theorem q2_detector_eligible_is_Eligible
+    {u : Q2AffirmativeUnderwrite} (h : u.DetectorEligible) :
+    u.Eligible :=
+  Or.inr h
+
+/-- Intermediate: lattice Eligible implies the absorption still_missing witness. -/
+theorem q2_lattice_affirmative_implies_absorption_cited
+    {u : Q2AffirmativeUnderwrite} (h : u.LatticeEligible) :
+    u.absorptionModelCited = true :=
+  h.2
+
+/-- Intermediate: detector Eligible implies efficiency / geometry / coincidence. -/
+theorem q2_detector_affirmative_implies_still_missing_witnesses
+    {u : Q2AffirmativeUnderwrite} (h : u.DetectorEligible) :
+    u.efficiencyCalibrated = true ∧
+      u.geometryDocumented = true ∧
+      u.heatCoincidence = true :=
+  ⟨h.2.2.1, h.2.2.2.1, h.2.2.2.2⟩
+
 /-- Bare detector-UL posture (no efficiency / geometry / coincidence; UL=0)
     never underwrites affirmative Q2 — densifies EQ-RAD-EFF/COINC still_missing
     on the would-close-if surface without importing RadiationBounds. -/
@@ -611,6 +667,25 @@ theorem q3_affirmative_implies_rate_closed
     q3RateBudgetClosed u.log10Events :=
   h.1
 
+/-- Constructive would-close-if: nonnegative log ∧ constrained occupancy /
+    collective ∧ named attested rate mode ⇒ Eligible. -/
+theorem q3_affirmative_when_log_and_constrained
+    {u : Q3AffirmativeUnderwrite}
+    (hLog : q3RateBudgetClosed u.log10Events)
+    (hOcc : u.occupancyExperimentallyConstrained = true)
+    (hColl : u.collectiveExperimentallyConstrained = true)
+    (hMode : u.namedRateModeAttested = true) :
+    u.Eligible :=
+  ⟨hLog, hOcc, hColl, hMode⟩
+
+/-- Intermediate: Eligible implies the RATE still_missing witnesses. -/
+theorem q3_affirmative_implies_still_missing_witnesses
+    {u : Q3AffirmativeUnderwrite} (h : u.Eligible) :
+    u.occupancyExperimentallyConstrained = true ∧
+      u.collectiveExperimentallyConstrained = true ∧
+      u.namedRateModeAttested = true :=
+  ⟨h.2.1, h.2.2.1, h.2.2.2⟩
+
 /-- Negative log budget blocks affirmative Eligible. -/
 theorem q3_negative_log_not_affirmative
     {u : Q3AffirmativeUnderwrite} (h : u.log10Events < 0) :
@@ -678,6 +753,13 @@ theorem q4_affirmative_implies_ec_closed
     q4ElectronCaptureSourceClosed u.availableEnergy_meV ecThreshold_meV :=
   h.1
 
+/-- Intermediate: Eligible implies the EC still_missing witnesses. -/
+theorem q4_affirmative_implies_still_missing_witnesses
+    {u : Q4AffirmativeUnderwrite} (h : u.Eligible) :
+    u.independentMeasurement = true ∧
+      u.massRenormDomainGatesMet = true :=
+  ⟨h.2.1, h.2.2⟩
+
 /-- Double-layer stated energy never underwrites affirmative Q4. -/
 theorem q4_double_layer_not_affirmative :
     ¬ (q4EnergyOnly doubleLayer_meV).Eligible ∧
@@ -743,6 +825,22 @@ theorem q5_affirmative_implies_yield_closed
     {u : Q5AffirmativeUnderwrite} (h : u.Eligible) :
     q5IntegratedYieldClosed u.integratedRemainder :=
   h.1
+
+/-- Constructive would-close-if: zero integrated remainder ∧ simultaneous
+    heat+He ∧ efficiency provenance ⇒ Eligible. -/
+theorem q5_affirmative_when_remainder_zero_and_paired
+    {u : Q5AffirmativeUnderwrite}
+    (hR : q5WouldCloseIf u.integratedRemainder)
+    (hSim : u.simultaneousHeatHe = true)
+    (hEff : u.efficiencyProvenance = true) :
+    u.Eligible :=
+  ⟨hR, hSim, hEff⟩
+
+/-- Intermediate: Eligible implies the YIELD still_missing witnesses. -/
+theorem q5_affirmative_implies_still_missing_witnesses
+    {u : Q5AffirmativeUnderwrite} (h : u.Eligible) :
+    u.simultaneousHeatHe = true ∧ u.efficiencyProvenance = true :=
+  ⟨h.2.1, h.2.2⟩
 
 /-- Integrated-band remainder never underwrites affirmative Q5. -/
 theorem q5_integrated_band_not_affirmative
