@@ -25,4 +25,6 @@ lean_decls:
   - "LenrFormal.TheoryStubHonesty.shoulders_free_param_not_wattage_driver"
   - "LenrFormal.TheoryStubHonesty.shoulders_evo_free_param_not_wattage"
   - "LenrFormal.TheoryStubHonesty.shoulders_evo_stub_does_not_discharge_eq_open"
-notes: "AX honesty: shoulders_evo P0 is a phenomenological registry stub (EVO / charge-cluster labels only; no invented nuclear rate). Exploratory cluster_charge_q is a free simulator parameter — never a wattage or fusion-rate driver. Stub applicability ⇏ discovery MoE, ⇏ lenr_proved, ⇏ any EQ-OPEN-* discharge. Instantiates EQ-THEORY-STUB-NC-01 for Shoulders; complements Santilli ICNF stub."
+  - "LenrFormal.TheoryStubHonesty.shoulders_stub_is_honest"
+  - "LenrFormal.TheoryStubHonesty.zero_label_stubs_have_no_mev_label"
+notes: "AX honesty: shoulders_evo P0 is a phenomenological registry stub (EVO / charge-cluster labels only; no invented nuclear rate). Exploratory cluster_charge_q is a free simulator parameter — never a wattage or fusion-rate driver. Zero-label stubs share Lean zero_label_stubs_have_no_mev_label. Stub applicability ⇏ discovery MoE, ⇏ lenr_proved, ⇏ any EQ-OPEN-* discharge. Instantiates EQ-THEORY-STUB-NC-01 for Shoulders; complements Santilli ICNF stub."
