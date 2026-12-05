@@ -24,4 +24,5 @@ lean_decls:
   - "LenrFormal.TheoryStubHonesty.schwinger_free_param_not_wattage_driver"
   - "LenrFormal.TheoryStubHonesty.schwinger_lattice_free_param_not_wattage"
   - "LenrFormal.TheoryStubHonesty.schwinger_lattice_stub_does_not_discharge_eq_open"
-notes: "AX honesty: schwinger_lattice P0 is a historical-control scaffold (Schwinger Cold Fusion / NEAL; HD admixture sensitivity only; no invented nuclear rate). Exploratory h_fraction_in_d2o / lattice_coherence_label never drive wattage. Stub applicability ⇏ discovery MoE, ⇏ lenr_proved, ⇏ any EQ-OPEN-* discharge. Instantiates EQ-THEORY-STUB-NC-01 for Schwinger."
+  - "LenrFormal.TheoryStubHonesty.schwinger_stub_is_honest"
+notes: "AX honesty: schwinger_lattice P0 is a historical-control scaffold (Schwinger Cold Fusion / NEAL; HD admixture sensitivity only; no invented nuclear rate). Exploratory h_fraction_in_d2o / lattice_coherence_label never drive wattage. Decidable honesty via IsHonestPhenomenologicalStub. Stub applicability ⇏ discovery MoE, ⇏ lenr_proved, ⇏ any EQ-OPEN-* discharge. Instantiates EQ-THEORY-STUB-NC-01 for Schwinger."

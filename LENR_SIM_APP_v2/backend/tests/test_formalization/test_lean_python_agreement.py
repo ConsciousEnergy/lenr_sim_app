@@ -970,3 +970,77 @@ def test_liquid_phase_honesty_locks_agree_with_lean() -> None:
     assert lean_text.count('theoryId := "liquid_phase_pd"') == 1
     assert lean_text.count('theoryId := "liquid_phase_ni"') == 1
     assert _lean_definition_rhs(lean_path, "lenrProved") == "false"
+
+
+def test_theory_stub_honesty_locks_agree_with_lean() -> None:
+    """EQ-THEORY-STUB-NC / ARA P0 stubs: Lean numeric + honesty locks match Python."""
+    from app.physics_engine.theories.holmlid_udh import HolmlidUDHTheory
+    from app.physics_engine.theories.santilli_icnf import SantilliICNFTheory
+    from app.physics_engine.theories.schwinger_lattice import SchwingerLatticeTheory
+    from app.physics_engine.theories.shoulders_evo import ShouldersEVOTheory
+
+    lean_path = LEAN_DIR / "TheoryStubHonesty.lean"
+    assert lean_path.is_file()
+    lean_text = lean_path.read_text(encoding="utf-8")
+
+    santilli = SantilliICNFTheory().calculate(
+        {
+            "temperature": 300.0,
+            "pressure": 1.0,
+            "loading_ratio": 0.9,
+            "arc_power_kw": 36.0,
+            "deuterium_pressure_psi": 100.0,
+            "host_material": "graphite",
+            "reactant": "deuterium",
+            "trigger_mode": "arc",
+        }
+    )
+    shoulders = ShouldersEVOTheory().calculate({"temperature": 300.0})
+    holmlid = HolmlidUDHTheory().calculate({"temperature": 300.0})
+    schwinger = SchwingerLatticeTheory().calculate(
+        {"loading_ratio": 0.9, "temperature": 300.0}
+    )
+
+    for contrib, theory_id in (
+        (santilli, "santilli_icnf"),
+        (shoulders, "shoulders_evo"),
+        (holmlid, "holmlid_udh"),
+        (schwinger, "schwinger_lattice"),
+    ):
+        assert contrib.theory_id == theory_id
+        assert contrib.is_applicable is True
+        assert contrib.energy_output_watts == 0.0
+        assert contrib.provenance.get("lenr_proved") is False
+        assert contrib.provenance.get("eq_open_closed") is False
+        assert contrib.provenance.get("no_invented_rate_law") is True
+        assert contrib.provenance.get("discovery_moe") is False
+
+    claimed_mev = float(santilli.observables.get("claimed_mass_defect_mev", 0.0))
+    claimed_milli = _scaled_python_integer(
+        claimed_mev, 1000.0, "santilli claimed_mass_defect_mev"
+    )
+    _assert_agreement(
+        lean_path=lean_path,
+        lean_symbol="santilliClaimedMassDefectMilliMeV",
+        lean_value=_evaluate_lean_integer(
+            lean_path, "santilliClaimedMassDefectMilliMeV"
+        ),
+        python_symbol="santilli claimed_mass_defect_mev*1000",
+        python_value=claimed_milli,
+        expected_value=10339,
+    )
+
+    assert lean_text.count('theoryId := "santilli_icnf"') == 1
+    assert lean_text.count('theoryId := "shoulders_evo"') == 1
+    assert lean_text.count('theoryId := "holmlid_udh"') == 1
+    assert lean_text.count('theoryId := "schwinger_lattice"') == 1
+    assert lean_text.count("energyOutputMilliWatts := 0") >= 4
+    assert "IsHonestPhenomenologicalStub" in lean_text
+    assert "isHonestPhenomenologicalStub" in lean_text
+    assert "araP0PhenomenologicalStubs" in lean_text
+    assert "ara_p0_stubs_all_honest" in lean_text
+    assert "ara_p0_stubs_do_not_flip_lenr" in lean_text
+    assert "holmlid_udh_not_kim_bec" in lean_text
+    assert "zero_label_stubs_have_no_mev_label" in lean_text
+    assert _lean_definition_rhs(lean_path, "lenrProved") == "false"
+    assert holmlid.provenance.get("not_kim_becnf") is True
