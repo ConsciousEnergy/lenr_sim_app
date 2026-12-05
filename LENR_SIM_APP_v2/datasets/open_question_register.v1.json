@@ -1,12 +1,13 @@
 {
   "schema": "lenr-app-dataset-v1",
   "id": "open_question_register.v1",
-  "disclaimer": "Mapping the corpus against Q1-Q5 does not close those questions. Lean certifies mathematical consistency only. There is no theorem lenr_occurs.",
+  "disclaimer": "Mapping the corpus against Q1-Q5 does not close those questions. Lean certifies mathematical consistency only. There is no theorem lenr_occurs. EQ-OPEN-AFFIRM-01 constructive/Decidable Eligible underwrites still require still_missing witnesses and do not flip lenr_proved.",
   "paper_ref": "docs/A_Unified_Theoretical_Framework_for_LENR.md §5A",
   "companion_docs": [
     "docs/REVIEW_2026/OPEN_QUESTION_CORPUS_GAPS.md",
     "docs/FORMALIZATION/FORMAL_PROOF_STATUS.md",
-    "docs/ARCHITECTURE/OPEN_QUESTIONS_VIRTUAL_LAB_2026-08-22.md"
+    "docs/ARCHITECTURE/OPEN_QUESTIONS_VIRTUAL_LAB_2026-08-22.md",
+    "formalization/ir/equations/EQ-OPEN-AFFIRM-01.yaml"
   ],
   "questions": [
     {
@@ -19,7 +20,8 @@
       "still_missing": "Constrained phonon-nuclear matrix element and occupation probability",
       "citation_keys": ["hagelstein2025"],
       "testable_prediction_ids": ["PRED-04"],
-      "lean_target": "LenrFormal.OpenObligations"
+      "lean_target": "LenrFormal.OpenObligations",
+      "affirmative_underwrite": "EQ-OPEN-AFFIRM-01 / OpenQuestionBounds: remainder=0 alone ⇏ Eligible; constructive+Decidable Eligible needs still_missing witnesses"
     },
     {
       "id": "EQ-OPEN-RAD-01",
@@ -31,7 +33,8 @@
       "still_missing": "Quantitative lattice gamma-absorption versus detector upper limits; neutron-detector interpretation (Cd-ratio, moderator-null, soft-X∧¬hard-γ) versus efficiency-corrected neutron_rate_bound honesty class — Cd-wrap is not neutron proof",
       "citation_keys": ["miles1993", "hylenr2026", "parkhomov2018"],
       "testable_prediction_ids": ["PRED-02", "PRED-03", "PRED-08", "PRED-09", "PRED-10"],
-      "lean_target": "LenrFormal.OpenObligations"
+      "lean_target": "LenrFormal.OpenObligations",
+      "affirmative_underwrite": "EQ-OPEN-AFFIRM-01 / OpenQuestionBounds: ratio-alone / bare UL ⇏ Eligible; lattice or detector constructive Eligible"
     },
     {
       "id": "EQ-OPEN-RATE-01",
@@ -44,7 +47,8 @@
       "citation_keys": ["takahashi2016", "takahashi2026brief", "czerski2024a"],
       "testable_prediction_ids": ["PRED-02", "PRED-03"],
       "lean_target": "LenrFormal.OpenObligations",
-      "notes": "Two-body log10 N_events = -40 is proved as non-closure (EQ-RATE-2B-NC-01). trapped_state remains SPEC."
+      "notes": "Two-body log10 N_events = -40 is proved as non-closure (EQ-RATE-2B-NC-01). trapped_state remains SPEC.",
+      "affirmative_underwrite": "EQ-OPEN-AFFIRM-01 / OpenQuestionBounds: log≥0 alone ⇏ Eligible; needs experimentally constrained occupancy/collective"
     },
     {
       "id": "EQ-OPEN-EC-01",
@@ -56,7 +60,8 @@
       "still_missing": "Condensed-matter path to E > 0.782 MeV; double-layer is ~0.1 eV",
       "citation_keys": ["widomlarsen2006", "tennfors2013"],
       "testable_prediction_ids": ["PRED-07"],
-      "lean_target": "LenrFormal.OpenObligations"
+      "lean_target": "LenrFormal.OpenObligations",
+      "affirmative_underwrite": "EQ-OPEN-AFFIRM-01 / OpenQuestionBounds: E≥threshold alone ⇏ Eligible; needs independent measurement + mass-renorm gates"
     },
     {
       "id": "EQ-OPEN-YIELD-01",
@@ -69,7 +74,8 @@
       "citation_keys": ["miles1993", "mckubre2008", "kasagi2026"],
       "testable_prediction_ids": ["PRED-01", "PRED-05"],
       "lean_target": "LenrFormal.OpenObligations",
-      "notes": "Instantaneous Miles band is EMP (within ~2×). Integrated discrepancy remains OPEN. ISSUE_LEDGER 'FIXED' means a paper section was written, not that the obligation is discharged."
+      "notes": "Instantaneous Miles band is EMP (within ~2×). Integrated discrepancy remains OPEN. ISSUE_LEDGER 'FIXED' means a paper section was written, not that the obligation is discharged.",
+      "affirmative_underwrite": "EQ-OPEN-AFFIRM-01 / OpenQuestionBounds: ΔN=0 alone ⇏ Eligible; needs simultaneous heat+He + efficiency provenance"
     }
   ]
 }

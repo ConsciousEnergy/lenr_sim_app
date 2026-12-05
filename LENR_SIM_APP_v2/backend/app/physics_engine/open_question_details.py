@@ -18,10 +18,14 @@ _ELECTRON_CAPTURE_MASS_THRESHOLD_RATIO = (
 ) / const.m_e
 _ELECTRON_REST_ENERGY_MEV = const.m_e * const.c**2 / (1e6 * const.e)
 # Integer-scaled Lean OpenQuestionBounds bookkeeping (would-close-if; still OPEN).
+# EQ-OPEN-AFFIRM-01: legacy numeric halves alone are not affirmative Eligible —
+# still_missing witnesses are required conjuncts; even Eligible ⇏ lenr_proved.
 DOUBLE_LAYER_STATED_MEV = 100  # 0.1 eV
 ELECTRON_CAPTURE_THRESHOLD_MEV = 782_000_000  # 0.782 MeV in meV
 INTEGRATED_YIELD_DISCREPANCY_LO = 100
 INTEGRATED_YIELD_DISCREPANCY_HI = 10_000
+# Companion DEF densification (constructive + Decidable Eligible; does not discharge).
+AFFIRMATIVE_UNDERWRITE_IR_ID = "EQ-OPEN-AFFIRM-01"
 # Governed in LENR_FRAMEWORK_ISSUE_LEDGER and the unified-framework §5.2.2.
 _REPORTED_INTEGRATED_YIELD_DISCREPANCY_BAND = (
     float(INTEGRATED_YIELD_DISCREPANCY_LO),
@@ -116,7 +120,22 @@ def build_electron_capture_question(
             "validation_status": "open_speculative_threshold_only",
         },
         "references": ["widomlarsen2006", "tennfors2013"],
-        "lean_theorems": ["EQ-3B-MASS-DOM-01", "EQ-OPEN-EC-DEFICIT-01"],
+        "lean_theorems": [
+            "EQ-3B-MASS-DOM-01",
+            "EQ-OPEN-EC-DEFICIT-01",
+            AFFIRMATIVE_UNDERWRITE_IR_ID,
+        ],
+        "affirmative_underwrite": {
+            "ir_id": AFFIRMATIVE_UNDERWRITE_IR_ID,
+            "legacy_numeric_half_alone_not_eligible": True,
+            "requires_still_missing_witnesses": True,
+            "energy_alone_not_eligible": True,
+            "lenr_proved": False,
+            "note": (
+                "Lean Q4AffirmativeUnderwrite: E≥threshold alone is not Eligible; "
+                "needs independent measurement + mass-renorm gates. Does not discharge."
+            ),
+        },
     }
 
 
@@ -190,5 +209,16 @@ def build_integrated_yield_question(
             "validation_status": "open_empirical_accounting",
         },
         "references": ["miles1993"],
-        "lean_theorems": ["EQ-MILES-CONV-01"],
+        "lean_theorems": ["EQ-MILES-CONV-01", AFFIRMATIVE_UNDERWRITE_IR_ID],
+        "affirmative_underwrite": {
+            "ir_id": AFFIRMATIVE_UNDERWRITE_IR_ID,
+            "legacy_numeric_half_alone_not_eligible": True,
+            "requires_still_missing_witnesses": True,
+            "remainder_zero_alone_not_eligible": True,
+            "lenr_proved": False,
+            "note": (
+                "Lean Q5AffirmativeUnderwrite: ΔN=0 alone is not Eligible; "
+                "needs simultaneous heat+He + efficiency provenance. Does not discharge."
+            ),
+        },
     }

@@ -172,6 +172,9 @@ def test_q4_q5_are_dimmed_and_open() -> None:
     assert "EQ-OPEN-EC-DEFICIT-01" in q_ec["zero_deficit_note"]
     assert q_ec["stated_double_layer_deficit_factor"] == pytest.approx(7.82e6)
     assert "EQ-OPEN-EC-DEFICIT-01" in q_ec["lean_theorems"]
+    assert "EQ-OPEN-AFFIRM-01" in q_ec["lean_theorems"]
+    assert q_ec["affirmative_underwrite"]["legacy_numeric_half_alone_not_eligible"] is True
+    assert q_ec["affirmative_underwrite"]["lenr_proved"] is False
     assert q_ec["occurrence_claimed"] is False
     assert q_ec["unmet_reason"]
     assert q_yield["dimmed"] is True
@@ -179,11 +182,17 @@ def test_q4_q5_are_dimmed_and_open() -> None:
     assert q_yield["claim_tier"] == "empirical_lenr_correlation"
     assert q_yield["observed_integrated_he4_yield_atoms"] is None
     assert q_yield["occurrence_claimed"] is False
+    assert "EQ-OPEN-AFFIRM-01" in q_yield["lean_theorems"]
+    assert q_yield["affirmative_underwrite"]["remainder_zero_alone_not_eligible"] is True
     assert q_yield["reported_integrated_yield_discrepancy"]["factor_band"] == [
         1e2,
         1e4,
     ]
     assert block["open_ids"][0] == "EQ-OPEN-MEV-01"
+    assert "EQ-OPEN-AFFIRM-01" in block["q_mev_gap"]["lean_theorems"]
+    assert block["q_mev_gap"]["affirmative_underwrite"]["remainder_zero_alone_not_eligible"]
+    assert "EQ-OPEN-AFFIRM-01" in block["q_radiation"]["lean_theorems"]
+    assert "EQ-OPEN-AFFIRM-01" in block["q_statistical"]["lean_theorems"]
     assert block["lenr_proved"] is False
 
 
