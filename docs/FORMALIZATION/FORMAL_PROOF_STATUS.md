@@ -1,6 +1,6 @@
 # Formal Proof Status — Unified LENR Theory
 
-**Updated:** 2026-12-03  
+**Updated:** 2026-12-05  
 **Epistemic scope:** Lean certifies *mathematical consistency* of tagged claims under stated definitions and axioms. It does **not** prove that LENR occurs in nature, that contested experiments are correct, or that §5A open challenges are solved. `lenr_proved` stays **false**; no `EQ-OPEN-*` closures in this pass.
 
 ## Oracle stack (siblings, not substitutes)
@@ -123,12 +123,13 @@
 | EQ-WT-TIER-01 | `WeightHonesty` | Claim-tier ×100 locks + five-factor \(W_*\) sum; Approximate scores ≠ lab posteriors |
 | EQ-WT-SCENARIO-01 | `WeightHonesty` | `scenario_table_not_posterior` + `lenr_proved=false`; high `final_score` ⇏ nature proof |
 | EQ-OPEN-YIELD-BAND-01 | `OpenQuestionBounds` | Instantaneous Miles EMP band vs integrated 100–\(10^4\) remainder |
+| EQ-OPEN-AFFIRM-01 | `OpenQuestionBounds` | Runway-accurate affirmative would-close-if underwrites (Q1–Q5): numeric half ∧ still_missing; legacy numeric halves alone ⇏ Eligible; Eligible ⇏ `lenr_proved` |
 | EQ-YIELD-ACCT-01 | `YieldAccounting` | Expected He-4 yield duty-cycle bookkeeping (no observed yield input) |
 | EQ-YIELD-EFF-NC-01 | `YieldAccounting` / `OpenQuestionBounds` | Retention/collection efficiency provenance required; Miles EMP alone ⇏ Q5 |
 | EQ-WH-ENP-01 | `WorkingHypothesis` | Coupled WH ledger (geometry, occupation, operator) |
 | EQ-WH-FLOOR-01 | `WorkingHypothesis` | Floor identity \(R_{\mathrm{mode}}\ge R_{\mathrm{obs}}\) |
 
-`OpenObligations.lean` proves only that *stated deficits imply non-closure* (positive remainder, two-body \(\log_{10}N<0\), energy deficit, yield discrepancy). `OpenQuestionBounds.lean` adds would-close-if lemmas and the Q4 millielectronvolt deficit identity. `WorkingHypothesisBounds.lean` adds the WH-ENP-01 v2 bounds (Poisson multi-phonon tail, general partition, Dicke count, engine-cap product) as identities / bounds over integer-scaled inputs; the Franck–Condon displaced-oscillator model is a labelled model assumption and the \(-7\times10^{5}\) bound is a conservative integer cap on the Python `lgamma` value. None of these modules discharges any open obligation.
+`OpenObligations.lean` proves only that *stated deficits imply non-closure* (positive remainder, two-body \(\log_{10}N<0\), energy deficit, yield discrepancy). `OpenQuestionBounds.lean` adds would-close-if lemmas, the Q4 millielectronvolt deficit identity, and (pass 2) runway-accurate `Q1`–`Q5` affirmative underwrites (`EQ-OPEN-AFFIRM-01`) so legacy numeric halves alone are not Eligible. `WorkingHypothesisBounds.lean` adds the WH-ENP-01 v2 bounds (Poisson multi-phonon tail, general partition, Dicke count, engine-cap product) as identities / bounds over integer-scaled inputs; the Franck–Condon displaced-oscillator model is a labelled model assumption and the \(-7\times10^{5}\) bound is a conservative integer cap on the Python `lgamma` value. None of these modules discharges any open obligation.
 
 ## Axioms / hypotheses (not theorems of nature)
 
@@ -150,7 +151,9 @@
 | EQ-OPEN-EC-01 | Electron-capture energy source |
 | EQ-OPEN-YIELD-01 | Integrated yield discrepancy |
 
-**New DEF/THM rows (reviewer-pack pass, still OPEN obligations):** `EQ-BRANCH-LATTICE-01`, `EQ-WHEN-THRESH-01`, `EQ-WHEN-DUTY-01`, `EQ-MECH-PATH-01`, `EQ-OPEN-EC-DEFICIT-01`, `EQ-OPEN-YIELD-BAND-01` — Lean `WhenHow.lean` / `Branching.lean` / `OpenQuestionBounds.lean`; no measured branching or nature theorem.
+**New DEF/THM rows (reviewer-pack pass, still OPEN obligations):** `EQ-BRANCH-LATTICE-01`, `EQ-WHEN-THRESH-01`, `EQ-WHEN-DUTY-01`, `EQ-MECH-PATH-01`, `EQ-OPEN-EC-DEFICIT-01`, `EQ-OPEN-YIELD-BAND-01`, `EQ-OPEN-AFFIRM-01` — Lean `WhenHow.lean` / `Branching.lean` / `OpenQuestionBounds.lean`; no measured branching or nature theorem.
+
+**Affirmative would-close-if pass (still OPEN Q1–Q5):** `EQ-OPEN-AFFIRM-01` — `OpenQuestionBounds.lean` densifies runway-accurate underwrites so remainder=0 / ratio≥target / log≥0 / E≥threshold / ΔN=0 alone are **not** affirmative Eligible without IR `still_missing` witnesses; even Eligible underwrites keep `affirmativeUnderwriteLenrProved` / `lenrProved` false.
 
 **WeakInteraction pass (still OPEN Q4):** `EQ-EC-THRESH-01`, `EQ-EC-GF-01`, `EQ-EC-SIGMA-01`, `EQ-EC-RATE-01` — Lean `WeakInteraction.lean` locks Fermi \(G_F\), \(\sigma\) envelope, and Boltzmann thermal-rate bound against `weak_interaction.py`. These are honest identities / bounds only; they do **not** discharge `EQ-OPEN-EC-01`.
 

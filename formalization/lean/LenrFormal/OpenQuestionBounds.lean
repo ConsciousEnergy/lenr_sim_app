@@ -10,6 +10,10 @@ OpenQuestionBounds — would-close-if bookkeeping for paper §5A.
 
 These lemmas do **not** discharge EQ-OPEN-*. There is no theorem lenr_occurs.
 Named MeV-gap hypotheses are labels, not proofs.
+
+Pass 2 (`EQ-OPEN-AFFIRM-01`): runway-accurate affirmative underwrites require
+IR `still_missing` witnesses beside the numeric half; legacy numeric halves
+alone are not Eligible; even Eligible underwrites keep `lenr_proved` false.
 -/
 
 namespace LenrFormal.OpenQuestionBounds
@@ -376,5 +380,422 @@ theorem non_simultaneous_efficiency_less_do_not_close_q5
     non_simultaneous_is_not_paired_yield_discharge,
     efficiency_less_is_not_paired_yield_discharge, yield_simult_lenr_proved_false⟩
   exact non_simultaneous_pairing_does_not_entail_paired_yield_discharge (by simp)
+
+/-! ### Affirmative would-close-if underwrites (runway-accurate)
+
+Legacy `qNWouldCloseIf` / numeric closure predicates encode only the
+**identity** half of each EQ-OPEN (remainder = 0, ratio ≥ target, …).
+`EQ_OPEN_CLOSURE_RUNWAY` affirmative drafts also require the IR
+`still_missing` witnesses (constrained matrix/occupation, calibrated
+efficiency+coincidence, experimentally constrained occupancy/collective,
+independent EC measurement + mass-renorm gates, simultaneous heat+He with
+efficiency). These underwrites densify that gap into clearer hypotheses:
+partial numeric closure alone is **not** affirmative Eligible; even an
+Eligible underwrite does **not** flip `lenr_proved` or discharge EQ-OPEN-*.
+-/
+
+/-- Module-local nature-proof token on affirmative underwrite surfaces. -/
+def affirmativeUnderwriteLenrProved : Bool := false
+
+theorem affirmative_underwrite_lenr_proved_false :
+    affirmativeUnderwriteLenrProved = false := rfl
+
+/-! #### Q1 — remainder zero ∧ constrained matrix ∧ constrained occupation -/
+
+/-- Affirmative Q1 underwrite matching the runway draft for EQ-OPEN-MEV-01. -/
+structure Q1AffirmativeUnderwrite where
+  openRemainder : Nat
+  matrixElementConstrained : Bool
+  occupationConstrained : Bool
+
+/-- Eligible only when remainder is zero **and** both still_missing witnesses. -/
+def Q1AffirmativeUnderwrite.Eligible (u : Q1AffirmativeUnderwrite) : Prop :=
+  u.openRemainder = 0 ∧
+    u.matrixElementConstrained = true ∧
+    u.occupationConstrained = true
+
+/-- Remainder-zero identity alone (legacy `q1WouldCloseIf`) without matrix /
+    occupation constraints. -/
+def q1RemainderZeroOnly (openRemainder : Nat) : Q1AffirmativeUnderwrite :=
+  { openRemainder := openRemainder
+    matrixElementConstrained := false
+    occupationConstrained := false }
+
+theorem q1_remainder_zero_alone_not_Eligible :
+    ¬ (q1RemainderZeroOnly 0).Eligible := by
+  intro he
+  unfold Q1AffirmativeUnderwrite.Eligible q1RemainderZeroOnly at he
+  exact Bool.noConfusion he.2.1
+
+/-- Intermediate: Eligible implies the numeric Q1 identity. -/
+theorem q1_affirmative_implies_remainder_closed
+    {u : Q1AffirmativeUnderwrite} (h : u.Eligible) :
+    q1MeVEnergyGapClosed u.openRemainder :=
+  h.1
+
+/-- Intermediate: Eligible implies legacy would-close-if. -/
+theorem q1_affirmative_implies_would_close_if
+    {u : Q1AffirmativeUnderwrite} (h : u.Eligible) :
+    q1WouldCloseIf u.openRemainder :=
+  h.1
+
+/-- Constructive would-close-if: all three conjuncts ⇒ Eligible. -/
+theorem q1_affirmative_when_remainder_zero_and_constrained
+    {u : Q1AffirmativeUnderwrite}
+    (hr : u.openRemainder = 0)
+    (hm : u.matrixElementConstrained = true)
+    (ho : u.occupationConstrained = true) :
+    u.Eligible :=
+  ⟨hr, hm, ho⟩
+
+/-- Positive remainder blocks affirmative Eligible (clearer deficit ⇒ ¬closed). -/
+theorem q1_positive_remainder_not_affirmative
+    {u : Q1AffirmativeUnderwrite} (h : 0 < u.openRemainder) :
+    ¬ u.Eligible := by
+  intro he
+  exact (Nat.ne_of_gt h) he.1
+
+/-- Label-only MeV channel (EQ-MEV-LABEL-NC-01) never underwrites affirmative Q1. -/
+theorem labeled_hypothesis_not_q1_affirmative
+    (h : MeVGapHypothesis) :
+    ¬ (q1RemainderZeroOnly 0).Eligible ∧
+      ¬ (labeledHypothesisOnly h).Eligible ∧
+      affirmativeUnderwriteLenrProved = false :=
+  ⟨q1_remainder_zero_alone_not_Eligible,
+    labeled_hypothesis_not_Eligible h,
+    affirmative_underwrite_lenr_proved_false⟩
+
+/-- Even a (hypothetical) Eligible Q1 underwrite does not flip `lenr_proved`. -/
+theorem q1_affirmative_does_not_flip_lenr
+    {u : Q1AffirmativeUnderwrite} (_h : u.Eligible) :
+    affirmativeUnderwriteLenrProved = false ∧ lenrProved = false :=
+  ⟨affirmative_underwrite_lenr_proved_false, yield_lenr_proved_false⟩
+
+/-! #### Q2 — lattice ratio under cited absorption **or** BR≤UL with coincidence -/
+
+/-- Affirmative Q2 underwrite matching the runway draft for EQ-OPEN-RAD-01. -/
+structure Q2AffirmativeUnderwrite where
+  phononOverGamma : Nat
+  absorptionModelCited : Bool
+  measuredBrMilli : Nat
+  detectorUlMilli : Nat
+  efficiencyCalibrated : Bool
+  geometryDocumented : Bool
+  heatCoincidence : Bool
+
+/-- Lattice path: ratio meets target under a cited absorption model. -/
+def Q2AffirmativeUnderwrite.LatticeEligible (u : Q2AffirmativeUnderwrite) : Prop :=
+  latticeGammaTarget ≤ u.phononOverGamma ∧ u.absorptionModelCited = true
+
+/-- Detector path: measured BR_γ ≤ UL with efficiency / geometry / coincidence. -/
+def Q2AffirmativeUnderwrite.DetectorEligible (u : Q2AffirmativeUnderwrite) : Prop :=
+  u.measuredBrMilli ≤ u.detectorUlMilli ∧
+    0 < u.detectorUlMilli ∧
+    u.efficiencyCalibrated = true ∧
+    u.geometryDocumented = true ∧
+    u.heatCoincidence = true
+
+/-- Affirmative Eligible via either runway path. -/
+def Q2AffirmativeUnderwrite.Eligible (u : Q2AffirmativeUnderwrite) : Prop :=
+  u.LatticeEligible ∨ u.DetectorEligible
+
+/-- Ratio-only legacy `q2WouldCloseIf` without absorption / detector provenance. -/
+def q2RatioOnly (phononOverGamma : Nat) : Q2AffirmativeUnderwrite :=
+  { phononOverGamma := phononOverGamma
+    absorptionModelCited := false
+    measuredBrMilli := 1000
+    detectorUlMilli := 0
+    efficiencyCalibrated := false
+    geometryDocumented := false
+    heatCoincidence := false }
+
+theorem q2_ratio_alone_not_Eligible
+    (ratio : Nat) :
+    ¬ (q2RatioOnly ratio).Eligible := by
+  intro he
+  cases he with
+  | inl hLat =>
+    unfold Q2AffirmativeUnderwrite.LatticeEligible q2RatioOnly at hLat
+    exact Bool.noConfusion hLat.2
+  | inr hDet =>
+    unfold Q2AffirmativeUnderwrite.DetectorEligible q2RatioOnly at hDet
+    exact Nat.lt_irrefl 0 hDet.2.1
+
+/-- Intermediate: lattice Eligible implies legacy would-close-if. -/
+theorem q2_lattice_affirmative_implies_would_close_if
+    {u : Q2AffirmativeUnderwrite} (h : u.LatticeEligible) :
+    q2WouldCloseIf u.phononOverGamma :=
+  h.1
+
+/-- Intermediate: detector Eligible implies numeric Q2 closed. -/
+theorem q2_detector_affirmative_implies_br_closed
+    {u : Q2AffirmativeUnderwrite} (h : u.DetectorEligible) :
+    q2RadiationSuppressionClosed u.measuredBrMilli u.detectorUlMilli :=
+  h.1
+
+/-- Bare detector-UL posture (no efficiency / geometry / coincidence; UL=0)
+    never underwrites affirmative Q2 — densifies EQ-RAD-EFF/COINC still_missing
+    on the would-close-if surface without importing RadiationBounds. -/
+def q2BareDetectorUlOnly (measuredBrMilli ulMilli : Nat) : Q2AffirmativeUnderwrite :=
+  { phononOverGamma := 0
+    absorptionModelCited := false
+    measuredBrMilli := measuredBrMilli
+    detectorUlMilli := ulMilli
+    efficiencyCalibrated := false
+    geometryDocumented := false
+    heatCoincidence := false }
+
+theorem q2_bare_ul_not_Eligible
+    (measuredBrMilli ulMilli : Nat) :
+    ¬ (q2BareDetectorUlOnly measuredBrMilli ulMilli).Eligible := by
+  intro he
+  cases he with
+  | inl hLat =>
+    unfold Q2AffirmativeUnderwrite.LatticeEligible q2BareDetectorUlOnly at hLat
+    exact Bool.noConfusion hLat.2
+  | inr hDet =>
+    unfold Q2AffirmativeUnderwrite.DetectorEligible q2BareDetectorUlOnly at hDet
+    exact Bool.noConfusion hDet.2.2.1
+
+/-- FC / harmonic ratio floor 0 never underwrites affirmative Q2. -/
+theorem q2_zero_ratio_not_affirmative :
+    ¬ (q2RatioOnly 0).Eligible ∧
+      ¬ q2WouldCloseIf 0 ∧
+      ¬ (q2BareDetectorUlOnly 1000 0).Eligible ∧
+      affirmativeUnderwriteLenrProved = false := by
+  refine ⟨q2_ratio_alone_not_Eligible 0, ?_,
+    q2_bare_ul_not_Eligible 1000 0,
+    affirmative_underwrite_lenr_proved_false⟩
+  intro h
+  unfold q2WouldCloseIf latticeGammaTarget at h
+  exact Nat.not_le.mpr (by decide : (0 : Nat) < 100000000000) h
+
+theorem q2_affirmative_does_not_flip_lenr
+    {u : Q2AffirmativeUnderwrite} (_h : u.Eligible) :
+    affirmativeUnderwriteLenrProved = false :=
+  affirmative_underwrite_lenr_proved_false
+
+/-! #### Q3 — nonnegative log budget ∧ experimentally constrained factors -/
+
+/-- Affirmative Q3 underwrite matching the runway draft for EQ-OPEN-RATE-01. -/
+structure Q3AffirmativeUnderwrite where
+  log10Events : Int
+  occupancyExperimentallyConstrained : Bool
+  collectiveExperimentallyConstrained : Bool
+  namedRateModeAttested : Bool
+
+/-- Eligible only with nonnegative log budget **and** constrained occupancy /
+    collective **and** a named attested rate mode. -/
+def Q3AffirmativeUnderwrite.Eligible (u : Q3AffirmativeUnderwrite) : Prop :=
+  q3RateBudgetClosed u.log10Events ∧
+    u.occupancyExperimentallyConstrained = true ∧
+    u.collectiveExperimentallyConstrained = true ∧
+    u.namedRateModeAttested = true
+
+/-- Nonnegative log alone without experimental constraints (free-cap posture). -/
+def q3LogNonnegOnly (log10Events : Int) : Q3AffirmativeUnderwrite :=
+  { log10Events := log10Events
+    occupancyExperimentallyConstrained := false
+    collectiveExperimentallyConstrained := false
+    namedRateModeAttested := false }
+
+theorem q3_log_nonneg_alone_not_Eligible :
+    ¬ (q3LogNonnegOnly 0).Eligible := by
+  intro he
+  unfold Q3AffirmativeUnderwrite.Eligible q3LogNonnegOnly at he
+  exact Bool.noConfusion he.2.1
+
+/-- Intermediate: Eligible implies numeric Q3 closed. -/
+theorem q3_affirmative_implies_rate_closed
+    {u : Q3AffirmativeUnderwrite} (h : u.Eligible) :
+    q3RateBudgetClosed u.log10Events :=
+  h.1
+
+/-- Negative log budget blocks affirmative Eligible. -/
+theorem q3_negative_log_not_affirmative
+    {u : Q3AffirmativeUnderwrite} (h : u.log10Events < 0) :
+    ¬ u.Eligible := by
+  intro he
+  exact negative_log_budget_implies_q3_not_closed h he.1
+
+/-- Two-body reference budget never underwrites affirmative Q3. -/
+theorem two_body_not_q3_affirmative :
+    ¬ (q3LogNonnegOnly log10NEvents).Eligible ∧
+      ¬ q3RateBudgetClosed log10NEvents ∧
+      affirmativeUnderwriteLenrProved = false :=
+  ⟨by
+      intro he
+      unfold Q3AffirmativeUnderwrite.Eligible q3LogNonnegOnly at he
+      exact Bool.noConfusion he.2.1,
+    two_body_q3_not_closed,
+    affirmative_underwrite_lenr_proved_false⟩
+
+theorem q3_affirmative_does_not_flip_lenr
+    {u : Q3AffirmativeUnderwrite} (_h : u.Eligible) :
+    affirmativeUnderwriteLenrProved = false :=
+  affirmative_underwrite_lenr_proved_false
+
+/-! #### Q4 — E≥threshold ∧ independent measurement ∧ mass-renorm gates -/
+
+/-- Q4 would close if supplied energy reaches the EC threshold (numeric half). -/
+def q4WouldCloseIf (availableEnergy thresholdEnergy : Nat) : Prop :=
+  q4ElectronCaptureSourceClosed availableEnergy thresholdEnergy
+
+theorem q4_would_close_if_energy_meets_threshold
+    {availableEnergy thresholdEnergy : Nat}
+    (h : thresholdEnergy ≤ availableEnergy) :
+    q4WouldCloseIf availableEnergy thresholdEnergy := h
+
+/-- Affirmative Q4 underwrite matching the runway draft for EQ-OPEN-EC-01. -/
+structure Q4AffirmativeUnderwrite where
+  availableEnergy_meV : Nat
+  independentMeasurement : Bool
+  massRenormDomainGatesMet : Bool
+
+/-- Eligible only with E≥threshold **and** independent measurement **and**
+    mass-renormalization domain gates met as physical claims. -/
+def Q4AffirmativeUnderwrite.Eligible (u : Q4AffirmativeUnderwrite) : Prop :=
+  q4WouldCloseIf u.availableEnergy_meV ecThreshold_meV ∧
+    u.independentMeasurement = true ∧
+    u.massRenormDomainGatesMet = true
+
+/-- Energy≥threshold alone without measurement / mass-renorm gates. -/
+def q4EnergyOnly (availableEnergy_meV : Nat) : Q4AffirmativeUnderwrite :=
+  { availableEnergy_meV := availableEnergy_meV
+    independentMeasurement := false
+    massRenormDomainGatesMet := false }
+
+theorem q4_energy_alone_not_Eligible
+    (availableEnergy_meV : Nat) :
+    ¬ (q4EnergyOnly availableEnergy_meV).Eligible := by
+  intro he
+  unfold Q4AffirmativeUnderwrite.Eligible q4EnergyOnly at he
+  exact Bool.noConfusion he.2.1
+
+/-- Intermediate: Eligible implies numeric Q4 closed. -/
+theorem q4_affirmative_implies_ec_closed
+    {u : Q4AffirmativeUnderwrite} (h : u.Eligible) :
+    q4ElectronCaptureSourceClosed u.availableEnergy_meV ecThreshold_meV :=
+  h.1
+
+/-- Double-layer stated energy never underwrites affirmative Q4. -/
+theorem q4_double_layer_not_affirmative :
+    ¬ (q4EnergyOnly doubleLayer_meV).Eligible ∧
+      ¬ q4WouldCloseIf doubleLayer_meV ecThreshold_meV ∧
+      affirmativeUnderwriteLenrProved = false :=
+  ⟨q4_energy_alone_not_Eligible doubleLayer_meV,
+    q4_stated_numbers_do_not_close,
+    affirmative_underwrite_lenr_proved_false⟩
+
+/-- CM-budget hi cap never underwrites affirmative Q4. -/
+theorem q4_cm_budget_hi_not_affirmative :
+    ¬ (q4EnergyOnly WeakInteraction.cmBudgetHi_meV).Eligible ∧
+      ¬ q4WouldCloseIf WeakInteraction.cmBudgetHi_meV ecThreshold_meV ∧
+      affirmativeUnderwriteLenrProved = false :=
+  ⟨q4_energy_alone_not_Eligible WeakInteraction.cmBudgetHi_meV,
+    WeakInteraction.cm_budget_does_not_close (Nat.le_refl _),
+    affirmative_underwrite_lenr_proved_false⟩
+
+/-- Constructive would-close-if: all three conjuncts ⇒ Eligible. -/
+theorem q4_affirmative_when_measured_above_threshold
+    {u : Q4AffirmativeUnderwrite}
+    (hE : q4WouldCloseIf u.availableEnergy_meV ecThreshold_meV)
+    (hM : u.independentMeasurement = true)
+    (hR : u.massRenormDomainGatesMet = true) :
+    u.Eligible :=
+  ⟨hE, hM, hR⟩
+
+theorem q4_affirmative_does_not_flip_lenr
+    {u : Q4AffirmativeUnderwrite} (_h : u.Eligible) :
+    affirmativeUnderwriteLenrProved = false ∧
+      WeakInteraction.lenrProved = false :=
+  ⟨affirmative_underwrite_lenr_proved_false, WeakInteraction.lenr_proved_false⟩
+
+/-! #### Q5 — zero integrated remainder ∧ simultaneous heat+He ∧ efficiency -/
+
+/-- Affirmative Q5 underwrite matching the runway draft for EQ-OPEN-YIELD-01. -/
+structure Q5AffirmativeUnderwrite where
+  integratedRemainder : Nat
+  simultaneousHeatHe : Bool
+  efficiencyProvenance : Bool
+
+/-- Eligible only with zero integrated discrepancy **and** simultaneous heat+He
+    **and** retention/collection efficiency provenance. -/
+def Q5AffirmativeUnderwrite.Eligible (u : Q5AffirmativeUnderwrite) : Prop :=
+  q5WouldCloseIf u.integratedRemainder ∧
+    u.simultaneousHeatHe = true ∧
+    u.efficiencyProvenance = true
+
+/-- Zero-remainder identity alone without simultaneous / efficiency witnesses. -/
+def q5RemainderZeroOnly (integratedRemainder : Nat) : Q5AffirmativeUnderwrite :=
+  { integratedRemainder := integratedRemainder
+    simultaneousHeatHe := false
+    efficiencyProvenance := false }
+
+theorem q5_remainder_zero_alone_not_Eligible :
+    ¬ (q5RemainderZeroOnly 0).Eligible := by
+  intro he
+  unfold Q5AffirmativeUnderwrite.Eligible q5RemainderZeroOnly at he
+  exact Bool.noConfusion he.2.1
+
+/-- Intermediate: Eligible implies numeric Q5 closed. -/
+theorem q5_affirmative_implies_yield_closed
+    {u : Q5AffirmativeUnderwrite} (h : u.Eligible) :
+    q5IntegratedYieldClosed u.integratedRemainder :=
+  h.1
+
+/-- Integrated-band remainder never underwrites affirmative Q5. -/
+theorem q5_integrated_band_not_affirmative
+    {integratedRemainder : Nat}
+    (hBand : q5IntegratedRemainderInBand integratedRemainder) :
+    ¬ (q5RemainderZeroOnly integratedRemainder).Eligible ∧
+      ¬ q5WouldCloseIf integratedRemainder ∧
+      affirmativeUnderwriteLenrProved = false :=
+  ⟨by
+      intro he
+      unfold Q5AffirmativeUnderwrite.Eligible q5RemainderZeroOnly at he
+      exact Bool.noConfusion he.2.1,
+    q5_integrated_band_remainder_not_closed hBand,
+    affirmative_underwrite_lenr_proved_false⟩
+
+/-- Miles EMP ~2× never underwrites affirmative Q5. -/
+theorem miles_emp_not_q5_affirmative :
+    q5InstantaneousMilesInBand milesEmpApproxTwoFactor ∧
+      ¬ (q5RemainderZeroOnly integratedYieldDiscrepancyLo).Eligible ∧
+      ¬ IntegratedYieldDischarge
+          [MilesEmpEvidenceKind.instantaneousHeatHeBand] ∧
+      affirmativeUnderwriteLenrProved = false := by
+  refine ⟨miles_emp_approx_two_in_band, ?_, ?_,
+    affirmative_underwrite_lenr_proved_false⟩
+  · intro he
+    unfold Q5AffirmativeUnderwrite.Eligible q5RemainderZeroOnly at he
+    exact Bool.noConfusion he.2.1
+  · exact miles_emp_band_does_not_entail_integrated_yield_discharge (by simp)
+
+theorem q5_affirmative_does_not_flip_lenr
+    {u : Q5AffirmativeUnderwrite} (_h : u.Eligible) :
+    affirmativeUnderwriteLenrProved = false ∧ lenrProved = false :=
+  ⟨affirmative_underwrite_lenr_proved_false, yield_lenr_proved_false⟩
+
+/-! #### Cross-Q: legacy numeric halves alone keep all five OPEN -/
+
+/-- Instantiation: each legacy numeric half (remainder 0 / ratio-only /
+    log≥0 / E≥threshold / ΔN=0) without still_missing witnesses leaves every
+    affirmative underwrite ineligible and `lenr_proved` false. -/
+theorem legacy_numeric_halves_not_affirmative_any_eq_open :
+    ¬ (q1RemainderZeroOnly 0).Eligible ∧
+      ¬ (q2RatioOnly latticeGammaTarget).Eligible ∧
+      ¬ (q3LogNonnegOnly 0).Eligible ∧
+      ¬ (q4EnergyOnly ecThreshold_meV).Eligible ∧
+      ¬ (q5RemainderZeroOnly 0).Eligible ∧
+      affirmativeUnderwriteLenrProved = false ∧
+      lenrProved = false :=
+  ⟨q1_remainder_zero_alone_not_Eligible,
+    q2_ratio_alone_not_Eligible latticeGammaTarget,
+    q3_log_nonneg_alone_not_Eligible,
+    q4_energy_alone_not_Eligible ecThreshold_meV,
+    q5_remainder_zero_alone_not_Eligible,
+    affirmative_underwrite_lenr_proved_false,
+    yield_lenr_proved_false⟩
 
 end LenrFormal.OpenQuestionBounds
