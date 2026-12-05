@@ -120,6 +120,7 @@ def sectionModuleMap : List (String × String) :=
   , ("§5A WH-ENP-01 v2 bounds", "LenrFormal.WorkingHypothesisBounds")
   , ("§5A OPEN obligations", "LenrFormal.OpenObligations")
   , ("§6.1 would-close-if", "LenrFormal.OpenQuestionBounds")
+  , ("§5A / runway-accurate affirmative would-close-if (EQ-OPEN-AFFIRM-01)", "LenrFormal.OpenQuestionBounds")
   ]
 
 /-- Sanity: crosswalk records exactly five OPEN IDs. -/

@@ -355,6 +355,72 @@ def test_q5_integrated_yield_band_agrees_with_lean() -> None:
     )
 
 
+def test_open_question_affirmative_underwrite_locks_agree_with_lean() -> None:
+    """EQ-OPEN-AFFIRM-01: runway-accurate underwrite honesty locks stay false."""
+    from app.physics.weak_interaction import THRESHOLD_ELECTRON_MEV
+    from app.physics_engine.open_question_details import (
+        DOUBLE_LAYER_STATED_MEV,
+        ELECTRON_CAPTURE_THRESHOLD_MEV,
+        INTEGRATED_YIELD_DISCREPANCY_LO,
+    )
+    from app.physics_engine.many_body.branching_model import LATTICE_GAMMA_TARGET
+
+    lean_path = LEAN_DIR / "OpenQuestionBounds.lean"
+    lean_text = lean_path.read_text(encoding="utf-8")
+
+    assert _lean_definition_rhs(lean_path, "affirmativeUnderwriteLenrProved") == "false"
+    assert _lean_definition_rhs(lean_path, "lenrProved") == "false"
+    assert "structure Q1AffirmativeUnderwrite" in lean_text
+    assert "structure Q2AffirmativeUnderwrite" in lean_text
+    assert "structure Q3AffirmativeUnderwrite" in lean_text
+    assert "structure Q4AffirmativeUnderwrite" in lean_text
+    assert "structure Q5AffirmativeUnderwrite" in lean_text
+    assert "legacy_numeric_halves_not_affirmative_any_eq_open" in lean_text
+    assert "q1_remainder_zero_alone_not_Eligible" in lean_text
+    assert "q2_ratio_alone_not_Eligible" in lean_text
+    assert "q3_log_nonneg_alone_not_Eligible" in lean_text
+    assert "q4_energy_alone_not_Eligible" in lean_text
+    assert "q5_remainder_zero_alone_not_Eligible" in lean_text
+
+    _assert_agreement(
+        lean_path=lean_path,
+        lean_symbol="ecThreshold_meV",
+        lean_value=_evaluate_lean_integer(lean_path, "ecThreshold_meV"),
+        python_symbol="ELECTRON_CAPTURE_THRESHOLD_MEV",
+        python_value=ELECTRON_CAPTURE_THRESHOLD_MEV,
+        expected_value=782_000_000,
+    )
+    _assert_agreement(
+        lean_path=lean_path,
+        lean_symbol="doubleLayer_meV",
+        lean_value=_evaluate_lean_integer(lean_path, "doubleLayer_meV"),
+        python_symbol="DOUBLE_LAYER_STATED_MEV",
+        python_value=DOUBLE_LAYER_STATED_MEV,
+        expected_value=100,
+    )
+    _assert_agreement(
+        lean_path=lean_path,
+        lean_symbol="integratedYieldDiscrepancyLo",
+        lean_value=_evaluate_lean_integer(lean_path, "integratedYieldDiscrepancyLo"),
+        python_symbol="INTEGRATED_YIELD_DISCREPANCY_LO",
+        python_value=INTEGRATED_YIELD_DISCREPANCY_LO,
+        expected_value=100,
+    )
+    assert round(THRESHOLD_ELECTRON_MEV * 1e9) == ELECTRON_CAPTURE_THRESHOLD_MEV
+
+    branching_lean = LEAN_DIR / "Branching.lean"
+    _assert_agreement(
+        lean_path=branching_lean,
+        lean_symbol="latticeGammaTarget",
+        lean_value=_evaluate_lean_integer(branching_lean, "latticeGammaTarget"),
+        python_symbol="LATTICE_GAMMA_TARGET",
+        python_value=_scaled_python_integer(
+            LATTICE_GAMMA_TARGET, 1.0, "LATTICE_GAMMA_TARGET"
+        ),
+        expected_value=100_000_000_000,
+    )
+
+
 def test_collapse_bound_ceilings_agree_with_lean() -> None:
     from app.physics_engine.collapse_calculated_bounds import (
         COMPRESSIBILITY_MACH_THRESHOLD,

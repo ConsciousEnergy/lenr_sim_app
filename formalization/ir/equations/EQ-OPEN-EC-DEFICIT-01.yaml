@@ -23,4 +23,6 @@ lean_decls:
   - "LenrFormal.OpenQuestionBounds.ecThreshold_meV_matches_weak_interaction"
   - "LenrFormal.OpenQuestionBounds.doubleLayer_meV_is_weak_band_lo"
   - "LenrFormal.OpenQuestionBounds.q4_stated_numbers_instance_of_cm_family"
-notes: "Integer-scaled deficit under stated double-layer numbers; the 0.1 eV instance of the EQ-OPEN-EC-BOUND-01 family. Does not discharge EQ-OPEN-EC-01. Widom–Larsen mass renormalization remains SPEC."
+  - "LenrFormal.OpenQuestionBounds.q4WouldCloseIf"
+  - "LenrFormal.OpenQuestionBounds.q4_double_layer_not_affirmative"
+notes: "Integer-scaled deficit under stated double-layer numbers; the 0.1 eV instance of the EQ-OPEN-EC-BOUND-01 family. Companion EQ-OPEN-AFFIRM-01: E≥threshold alone (q4WouldCloseIf) is not Q4AffirmativeUnderwrite.Eligible. Does not discharge EQ-OPEN-EC-01. Widom–Larsen mass renormalization remains SPEC."

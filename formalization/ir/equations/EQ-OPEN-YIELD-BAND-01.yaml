@@ -18,4 +18,5 @@ lean_decls:
   - "LenrFormal.OpenQuestionBounds.integratedYieldDiscrepancyLo"
   - "LenrFormal.OpenQuestionBounds.integratedYieldDiscrepancyHi"
   - "LenrFormal.OpenQuestionBounds.q5WouldCloseIf"
-notes: "Definition only: instantaneous Miles band versus integrated 100–10000 remainder. Does not discharge EQ-OPEN-YIELD-01."
+  - "LenrFormal.OpenQuestionBounds.q5_remainder_zero_alone_not_Eligible"
+notes: "Definition only: instantaneous Miles band versus integrated 100–10000 remainder. Companion EQ-OPEN-AFFIRM-01: zero integrated remainder alone is not Q5AffirmativeUnderwrite.Eligible. Does not discharge EQ-OPEN-YIELD-01."
