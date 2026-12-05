@@ -395,6 +395,12 @@ def test_open_question_affirmative_underwrite_locks_agree_with_lean() -> None:
     assert "q3_affirmative_implies_still_missing_witnesses" in lean_text
     assert "q4_affirmative_implies_still_missing_witnesses" in lean_text
     assert "q5_affirmative_implies_still_missing_witnesses" in lean_text
+    assert "legacy_numeric_halves_not_Eligible_decide" in lean_text
+    assert "q1_remainder_zero_alone_not_Eligible_decide" in lean_text
+    assert "q2_ratio_alone_not_Eligible_decide" in lean_text
+    assert "q3_log_nonneg_alone_not_Eligible_decide" in lean_text
+    assert "q4_energy_alone_not_Eligible_decide" in lean_text
+    assert "q5_remainder_zero_alone_not_Eligible_decide" in lean_text
 
     _assert_agreement(
         lean_path=lean_path,

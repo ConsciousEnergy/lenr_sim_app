@@ -18,6 +18,9 @@ alone are not Eligible; even Eligible underwrites keep `lenr_proved` false.
 Pass 3: constructive Eligible constructors for Q2/Q3/Q5 (parity with Q1/Q4)
 plus Eligible ⇒ still_missing witness projections — lake-checkable would-close-if
 paths; still does **not** discharge any EQ-OPEN-*.
+
+Pass 4: `Decidable` instances for Q1–Q5 affirmative Eligible (and Q2 lattice /
+detector paths) so concrete underwrites are `decide`-checkable.
 -/
 
 namespace LenrFormal.OpenQuestionBounds
@@ -411,12 +414,17 @@ structure Q1AffirmativeUnderwrite where
   openRemainder : Nat
   matrixElementConstrained : Bool
   occupationConstrained : Bool
+  deriving DecidableEq, Repr
 
 /-- Eligible only when remainder is zero **and** both still_missing witnesses. -/
 def Q1AffirmativeUnderwrite.Eligible (u : Q1AffirmativeUnderwrite) : Prop :=
   u.openRemainder = 0 ∧
     u.matrixElementConstrained = true ∧
     u.occupationConstrained = true
+
+instance (u : Q1AffirmativeUnderwrite) : Decidable u.Eligible := by
+  unfold Q1AffirmativeUnderwrite.Eligible
+  infer_instance
 
 /-- Remainder-zero identity alone (legacy `q1WouldCloseIf`) without matrix /
     occupation constraints. -/
@@ -492,10 +500,15 @@ structure Q2AffirmativeUnderwrite where
   efficiencyCalibrated : Bool
   geometryDocumented : Bool
   heatCoincidence : Bool
+  deriving DecidableEq, Repr
 
 /-- Lattice path: ratio meets target under a cited absorption model. -/
 def Q2AffirmativeUnderwrite.LatticeEligible (u : Q2AffirmativeUnderwrite) : Prop :=
   latticeGammaTarget ≤ u.phononOverGamma ∧ u.absorptionModelCited = true
+
+instance (u : Q2AffirmativeUnderwrite) : Decidable u.LatticeEligible := by
+  unfold Q2AffirmativeUnderwrite.LatticeEligible
+  infer_instance
 
 /-- Detector path: measured BR_γ ≤ UL with efficiency / geometry / coincidence. -/
 def Q2AffirmativeUnderwrite.DetectorEligible (u : Q2AffirmativeUnderwrite) : Prop :=
@@ -505,9 +518,17 @@ def Q2AffirmativeUnderwrite.DetectorEligible (u : Q2AffirmativeUnderwrite) : Pro
     u.geometryDocumented = true ∧
     u.heatCoincidence = true
 
+instance (u : Q2AffirmativeUnderwrite) : Decidable u.DetectorEligible := by
+  unfold Q2AffirmativeUnderwrite.DetectorEligible
+  infer_instance
+
 /-- Affirmative Eligible via either runway path. -/
 def Q2AffirmativeUnderwrite.Eligible (u : Q2AffirmativeUnderwrite) : Prop :=
   u.LatticeEligible ∨ u.DetectorEligible
+
+instance (u : Q2AffirmativeUnderwrite) : Decidable u.Eligible := by
+  unfold Q2AffirmativeUnderwrite.Eligible
+  infer_instance
 
 /-- Ratio-only legacy `q2WouldCloseIf` without absorption / detector provenance. -/
 def q2RatioOnly (phononOverGamma : Nat) : Q2AffirmativeUnderwrite :=
@@ -639,6 +660,7 @@ structure Q3AffirmativeUnderwrite where
   occupancyExperimentallyConstrained : Bool
   collectiveExperimentallyConstrained : Bool
   namedRateModeAttested : Bool
+  deriving DecidableEq, Repr
 
 /-- Eligible only with nonnegative log budget **and** constrained occupancy /
     collective **and** a named attested rate mode. -/
@@ -647,6 +669,10 @@ def Q3AffirmativeUnderwrite.Eligible (u : Q3AffirmativeUnderwrite) : Prop :=
     u.occupancyExperimentallyConstrained = true ∧
     u.collectiveExperimentallyConstrained = true ∧
     u.namedRateModeAttested = true
+
+instance (u : Q3AffirmativeUnderwrite) : Decidable u.Eligible := by
+  unfold Q3AffirmativeUnderwrite.Eligible q3RateBudgetClosed
+  infer_instance
 
 /-- Nonnegative log alone without experimental constraints (free-cap posture). -/
 def q3LogNonnegOnly (log10Events : Int) : Q3AffirmativeUnderwrite :=
@@ -726,6 +752,7 @@ structure Q4AffirmativeUnderwrite where
   availableEnergy_meV : Nat
   independentMeasurement : Bool
   massRenormDomainGatesMet : Bool
+  deriving DecidableEq, Repr
 
 /-- Eligible only with E≥threshold **and** independent measurement **and**
     mass-renormalization domain gates met as physical claims. -/
@@ -733,6 +760,11 @@ def Q4AffirmativeUnderwrite.Eligible (u : Q4AffirmativeUnderwrite) : Prop :=
   q4WouldCloseIf u.availableEnergy_meV ecThreshold_meV ∧
     u.independentMeasurement = true ∧
     u.massRenormDomainGatesMet = true
+
+instance (u : Q4AffirmativeUnderwrite) : Decidable u.Eligible := by
+  unfold Q4AffirmativeUnderwrite.Eligible q4WouldCloseIf
+    q4ElectronCaptureSourceClosed
+  infer_instance
 
 /-- Energy≥threshold alone without measurement / mass-renorm gates. -/
 def q4EnergyOnly (availableEnergy_meV : Nat) : Q4AffirmativeUnderwrite :=
@@ -800,6 +832,7 @@ structure Q5AffirmativeUnderwrite where
   integratedRemainder : Nat
   simultaneousHeatHe : Bool
   efficiencyProvenance : Bool
+  deriving DecidableEq, Repr
 
 /-- Eligible only with zero integrated discrepancy **and** simultaneous heat+He
     **and** retention/collection efficiency provenance. -/
@@ -807,6 +840,10 @@ def Q5AffirmativeUnderwrite.Eligible (u : Q5AffirmativeUnderwrite) : Prop :=
   q5WouldCloseIf u.integratedRemainder ∧
     u.simultaneousHeatHe = true ∧
     u.efficiencyProvenance = true
+
+instance (u : Q5AffirmativeUnderwrite) : Decidable u.Eligible := by
+  unfold Q5AffirmativeUnderwrite.Eligible q5WouldCloseIf q5IntegratedYieldClosed
+  infer_instance
 
 /-- Zero-remainder identity alone without simultaneous / efficiency witnesses. -/
 def q5RemainderZeroOnly (integratedRemainder : Nat) : Q5AffirmativeUnderwrite :=
@@ -895,5 +932,40 @@ theorem legacy_numeric_halves_not_affirmative_any_eq_open :
     q5_remainder_zero_alone_not_Eligible,
     affirmative_underwrite_lenr_proved_false,
     yield_lenr_proved_false⟩
+
+/-! ### Decidable Eligible smoke locks (computable would-close-if)
+
+Concrete legacy halves are `decide`-checkable as ¬Eligible once Decidable
+instances land. Does **not** discharge any EQ-OPEN-*.
+-/
+
+theorem q1_remainder_zero_alone_not_Eligible_decide :
+    ¬ (q1RemainderZeroOnly 0).Eligible := by
+  decide
+
+theorem q2_ratio_alone_not_Eligible_decide :
+    ¬ (q2RatioOnly latticeGammaTarget).Eligible := by
+  decide
+
+theorem q3_log_nonneg_alone_not_Eligible_decide :
+    ¬ (q3LogNonnegOnly 0).Eligible := by
+  decide
+
+theorem q4_energy_alone_not_Eligible_decide :
+    ¬ (q4EnergyOnly ecThreshold_meV).Eligible := by
+  decide
+
+theorem q5_remainder_zero_alone_not_Eligible_decide :
+    ¬ (q5RemainderZeroOnly 0).Eligible := by
+  decide
+
+/-- Decidable joint lock: all five legacy numeric halves fail Eligible. -/
+theorem legacy_numeric_halves_not_Eligible_decide :
+    ¬ (q1RemainderZeroOnly 0).Eligible ∧
+      ¬ (q2RatioOnly latticeGammaTarget).Eligible ∧
+      ¬ (q3LogNonnegOnly 0).Eligible ∧
+      ¬ (q4EnergyOnly ecThreshold_meV).Eligible ∧
+      ¬ (q5RemainderZeroOnly 0).Eligible := by
+  decide
 
 end LenrFormal.OpenQuestionBounds
