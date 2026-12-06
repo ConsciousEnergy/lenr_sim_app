@@ -14,6 +14,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   (`lenr_proved` false; all `EQ-OPEN-*` OPEN; no Kasagi flip).
 
 ### Changed
+- **CodeRabbit #560 minor Prefer-merge (tip-`dev` only):** Santilli
+  `claimed_mass_defect_mev` key present with `None`/`""` falls back to
+  `SANTILLI_CLAIMED_MASS_DEFECT_MEV` (no `float()` raise); keep
+  `float(0.0)` as explicit override. Markers remain **0.4.1-beta**;
+  does **not** touch promote #560.
 - **CodeRabbit #558 honesty Prefer-merge (tip-`dev` only):** attribute
   prior honesty Prefer-merge to **#557** (promote #556 untouched); clarify
   Q2 `Eligible` still_missing projections are **branch-specific**

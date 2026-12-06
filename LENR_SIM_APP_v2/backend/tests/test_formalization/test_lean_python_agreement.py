@@ -1117,3 +1117,21 @@ def test_theory_stub_honesty_locks_agree_with_lean() -> None:
     assert santilli_zero.provenance.get(
         "lean_default_claimed_mass_defect_milli_mev"
     ) == 10339
+
+    # Key present with None/"" must fall back to default (not raise);
+    # float(0.0) above remains the explicit override path.
+    for unset_value in (None, ""):
+        santilli_unset = SantilliICNFTheory().calculate(
+            icnf_conditions,
+            config={"claimed_mass_defect_mev": unset_value},
+        )
+        assert santilli_unset.is_applicable is True
+        assert santilli_unset.observables.get("claimed_mass_defect_mev") == (
+            SANTILLI_CLAIMED_MASS_DEFECT_MEV
+        )
+        assert santilli_unset.provenance.get(
+            "configured_claimed_mass_defect_mev"
+        ) == SANTILLI_CLAIMED_MASS_DEFECT_MEV
+        assert santilli_unset.provenance.get(
+            "lean_default_claimed_mass_defect_milli_mev"
+        ) == 10339
