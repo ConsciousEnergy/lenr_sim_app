@@ -1,4 +1,4 @@
-# Agent and contributor current truth (tip-dev train = v0.4.1-beta; tip-main / live = v0.4.0-beta until promote + Path B; revert = Swarm v0.3.9-beta)
+# Agent and contributor current truth (tip-main / tip-dev markers = v0.4.1-beta; live Path B = `9941587` / #559; tip-main = `4202416` / #560; tip-dev ahead with #561; revert = Swarm v0.3.9-beta)
 
 Short map for humans and Cursor agents. Prefer this over stale trackers.
 
@@ -6,8 +6,8 @@ Short map for humans and Cursor agents. Prefer this over stale trackers.
 
 | Branch | Markers must be | Role |
 |--------|-----------------|------|
-| `main` | **`0.4.0-beta`** | Public Swarm release line (Traefik SPA + API); ship / hotfix; revert = Swarm v0.3.9-beta |
-| `dev` | **`0.4.1-beta`** | Integration tip; **never** auto-deployed by `deploy.yml` |
+| `main` | **`0.4.1-beta`** | Public Swarm release line (Traefik SPA + API); ship / hotfix; tip **`4202416`** (#560 promote of #559); live Path B already on **`0.4.1-beta`** (`9941587` / #559); revert = Swarm v0.3.9-beta |
+| `dev` | **`0.4.1-beta`** | Integration tip; Prefer-merged **#561** ahead of tip-`main` (not promoted / not Path B); **never** auto-deployed by `deploy.yml` |
 
 Four markers (must match within a branch):
 
@@ -23,11 +23,11 @@ Branching policy: [`.github/BRANCHING.md`](.github/BRANCHING.md).
 
 | Surface | Meaning |
 |---------|---------|
-| `https://api.conscious.energy` | Public Swarm API (Traefik on share manager `1280333` / `185.211.4.66`). Rolls to **0.4.0-beta** after Path B ship; revert = **0.3.9-beta**. |
+| `https://api.conscious.energy` | Public Swarm API (Traefik on share manager `1280333` / `185.211.4.66`). Live **`0.4.1-beta`** (Path B tip-`dev` @ **`9941587`** / #559); revert = **0.3.9-beta**. |
 | `https://lenr-sim-beta.conscious.energy` | Same-origin Traefik SPA + API on the Swarm share host (Compose stack retired; keep Compose rollback tag/images ≥1 release). See [`LIVE_SHARE_STATUS.md`](LENR_SIM_APP_v2/docs/v0.3.7-beta/LIVE_SHARE_STATUS.md). |
 | `https://app.conscious.energy` | Cloudflare Pages SPA → API at `api.conscious.energy` (split-origin; apex/`www` stay WordPress). |
-| `main` | Release line matching Swarm train (`0.4.0-beta` after promote); ship via Ansible / SSH — **not** auto from bare push. |
-| `dev` | Integration tip (`0.4.1-beta` markers); **never** auto-deployed by `deploy.yml`. |
+| `main` | Tip markers **0.4.1-beta** after #560 promote (`4202416` = tip-`dev` through #559); **does not** include #561; ship via Ansible / SSH — **not** auto from bare push. |
+| `dev` | Integration tip (`0.4.1-beta` markers); Prefer-merged #561 ahead of tip-`main`; **never** auto-deployed by `deploy.yml`. |
 
 Self-hosted CI **online:** dedicated Hostinger KVM2 `2012566` / `45.93.100.251`
 (runner `lenr-ci-1`, labels `self-hosted,linux,x64,lenr-ci`). Share must keep
@@ -61,7 +61,7 @@ Workflows default to `["self-hosted","linux","x64","lenr-ci"]` when
 |-------|------|-------------|-----|
 | Compose share (retired) | was v0.3.8-beta public on `main` | `VPS_*` / SSH ship — Compose stack down; rollback tag retained | [`docs/v0.3.7-beta/LIVE_SHARE_STATUS.md`](LENR_SIM_APP_v2/docs/v0.3.7-beta/LIVE_SHARE_STATUS.md) |
 | Staging Swarm (retired) | prep / dry-run on KVM1 | `CONFIRM_SWARM_0_3_8=I_STAGING_0_3_8` | [`docs/v0.3.8-beta/STAGING_SWARM_DRY_RUN.md`](LENR_SIM_APP_v2/docs/v0.3.8-beta/STAGING_SWARM_DRY_RUN.md) — KVM1 now prod worker+obs |
-| **Public Swarm (live)** | **v0.3.9-beta** cutover **2026-10-31** | was `CONFIRM_SWARM_0_3_9=I_CUTOVER_0_3_9` (unset post-window) | [`docs/v0.3.9-beta/SWARM_PUBLIC_CUTOVER.md`](LENR_SIM_APP_v2/docs/v0.3.9-beta/SWARM_PUBLIC_CUTOVER.md) — Traefik SPA on `lenr-sim-beta` + API on `api.`; Pages `app.` optional/active |
+| **Public Swarm (live)** | **v0.3.9-beta** cutover **2026-10-31**; train now **0.4.1-beta** via Path B | was `CONFIRM_SWARM_0_3_9=I_CUTOVER_0_3_9` (unset post-window) | [`docs/v0.3.9-beta/SWARM_PUBLIC_CUTOVER.md`](LENR_SIM_APP_v2/docs/v0.3.9-beta/SWARM_PUBLIC_CUTOVER.md) — Traefik SPA on `lenr-sim-beta` + API on `api.`; Pages `app.` optional/active |
 
 Topology diagrams (hardware ↔ Swarm, legends, storage) — diagram SOT:
 [`docs/v0.3.8-beta/THREE_NODE_SWARM_TOPOLOGY.md`](LENR_SIM_APP_v2/docs/v0.3.8-beta/THREE_NODE_SWARM_TOPOLOGY.md).
@@ -73,7 +73,7 @@ Do **not** close any `EQ-OPEN-*`.
 
 ## Dense PRs
 
-Short-lived branches → squash to **`dev`** (default) or `main` (0.4.0 hotfix).
+Short-lived branches → squash to **`dev`** (default) or `main` (0.4.1 hotfix).
 Prefer **one topic per PR**.
 
 - **CI / ops / onboarding** PRs: workflows, runner runbook, cutover docs — this track.

@@ -4,28 +4,29 @@ This repository uses **two long-lived branches** aligned to version trains:
 
 | Branch | `APP_VERSION` | Purpose |
 |--------|---------------|---------|
-| `main` | `0.4.0-beta` | Public Swarm release line (Traefik SPA + API). Protected. Revert = Swarm `v0.3.9-beta`. |
-| `dev` | `0.4.1-beta` | Integration tip; **never** auto-deployed by `deploy.yml`. Default PR base. |
+| `main` | `0.4.1-beta` | Public Swarm release line (Traefik SPA + API). Protected. Tip `4202416` (#560 promote of #559). Live Path B already on `0.4.1-beta` (`9941587` / #559). Revert = Swarm `v0.3.9-beta`. |
+| `dev` | `0.4.1-beta` | Integration tip; Prefer-merged #561 ahead of tip-`main` (not promoted / not Path B); **never** auto-deployed by `deploy.yml`. Default PR base. |
 
 Releases remain annotated `v*` tags (normally cut from `main` when a train
 ships). Short-lived topic branches are deleted on squash-merge.
 
 Adopted October 2026 for the v0.3.7 / v0.3.8 split; Compose promote of
 **v0.3.8-beta** landed on `main` without Swarm cutover. Public Swarm
-**v0.3.9-beta** cutover landed **2026-10-31**. Controlled **`0.4.0-beta`**
-promote (HIP Prefer-merge train + marker bump) lands tip-`dev` → `main` with
-revert path Swarm **v0.3.9-beta**. Prior pure trunk-only policy (September 2026 /
-PR #161) still applies to feature lifetime and squash merges; only the
-long-lived set grew to include `dev`. Old version-named release branches remain
-as `archive/*` tags only.
+**v0.3.9-beta** cutover landed **2026-10-31**. Controlled **`0.4.1-beta`**
+promote (#560 of tip-`dev` through #559) keeps markers/`main`/live aligned;
+tip-`dev` may sit one Prefer-merge ahead (#561) without claiming tip-`main`
+includes it. Revert path remains Swarm **v0.3.9-beta**. Prior pure trunk-only
+policy (September 2026 / PR #161) still applies to feature lifetime and squash
+merges; only the long-lived set grew to include `dev`. Old version-named
+release branches remain as `archive/*` tags only.
 
 ## Branches
 
 | Branch | Lifetime | Purpose |
 |--------|----------|---------|
-| `main` | permanent | v0.4.0-beta Swarm release / ship line (revert v0.3.9-beta) |
-| `dev` | permanent | v0.4.1-beta integration; default base for new work |
-| `feat/<topic>`, `fix/<topic>`, `chore/<topic>`, `docs/<topic>` | days | One change each; PR against **`dev`** (or `main` for 0.4.0 hotfixes only); squash-merged; auto-deleted |
+| `main` | permanent | v0.4.1-beta Swarm release / ship line (tip `4202416` / #560; live Path B `9941587` / #559; revert v0.3.9-beta) |
+| `dev` | permanent | v0.4.1-beta integration; default base for new work (#561 ahead of tip-`main`) |
+| `feat/<topic>`, `fix/<topic>`, `chore/<topic>`, `docs/<topic>` | days | One change each; PR against **`dev`** (or `main` for 0.4.1 hotfixes only); squash-merged; auto-deleted |
 | `consciousenergy/<topic>-<id>` | days | Same as above (Cursor agents) |
 | `dependabot/**` | days | Automated dependency PRs against **`dev`** |
 | `release/X.Y` | only while a hotfix is open | Created **from a tag** when a fix must ship against an older release. Forward-port to `main` and `dev`, then delete |
@@ -34,7 +35,7 @@ Naming rules: lowercase, hyphen-separated, no version numbers in feature
 branch names (the version lives in the four `APP_VERSION` markers, not in git
 refs).
 
-## Day-to-day flow (`main` = `0.4.0-beta` live; `dev` = `0.4.1-beta` tip)
+## Day-to-day flow (`main` / `dev` markers = `0.4.1-beta`; live Path B = `9941587` / #559; tip-main = `4202416` / #560)
 
 ```mermaid
 gitGraph
@@ -55,9 +56,11 @@ gitGraph
    also `Secret scan`, `Dependency Review`.
 4. Review, then **Squash and merge**. The head branch is deleted automatically.
 
-**0.4.0 Swarm hotfixes:** branch from `main` (or `v0.4.0-beta`), PR into
-`main`, then cherry-pick / forward-port to `dev`. Revert path for live share
-remains Swarm **v0.3.9-beta** images/tag until a later train.
+**0.4.1 Swarm hotfixes:** branch from `main` (or `v0.4.1-beta`), PR into
+`main`, then cherry-pick / forward-port to `dev`. Live share already runs Path B
+tip **`0.4.1-beta`** (`9941587` / #559); tip-`main` is **`4202416`** (#560) and
+does **not** include tip-`dev` #561; revert path remains Swarm **v0.3.9-beta**
+images/tag.
 
 **Promote next train → public:** when ready, open a controlled PR `dev` → `main`
 (markers already bumped on `dev`), then tag on `main` after merge. Prefer
