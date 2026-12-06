@@ -130,15 +130,15 @@ class SantilliICNFTheory:
         if not self.is_applicable(conditions):
             return self._neutral("ICNF arc+D+C regime not satisfied")
 
-        claimed_mev = float(
-            config.get(
-                "claimed_mass_defect_mev",
-                conditions.get(
-                    "claimed_mass_defect_mev", SANTILLI_CLAIMED_MASS_DEFECT_MEV
-                ),
-            )
-            or SANTILLI_CLAIMED_MASS_DEFECT_MEV
-        )
+        # Explicit key presence: configured 0.0 must not fall through the
+        # falsy `or default` path and silently become 10.339 (then be
+        # reported as `configured_claimed_mass_defect_mev`).
+        if "claimed_mass_defect_mev" in config:
+            claimed_mev = float(config["claimed_mass_defect_mev"])
+        elif "claimed_mass_defect_mev" in conditions:
+            claimed_mev = float(conditions["claimed_mass_defect_mev"])
+        else:
+            claimed_mev = SANTILLI_CLAIMED_MASS_DEFECT_MEV
         # Phenomenological stub: no invented hadronic enhancement or wattage.
         enhancement = min(1.0, MAX_ENHANCEMENT_FACTOR)
 
