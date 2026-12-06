@@ -148,6 +148,10 @@ class HolmlidUDHTheory:
                 "eq_open_closed": False,
                 "discovery_moe": False,
                 "not_kim_becnf": True,
+                "is_honest_phenomenological_stub": True,
+                "ara_p0_stub": True,
+                "lean_ir": "EQ-HOLMLID-STUB-NC-01",
+                "lean_theorem": "holmlid_udh_not_kim_bec",
                 "entrance_channel": "ultra_dense_hydrogen_laser_stimulation",
             },
         )

@@ -123,7 +123,7 @@
 | EQ-WT-TIER-01 | `WeightHonesty` | Claim-tier ×100 locks + five-factor \(W_*\) sum; Approximate scores ≠ lab posteriors |
 | EQ-WT-SCENARIO-01 | `WeightHonesty` | `scenario_table_not_posterior` + `lenr_proved=false`; high `final_score` ⇏ nature proof |
 | EQ-OPEN-YIELD-BAND-01 | `OpenQuestionBounds` | Instantaneous Miles EMP band vs integrated 100–\(10^4\) remainder |
-| EQ-OPEN-AFFIRM-01 | `OpenQuestionBounds` | Runway-accurate affirmative would-close-if underwrites (Q1–Q5): numeric half ∧ still_missing; legacy numeric halves alone ⇏ Eligible; Eligible ⇏ `lenr_proved` |
+| EQ-OPEN-AFFIRM-01 | `OpenQuestionBounds` | Runway-accurate affirmative would-close-if underwrites (Q1–Q5): numeric half ∧ still_missing; constructive Eligible constructors; Eligible ⇒ still_missing; Decidable Eligible + `decide` smoke; legacy numeric halves alone ⇏ Eligible; Eligible ⇏ `lenr_proved` |
 | EQ-YIELD-ACCT-01 | `YieldAccounting` | Expected He-4 yield duty-cycle bookkeeping (no observed yield input) |
 | EQ-YIELD-EFF-NC-01 | `YieldAccounting` / `OpenQuestionBounds` | Retention/collection efficiency provenance required; Miles EMP alone ⇏ Q5 |
 | EQ-WH-ENP-01 | `WorkingHypothesis` | Coupled WH ledger (geometry, occupation, operator) |

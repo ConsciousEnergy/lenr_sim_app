@@ -1050,3 +1050,15 @@ def test_theory_stub_honesty_locks_agree_with_lean() -> None:
     assert "zero_label_stubs_have_no_mev_label" in lean_text
     assert _lean_definition_rhs(lean_path, "lenrProved") == "false"
     assert holmlid.provenance.get("not_kim_becnf") is True
+    assert holmlid.provenance.get("is_honest_phenomenological_stub") is True
+    assert holmlid.provenance.get("ara_p0_stub") is True
+    assert holmlid.provenance.get("lean_ir") == "EQ-HOLMLID-STUB-NC-01"
+    assert santilli.provenance.get("is_honest_phenomenological_stub") is True
+    assert santilli.provenance.get("ara_p0_stub") is True
+    assert santilli.provenance.get("lean_ir") == "EQ-THEORY-STUB-NC-01"
+    assert santilli.provenance.get("claimed_mass_defect_milli_mev") == 10339
+    from app.physics_engine.theories.santilli_icnf import (
+        SANTILLI_CLAIMED_MASS_DEFECT_MILLI_MEV,
+    )
+
+    assert SANTILLI_CLAIMED_MASS_DEFECT_MILLI_MEV == 10339

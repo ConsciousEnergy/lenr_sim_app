@@ -5,7 +5,7 @@
 **Hard line:** every row below stays **OPEN**; ledger twin `lenr_proved` stays **`false`**  
 **North star:** prove or disprove the Unified Theory / electro-nuclear collapse account against applied experimental data under UMLENR governance — never by aspiration or simulation-only Lean identities.
 
-This note drafts **what would later count** as affirmative discharge or negative discharge (falsification) for each open obligation. Closing a row requires a **separate** academic-review PR series with IR/Lean predicate updates, linked governed evidence, ledger + proof-matrix edits, and explicit human sign-off. See Lean `OpenQuestionBounds` / IR YAML: would-close-if lemmas are bookkeeping, not nature proof.
+This note drafts **what would later count** as affirmative discharge or negative discharge (falsification) for each open obligation. Closing a row requires a **separate** academic-review PR series with IR/Lean predicate updates, linked governed evidence, ledger + proof-matrix edits, and explicit human sign-off. See Lean `OpenQuestionBounds` / IR YAML (`EQ-OPEN-AFFIRM-01`): would-close-if lemmas and constructive/Decidable Eligible underwrites are bookkeeping, not nature proof — legacy numeric halves alone are **not** Eligible without IR `still_missing` witnesses, and even Eligible keeps `affirmativeUnderwriteLenrProved` / `lenr_proved` false.
 
 | Pointer | Artifact |
 |---------|----------|
@@ -35,9 +35,9 @@ Predicates align with Equation IR + Lean `OpenQuestionBounds` / `OpenObligations
 
 | | |
 |--|--|
-| **IR / Lean** | [`EQ-OPEN-MEV-01.yaml`](../../../formalization/ir/equations/EQ-OPEN-MEV-01.yaml); `q1WouldCloseIf` ↔ open remainder \(= 0\) |
+| **IR / Lean** | [`EQ-OPEN-MEV-01.yaml`](../../../formalization/ir/equations/EQ-OPEN-MEV-01.yaml); companion [`EQ-OPEN-AFFIRM-01.yaml`](../../../formalization/ir/equations/EQ-OPEN-AFFIRM-01.yaml) (`Q1AffirmativeUnderwrite`: remainder \(= 0\) **and** constrained matrix+occupation; legacy `q1WouldCloseIf` alone ⇏ Eligible) |
 | **Obligation** | Account for nuclear-scale energy remainder so the unallocated MeV-gap bookkeeping closes under a **named** mechanism path (Hagelstein / Dicke / BEC remain labels until evidenced). |
-| **Affirmative discharge (draft)** | Governed experiment or equivalently curated corpus shows a constrained phonon→nuclear (or ENC collapse) channel such that the open energy remainder maps to **identically zero** under the IR definition, with cited matrix element / occupation bounds (not free parameters past engine caps), and claim-tier + provenance attached. |
+| **Affirmative discharge (draft)** | Governed experiment or equivalently curated corpus shows a constrained phonon→nuclear (or ENC collapse) channel such that the open energy remainder maps to **identically zero** under the IR definition, with cited matrix element / occupation bounds (not free parameters past engine caps), and claim-tier + provenance attached — matching AFFIRM Eligible witnesses (`still_missing` cleared), not remainder=0 alone. |
 | **Falsification (draft)** | Under the stated mechanism definitions and measurement gates, the remainder stays strictly positive across the licensed domain (or the named channel is ruled out by calorimetry / spectroscopy upper limits incompatible with the required partition), recorded as negative discharge of this obligation’s **stated form** — not as “LENR impossible” globally. |
 | **Does not count** | Working-hypothesis partition theorems (`EQ-WH-PART-01` / `EQ-WH-NONCLOSE-01`); campaign scenario tables; UI chips. |
 | **Status now** | **OPEN** |
@@ -46,9 +46,9 @@ Predicates align with Equation IR + Lean `OpenQuestionBounds` / `OpenObligations
 
 | | |
 |--|--|
-| **IR / Lean** | [`EQ-OPEN-RAD-01.yaml`](../../../formalization/ir/equations/EQ-OPEN-RAD-01.yaml); `q2WouldCloseIf` ↔ \(\Gamma_{\mathrm{ph}}/\Gamma_{\gamma}\) bookkeeping ≥ \(10^{11}\) target **or** measured \(\mathrm{BR}_{\gamma}\) ≤ detector-derived upper bound under stated geometry |
+| **IR / Lean** | [`EQ-OPEN-RAD-01.yaml`](../../../formalization/ir/equations/EQ-OPEN-RAD-01.yaml); companion [`EQ-OPEN-AFFIRM-01.yaml`](../../../formalization/ir/equations/EQ-OPEN-AFFIRM-01.yaml) (lattice cited-absorption **or** detector BR≤UL with efficiency/geometry/coincidence; ratio-alone / bare UL ⇏ Eligible) |
 | **Obligation** | Quantitative lattice γ-absorption / branching consistent with detector upper limits while accounting for heat. |
-| **Affirmative discharge (draft)** | Time-correlated heat + γ (or UL) dataset with calibrated efficiency shows branching at or below the IR upper bound **and** lattice bookkeeping ratio meeting the stated target under cited absorption model — or an IR amendment that replaces the \(10^{11}\) target with a measured, peer-reviewed bound and Lean update in the same closure PR. |
+| **Affirmative discharge (draft)** | Time-correlated heat + γ (or UL) dataset with calibrated efficiency shows branching at or below the IR upper bound **and** lattice bookkeeping ratio meeting the stated target under cited absorption model — or an IR amendment that replaces the \(10^{11}\) target with a measured, peer-reviewed bound and Lean update in the same closure PR. AFFIRM Eligible constructors encode both lattice and detector witness paths. |
 | **Falsification (draft)** | Calibrated γ yield above the licensed upper bound while heat claims remain in-band for the same interval (prompt radiation not suppressed as required), or independent absorption measurements that make the lattice ratio unattainable under stated microphysics. |
 | **Does not count** | Harmonic / Franck–Condon Lean bounds alone; ingest of a γ UL without efficiency + coincidence provenance. |
 | **Status now** | **OPEN** |
@@ -57,9 +57,9 @@ Predicates align with Equation IR + Lean `OpenQuestionBounds` / `OpenObligations
 
 | | |
 |--|--|
-| **IR / Lean** | [`EQ-OPEN-RATE-01.yaml`](../../../formalization/ir/equations/EQ-OPEN-RATE-01.yaml); two-body \(\log_{10} N = -40\) non-closure (`EQ-RATE-2B-NC-01`); occupancy/collective Nat inputs in `OpenQuestionBounds` |
+| **IR / Lean** | [`EQ-OPEN-RATE-01.yaml`](../../../formalization/ir/equations/EQ-OPEN-RATE-01.yaml); companion [`EQ-OPEN-AFFIRM-01.yaml`](../../../formalization/ir/equations/EQ-OPEN-AFFIRM-01.yaml) (log≥0 **and** experimentally constrained occupancy/collective **and** named attested rate mode; log≥0 alone ⇏ Eligible); two-body \(\log_{10} N = -40\) non-closure (`EQ-RATE-2B-NC-01`) |
 | **Obligation** | Named rate model yields \(\log_{10}(N_{\mathrm{events}}) \ge 0\) with **experimentally constrained** occupancy / collective factors (not free \(10^{6}\) cap assumptions). |
-| **Affirmative discharge (draft)** | Under a named `rate_mode` (not silently replacing `two_body`), constrained \(n_{\mathrm{occ}}\) and \(f_{\mathrm{nuc}}\) from lab or governed corpus make the RateBudget product close, with Lean/IR `would_close_if` inputs attested and the two-body reference retained beside the closing path. |
+| **Affirmative discharge (draft)** | Under a named `rate_mode` (not silently replacing `two_body`), constrained \(n_{\mathrm{occ}}\) and \(f_{\mathrm{nuc}}\) from lab or governed corpus make the RateBudget product close, with Lean/IR AFFIRM Eligible witnesses attested and the two-body reference retained beside the closing path. |
 | **Falsification (draft)** | All licensed mechanism paths remain below closure after capping factors at measured / literature-bounded values (negative discharge of “budget closes under current caps”); two-body non-closure stays as proved reference. |
 | **Does not count** | UI `BUDGET_DOES_NOT_CLOSE` chip; engine cap product scenario grids labelled “not a posterior.” |
 | **Status now** | **OPEN** |
@@ -68,9 +68,9 @@ Predicates align with Equation IR + Lean `OpenQuestionBounds` / `OpenObligations
 
 | | |
 |--|--|
-| **IR / Lean** | [`EQ-OPEN-EC-01.yaml`](../../../formalization/ir/equations/EQ-OPEN-EC-01.yaml); deficit identity [`EQ-OPEN-EC-DEFICIT-01`](../../../formalization/ir/equations/EQ-OPEN-EC-DEFICIT-01.yaml) (~\(10^{7}\) between 0.1 eV double-layer and 0.782 MeV) |
+| **IR / Lean** | [`EQ-OPEN-EC-01.yaml`](../../../formalization/ir/equations/EQ-OPEN-EC-01.yaml); deficit identity [`EQ-OPEN-EC-DEFICIT-01`](../../../formalization/ir/equations/EQ-OPEN-EC-DEFICIT-01.yaml) (~\(10^{7}\) between 0.1 eV double-layer and 0.782 MeV); companion [`EQ-OPEN-AFFIRM-01.yaml`](../../../formalization/ir/equations/EQ-OPEN-AFFIRM-01.yaml) (E≥threshold **and** independent measurement **and** mass-renorm gates; energy-alone ⇏ Eligible) |
 | **Obligation** | Condensed-matter path supplying \(E_{\mathrm{available}} \ge 0.782\,\mathrm{MeV}\) for capture under Widom–Larsen-class bookkeeping (Tennfors critique cited). |
-| **Affirmative discharge (draft)** | Independent measurement or governed theory+data package demonstrating available electron energy ≥ threshold **in the licensed material / field regime**, with mass-renormalization domain gates met as physical claims (not UI gap-to-threshold cosmetics), Tennfors domain respected. |
+| **Affirmative discharge (draft)** | Independent measurement or governed theory+data package demonstrating available electron energy ≥ threshold **in the licensed material / field regime**, with mass-renormalization domain gates met as physical claims (not UI gap-to-threshold cosmetics), Tennfors domain respected — matching AFFIRM Eligible, not E≥threshold alone. |
 | **Falsification (draft)** | Stated CM paths remain orders of magnitude below threshold under measured potentials / masses (deficit identity class), with no licensed alternative entrance channel — negative discharge of this EC-source form. |
 | **Does not count** | Default mass-renormalization gap showing “0.000 MeV remaining” in UI; ARA P1 Widom scaffold ([`ARA_P1_WIDOM_START.md`](./ARA_P1_WIDOM_START.md)). |
 | **Status now** | **OPEN** |
@@ -79,9 +79,9 @@ Predicates align with Equation IR + Lean `OpenQuestionBounds` / `OpenObligations
 
 | | |
 |--|--|
-| **IR / Lean** | [`EQ-OPEN-YIELD-01.yaml`](../../../formalization/ir/equations/EQ-OPEN-YIELD-01.yaml); band DEF [`EQ-OPEN-YIELD-BAND-01`](../../../formalization/ir/equations/EQ-OPEN-YIELD-BAND-01.yaml) |
+| **IR / Lean** | [`EQ-OPEN-YIELD-01.yaml`](../../../formalization/ir/equations/EQ-OPEN-YIELD-01.yaml); band DEF [`EQ-OPEN-YIELD-BAND-01`](../../../formalization/ir/equations/EQ-OPEN-YIELD-BAND-01.yaml); companion [`EQ-OPEN-AFFIRM-01.yaml`](../../../formalization/ir/equations/EQ-OPEN-AFFIRM-01.yaml) (ΔN=0 **and** simultaneous heat+He **and** efficiency provenance; zero-remainder alone ⇏ Eligible) |
 | **Obligation** | Integrated \(^{4}\mathrm{He}\) vs heat discrepancy closes (\(\Delta N_{^{4}\mathrm{He},\mathrm{integrated}} = 0\) under IR scaling), distinguishing instantaneous Miles EMP (~2× band) from integrated \(10^{2}\)–\(10^{4}\) remainder. |
-| **Affirmative discharge (draft)** | Time-resolved simultaneous heat + He with retention / collection efficiency provenance shows integrated yield within the IR closure definition (discrepancy → 0), not merely instantaneous atoms/s/W inside the Miles EMP factor band. |
+| **Affirmative discharge (draft)** | Time-resolved simultaneous heat + He with retention / collection efficiency provenance shows integrated yield within the IR closure definition (discrepancy → 0), not merely instantaneous atoms/s/W inside the Miles EMP factor band — matching AFFIRM Eligible witnesses. |
 | **Falsification (draft)** | Simultaneous calorimetry + He under stated protocols keep integrated discrepancy inside the open remainder band after efficiency corrections, with no duty-cycle resolution that zeros \(\Delta N\) — negative discharge of integrated-yield closure under those protocols. |
 | **Does not count** | Instantaneous Miles EMP band membership alone; paper section existence (`ISSUE_LEDGER` “FIXED”). |
 | **Status now** | **OPEN** |

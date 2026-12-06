@@ -39,6 +39,7 @@
 - Public SQL writes stay token-gated; SPA must not embed write tokens.
 - Schematic / local fallback must never look like validated engine output.
 - Do **not** bump `main` markers except via a controlled promote PR from `dev`.
+- Tip-`dev` Lean computable densify (#549–#553: constructive + Decidable Eligible, TheoryStubHonesty, LiquidPhaseHonesty) does **not** discharge any `EQ-OPEN-*` or flip `lenr_proved`. App markers on tip trains are **`0.4.1-beta`** (this GOALS file remains the v0.3.7-beta science-pack archive).
 
 ### Cite note (RAD / cavitation)
 
