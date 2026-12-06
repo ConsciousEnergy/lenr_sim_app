@@ -14,6 +14,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   (`lenr_proved` false; all `EQ-OPEN-*` OPEN; no Kasagi flip).
 
 ### Changed
+- **CodeRabbit #556 honesty Prefer-merge (tip-`dev` only):** clarify
+  AFFIRM `Eligible` as caller-asserted flags (not verified IR evidence);
+  align Q2 affirmative runway with Lean `LatticeEligible ∨ DetectorEligible`;
+  PaperCrosswalk Pd/Ni → §3.9; Santilli provenance
+  `lean_default_claimed_mass_defect_milli_mev` (10339) vs configured MeV;
+  EQ-OPEN runway IR links → GitHub `blob/dev` URLs for DocViewer. Markers
+  remain **0.4.1-beta**; `lenr_proved` false; EQ-OPEN OPEN; does **not**
+  touch promote #556.
 - Frontend `overrides.dompurify` → `^3.5.1` (lock `3.5.1`) clears
   GHSA-qm7q-q8h9-jg8q / GHSA-hrxw-jjj6-2g2j high gate blockers; markers
   remain **0.4.1-beta**; honesty locks unchanged.

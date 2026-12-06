@@ -1056,9 +1056,17 @@ def test_theory_stub_honesty_locks_agree_with_lean() -> None:
     assert santilli.provenance.get("is_honest_phenomenological_stub") is True
     assert santilli.provenance.get("ara_p0_stub") is True
     assert santilli.provenance.get("lean_ir") == "EQ-THEORY-STUB-NC-01"
-    assert santilli.provenance.get("claimed_mass_defect_milli_mev") == 10339
+    assert (
+        santilli.provenance.get("lean_default_claimed_mass_defect_milli_mev")
+        == 10339
+    )
+    assert "claimed_mass_defect_milli_mev" not in santilli.provenance
     from app.physics_engine.theories.santilli_icnf import (
         SANTILLI_CLAIMED_MASS_DEFECT_MILLI_MEV,
+        SANTILLI_CLAIMED_MASS_DEFECT_MEV,
     )
 
     assert SANTILLI_CLAIMED_MASS_DEFECT_MILLI_MEV == 10339
+    assert santilli.provenance.get("configured_claimed_mass_defect_mev") == (
+        SANTILLI_CLAIMED_MASS_DEFECT_MEV
+    )
