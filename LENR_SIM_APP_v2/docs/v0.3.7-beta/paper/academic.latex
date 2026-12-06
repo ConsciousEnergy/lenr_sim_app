@@ -22,6 +22,8 @@
 \newunicodechar{≥}{\ensuremath{\ge}}
 \newunicodechar{≤}{\ensuremath{\le}}
 \newunicodechar{⇏}{\ensuremath{\nRightarrow}}
+\newunicodechar{⇒}{\ensuremath{\Rightarrow}}
+\newunicodechar{≈}{\ensuremath{\approx}}
 \newunicodechar{∝}{\ensuremath{\propto}}
 \newunicodechar{⁻}{\textsuperscript{-}}
 \newunicodechar{⁰}{\textsuperscript{0}}

@@ -14,6 +14,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   (`lenr_proved` false; all `EQ-OPEN-*` OPEN; no Kasagi flip).
 
 ### Changed
+- **Theme B Theory Paper multi-format refresh (tip-`dev` Prefer-merge
+  only):** Canonical MD + pack twins honesty sync — Phase B liquid
+  helpers + VIZ-12…16 speculative overlays; AFFIRM Eligible =
+  bookkeeping; companion train **0.4.1 → heading 0.4.2**;
+  `PaperCrosswalk` / Theory Paper UI / About / served_docs /
+  `simulation_evidence` revision tags aligned. Markers remain
+  **0.4.1-beta**; EQ-OPEN OPEN; `lenr_proved` false; no Path B /
+  promote / marker bump from paper alone.
 - **CodeRabbit #560 minor Prefer-merge (tip-`dev` only):** Santilli
   `claimed_mass_defect_mev` key present with `None`/`""` falls back to
   `SANTILLI_CLAIMED_MASS_DEFECT_MEV` (no `float()` raise); keep

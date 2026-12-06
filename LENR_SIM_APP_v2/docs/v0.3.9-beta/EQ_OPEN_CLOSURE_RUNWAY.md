@@ -271,7 +271,7 @@ Helpers (code): `calorimetry_significance.py`, `discovery_grade_gap.py`, `sigma_
 
 For `EQ-OPEN-YIELD-01`, prefer time-resolved heat+He **and** cite-gated heat MoE ≥5σ where heat underwrites closure. Instantaneous Miles EMP band membership and exploratory \(S_{\mathrm{heat}}\) alone **do not count**.
 
-**HIP-08 paper + Lab path densify (LAB-07 companion, Prefer-merge `dev` only):** Unified Theory manuscript §5A.6 + Theory Paper UI now point operators at the first-class **Laboratory Experiments** hub (`/lab-experiments`) for NEXT_LAB checklist, discharge walkthrough, and positive-results path. Manuscript §3.9 records heating-mode taxonomy + liquid-phase **ON HOLD** (no melt Prefer-merge). Lean `PaperCrosswalk` / `LabAskProxies` bind ask met ⇏ EQ-OPEN. **Still no** honesty flag flips; **still no** auto `main` / Path B; markers stay **0.3.9-beta**.
+**HIP-08 paper + Lab path densify (LAB-07 companion, Prefer-merge `dev` only):** Unified Theory manuscript §5A.6 + Theory Paper UI now point operators at the first-class **Laboratory Experiments** hub (`/lab-experiments`) for NEXT_LAB checklist, discharge walkthrough, and positive-results path. Manuscript §3.9 originally recorded heating-mode taxonomy + liquid-phase **ON HOLD**; Theme B (2026-12-06) refreshes §3.9 to Phase B ADR helpers + VIZ speculative overlays and §5A.6 AFFIRM Eligible = bookkeeping — still ⇏ EQ-OPEN. Lean `PaperCrosswalk` / `LabAskProxies` bind ask met ⇏ EQ-OPEN. **Still no** honesty flag flips; **still no** auto `main` / Path B; tip markers stay **0.4.1-beta** (heading 0.4.2; not bumped by paper alone).
 
 ## UI / Analytics cross-links (bookkeeping only)
 

@@ -120,7 +120,7 @@ const TheoryPaperPage = () => {
                 variant="outlined"
               />
               <Chip
-                label={`Date: 2026-02-14 (revised 2026-11-21, v${APP_VERSION})`}
+                label={`Date: 2026-02-14 (revised 2026-12-06, v${APP_VERSION})`}
                 size="small"
                 variant="outlined"
                 data-testid="manuscript-revision-chip"
@@ -134,11 +134,18 @@ const TheoryPaperPage = () => {
             <Chip label="Modelled / Contested Hydro" size="small" color="info" variant="outlined" />
             <Chip label="Aspirational" size="small" color="default" variant="outlined" />
             <Chip
-              label="Liquid-phase ON HOLD"
+              label="Liquid-phase Phase B (speculative)"
               size="small"
               color="default"
               variant="outlined"
               data-testid="manuscript-liquid-phase-hold-chip"
+            />
+            <Chip
+              label="AFFIRM Eligible = bookkeeping"
+              size="small"
+              color="default"
+              variant="outlined"
+              data-testid="manuscript-affirm-bookkeeping-chip"
             />
           </Stack>
 
@@ -146,10 +153,10 @@ const TheoryPaperPage = () => {
             <AlertTitle><strong>App / manuscript version map</strong></AlertTitle>
             <Typography variant="body2">
               Hosted application build: <strong>{APP_VERSION}</strong>. This manuscript revision
-              label is <strong>v{APP_VERSION} (revised 2026-11-21, HIP-08 honesty fold-in)</strong> —
+              label is <strong>v{APP_VERSION} (revised 2026-12-06, Theme B liquid/AFFIRM honesty refresh)</strong> —
               cite the build and revision date when reporting results. Markers are{' '}
-              <strong>{APP_VERSION}</strong>; no speculative→EMP upgrades; all{' '}
-              <code>EQ-OPEN-*</code> remain OPEN; <code>lenr_proved</code> stays false.
+              <strong>{APP_VERSION}</strong> (heading 0.4.2; not bumped here); no speculative→EMP upgrades; all{' '}
+              <code>EQ-OPEN-*</code> remain OPEN; <code>lenr_proved</code> stays false; AFFIRM Eligible is bookkeeping only.
             </Typography>
           </Alert>
 
@@ -806,7 +813,7 @@ const TheoryPaperPage = () => {
 
               <Alert severity="info" sx={{ mt: 2 }} data-testid="theory-paper-methods-heating-hold">
                 <AlertTitle>
-                  <strong>3.9 Heating modes / host-phase hold / viz fidelity</strong>
+                  <strong>3.9 Heating modes / Phase B liquid helpers / viz fidelity</strong>
                   {' '}
                   <Chip
                     label="Speculative/Exploratory"
@@ -818,16 +825,18 @@ const TheoryPaperPage = () => {
                 <Typography variant="body2" paragraph>
                   Engineering heat inputs stay split as P_joule (electrolytic), P_resistive (gaseous),
                   and P_photonic (laser) — never one generic joule knob. Excess heat ≠ host-melt switch.
-                  Pd T_m = 1828 K and Ni T_m = 1728 K plus local enthalpy liquid fraction f_L are
-                  future-work materials notes only; metallic liquid-phase TheoryModules and melt viz
-                  remain <strong>ON HOLD</strong> (out of 0.3.9 / 0.4.0). 4D viz evolves as an
+                  Phase B ADR registers hard-split <code>liquid_phase_pd</code> / <code>liquid_phase_ni</code>
+                  materials helpers (0 W, no nuclear rate); Pd T_m = 1828 K and Ni T_m = 1728 K plus local
+                  enthalpy liquid fraction f_L remain <strong>speculative_exploratory</strong>. VIZ-12…16
+                  liquid overlays are schematic speculative channels — GAP refuse inventing f_L / power from
+                  T or excess heat; never blended Pd/Ni; never nuclear proof. 4D viz remains an
                   engine-sample player with quantitative vs schematic fidelity chips — no bare HUD
                   nuclear claims. RH / theta-lift language, if present, is aspirational math only.
                 </Typography>
                 <Typography variant="body2">
                   <code>santilli_icnf</code> stays <code>speculative_exploratory</code> (keys{' '}
                   <code>kadeisvili2013</code> / related-only <code>santilli2007</code>); stub presence
-                  does not discharge EQ-OPEN-*.
+                  and AFFIRM Eligible payloads do not discharge EQ-OPEN-*.
                 </Typography>
               </Alert>
 
