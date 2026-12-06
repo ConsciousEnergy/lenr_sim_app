@@ -33,7 +33,7 @@ export default function AssociationRankPanel({ overlay }) {
 
   return (
     <Paper sx={{ p: 2, mb: 2 }} data-testid="association-rank-panel">
-      <Typography variant="subtitle1" sx={{ fontWeight: 600 }}>
+      <Typography variant="h2" sx={{ typography: 'h6', fontWeight: 600 }}>
         Model association rank
       </Typography>
       <Typography
