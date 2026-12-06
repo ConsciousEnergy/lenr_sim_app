@@ -1070,3 +1070,50 @@ def test_theory_stub_honesty_locks_agree_with_lean() -> None:
     assert santilli.provenance.get("configured_claimed_mass_defect_mev") == (
         SANTILLI_CLAIMED_MASS_DEFECT_MEV
     )
+
+    # Non-default configured override must surface in provenance while the
+    # Lean TheoryStubHonesty milli-MeV lock stays 10339 (not derived from
+    # the override). Also lock that configured 0.0 is preserved, not
+    # silently replaced by the 10.339 default.
+    icnf_conditions = {
+        "temperature": 300.0,
+        "pressure": 1.0,
+        "loading_ratio": 0.9,
+        "arc_power_kw": 36.0,
+        "deuterium_pressure_psi": 100.0,
+        "host_material": "graphite",
+        "reactant": "deuterium",
+        "trigger_mode": "arc",
+    }
+    override_mev = 9.5
+    santilli_override = SantilliICNFTheory().calculate(
+        icnf_conditions,
+        config={"claimed_mass_defect_mev": override_mev},
+    )
+    assert santilli_override.is_applicable is True
+    assert santilli_override.observables.get("claimed_mass_defect_mev") == (
+        override_mev
+    )
+    assert santilli_override.provenance.get(
+        "configured_claimed_mass_defect_mev"
+    ) == override_mev
+    assert santilli_override.provenance.get(
+        "lean_default_claimed_mass_defect_milli_mev"
+    ) == 10339
+    assert (
+        _evaluate_lean_integer(lean_path, "santilliClaimedMassDefectMilliMeV")
+        == 10339
+    )
+
+    santilli_zero = SantilliICNFTheory().calculate(
+        icnf_conditions,
+        config={"claimed_mass_defect_mev": 0.0},
+    )
+    assert santilli_zero.is_applicable is True
+    assert santilli_zero.observables.get("claimed_mass_defect_mev") == 0.0
+    assert santilli_zero.provenance.get(
+        "configured_claimed_mass_defect_mev"
+    ) == 0.0
+    assert santilli_zero.provenance.get(
+        "lean_default_claimed_mass_defect_milli_mev"
+    ) == 10339

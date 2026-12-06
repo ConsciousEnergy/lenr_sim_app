@@ -14,7 +14,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   (`lenr_proved` false; all `EQ-OPEN-*` OPEN; no Kasagi flip).
 
 ### Changed
-- **CodeRabbit #556 honesty Prefer-merge (tip-`dev` only):** clarify
+- **CodeRabbit #558 honesty Prefer-merge (tip-`dev` only):** attribute
+  prior honesty Prefer-merge to **#557** (promote #556 untouched); clarify
+  Q2 `Eligible` still_missing projections are **branch-specific**
+  (lattice vs detector); preserve configured Santilli
+  `claimed_mass_defect_mev=0.0` (no silent 10.339); agreement test covers
+  non-default override + Lean milli-MeV lock. Markers remain
+  **0.4.1-beta**; `lenr_proved` false; EQ-OPEN OPEN; does **not** touch
+  promote #556 / #558.
+- **CodeRabbit #557 honesty Prefer-merge (tip-`dev` only):** clarify
   AFFIRM `Eligible` as caller-asserted flags (not verified IR evidence);
   align Q2 affirmative runway with Lean `LatticeEligible ∨ DetectorEligible`;
   PaperCrosswalk Pd/Ni → §3.9; Santilli provenance
