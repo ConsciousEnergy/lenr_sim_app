@@ -10,7 +10,8 @@ engines:
   proof_status:
     analytical: open
     numerical: open
-    lean: non_closure_only
+    lean: non_closure_plus_affirm_eligible_decidable
+  affirmative_underwrite_note: "EQ-OPEN-AFFIRM-01: remainder=0 alone not Eligible; needs constrained matrix+occupation still_missing; constructive+Decidable Eligible; does not discharge"
   artifacts:
   - md
   - json
@@ -26,7 +27,8 @@ engines:
   proof_status:
     analytical: open
     numerical: open
-    lean: bounds_only
+    lean: bounds_plus_affirm_eligible_decidable
+  affirmative_underwrite_note: "EQ-OPEN-AFFIRM-01: ratio-alone / bare UL not Eligible; lattice/detector constructive Eligible; does not discharge"
   artifacts:
   - md
   - json
@@ -42,7 +44,8 @@ engines:
   proof_status:
     analytical: open
     numerical: open
-    lean: two_body_non_closure
+    lean: two_body_non_closure_plus_affirm_eligible
+  affirmative_underwrite_note: "EQ-OPEN-AFFIRM-01: log>=0 alone not Eligible; needs experimentally constrained occupancy/collective; does not discharge"
   artifacts:
   - md
   - json
@@ -58,7 +61,8 @@ engines:
   proof_status:
     analytical: open
     numerical: open
-    lean: deficit_and_weak_bounds_only
+    lean: deficit_weak_bounds_plus_affirm_eligible
+  affirmative_underwrite_note: "EQ-OPEN-AFFIRM-01: E>=threshold alone not Eligible; needs independent measurement + mass-renorm gates; does not discharge"
   artifacts:
   - md
   - json
@@ -74,7 +78,8 @@ engines:
   proof_status:
     analytical: open
     numerical: open
-    lean: band_def_only
+    lean: band_def_plus_affirm_eligible
+  affirmative_underwrite_note: "EQ-OPEN-AFFIRM-01: DeltaN=0 alone not Eligible; needs simultaneous heat+He + efficiency provenance; does not discharge"
   artifacts:
   - md
   - json
@@ -227,11 +232,11 @@ engines:
   claim_tier: speculative_exploratory
   model_fidelity: phenomenological
   empirical_support: speculative
-  maturity_axes_note: Registry stub only — regime guards + cite-gated labels; no invented hadronic rate; claimed mass-defect MeV is label not wattage
+  maturity_axes_note: Registry stub only — regime guards + cite-gated labels; no invented hadronic rate; claimed mass-defect MeV is label not wattage; Lean milli-MeV 10339 + IsHonestPhenomenologicalStub + ARA P0 registry
   proof_status:
     analytical: stub_honesty
     numerical: zero_watts_regime_guards
-    lean: eq_theory_stub_nc_01_proved
+    lean: eq_theory_stub_nc_01_proved_decidable_ara_p0
   artifacts:
   - md
   - json
@@ -242,6 +247,49 @@ engines:
   citations:
   - kadeisvili2013
   - santilli2007
+- id: ENG-LIQUID-PHASE-PD-01
+  module_path: backend/app/physics_engine/theories/liquid_phase_pd.py
+  ui_surface: theory_methods
+  claim_tier: speculative_exploratory
+  model_fidelity: phenomenological
+  empirical_support: speculative
+  maturity_axes_note: Phase B materials helper — zero watts; solid Z* model assumption; liquid Z* GAP refuse; never blends Ni
+  proof_status:
+    analytical: stub_honesty
+    numerical: zero_watts_zstar_model_assumption
+    lean: eq_liquid_phase_pd_nc_01_proved
+  artifacts:
+  - md
+  - json
+  - lean
+  beta_label: speculative
+  priority: P2
+  rd_next: Keep helper; refuse liquid Z* wattage; EQ-OPEN-* stay OPEN; lenr_proved false
+  citations:
+  - verbruggen1984
+  - michaelson1977
+- id: ENG-LIQUID-PHASE-NI-01
+  module_path: backend/app/physics_engine/theories/liquid_phase_ni.py
+  ui_surface: theory_methods
+  claim_tier: speculative_exploratory
+  model_fidelity: phenomenological
+  empirical_support: speculative
+  maturity_axes_note: Phase B materials helper — zero watts; solid Z* model assumption; never blends Pd
+  proof_status:
+    analytical: stub_honesty
+    numerical: zero_watts_zstar_model_assumption
+    lean: eq_liquid_phase_ni_nc_01_proved
+  artifacts:
+  - md
+  - json
+  - lean
+  beta_label: speculative
+  priority: P2
+  rd_next: Keep helper; refuse liquid Z* wattage; EQ-OPEN-* stay OPEN; lenr_proved false
+  citations:
+  - michaelson1977
+  - fox1933
 
 # Literature honesty notes (cite-only; status unchanged)
 # EQ-OPEN-RAD-01 / ENG-BUBBLE-FUSION-01: Pyyhtiä et al. 2026 (pyyhtia2026) electrolytic CR-39 cavitation confounder; EQ-OPEN-* stay OPEN; lenr_proved false.
+# Lean computable honesty (#549-#553): EQ-OPEN-AFFIRM-01 constructive+Decidable Eligible; TheoryStubHonesty densify; LiquidPhaseHonesty — status still OPEN; lenr_proved false.

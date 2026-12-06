@@ -44,10 +44,16 @@ lake build
 | `WeakInteraction` | EQ-EC-THRESH-01, EQ-EC-GF-01, EQ-EC-SIGMA-01, EQ-EC-RATE-01, EQ-OPEN-EC-BOUND-01 | Fermi \(G_F\), \(\sigma\) envelope, Boltzmann EC bound vs `weak_interaction.py`; CM energy-budget deficit family (BOUNDED, form-DISPROVEN under AX caps); **does not** close `EQ-OPEN-EC-01` |
 
 | `CalorimetrySignificance` | EQ-HEAT-SIG-01 / EQ-HEAT-SIG-NC-01 | ≥5σ analytics bar; citationsNonempty + pairing + non-seed gates; Miles+Celani instrument_precision NC; LabAskProxies + planned DAQ sample-v1 ⇏ discharge; dual Kasagi ⇏ Q1–Q5 / YIELD / `lenr_proved` |
+| `LiquidPhaseHonesty` | EQ-LIQUID-PHASE-PD-NC-01 / EQ-LIQUID-PHASE-NI-NC-01 / EQ-LIQUID-ZSTAR-NC-01 | Phase B `liquid_phase_pd` / `liquid_phase_ni` materials helpers (zero watts; solid \(Z^*\) model assumption; liquid \(Z^*\) GAP refuse; hosts never blend) ⇏ Q1–Q5 / `lenr_proved` |
+| `TheoryStubHonesty` | EQ-THEORY-STUB-NC-01, EQ-SHOULDERS/HOLMLID/SCHWINGER-STUB-NC-01 | Phenomenological ARA P0 stubs: milli-MeV `10339` Santilli label; decidable `IsHonestPhenomenologicalStub`; Holmlid ≠ `kim_bec`; 0 W / no discovery MoE; ⇏ Q1–Q5 / `lenr_proved` |
 | `OpenObligations` | EQ-OPEN-* | Undischarged Q1–Q5 predicates; non-closure implications only |
+| `OpenQuestionBounds` | EQ-OPEN-AFFIRM-01, EQ-OPEN-EC-DEFICIT-01, EQ-OPEN-YIELD-BAND/NC-01, EQ-YIELD-MILES-EMP-NC-01 | Would-close-if + affirmative Eligible (constructive constructors Q1–Q5; Eligible ⇒ `still_missing`; Decidable `decide` smoke); legacy numeric halves alone ⇏ Eligible; ⇏ `lenr_proved` |
+| `YieldAccounting` | EQ-YIELD-ACCT-01, EQ-YIELD-EFF-NC-01, EQ-YIELD-SIMULT-NC-01 | Expected He-4 duty bookkeeping; efficiency / simultaneous-pairing NC |
+| `WeightHonesty` | EQ-WT-TIER-01, EQ-WT-SCENARIO-01 | Claim-tier multipliers + scenario-table ≠ lab posterior |
 | `WorkingHypothesis` | EQ-WH-* | Coupled WH-ENP-01 identities; remainders; non-closure |
 | `WorkingHypothesisBounds` | EQ-WH-FC-01, EQ-WH-PART-02, EQ-WH-DICKE-N-01, EQ-WH-CAP-01, EQ-WH-NONCLOSE-02 | WH-ENP-01 v2 bounds: Poisson multi-phonon tail, general partition, Dicke count, engine-cap product; v2 non-closure |
 | `MeVRemainderCaps` | EQ-WH-MEV-CAP-01 | Q1 remainder floor \(R_{\min}\) under engine channel caps; collapse/ENC hydro allocate none of the MeV remainder; does **not** close `EQ-OPEN-MEV-01` |
+| `PaperCrosswalk` | — | Paper § → Lean module map (documentation strings only) |
 | `RealShim` | — | `expZ` mono + `expZ_zero` bridges; proves `expZ_neg_le_one` |
 
 ## Hygiene

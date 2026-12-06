@@ -25,4 +25,6 @@ lean_decls:
   - "LenrFormal.TheoryStubHonesty.holmlid_free_param_not_wattage_driver"
   - "LenrFormal.TheoryStubHonesty.holmlid_udh_free_param_not_wattage"
   - "LenrFormal.TheoryStubHonesty.holmlid_udh_stub_does_not_discharge_eq_open"
-notes: "AX honesty: holmlid_udh P0 is a phenomenological ultra-dense H(0)/D(0) state module (TOF / laser regime flags only; no invented nuclear rate). Distinct from kim_bec (Kim BECNF). Exploratory internuclear_pm / TOF placeholders never drive wattage. Stub applicability ⇏ discovery MoE, ⇏ lenr_proved, ⇏ any EQ-OPEN-* discharge. Instantiates EQ-THEORY-STUB-NC-01 for Holmlid."
+  - "LenrFormal.TheoryStubHonesty.holmlid_stub_is_honest"
+  - "LenrFormal.TheoryStubHonesty.holmlid_udh_not_kim_bec"
+notes: "AX honesty: holmlid_udh P0 is a phenomenological ultra-dense H(0)/D(0) state module (TOF / laser regime flags only; no invented nuclear rate). Distinct from kim_bec (Kim BECNF) — Lean holmlid_udh_not_kim_bec. Exploratory internuclear_pm / TOF placeholders never drive wattage. Stub applicability ⇏ discovery MoE, ⇏ lenr_proved, ⇏ any EQ-OPEN-* discharge. Instantiates EQ-THEORY-STUB-NC-01 for Holmlid."

@@ -1166,6 +1166,29 @@ class TestLiquidPhaseNi:
             )
             assert contrib.is_applicable is False, host
 
+    def test_solid_zstar_labelled_model_assumption(self):
+        """Lodder-class placeholder must not present total Z* as measured."""
+        contrib = self.theory.calculate(
+            {
+                **STANDARD_CONDITIONS,
+                "host_material": "nickel",
+                "heating_mode": "resistive",
+                "heater_current_A": 1.0,
+                "heater_resistance_ohm": 1.0,
+                "phase_fraction_liquid": 0.0,
+                "e_field_V_m": 1e4,
+            }
+        )
+        em = contrib.provenance.get("em_status") or {}
+        assert em.get("status") == "SOLID_OK"
+        assert em.get("gap") is False
+        assert em.get("z_star") == 1.0
+        assert em.get("cite") == "lodder_class_order_of_magnitude"
+        assert em.get("label") == "model assumption"
+        note = em.get("note") or ""
+        assert "model_assumption" in note
+        assert "not_total_zstar_measurement" in note
+
     def test_resistive_no_selection_fallback_uses_heater_i2r(self):
         contrib = self.theory.calculate(
             {

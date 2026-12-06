@@ -355,6 +355,92 @@ def test_q5_integrated_yield_band_agrees_with_lean() -> None:
     )
 
 
+def test_open_question_affirmative_underwrite_locks_agree_with_lean() -> None:
+    """EQ-OPEN-AFFIRM-01: runway-accurate underwrite honesty locks stay false."""
+    from app.physics.weak_interaction import THRESHOLD_ELECTRON_MEV
+    from app.physics_engine.open_question_details import (
+        DOUBLE_LAYER_STATED_MEV,
+        ELECTRON_CAPTURE_THRESHOLD_MEV,
+        INTEGRATED_YIELD_DISCREPANCY_LO,
+    )
+    from app.physics_engine.many_body.branching_model import LATTICE_GAMMA_TARGET
+
+    lean_path = LEAN_DIR / "OpenQuestionBounds.lean"
+    lean_text = lean_path.read_text(encoding="utf-8")
+
+    assert _lean_definition_rhs(lean_path, "affirmativeUnderwriteLenrProved") == "false"
+    assert _lean_definition_rhs(lean_path, "lenrProved") == "false"
+    assert "structure Q1AffirmativeUnderwrite" in lean_text
+    assert "structure Q2AffirmativeUnderwrite" in lean_text
+    assert "structure Q3AffirmativeUnderwrite" in lean_text
+    assert "structure Q4AffirmativeUnderwrite" in lean_text
+    assert "structure Q5AffirmativeUnderwrite" in lean_text
+    assert "legacy_numeric_halves_not_affirmative_any_eq_open" in lean_text
+    assert "q1_remainder_zero_alone_not_Eligible" in lean_text
+    assert "q2_ratio_alone_not_Eligible" in lean_text
+    assert "q3_log_nonneg_alone_not_Eligible" in lean_text
+    assert "q4_energy_alone_not_Eligible" in lean_text
+    assert "q5_remainder_zero_alone_not_Eligible" in lean_text
+    # Constructive Eligible constructors (Q1–Q5 parity) + witness projections
+    assert "q1_affirmative_when_remainder_zero_and_constrained" in lean_text
+    assert "q2_affirmative_when_lattice_cited" in lean_text
+    assert "q2_affirmative_when_detector_calibrated" in lean_text
+    assert "q2_lattice_eligible_is_Eligible" in lean_text
+    assert "q2_detector_eligible_is_Eligible" in lean_text
+    assert "q3_affirmative_when_log_and_constrained" in lean_text
+    assert "q4_affirmative_when_measured_above_threshold" in lean_text
+    assert "q5_affirmative_when_remainder_zero_and_paired" in lean_text
+    assert "q1_affirmative_implies_still_missing_witnesses" in lean_text
+    assert "q2_detector_affirmative_implies_still_missing_witnesses" in lean_text
+    assert "q3_affirmative_implies_still_missing_witnesses" in lean_text
+    assert "q4_affirmative_implies_still_missing_witnesses" in lean_text
+    assert "q5_affirmative_implies_still_missing_witnesses" in lean_text
+    assert "legacy_numeric_halves_not_Eligible_decide" in lean_text
+    assert "q1_remainder_zero_alone_not_Eligible_decide" in lean_text
+    assert "q2_ratio_alone_not_Eligible_decide" in lean_text
+    assert "q3_log_nonneg_alone_not_Eligible_decide" in lean_text
+    assert "q4_energy_alone_not_Eligible_decide" in lean_text
+    assert "q5_remainder_zero_alone_not_Eligible_decide" in lean_text
+
+    _assert_agreement(
+        lean_path=lean_path,
+        lean_symbol="ecThreshold_meV",
+        lean_value=_evaluate_lean_integer(lean_path, "ecThreshold_meV"),
+        python_symbol="ELECTRON_CAPTURE_THRESHOLD_MEV",
+        python_value=ELECTRON_CAPTURE_THRESHOLD_MEV,
+        expected_value=782_000_000,
+    )
+    _assert_agreement(
+        lean_path=lean_path,
+        lean_symbol="doubleLayer_meV",
+        lean_value=_evaluate_lean_integer(lean_path, "doubleLayer_meV"),
+        python_symbol="DOUBLE_LAYER_STATED_MEV",
+        python_value=DOUBLE_LAYER_STATED_MEV,
+        expected_value=100,
+    )
+    _assert_agreement(
+        lean_path=lean_path,
+        lean_symbol="integratedYieldDiscrepancyLo",
+        lean_value=_evaluate_lean_integer(lean_path, "integratedYieldDiscrepancyLo"),
+        python_symbol="INTEGRATED_YIELD_DISCREPANCY_LO",
+        python_value=INTEGRATED_YIELD_DISCREPANCY_LO,
+        expected_value=100,
+    )
+    assert round(THRESHOLD_ELECTRON_MEV * 1e9) == ELECTRON_CAPTURE_THRESHOLD_MEV
+
+    branching_lean = LEAN_DIR / "Branching.lean"
+    _assert_agreement(
+        lean_path=branching_lean,
+        lean_symbol="latticeGammaTarget",
+        lean_value=_evaluate_lean_integer(branching_lean, "latticeGammaTarget"),
+        python_symbol="LATTICE_GAMMA_TARGET",
+        python_value=_scaled_python_integer(
+            LATTICE_GAMMA_TARGET, 1.0, "LATTICE_GAMMA_TARGET"
+        ),
+        expected_value=100_000_000_000,
+    )
+
+
 def test_collapse_bound_ceilings_agree_with_lean() -> None:
     from app.physics_engine.collapse_calculated_bounds import (
         COMPRESSIBILITY_MACH_THRESHOLD,
@@ -824,3 +910,155 @@ def test_calorimetry_significance_exploratory_milli_anchors_agree_with_lean() ->
     assert _lean_definition_rhs(lean_path, "daqSampleIngestPlannedNotAttested") == "true"
     assert _lean_definition_rhs(lean_path, "daqSamplePlannedIsEqOpenDischarge") == "false"
     assert _lean_definition_rhs(lean_path, "labAskMetIsEqOpenDischarge") == "false"
+
+
+def test_liquid_phase_honesty_locks_agree_with_lean() -> None:
+    """EQ-LIQUID-PHASE-*-NC / EQ-LIQUID-ZSTAR-NC: Lean mirrors Python helper locks."""
+    from app.physics_engine.theories.liquid_phase_ni import (
+        Z_STAR_SOLID_H_NI,
+        LiquidPhaseNiTheory,
+    )
+    from app.physics_engine.theories.liquid_phase_pd import (
+        Z_STAR_SOLID_H_PD,
+        LiquidPhasePdTheory,
+    )
+
+    lean_path = LEAN_DIR / "LiquidPhaseHonesty.lean"
+    assert lean_path.is_file()
+    lean_text = lean_path.read_text(encoding="utf-8")
+
+    pd = LiquidPhasePdTheory().calculate(
+        {
+            "temperature": 300.0,
+            "pressure": 1.0,
+            "loading_ratio": 0.9,
+            "host_material": "palladium",
+            "phase_fraction_liquid": 0.0,
+            "e_field_V_m": 1e4,
+        }
+    )
+    ni = LiquidPhaseNiTheory().calculate(
+        {
+            "temperature": 300.0,
+            "pressure": 1.0,
+            "loading_ratio": 0.9,
+            "host_material": "nickel",
+            "heating_mode": "resistive",
+            "heater_current_A": 1.0,
+            "heater_resistance_ohm": 1.0,
+            "phase_fraction_liquid": 0.0,
+            "e_field_V_m": 1e4,
+        }
+    )
+
+    assert pd.theory_id == "liquid_phase_pd"
+    assert ni.theory_id == "liquid_phase_ni"
+    assert pd.energy_output_watts == 0.0
+    assert ni.energy_output_watts == 0.0
+    assert pd.provenance.get("lenr_proved") is False
+    assert ni.provenance.get("lenr_proved") is False
+    assert pd.provenance.get("eq_open_closed") is False
+    assert ni.provenance.get("eq_open_closed") is False
+    assert pd.provenance.get("no_invented_rate_law") is True
+    assert ni.provenance.get("no_invented_rate_law") is True
+    assert pd.provenance.get("discovery_moe") is False
+    assert ni.provenance.get("discovery_moe") is False
+    assert (pd.provenance.get("em_status") or {}).get("label") == "model assumption"
+    assert (ni.provenance.get("em_status") or {}).get("label") == "model assumption"
+    assert Z_STAR_SOLID_H_PD == 1.0
+    assert Z_STAR_SOLID_H_NI == 1.0
+
+    # Lean locks Z*=1.0 as milli-unit 1000 for both hosts
+    assert lean_text.count("solidZStarMilli := 1000") >= 2
+    assert lean_text.count("solidZStarIsModelAssumption := true") >= 2
+    assert lean_text.count("liquidZStarRefused := true") >= 2
+    assert lean_text.count("energyOutputMilliWatts := 0") >= 2
+    assert lean_text.count('theoryId := "liquid_phase_pd"') == 1
+    assert lean_text.count('theoryId := "liquid_phase_ni"') == 1
+    assert _lean_definition_rhs(lean_path, "lenrProved") == "false"
+
+
+def test_theory_stub_honesty_locks_agree_with_lean() -> None:
+    """EQ-THEORY-STUB-NC / ARA P0 stubs: Lean numeric + honesty locks match Python."""
+    from app.physics_engine.theories.holmlid_udh import HolmlidUDHTheory
+    from app.physics_engine.theories.santilli_icnf import SantilliICNFTheory
+    from app.physics_engine.theories.schwinger_lattice import SchwingerLatticeTheory
+    from app.physics_engine.theories.shoulders_evo import ShouldersEVOTheory
+
+    lean_path = LEAN_DIR / "TheoryStubHonesty.lean"
+    assert lean_path.is_file()
+    lean_text = lean_path.read_text(encoding="utf-8")
+
+    santilli = SantilliICNFTheory().calculate(
+        {
+            "temperature": 300.0,
+            "pressure": 1.0,
+            "loading_ratio": 0.9,
+            "arc_power_kw": 36.0,
+            "deuterium_pressure_psi": 100.0,
+            "host_material": "graphite",
+            "reactant": "deuterium",
+            "trigger_mode": "arc",
+        }
+    )
+    shoulders = ShouldersEVOTheory().calculate({"temperature": 300.0})
+    holmlid = HolmlidUDHTheory().calculate({"temperature": 300.0})
+    schwinger = SchwingerLatticeTheory().calculate(
+        {"loading_ratio": 0.9, "temperature": 300.0}
+    )
+
+    for contrib, theory_id in (
+        (santilli, "santilli_icnf"),
+        (shoulders, "shoulders_evo"),
+        (holmlid, "holmlid_udh"),
+        (schwinger, "schwinger_lattice"),
+    ):
+        assert contrib.theory_id == theory_id
+        assert contrib.is_applicable is True
+        assert contrib.energy_output_watts == 0.0
+        assert contrib.provenance.get("lenr_proved") is False
+        assert contrib.provenance.get("eq_open_closed") is False
+        assert contrib.provenance.get("no_invented_rate_law") is True
+        assert contrib.provenance.get("discovery_moe") is False
+
+    claimed_mev = float(santilli.observables.get("claimed_mass_defect_mev", 0.0))
+    claimed_milli = _scaled_python_integer(
+        claimed_mev, 1000.0, "santilli claimed_mass_defect_mev"
+    )
+    _assert_agreement(
+        lean_path=lean_path,
+        lean_symbol="santilliClaimedMassDefectMilliMeV",
+        lean_value=_evaluate_lean_integer(
+            lean_path, "santilliClaimedMassDefectMilliMeV"
+        ),
+        python_symbol="santilli claimed_mass_defect_mev*1000",
+        python_value=claimed_milli,
+        expected_value=10339,
+    )
+
+    assert lean_text.count('theoryId := "santilli_icnf"') == 1
+    assert lean_text.count('theoryId := "shoulders_evo"') == 1
+    assert lean_text.count('theoryId := "holmlid_udh"') == 1
+    assert lean_text.count('theoryId := "schwinger_lattice"') == 1
+    assert lean_text.count("energyOutputMilliWatts := 0") >= 4
+    assert "IsHonestPhenomenologicalStub" in lean_text
+    assert "isHonestPhenomenologicalStub" in lean_text
+    assert "araP0PhenomenologicalStubs" in lean_text
+    assert "ara_p0_stubs_all_honest" in lean_text
+    assert "ara_p0_stubs_do_not_flip_lenr" in lean_text
+    assert "holmlid_udh_not_kim_bec" in lean_text
+    assert "zero_label_stubs_have_no_mev_label" in lean_text
+    assert _lean_definition_rhs(lean_path, "lenrProved") == "false"
+    assert holmlid.provenance.get("not_kim_becnf") is True
+    assert holmlid.provenance.get("is_honest_phenomenological_stub") is True
+    assert holmlid.provenance.get("ara_p0_stub") is True
+    assert holmlid.provenance.get("lean_ir") == "EQ-HOLMLID-STUB-NC-01"
+    assert santilli.provenance.get("is_honest_phenomenological_stub") is True
+    assert santilli.provenance.get("ara_p0_stub") is True
+    assert santilli.provenance.get("lean_ir") == "EQ-THEORY-STUB-NC-01"
+    assert santilli.provenance.get("claimed_mass_defect_milli_mev") == 10339
+    from app.physics_engine.theories.santilli_icnf import (
+        SANTILLI_CLAIMED_MASS_DEFECT_MILLI_MEV,
+    )
+
+    assert SANTILLI_CLAIMED_MASS_DEFECT_MILLI_MEV == 10339

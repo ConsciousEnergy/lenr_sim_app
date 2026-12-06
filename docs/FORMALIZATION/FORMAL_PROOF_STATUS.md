@@ -1,6 +1,6 @@
 # Formal Proof Status — Unified LENR Theory
 
-**Updated:** 2026-11-17  
+**Updated:** 2026-12-05  
 **Epistemic scope:** Lean certifies *mathematical consistency* of tagged claims under stated definitions and axioms. It does **not** prove that LENR occurs in nature, that contested experiments are correct, or that §5A open challenges are solved. `lenr_proved` stays **false**; no `EQ-OPEN-*` closures in this pass.
 
 ## Oracle stack (siblings, not substitutes)
@@ -27,10 +27,13 @@
 | EQ-MILES-CONV-01 | Conversion / code rate in governance band | `Miles` | **PROVED** |
 | EQ-HEAT-SIG-01 | Discovery-grade σ bar = 5; exploratory SNR = 3; milli-σ arithmetic shortfall identities; Kasagi NiCu + Ni control bar examples | `CalorimetrySignificance` | **PROVED** (DEF / analytics bar lock; not lab proof) |
 | EQ-HEAT-SIG-NC-01 | Empty citations / unverified pairing / seed-scale Q / instrument-precision / instrument-floor ⇏ discovery analytics; cite-gated `DiscoveryGradeAnalytics` ⇏ Q5; dual Kasagi / `DiscoveryGradeAnalytics` ⇏ `lenr_proved` / **any of Q1–Q5**; `LabAskProxies` ⇏ EQ-OPEN discharge; soft chip ⇏ scientific discharge | `CalorimetrySignificance` | **PROVED** (non-closure / honesty BDS-344/BDS-346/BDS-348/BDS-362; does **not** close any `EQ-OPEN-*`) |
-| EQ-THEORY-STUB-NC-01 | Phenomenological theory stub (no invented rate; zero watts; no discovery MoE; author mass-defect **label** only) ⇏ `lenr_proved` / any of Q1–Q5; Santilli ICNF v1 instantiation (`kadeisvili2013`) | `TheoryStubHonesty` | **PROVED** (non-closure / honesty; does **not** close any `EQ-OPEN-*`) |
+| EQ-THEORY-STUB-NC-01 | Phenomenological theory stub (no invented rate; zero watts; no discovery MoE; author mass-defect **label** only) ⇏ `lenr_proved` / any of Q1–Q5; Santilli ICNF v1 instantiation (`kadeisvili2013`); decidable `IsHonestPhenomenologicalStub` + ARA P0 registry + milli-MeV agreement lock | `TheoryStubHonesty` | **PROVED** (non-closure / honesty; does **not** close any `EQ-OPEN-*`) |
 | EQ-SHOULDERS-STUB-NC-01 | Shoulders EVO P0 stub (no invented rate; zero watts; no discovery MoE; free `cluster_charge_q` ⇏ wattage) ⇏ `lenr_proved` / any of Q1–Q5 | `TheoryStubHonesty` | **PROVED** (non-closure / honesty; does **not** close any `EQ-OPEN-*`) |
 | EQ-HOLMLID-STUB-NC-01 | Holmlid UDH P0 stub (≠ Kim BECNF; no invented rate; zero watts; free `internuclear_pm` ⇏ wattage) ⇏ `lenr_proved` / any of Q1–Q5 | `TheoryStubHonesty` | **PROVED** (non-closure / honesty; does **not** close any `EQ-OPEN-*`) |
 | EQ-SCHWINGER-STUB-NC-01 | Schwinger NEAL P0 scaffold (no invented rate; zero watts; free `h_fraction_in_d2o` ⇏ wattage) ⇏ `lenr_proved` / any of Q1–Q5 | `TheoryStubHonesty` | **PROVED** (non-closure / honesty; does **not** close any `EQ-OPEN-*`) |
+| EQ-LIQUID-PHASE-PD-NC-01 | Pd liquid-phase materials helper (no invented rate; zero watts; solid \(Z^*\) model assumption; liquid \(Z^*\) GAP refuse) ⇏ `lenr_proved` / any of Q1–Q5 | `LiquidPhaseHonesty` | **PROVED** (non-closure / honesty; does **not** close any `EQ-OPEN-*`) |
+| EQ-LIQUID-PHASE-NI-NC-01 | Ni liquid-phase materials helper (no invented rate; zero watts; solid \(Z^*\) model assumption; never blends Pd) ⇏ `lenr_proved` / any of Q1–Q5 | `LiquidPhaseHonesty` | **PROVED** (non-closure / honesty; does **not** close any `EQ-OPEN-*`) |
+| EQ-LIQUID-ZSTAR-NC-01 | Solid host–H total \(Z^*\) labelled model assumption ⇏ wattage / EQ-OPEN discharge; liquid \(Z^*\) GAP refuse | `LiquidPhaseHonesty` | **PROVED** (non-closure / honesty; does **not** close any `EQ-OPEN-*`) |
 | EQ-PHONON-N-01 | \(N=Q/(\hbar\omega)\) for 23.8 MeV / 50 meV | `Phonon` | **PROVED** |
 | EQ-NAIVE-GN-01 | Nat-floor of \((1/2)^n=0\) for \(n\ge 1\) | `Phonon` | **PROVED** |
 | EQ-RATE-2B-NC-01 | Two-body \(\log_{10}N_{\mathrm{events}}=-40<0\) | `RateBudget` | **PROVED** |
@@ -120,12 +123,13 @@
 | EQ-WT-TIER-01 | `WeightHonesty` | Claim-tier ×100 locks + five-factor \(W_*\) sum; Approximate scores ≠ lab posteriors |
 | EQ-WT-SCENARIO-01 | `WeightHonesty` | `scenario_table_not_posterior` + `lenr_proved=false`; high `final_score` ⇏ nature proof |
 | EQ-OPEN-YIELD-BAND-01 | `OpenQuestionBounds` | Instantaneous Miles EMP band vs integrated 100–\(10^4\) remainder |
+| EQ-OPEN-AFFIRM-01 | `OpenQuestionBounds` | Runway-accurate affirmative would-close-if underwrites (Q1–Q5): numeric half ∧ still_missing; constructive Eligible constructors; Eligible ⇒ still_missing; Decidable Eligible + `decide` smoke; legacy numeric halves alone ⇏ Eligible; Eligible ⇏ `lenr_proved` |
 | EQ-YIELD-ACCT-01 | `YieldAccounting` | Expected He-4 yield duty-cycle bookkeeping (no observed yield input) |
 | EQ-YIELD-EFF-NC-01 | `YieldAccounting` / `OpenQuestionBounds` | Retention/collection efficiency provenance required; Miles EMP alone ⇏ Q5 |
 | EQ-WH-ENP-01 | `WorkingHypothesis` | Coupled WH ledger (geometry, occupation, operator) |
 | EQ-WH-FLOOR-01 | `WorkingHypothesis` | Floor identity \(R_{\mathrm{mode}}\ge R_{\mathrm{obs}}\) |
 
-`OpenObligations.lean` proves only that *stated deficits imply non-closure* (positive remainder, two-body \(\log_{10}N<0\), energy deficit, yield discrepancy). `OpenQuestionBounds.lean` adds would-close-if lemmas and the Q4 millielectronvolt deficit identity. `WorkingHypothesisBounds.lean` adds the WH-ENP-01 v2 bounds (Poisson multi-phonon tail, general partition, Dicke count, engine-cap product) as identities / bounds over integer-scaled inputs; the Franck–Condon displaced-oscillator model is a labelled model assumption and the \(-7\times10^{5}\) bound is a conservative integer cap on the Python `lgamma` value. None of these modules discharges any open obligation.
+`OpenObligations.lean` proves only that *stated deficits imply non-closure* (positive remainder, two-body \(\log_{10}N<0\), energy deficit, yield discrepancy). `OpenQuestionBounds.lean` adds would-close-if lemmas, the Q4 millielectronvolt deficit identity, and (pass 2) runway-accurate `Q1`–`Q5` affirmative underwrites (`EQ-OPEN-AFFIRM-01`) so legacy numeric halves alone are not Eligible. `WorkingHypothesisBounds.lean` adds the WH-ENP-01 v2 bounds (Poisson multi-phonon tail, general partition, Dicke count, engine-cap product) as identities / bounds over integer-scaled inputs; the Franck–Condon displaced-oscillator model is a labelled model assumption and the \(-7\times10^{5}\) bound is a conservative integer cap on the Python `lgamma` value. None of these modules discharges any open obligation.
 
 ## Axioms / hypotheses (not theorems of nature)
 
@@ -147,7 +151,9 @@
 | EQ-OPEN-EC-01 | Electron-capture energy source |
 | EQ-OPEN-YIELD-01 | Integrated yield discrepancy |
 
-**New DEF/THM rows (reviewer-pack pass, still OPEN obligations):** `EQ-BRANCH-LATTICE-01`, `EQ-WHEN-THRESH-01`, `EQ-WHEN-DUTY-01`, `EQ-MECH-PATH-01`, `EQ-OPEN-EC-DEFICIT-01`, `EQ-OPEN-YIELD-BAND-01` — Lean `WhenHow.lean` / `Branching.lean` / `OpenQuestionBounds.lean`; no measured branching or nature theorem.
+**New DEF/THM rows (reviewer-pack pass, still OPEN obligations):** `EQ-BRANCH-LATTICE-01`, `EQ-WHEN-THRESH-01`, `EQ-WHEN-DUTY-01`, `EQ-MECH-PATH-01`, `EQ-OPEN-EC-DEFICIT-01`, `EQ-OPEN-YIELD-BAND-01`, `EQ-OPEN-AFFIRM-01` — Lean `WhenHow.lean` / `Branching.lean` / `OpenQuestionBounds.lean`; no measured branching or nature theorem.
+
+**Affirmative would-close-if pass (still OPEN Q1–Q5):** `EQ-OPEN-AFFIRM-01` — `OpenQuestionBounds.lean` densifies runway-accurate underwrites so remainder=0 / ratio≥target / log≥0 / E≥threshold / ΔN=0 alone are **not** affirmative Eligible without IR `still_missing` witnesses; even Eligible underwrites keep `affirmativeUnderwriteLenrProved` / `lenrProved` false. Constructive Eligible constructors cover Q1–Q5 (lattice/detector paths for Q2) with Eligible ⇒ still_missing witness projections; `Decidable` Eligible instances enable `decide` smoke locks — lake-checkable would-close-if; still does **not** discharge.
 
 **WeakInteraction pass (still OPEN Q4):** `EQ-EC-THRESH-01`, `EQ-EC-GF-01`, `EQ-EC-SIGMA-01`, `EQ-EC-RATE-01` — Lean `WeakInteraction.lean` locks Fermi \(G_F\), \(\sigma\) envelope, and Boltzmann thermal-rate bound against `weak_interaction.py`. These are honest identities / bounds only; they do **not** discharge `EQ-OPEN-EC-01`.
 

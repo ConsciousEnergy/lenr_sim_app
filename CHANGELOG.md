@@ -17,6 +17,18 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   Honesty locks unchanged (`lenr_proved` false; all `EQ-OPEN-*` OPEN;
   no Kasagi flip).
 
+### Changed
+- Frontend `overrides.dompurify` → `^3.5.1` (lock `3.5.1`) clears
+  GHSA-qm7q-q8h9-jg8q / GHSA-hrxw-jjj6-2g2j high gate blockers; markers
+  remain **0.4.1-beta**; honesty locks unchanged.
+- **Docs + physics honesty sync from Lean #549–#553:** SCIENCE ledger /
+  proof matrix / EQ-OPEN runway / CLAIM_TAXONOMY / FORMAL_PROOF_STATUS /
+  Lean README cite constructive + Decidable affirmative Eligible,
+  TheoryStubHonesty densify (milli-MeV `10339`, ARA P0, Holmlid≠`kim_bec`),
+  and LiquidPhaseHonesty. Python open-question payloads + Santilli/Holmlid
+  stubs carry matching AFFIRM / stub honesty provenance. Status stays
+  **OPEN**; `lenr_proved` false; no Path B / promote.
+
 ### Fixed
 - **UBLV host atoms black on HSE canvas:** restore `MeshPhongMaterial` for
   lattice hosts (regression from high-metalness `MeshStandardMaterial` with no

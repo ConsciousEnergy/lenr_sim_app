@@ -49,8 +49,9 @@ T_M_NI_K = float(_NI["melting_point_k"])
 W_F_NI_EV = float(_NI["work_function_eV"])
 RICHARDSON_A_NI = float(_NI["richardson_A_A_cm2_K2"])
 # Order-of-magnitude solid interstitial wind placeholder (Lodder-class);
-# NOT a Verbruggen-style Hall measurement for Ni–H.
-Z_STAR_SOLID_H_NI = 1.0
+# NOT a Verbruggen-style Hall measurement for Ni–H. Total Z* ≈ 1 is a
+# model assumption (not a measured total electromigration Z*).
+Z_STAR_SOLID_H_NI = 1.0  # model assumption
 
 _PRIMARY = [
     "Michaelson (1977), J. Appl. Phys. 48, 4729 — michaelson1977",
@@ -188,9 +189,10 @@ class LiquidPhaseNiTheory:
                 "z_star": z_star,
                 "force_N": z_star * E_CHARGE * e_field,
                 "cite": "lodder_class_order_of_magnitude",
+                "label": "model assumption",
                 "note": (
-                    "solid_ni_h_zstar_placeholder_while_f_L_zero;"
-                    "not_verbruggen_hall_measurement"
+                    "solid_ni_h_zstar_model_assumption_while_f_L_zero;"
+                    "lodder_class_placeholder_not_total_zstar_measurement"
                 ),
             }
 

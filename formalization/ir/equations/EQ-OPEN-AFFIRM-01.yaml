@@ -1,0 +1,53 @@
+id: EQ-OPEN-AFFIRM-01
+latex: "\\mathrm{AffirmativeUnderwrite}_Q \\iff \\mathrm{numeric\\ half}_Q \\land \\mathrm{still\\_missing}_Q"
+symbols:
+  AffirmativeUnderwrite_Q: "runway-accurate would-close-if underwrite for Q1–Q5"
+  still_missing_Q: "IR still_missing witnesses (matrix/occupation; absorption or coincidence; constrained occupancy/collective; independent EC measurement + mass-renorm gates; simultaneous heat+He + efficiency)"
+units: "bookkeeping / honesty DEF"
+tag: DEF
+paper_ref: "§5A / EQ_OPEN_CLOSURE_RUNWAY affirmative drafts"
+code_refs:
+  - LENR_SIM_APP_v2/backend/app/physics_engine/open_questions.py
+  - LENR_SIM_APP_v2/backend/app/physics_engine/open_question_details.py
+  - LENR_SIM_APP_v2/docs/v0.3.9-beta/EQ_OPEN_CLOSURE_RUNWAY.md
+citation_keys:
+  - paper_5A_1
+  - paper_5A_2
+  - paper_5A_3
+  - paper_5A_4
+  - paper_5A_5
+lean_target: "LenrFormal.OpenQuestionBounds"
+lean_decls:
+  - "LenrFormal.OpenQuestionBounds.Q1AffirmativeUnderwrite"
+  - "LenrFormal.OpenQuestionBounds.Q2AffirmativeUnderwrite"
+  - "LenrFormal.OpenQuestionBounds.Q3AffirmativeUnderwrite"
+  - "LenrFormal.OpenQuestionBounds.Q4AffirmativeUnderwrite"
+  - "LenrFormal.OpenQuestionBounds.Q5AffirmativeUnderwrite"
+  - "LenrFormal.OpenQuestionBounds.q4WouldCloseIf"
+  - "LenrFormal.OpenQuestionBounds.q1_remainder_zero_alone_not_Eligible"
+  - "LenrFormal.OpenQuestionBounds.q2_ratio_alone_not_Eligible"
+  - "LenrFormal.OpenQuestionBounds.q3_log_nonneg_alone_not_Eligible"
+  - "LenrFormal.OpenQuestionBounds.q4_energy_alone_not_Eligible"
+  - "LenrFormal.OpenQuestionBounds.q5_remainder_zero_alone_not_Eligible"
+  - "LenrFormal.OpenQuestionBounds.q1_affirmative_when_remainder_zero_and_constrained"
+  - "LenrFormal.OpenQuestionBounds.q2_affirmative_when_lattice_cited"
+  - "LenrFormal.OpenQuestionBounds.q2_affirmative_when_detector_calibrated"
+  - "LenrFormal.OpenQuestionBounds.q2_lattice_eligible_is_Eligible"
+  - "LenrFormal.OpenQuestionBounds.q2_detector_eligible_is_Eligible"
+  - "LenrFormal.OpenQuestionBounds.q3_affirmative_when_log_and_constrained"
+  - "LenrFormal.OpenQuestionBounds.q4_affirmative_when_measured_above_threshold"
+  - "LenrFormal.OpenQuestionBounds.q5_affirmative_when_remainder_zero_and_paired"
+  - "LenrFormal.OpenQuestionBounds.q1_affirmative_implies_still_missing_witnesses"
+  - "LenrFormal.OpenQuestionBounds.q2_detector_affirmative_implies_still_missing_witnesses"
+  - "LenrFormal.OpenQuestionBounds.q3_affirmative_implies_still_missing_witnesses"
+  - "LenrFormal.OpenQuestionBounds.q4_affirmative_implies_still_missing_witnesses"
+  - "LenrFormal.OpenQuestionBounds.q5_affirmative_implies_still_missing_witnesses"
+  - "LenrFormal.OpenQuestionBounds.legacy_numeric_halves_not_affirmative_any_eq_open"
+  - "LenrFormal.OpenQuestionBounds.legacy_numeric_halves_not_Eligible_decide"
+  - "LenrFormal.OpenQuestionBounds.q1_remainder_zero_alone_not_Eligible_decide"
+  - "LenrFormal.OpenQuestionBounds.q2_ratio_alone_not_Eligible_decide"
+  - "LenrFormal.OpenQuestionBounds.q3_log_nonneg_alone_not_Eligible_decide"
+  - "LenrFormal.OpenQuestionBounds.q4_energy_alone_not_Eligible_decide"
+  - "LenrFormal.OpenQuestionBounds.q5_remainder_zero_alone_not_Eligible_decide"
+  - "LenrFormal.OpenQuestionBounds.affirmative_underwrite_lenr_proved_false"
+notes: "DEF densification only: runway-accurate affirmative would-close-if underwrites for Q1–Q5. Legacy numeric halves (remainder=0, ratio≥target, log≥0, E≥threshold, ΔN=0) alone are not Eligible — still_missing witnesses are required conjuncts. Constructive Eligible constructors (Q1–Q5), Eligible⇒still_missing projections, and Decidable Eligible instances (decide smoke locks) are lake-checkable; even Eligible underwrites do not flip lenr_proved or discharge any EQ-OPEN-*. Complements existing NC AX rows (LABEL/MATRIX/COLLAPSE, RAD-EFF/COINC, RATE-WITNESS, EC-ENERGY/UI, YIELD-EFF/SIMULT/Miles EMP)."

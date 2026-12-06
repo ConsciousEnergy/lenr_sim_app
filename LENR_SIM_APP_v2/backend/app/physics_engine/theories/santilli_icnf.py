@@ -9,6 +9,11 @@ invented Lie-admissible / magnecule rate law.
 Primary path (author claim): D + C + TR → N-14 (+ ~10.3 MeV/event claimed).
 Not lattice D+D→He⁴. Magnecule / JAS 2007 dynamics are cite-only related work.
 
+Lean / IR honesty (EQ-THEORY-STUB-NC-01 / TheoryStubHonesty):
+    Author-claimed mass defect locked as milli-MeV ``10339`` (10.339 MeV) —
+    label only, never a wattage driver. Decidable ``IsHonestPhenomenologicalStub``
+    + ARA P0 registry; stub ⇏ discovery MoE / ``lenr_proved`` / any EQ-OPEN-*.
+
 References:
     Kadeisvili, Lynch & Yang (2013), Open Phys. Chem. J. 5, 17-27 — kadeisvili2013
     Santilli (2007), J. Appl. Sci. 7, 1679-1698 — santilli2007  (related; not modeled)
@@ -23,6 +28,11 @@ from app.physics_engine.constants import MAX_ENHANCEMENT_FACTOR
 from app.physics_engine.theory_protocol import TheoryContribution, TheoryMetadata
 
 logger = logging.getLogger(__name__)
+
+# Lean TheoryStubHonesty.santilliClaimedMassDefectMilliMeV agreement lock.
+SANTILLI_CLAIMED_MASS_DEFECT_MEV = 10.339
+SANTILLI_CLAIMED_MASS_DEFECT_MILLI_MEV = 10339
+LEAN_STUB_IR_ID = "EQ-THEORY-STUB-NC-01"
 
 _PRIMARY = [
     "Kadeisvili, Lynch & Yang (2013), Open Phys. Chem. J. 5, 17-27 — kadeisvili2013",
@@ -89,10 +99,11 @@ class SantilliICNFTheory:
                 "description": "Sealed D₂ fill pressure (psi); regime guard",
             },
             "claimed_mass_defect_mev": {
-                "default": 10.339,
+                "default": SANTILLI_CLAIMED_MASS_DEFECT_MEV,
                 "description": (
                     "Author-claimed D+C→N mass-defect scale (MeV/event); "
-                    "label only — model assumption, not a wattage driver"
+                    "label only — model assumption, not a wattage driver "
+                    f"(Lean milli-MeV lock {SANTILLI_CLAIMED_MASS_DEFECT_MILLI_MEV})"
                 ),
             },
         }
@@ -122,9 +133,11 @@ class SantilliICNFTheory:
         claimed_mev = float(
             config.get(
                 "claimed_mass_defect_mev",
-                conditions.get("claimed_mass_defect_mev", 10.339),
+                conditions.get(
+                    "claimed_mass_defect_mev", SANTILLI_CLAIMED_MASS_DEFECT_MEV
+                ),
             )
-            or 10.339
+            or SANTILLI_CLAIMED_MASS_DEFECT_MEV
         )
         # Phenomenological stub: no invented hadronic enhancement or wattage.
         enhancement = min(1.0, MAX_ENHANCEMENT_FACTOR)
@@ -247,6 +260,10 @@ class SantilliICNFTheory:
                 "lenr_proved": False,
                 "eq_open_closed": False,
                 "discovery_moe": False,
+                "is_honest_phenomenological_stub": True,
+                "ara_p0_stub": True,
+                "lean_ir": LEAN_STUB_IR_ID,
+                "claimed_mass_defect_milli_mev": SANTILLI_CLAIMED_MASS_DEFECT_MILLI_MEV,
             },
         )
 
@@ -317,7 +334,14 @@ class SantilliICNFTheory:
                 "model_version": "santilli_icnf_v1_pheno",
                 "implementation_role": "phenomenological_stub",
                 "neutral_reason": reason,
+                "no_invented_rate_law": True,
                 "lenr_proved": False,
+                "eq_open_closed": False,
+                "discovery_moe": False,
+                "is_honest_phenomenological_stub": True,
+                "ara_p0_stub": True,
+                "lean_ir": LEAN_STUB_IR_ID,
+                "claimed_mass_defect_milli_mev": SANTILLI_CLAIMED_MASS_DEFECT_MILLI_MEV,
             },
         )
 
