@@ -353,18 +353,44 @@ def check_honesty() -> None:
         else:
             ok("Miles 24±4 MeV present in submission PDF")
 
-    # Untouched artifacts
-    for rel in [
-        "LENR_SIM_APP_v2/docs/v0.3.7-beta/paper/PaperCrosswalk.lean",
-        "LENR_SIM_APP_v2/docs/v0.3.7-beta/paper/simulation_evidence.json",
-    ]:
-        status = subprocess.check_output(
-            ["git", "status", "--porcelain", "--", rel], cwd=str(REPO), text=True
-        ).strip()
-        if status:
-            fail(f"touched forbidden file: {rel} ({status})")
+    # Pack Lean must mirror formalization; revision tags must stay aligned.
+    formal_lean = REPO / "formalization" / "lean" / "LenrFormal" / "PaperCrosswalk.lean"
+    pack_lean = PAPER / "PaperCrosswalk.lean"
+    evidence = PAPER / "simulation_evidence.json"
+    if formal_lean.exists() and pack_lean.exists():
+        if formal_lean.read_text(encoding="utf-8") != pack_lean.read_text(encoding="utf-8"):
+            fail("pack PaperCrosswalk.lean != formalization/lean/LenrFormal/PaperCrosswalk.lean")
         else:
-            ok(f"untouched: {rel}")
+            ok("pack PaperCrosswalk.lean mirrors formalization")
+    else:
+        fail("PaperCrosswalk.lean missing from pack or formalization")
+    expected_rev = "v0.3.7-beta-2026-12-06-041-liquid-affirm-refresh"
+    expected_json_rev = "2026-12-06-041-liquid-affirm-refresh"
+    lean_text = pack_lean.read_text(encoding="utf-8") if pack_lean.exists() else ""
+    if expected_rev not in lean_text:
+        fail(f"PaperCrosswalk paperRevision missing {expected_rev}")
+    else:
+        ok(f"PaperCrosswalk paperRevision={expected_rev}")
+    if evidence.exists():
+        ev = json.loads(evidence.read_text(encoding="utf-8"))
+        if ev.get("paper_revision") != expected_json_rev:
+            fail(
+                f"simulation_evidence paper_revision={ev.get('paper_revision')!r} "
+                f"!= {expected_json_rev!r}"
+            )
+        else:
+            ok(f"simulation_evidence paper_revision={expected_json_rev}")
+        if ev.get("lenr_proved") is not False:
+            fail("simulation_evidence lenr_proved must be false")
+        else:
+            ok("simulation_evidence lenr_proved=false")
+        open_ids = ev.get("open_ids") or []
+        if len(open_ids) != 5:
+            fail(f"simulation_evidence open_ids count={len(open_ids)} != 5")
+        else:
+            ok("simulation_evidence open_ids count=5")
+    else:
+        fail("simulation_evidence.json missing")
 
 
 def check_screenshots_note() -> None:

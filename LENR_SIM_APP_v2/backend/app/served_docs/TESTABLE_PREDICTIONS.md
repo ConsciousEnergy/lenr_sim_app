@@ -166,9 +166,9 @@
 
 First-class operator hub: **`/lab-experiments`** (NEXT_LAB checklist, Affirmative / Falsification / Does-not-count, positive-results path). Manuscript densify: Unified Theory §5A.6. Runway: `/docs/eq-open-closure-runway`.
 
-Five NEXT_LAB asks remain `blocked_awaiting_lab` with `closes_eq_open: false`. **Lab Ask met ≠ EQ-OPEN discharge** (Lean `LabAskProxies`). Soft analytics clear ≠ discovery. Do not invent discovery-grade σ_Q beyond the exhausted Kasagi 2/26 inventory. Liquid-phase / melt-regime lab asks stay **ON HOLD**.
+Five NEXT_LAB asks remain `blocked_awaiting_lab` with `closes_eq_open: false`. **Lab Ask met ≠ EQ-OPEN discharge** (Lean `LabAskProxies`). Soft analytics clear ≠ discovery. Do not invent discovery-grade σ_Q beyond the exhausted Kasagi 2/26 inventory. Liquid-phase Phase B helpers / VIZ overlays remain **speculative_exploratory** (materials helpers only; further melt morph / invented \(f_L\) parked). AFFIRM Eligible is bookkeeping only (`EQ-OPEN-AFFIRM-01`).
 
 ---
 
-*Generated: 2026-02-15; densified 2026-11-21 (HIP-08 LAB-07)*
+*Generated: 2026-02-15; densified 2026-11-21 (HIP-08 LAB-07); Theme B refresh 2026-12-06*
 *Source: Consolidated Mathematical Review Plan (76bcec90)*

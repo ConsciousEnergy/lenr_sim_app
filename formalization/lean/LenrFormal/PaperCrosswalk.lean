@@ -41,7 +41,7 @@ There is no `theorem lenr_occurs`. Hydro enhancement ≠ nuclear-rate proof (`EQ
 namespace LenrFormal.PaperCrosswalk
 
 /-- Paper revision tag for this crosswalk. -/
-def paperRevision : String := "v0.3.7-beta-2026-11-21-hip08-honesty-fold-in"
+def paperRevision : String := "v0.3.7-beta-2026-12-06-041-liquid-affirm-refresh"
 
 /-- Companion manuscript path (repo-relative). -/
 def canonicalPaperPath : String :=
