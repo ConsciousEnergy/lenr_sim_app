@@ -146,6 +146,41 @@ describe('ExperimentHonestClosureChips', () => {
     expect(detail).not.toHaveTextContent(/S_heat=\s*12.*explicit_total/);
   });
 
+  test('locks chip wording: analytics gates / closure / analytics flag only', () => {
+    render(
+      <ExperimentHonestClosureChips
+        experiment={{
+          discovery_grade_eligible: true,
+          discovery_grade_gap: { overall_status: 'met', missing_ids: [], lenr_proved: false },
+          honest_closure: {
+            overall_status: 'not_met',
+            missing_ids: ['eq_open_discharge'],
+            missing_requirements: [
+              { id: 'eq_open_discharge', label: 'EQ-OPEN discharge', status: 'not_met' },
+            ],
+            lenr_proved: false,
+          },
+          quantitative_distance: {
+            distance_status: 'at_or_above_bar_gates_clear',
+            s_heat: 13.75,
+            moe_provenance: 'literature_reported',
+            arithmetic_sigma_shortfall: 0,
+            lenr_proved: false,
+          },
+        }}
+        testIdPrefix="lock"
+      />,
+    );
+    // Exact soft-chip strings (AN-03) — never “≥5σ … met” / OPEN closed.
+    expect(screen.getByTestId('lock-discovery')).toHaveTextContent(
+      'analytics gates: analytics_gates_clear',
+    );
+    expect(screen.getByTestId('lock-closure')).toHaveTextContent('closure: not_met');
+    expect(screen.getByTestId('lock-analytics-flag')).toHaveTextContent('analytics flag only');
+    expect(screen.getByTestId('lock-discovery')).not.toHaveTextContent(/OPEN closed|≥5σ.*met/i);
+    expect(screen.queryByText(/EQ-OPEN.*CLOSED/i)).not.toBeInTheDocument();
+  });
+
   test('keeps claim-tier chip when S_heat is shown with real moe_provenance', async () => {
     render(
       <ExperimentHonestClosureChips

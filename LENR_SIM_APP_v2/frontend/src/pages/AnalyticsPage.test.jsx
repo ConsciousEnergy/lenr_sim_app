@@ -269,6 +269,35 @@ describe('AnalyticsPage honest metrics', () => {
       /model outputs/i
     );
     expect(screen.getByTestId('model-output-disclaimer')).toHaveTextContent(/5σ/i);
+    expect(screen.getByTestId('model-output-disclaimer')).toHaveTextContent(
+      /not lab posteriors|Eligible\/AFFIRM/i,
+    );
+    expect(screen.getByTestId('stat-avg-enhancement-claim-tier')).toHaveAttribute(
+      'data-claim-tier',
+      'speculative_exploratory',
+    );
+    expect(screen.getByRole('tab', { name: /^Overview$/i })).toBeInTheDocument();
+    expect(screen.getByRole('tab', { name: /^Evidence$/i })).toBeInTheDocument();
+    expect(screen.getByRole('tab', { name: /Ranking/i })).toBeInTheDocument();
+    expect(screen.getByRole('tab', { name: /^Compare$/i })).toBeInTheDocument();
+    expect(screen.getByRole('tab', { name: /^Export$/i })).toBeInTheDocument();
+    expect(screen.getByTestId('enhancement-sql-chart')).toHaveTextContent(
+      /Enhancement factor \(SQL\)/
+    );
+    expect(screen.getByTestId('energy-sql-chart')).toHaveTextContent(
+      /Energy output \(SQL keV\)/
+    );
+    expect(screen.getByTestId('experiment-type-pie')).toHaveTextContent(
+      /Stored experiment type/
+    );
+    expect(screen.getByTestId('source-class-pie')).toHaveTextContent(/Source class/);
+    expect(screen.getByTestId('include-baseline-toggle')).toBeInTheDocument();
+    expect(screen.getByTestId('overview-advanced-charts')).toBeInTheDocument();
+
+    await userEvent.click(screen.getByRole('tab', { name: /^Evidence$/i }));
+    expect(screen.getByTestId('evidence-honesty-blurb')).toHaveTextContent(
+      /Eligible \/ AFFIRM|not lab posteriors/i,
+    );
     expect(screen.getByTestId('analytics-science-evidence-panel')).toBeInTheDocument();
     expect(screen.getByTestId('analytics-5b-honesty')).toHaveTextContent(
       /lenr_proved: false/i,
@@ -345,17 +374,6 @@ describe('AnalyticsPage honest metrics', () => {
       '/theory-paper',
     );
     expect(screen.queryByText(/EQ-OPEN-.*:\s*CLOSED/i)).not.toBeInTheDocument();
-    expect(screen.getByTestId('enhancement-sql-chart')).toHaveTextContent(
-      /Enhancement factor \(SQL\)/
-    );
-    expect(screen.getByTestId('energy-sql-chart')).toHaveTextContent(
-      /Energy output \(SQL keV\)/
-    );
-    expect(screen.getByTestId('experiment-type-pie')).toHaveTextContent(
-      /Stored experiment type/
-    );
-    expect(screen.getByTestId('source-class-pie')).toHaveTextContent(/Source class/);
-    expect(screen.getByTestId('include-baseline-toggle')).toBeInTheDocument();
   });
 
   test('history Name column, pressure in bar, and SQL score-mode chip', async () => {
@@ -365,7 +383,7 @@ describe('AnalyticsPage honest metrics', () => {
       expect(screen.getByText('Total Records')).toBeInTheDocument();
     });
 
-    await userEvent.click(screen.getByRole('tab', { name: /Simulation History/i }));
+    await userEvent.click(screen.getByRole('tab', { name: /^Evidence$/i }));
     expect(screen.getByText('Name')).toBeInTheDocument();
     expect(screen.getByText('FAILED Unified palladium')).toBeInTheDocument();
     expect(screen.getByText('Google/ARPA-E null')).toBeInTheDocument();
@@ -401,14 +419,17 @@ describe('AnalyticsPage honest metrics', () => {
     const checkboxes = screen.getAllByRole('checkbox');
     await userEvent.click(checkboxes[1]);
     await userEvent.click(checkboxes[2]);
-    await userEvent.click(screen.getByRole('tab', { name: /Comparison/i }));
+    await userEvent.click(screen.getByRole('tab', { name: /^Compare$/i }));
     expect(screen.getAllByText(/bar/).length).toBeGreaterThan(0);
     expect(screen.queryByText(/atm/i)).not.toBeInTheDocument();
 
-    await userEvent.click(screen.getByRole('tab', { name: /Relevance Map/i }));
+    await userEvent.click(screen.getByRole('tab', { name: /Ranking/i }));
     await waitFor(() => {
       expect(screen.getByTestId('score-mode-chip')).toHaveTextContent('SQL mean');
     });
+    expect(screen.getByTestId('ranking-honesty-blurb')).toHaveTextContent(
+      /not laboratory posteriors|OPEN closed/i,
+    );
     expect(screen.getByTestId('association-rank-panel')).toBeInTheDocument();
     expect(screen.getByTestId('association-rank-caption')).toHaveTextContent(/not empirical P\(LENR\)/i);
     expect(screen.getByTestId('association-rank-row-electron_screening')).toHaveTextContent(
@@ -425,6 +446,10 @@ describe('AnalyticsPage honest metrics', () => {
     expect(screen.getByTestId('overlay-n-chip')).toHaveTextContent('N=2');
     expect(screen.getByTestId('score-n-electron_screening')).toHaveTextContent('N=2');
     expect(screen.getByTestId('score-ci-electron_screening')).toHaveTextContent('CI 40–44%');
+    expect(screen.getByTestId('ranking-advanced-reviewer')).toBeInTheDocument();
+    await userEvent.click(
+      screen.getByText(/Advanced: parameter sweep & validation/i),
+    );
     expect(screen.getByTestId('reviewer-analytics-panels')).toBeInTheDocument();
     expect(screen.getByTestId('parameter-sweep-panel')).toBeInTheDocument();
     expect(screen.getByTestId('validation-report-panel')).toBeInTheDocument();
@@ -474,7 +499,7 @@ describe('AnalyticsPage honest metrics', () => {
     await waitFor(() => {
       expect(screen.getByText('Total Records')).toBeInTheDocument();
     });
-    await userEvent.click(screen.getByRole('tab', { name: /Simulation History/i }));
+    await userEvent.click(screen.getByRole('tab', { name: /^Evidence$/i }));
     await userEvent.click(screen.getByTestId('history-source-chip-campaign'));
     await waitFor(() => {
       expect(analyticsApi.getExperiments).toHaveBeenCalledWith(
