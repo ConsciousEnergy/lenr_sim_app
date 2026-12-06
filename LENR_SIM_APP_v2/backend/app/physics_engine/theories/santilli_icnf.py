@@ -263,7 +263,12 @@ class SantilliICNFTheory:
                 "is_honest_phenomenological_stub": True,
                 "ara_p0_stub": True,
                 "lean_ir": LEAN_STUB_IR_ID,
-                "claimed_mass_defect_milli_mev": SANTILLI_CLAIMED_MASS_DEFECT_MILLI_MEV,
+                # Lean TheoryStubHonesty default lock (10339 milli-MeV); not the
+                # configured `claimed_mass_defect_mev` observable/parameter.
+                "lean_default_claimed_mass_defect_milli_mev": (
+                    SANTILLI_CLAIMED_MASS_DEFECT_MILLI_MEV
+                ),
+                "configured_claimed_mass_defect_mev": claimed_mev,
             },
         )
 
@@ -341,7 +346,10 @@ class SantilliICNFTheory:
                 "is_honest_phenomenological_stub": True,
                 "ara_p0_stub": True,
                 "lean_ir": LEAN_STUB_IR_ID,
-                "claimed_mass_defect_milli_mev": SANTILLI_CLAIMED_MASS_DEFECT_MILLI_MEV,
+                # Lean TheoryStubHonesty default lock (10339 milli-MeV).
+                "lean_default_claimed_mass_defect_milli_mev": (
+                    SANTILLI_CLAIMED_MASS_DEFECT_MILLI_MEV
+                ),
             },
         )
 
