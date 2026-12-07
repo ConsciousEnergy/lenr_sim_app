@@ -30,6 +30,9 @@ import { CLAIM_TIERS } from '../../utils/theoryGovernance';
 import { CLOSURE_SURFACE_LINKS } from '../../config/unifiedTheoryScienceEvidence';
 import ResearchCrossLinks from '../research/ResearchCrossLinks';
 import EngineMaturityBadge from '../EngineMaturityBadge';
+import AffirmativeUnderwriteHonesty, {
+  AFFIRM_ELIGIBLE_BANNER,
+} from './AffirmativeUnderwriteHonesty';
 
 // three / @react-three ship in their own chunk; only load them when a WH with
 // Dicke geometry is actually present. If that chunk fails to evaluate (e.g. the
@@ -54,9 +57,46 @@ export const LOCAL_FALLBACK_OPEN_QUESTIONS = {
   how: {},
   emp_chips: [],
   lenr_proved: false,
-  q_mev_gap: { id: 'EQ-OPEN-MEV-01', status: 'OPEN', claim_tier: 'speculative_exploratory' },
-  q_radiation: { id: 'EQ-OPEN-RAD-01', status: 'OPEN', claim_tier: 'speculative_exploratory' },
-  q_statistical: { id: 'EQ-OPEN-RATE-01', status: 'OPEN', claim_tier: 'speculative_exploratory' },
+  q_mev_gap: {
+    id: 'EQ-OPEN-MEV-01',
+    status: 'OPEN',
+    claim_tier: 'speculative_exploratory',
+    affirmative_underwrite: {
+      ir_id: 'EQ-OPEN-AFFIRM-01',
+      legacy_numeric_half_alone_not_eligible: true,
+      requires_still_missing_witnesses: true,
+      remainder_zero_alone_not_eligible: true,
+      lenr_proved: false,
+      note: 'Lean Q1AffirmativeUnderwrite: remainder=0 alone is not Eligible; Does not discharge.',
+    },
+  },
+  q_radiation: {
+    id: 'EQ-OPEN-RAD-01',
+    status: 'OPEN',
+    claim_tier: 'speculative_exploratory',
+    affirmative_underwrite: {
+      ir_id: 'EQ-OPEN-AFFIRM-01',
+      legacy_numeric_half_alone_not_eligible: true,
+      requires_still_missing_witnesses: true,
+      ratio_alone_not_eligible: true,
+      bare_ul_alone_not_eligible: true,
+      lenr_proved: false,
+      note: 'Lean Q2AffirmativeUnderwrite: ratio-alone / bare UL not Eligible; Does not discharge.',
+    },
+  },
+  q_statistical: {
+    id: 'EQ-OPEN-RATE-01',
+    status: 'OPEN',
+    claim_tier: 'speculative_exploratory',
+    affirmative_underwrite: {
+      ir_id: 'EQ-OPEN-AFFIRM-01',
+      legacy_numeric_half_alone_not_eligible: true,
+      requires_still_missing_witnesses: true,
+      log_nonneg_alone_not_eligible: true,
+      lenr_proved: false,
+      note: 'Lean Q3AffirmativeUnderwrite: log≥0 alone is not Eligible; Does not discharge.',
+    },
+  },
   q_electron_capture: {
     id: 'EQ-OPEN-EC-01',
     status: 'OPEN',
@@ -64,6 +104,14 @@ export const LOCAL_FALLBACK_OPEN_QUESTIONS = {
     dimmed: true,
     occurrence_claimed: false,
     unmet_reason: 'No backend electron-capture threshold calculation is available in local fallback.',
+    affirmative_underwrite: {
+      ir_id: 'EQ-OPEN-AFFIRM-01',
+      legacy_numeric_half_alone_not_eligible: true,
+      requires_still_missing_witnesses: true,
+      energy_alone_not_eligible: true,
+      lenr_proved: false,
+      note: 'Lean Q4AffirmativeUnderwrite: E≥threshold alone is not Eligible; Does not discharge.',
+    },
   },
   q_integrated_yield: {
     id: 'EQ-OPEN-YIELD-01',
@@ -73,6 +121,14 @@ export const LOCAL_FALLBACK_OPEN_QUESTIONS = {
     occurrence_claimed: false,
     observed_integrated_he4_yield_atoms: null,
     observed_integrated_yield_note: 'No observed integrated yield was supplied.',
+    affirmative_underwrite: {
+      ir_id: 'EQ-OPEN-AFFIRM-01',
+      legacy_numeric_half_alone_not_eligible: true,
+      requires_still_missing_witnesses: true,
+      remainder_zero_alone_not_eligible: true,
+      lenr_proved: false,
+      note: 'Lean Q5AffirmativeUnderwrite: ΔN=0 alone is not Eligible; Does not discharge.',
+    },
   },
   composition: { not_combinable: true, illegal_product: null },
   open_ids: [
@@ -145,6 +201,10 @@ function QuestionRow({ title, block, dimmed = false, children }) {
           <LeanId key={id} id={id} />
         ))}
       </Stack>
+      <AffirmativeUnderwriteHonesty
+        underwrite={block.affirmative_underwrite}
+        questionId={block.id}
+      />
       {children}
     </Box>
   );
@@ -378,7 +438,7 @@ export default function OpenQuestionsVirtualLab({ simulationData, openQuestions 
       <Typography variant="body2" color="text.secondary" sx={{ mb: 1 }}>
         When and how under named conditions and data. Not a nature theorem. Not LENR_PROVED.
         Model when/how exploration is distinct from corpus NEXT_LAB MoE asks — Lab Ask met ≠
-        EQ-OPEN discharge.
+        EQ-OPEN discharge. {AFFIRM_ELIGIBLE_BANNER}
       </Typography>
       <ResearchCrossLinks current="open-questions" testId="open-questions-research-crosslinks" />
       <Stack
