@@ -20,7 +20,7 @@ Track Goal 1 as an epic with these issues (suggested titles):
 
 | Track | Home | Note |
 |-------|------|------|
-| LENR-Sim public research preview | `lenr_sim_app` | Child pillar; markers 0.4.0-beta |
+| LENR-Sim public research preview | `lenr_sim_app` | Child pillar; live **0.4.1-beta** → tip heading **0.4.2-beta** |
 | Staging Swarm credentials | Operator laptop | Untracked tfvars / inventory |
 | LENR-ARA (Coming soon) | Private | Path TBD; separate trust plane |
 | LENR-ARA DAQ + `lenr-ara-daq-sample-v1` | Private | Later; see `LATER_GOALS.md` |

@@ -13,6 +13,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   + Path B. Revert path = Swarm **v0.3.9-beta**. Honesty locks unchanged
   (`lenr_proved` false; all `EQ-OPEN-*` OPEN; RH/theta not into scoring).
 
+### Docs
+- UMLENR Goal 1 hub pack maturity chips: Sim preview **0.4.1 → heading
+  0.4.2** (pack-only; Diadon opens external UMLENR hub PR separately; not a
+  sim marker bump; does not close `EQ-OPEN-*`)
+
 ## [v0.4.2-beta] - 2026-12-06
 
 Controlled four-marker bump on tip-`dev`: **`0.4.1-beta` → `0.4.2-beta`**
