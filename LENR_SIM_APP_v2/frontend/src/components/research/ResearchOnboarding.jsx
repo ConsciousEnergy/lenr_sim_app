@@ -76,8 +76,10 @@ function wantsForcedOpenFromQuery() {
  */
 export default function ResearchOnboarding({ forceOpen = false }) {
   const [dismissed, setDismissed] = useState(readDismissed);
-  const forced = forceOpen || wantsForcedOpenFromQuery();
-  const open = forced || (!dismissed && !isAutomatedBrowser());
+  // Query force (?research_onboarding=1) overrides webdriver skip for e2e, but
+  // dismiss always wins so the overlay actually clears while the query remains.
+  const open = forceOpen
+    || (!dismissed && (wantsForcedOpenFromQuery() || !isAutomatedBrowser()));
 
   const dismiss = () => {
     setDismissed(true);

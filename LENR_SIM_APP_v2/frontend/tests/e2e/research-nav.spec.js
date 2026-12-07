@@ -8,7 +8,7 @@ test.describe('Researcher nav (Theme C)', () => {
     page,
   }) => {
     await page.goto('/');
-    await page.getByRole('button', { name: /^Research$/i }).click();
+    await page.getByTestId('nav-submenu-research').click();
     await expect(page.getByRole('link', { name: /Theory Paper/i })).toHaveAttribute(
       'href',
       '/theory-paper',
@@ -22,19 +22,20 @@ test.describe('Researcher nav (Theme C)', () => {
       '/lab-experiments',
     );
     // Documentation no longer nests Theory Paper (still one Research link only)
-    await page.getByRole('button', { name: /Documentation/i }).click();
+    await page.getByTestId('nav-submenu-documentation').click();
     await expect(page.getByRole('link', { name: /Overview/i })).toBeVisible();
     await expect(page.getByRole('link', { name: /Theory Guide/i })).toBeVisible();
     await expect(page.getByRole('link', { name: /^Theory Paper$/i })).toHaveCount(1);
   });
 
   test('forced research onboarding dismiss clears the overlay', async ({ page }) => {
-    // Override fixture pre-dismiss + webdriver skip via query force
+    // ?research_onboarding=1 overrides webdriver skip; dismiss must still clear drawer
     await page.goto('/?research_onboarding=1');
-    await expect(page.getByTestId('research-onboarding-dismiss')).toBeVisible();
+    const dismiss = page.getByTestId('research-onboarding-dismiss');
+    await expect(dismiss).toBeVisible();
     await dismissResearchOnboardingIfOpen(page);
-    await expect(page.getByTestId('research-onboarding-dismiss')).toHaveCount(0);
-    // Interactive chrome is clickable again
+    await expect(dismiss).toBeHidden();
+    // Interactive chrome is clickable again (no modal backdrop)
     await page.getByRole('link', { name: /Unified Theory/i }).click();
     await expect(page).toHaveURL(/\/unified-theory/);
   });

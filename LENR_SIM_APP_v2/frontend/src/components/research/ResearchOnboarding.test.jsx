@@ -1,5 +1,5 @@
 import React from 'react';
-import { screen, fireEvent } from '@testing-library/react';
+import { screen, fireEvent, waitFor } from '@testing-library/react';
 import { render } from '../../tests/test-utils';
 import ResearchOnboarding, { DISMISS_KEY } from './ResearchOnboarding';
 import { CLOSURE_SURFACE_LINKS } from '../../config/unifiedTheoryScienceEvidence';
@@ -55,5 +55,21 @@ describe('ResearchOnboarding', () => {
     unmount();
     render(<ResearchOnboarding forceOpen />);
     expect(screen.getByTestId('research-onboarding-dismiss')).toBeInTheDocument();
+  });
+
+  it('query force opens under webdriver but dismiss still clears the drawer', async () => {
+    Object.defineProperty(navigator, 'webdriver', {
+      configurable: true,
+      get: () => true,
+    });
+    window.history.pushState({}, '', '/?research_onboarding=1');
+    render(<ResearchOnboarding />);
+    expect(screen.getByTestId('research-onboarding-dismiss')).toBeInTheDocument();
+    fireEvent.click(screen.getByTestId('research-onboarding-dismiss'));
+    expect(window.localStorage.getItem(DISMISS_KEY)).toBe('1');
+    // MUI Modal exit transition may briefly keep the node mounted
+    await waitFor(() => {
+      expect(screen.queryByTestId('research-onboarding-dismiss')).not.toBeInTheDocument();
+    });
   });
 });

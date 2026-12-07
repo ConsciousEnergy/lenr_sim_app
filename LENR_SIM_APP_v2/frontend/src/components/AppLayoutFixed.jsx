@@ -348,6 +348,7 @@ function AppLayoutFixed({ children, darkMode = false, toggleDarkMode = null }) {
           <StyledListItemButton
             onClick={() => handleSubmenuToggle(item.id)}
             aria-expanded={isSubmenuOpen}
+            data-testid={`nav-submenu-${item.id}`}
           >
             <ListItemIcon sx={{ minWidth: 40 }}>
               {item.icon}

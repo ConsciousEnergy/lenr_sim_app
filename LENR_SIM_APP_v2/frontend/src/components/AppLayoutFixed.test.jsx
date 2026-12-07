@@ -68,7 +68,7 @@ function mockMainScrollMetrics(main, { scrollTop = 0, clientHeight = 400 } = {})
 describe('AppLayoutFixed documentation nav', () => {
   it('exposes Overview under Documentation pointing at /documentation', async () => {
     renderLayout('/');
-    fireEvent.click(screen.getByRole('button', { name: /Documentation/i }));
+    fireEvent.click(screen.getByTestId('nav-submenu-documentation'));
     const overview = await screen.findByRole('link', { name: /Overview/i });
     expect(overview).toHaveAttribute('href', '/documentation');
     expect(screen.getByRole('link', { name: /Theory Guide/i })).toHaveAttribute('href', '/theory');
@@ -79,7 +79,7 @@ describe('AppLayoutFixed documentation nav', () => {
 describe('AppLayoutFixed Research nav (Theme C / NAV-01)', () => {
   it('promotes Theory Paper and Open Questions under Research without Documentation submenu', async () => {
     renderLayout('/');
-    fireEvent.click(screen.getByRole('button', { name: /^Research$/i }));
+    fireEvent.click(screen.getByTestId('nav-submenu-research'));
     const paper = await screen.findByRole('link', { name: /Theory Paper/i });
     expect(paper).toHaveAttribute('href', '/theory-paper');
     expect(screen.getByRole('link', { name: /Open Questions/i })).toHaveAttribute(
@@ -94,6 +94,7 @@ describe('AppLayoutFixed Research nav (Theme C / NAV-01)', () => {
       'href',
       '/unified-theory',
     );
+    expect(screen.getByTestId('nav-submenu-documentation')).toBeInTheDocument();
   });
 });
 
