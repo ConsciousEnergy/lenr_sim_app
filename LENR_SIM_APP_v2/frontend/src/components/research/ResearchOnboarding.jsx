@@ -1,7 +1,10 @@
 /**
  * Optional dismissible researcher-path onboarding (NAV-04).
  * Research-preview only — not energetic freedom. LocalStorage dismiss; no PostHog
- * capture (autocapture stays off). Pure dismissible gate (no show-flag required).
+ * capture (autocapture stays off).
+ *
+ * E2E safety: Playwright sets navigator.webdriver — skip the modal overlay there
+ * so specs are not blocked. Force with prop forceOpen or ?research_onboarding=1.
  */
 import React, { useState } from 'react';
 import { Link as RouterLink } from 'react-router-dom';
@@ -18,6 +21,7 @@ import {
 import { CLOSURE_SURFACE_LINKS } from '../../config/unifiedTheoryScienceEvidence';
 
 export const DISMISS_KEY = 'lenr-research-onboarding-dismissed';
+export const FORCE_QUERY = 'research_onboarding';
 
 const STEPS = Object.freeze([
   {
@@ -50,13 +54,30 @@ function readDismissed() {
   }
 }
 
+function isAutomatedBrowser() {
+  try {
+    return Boolean(typeof navigator !== 'undefined' && navigator.webdriver);
+  } catch (_) {
+    return false;
+  }
+}
+
+function wantsForcedOpenFromQuery() {
+  try {
+    return new URLSearchParams(window.location.search).get(FORCE_QUERY) === '1';
+  } catch (_) {
+    return false;
+  }
+}
+
 /**
  * @param {object} [props]
- * @param {boolean} [props.forceOpen] - test hook to bypass dismiss state
+ * @param {boolean} [props.forceOpen] - test hook to bypass dismiss / webdriver skip
  */
 export default function ResearchOnboarding({ forceOpen = false }) {
   const [dismissed, setDismissed] = useState(readDismissed);
-  const open = forceOpen || !dismissed;
+  const forced = forceOpen || wantsForcedOpenFromQuery();
+  const open = forced || (!dismissed && !isAutomatedBrowser());
 
   const dismiss = () => {
     setDismissed(true);
@@ -73,6 +94,10 @@ export default function ResearchOnboarding({ forceOpen = false }) {
       open={open}
       onClose={dismiss}
       data-testid="research-onboarding-drawer"
+      ModalProps={{
+        // Keep backdrop from stealing clicks when closed; when open, dismiss is required.
+        keepMounted: false,
+      }}
       PaperProps={{ sx: { width: { xs: '100%', sm: 360 }, p: 2 } }}
     >
       <Typography variant="h6" component="h2" gutterBottom>

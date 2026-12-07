@@ -5,8 +5,21 @@ import ResearchOnboarding, { DISMISS_KEY } from './ResearchOnboarding';
 import { CLOSURE_SURFACE_LINKS } from '../../config/unifiedTheoryScienceEvidence';
 
 describe('ResearchOnboarding', () => {
+  const originalWebdriver = navigator.webdriver;
+
   beforeEach(() => {
     window.localStorage.removeItem(DISMISS_KEY);
+    Object.defineProperty(navigator, 'webdriver', {
+      configurable: true,
+      get: () => false,
+    });
+  });
+
+  afterEach(() => {
+    Object.defineProperty(navigator, 'webdriver', {
+      configurable: true,
+      get: () => originalWebdriver,
+    });
   });
 
   it('shows researcher path drawer until dismissed', () => {
@@ -29,7 +42,18 @@ describe('ResearchOnboarding', () => {
   it('stays closed when previously dismissed', () => {
     window.localStorage.setItem(DISMISS_KEY, '1');
     render(<ResearchOnboarding />);
-    // MUI Drawer keeps content mounted but open=false; dismiss control should be gone from a11y tree when closed
     expect(screen.queryByTestId('research-onboarding-dismiss')).not.toBeInTheDocument();
+  });
+
+  it('stays closed under navigator.webdriver (Playwright) unless forceOpen', () => {
+    Object.defineProperty(navigator, 'webdriver', {
+      configurable: true,
+      get: () => true,
+    });
+    const { unmount } = render(<ResearchOnboarding />);
+    expect(screen.queryByTestId('research-onboarding-dismiss')).not.toBeInTheDocument();
+    unmount();
+    render(<ResearchOnboarding forceOpen />);
+    expect(screen.getByTestId('research-onboarding-dismiss')).toBeInTheDocument();
   });
 });
