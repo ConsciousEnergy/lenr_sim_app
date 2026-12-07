@@ -182,18 +182,21 @@ describe('TheoryPaperPage', () => {
       APP_VERSION,
     );
     expect(screen.getByTestId('app-manuscript-version-map')).toHaveTextContent(
-      `v${APP_VERSION} (revised 2026-11-21, HIP-08 honesty fold-in)`,
+      `v${APP_VERSION} (revised 2026-12-06, Theme B liquid/AFFIRM honesty refresh)`,
     );
     expect(screen.getByTestId('manuscript-liquid-phase-hold-chip')).toHaveTextContent(
-      /Liquid-phase ON HOLD/,
+      /Liquid-phase Phase B \(speculative\)/,
+    );
+    expect(screen.getByTestId('manuscript-affirm-bookkeeping-chip')).toHaveTextContent(
+      /AFFIRM Eligible = bookkeeping/,
     );
   });
 
-  test('HIP-08 mirrors §3.9 hold + §5A.6 Lab Ask path', () => {
+  test('Theme B mirrors §3.9 Phase B helpers + §5A.6 Lab Ask path', () => {
     render(<TheoryPaperPage />);
     fireEvent.click(screen.getByText(/3\. Computational Methods/i));
     expect(screen.getByTestId('theory-paper-methods-heating-hold')).toHaveTextContent(
-      /Liquid-phase TheoryModules|ON HOLD/i,
+      /liquid_phase_pd|Phase B ADR|speculative_exploratory/i,
     );
     expect(screen.getByTestId('theory-paper-methods-heating-hold')).toHaveTextContent(
       /excess heat/i,

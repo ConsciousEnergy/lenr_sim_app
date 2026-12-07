@@ -2,7 +2,9 @@
 
 **Purpose.** Academic archival pack for *A Unified Theoretical and Mathematical Framework for Low-Energy Nuclear Reactions (LENR)* in five formats, aligned with companion-software simulation evidence and Lean/IR mathematical modeling.
 
-**2026-11-21 HIP-08 multi-format honesty fold-in.** Canonical MD + pack twins rebuilt via `build_all.sh` + `verify_paper.py` (ALL CHECKS PASSED). Added §3.9 (heating-mode taxonomy \(P_{\mathrm{joule}}\)/\(P_{\mathrm{resistive}}\)/\(P_{\mathrm{photonic}}\); excess heat ≠ melt; Pd/Ni \(T_m\)+\(f_L\) speculative future-work; liquid-phase **ON HOLD**; viz fidelity) and §5A.6 (Laboratory Experiments / Lab Ask / NEXT_LAB densify; ask met ⇏ EQ-OPEN). `santilli_icnf` remains `speculative_exploratory`. Lean `PaperCrosswalk` `paperRevision=v0.3.7-beta-2026-11-21-hip08-honesty-fold-in` + LabAskProxies row; pack Lean mirrored from formalization. `simulation_evidence.json` / Theory Paper UI / About revision chip / served_docs companions synced. XeLaTeX `academic.latex` gains ≥ / ≤ / ⇏ unicode maps. Still **no** OPEN closures; `lenr_proved` false; bands unchanged; **no** speculative→EMP; markers stay **0.3.9-beta**; no Path B / promote.
+**2026-12-06 Theme B multi-format honesty refresh.** Canonical MD + pack twins rebuilt via `build_all.sh` + `verify_paper.py`. §3.9 liquid-phase Phase B helpers (`liquid_phase_pd` / `liquid_phase_ni`) + VIZ-12…16 schematic speculative overlays; §5A.6 AFFIRM Eligible = bookkeeping (`EQ-OPEN-AFFIRM-01`); companion software train **0.4.1-beta → heading 0.4.2** (markers **not** bumped). Lean `PaperCrosswalk` `paperRevision=v0.3.7-beta-2026-12-06-041-liquid-affirm-refresh` (+ LiquidPhaseHonesty / AFFIRM rows already present); pack Lean mirrored from formalization. `simulation_evidence.json` / Theory Paper UI / About revision chip / served_docs companions synced. Still **no** OPEN closures; `lenr_proved` false; bands unchanged (tunneling \(10^{3}\)–\(10^{5}\); Casimir \(-1.3\,\mathrm{mN}\); Miles \(24\pm4\,\mathrm{MeV}\)); **no** speculative→EMP; RH/theta not into scoring; no Path B / promote from paper alone.
+
+**2026-11-21 HIP-08 multi-format honesty fold-in.** Canonical MD + pack twins rebuilt via `build_all.sh` + `verify_paper.py` (ALL CHECKS PASSED). Added §3.9 (heating-mode taxonomy \(P_{\mathrm{joule}}\)/\(P_{\mathrm{resistive}}\)/\(P_{\mathrm{photonic}}\); excess heat ≠ melt; Pd/Ni \(T_m\)+\(f_L\) speculative future-work; liquid-phase then **ON HOLD**; viz fidelity) and §5A.6 (Laboratory Experiments / Lab Ask / NEXT_LAB densify; ask met ⇏ EQ-OPEN). `santilli_icnf` remains `speculative_exploratory`. Lean `PaperCrosswalk` `paperRevision=v0.3.7-beta-2026-11-21-hip08-honesty-fold-in` + LabAskProxies row; pack Lean mirrored from formalization. `simulation_evidence.json` / Theory Paper UI / About revision chip / served_docs companions synced. XeLaTeX `academic.latex` gains ≥ / ≤ / ⇏ unicode maps. Still **no** OPEN closures; `lenr_proved` false; bands unchanged; **no** speculative→EMP; markers stayed **0.3.9-beta**; no Path B / promote.
 
 | Format | Path |
 |--------|------|
@@ -144,10 +146,11 @@ Do **not** treat these paths as laboratory evidence. Live links do not change cl
 - [`../PHYSICS_MATURITY_LEDGER.md`](../PHYSICS_MATURITY_LEDGER.md)
 - [`docs/FORMALIZATION/FORMAL_PROOF_STATUS.md`](../../../../docs/FORMALIZATION/FORMAL_PROOF_STATUS.md)
 - [`../../v0.3.6-beta/PROVENANCE_GOVERNANCE.md`](../../v0.3.6-beta/PROVENANCE_GOVERNANCE.md)
-- Version trains: [`.github/BRANCHING.md`](../../../../../.github/BRANCHING.md) — `main`/`dev` both **`0.3.9-beta`**
+- Version trains: [`.github/BRANCHING.md`](../../../../../.github/BRANCHING.md) — tip-`dev` / tip-`main` markers **`0.4.1-beta`** (this academic Prefer-merge does **not** bump to `0.4.2-beta`)
 
 ## Parallel work (non-goals for this pack)
 
-This paper pack does **not** change Theory Paper frontend, GitHub Actions runners, Hostinger CI VMs,
-Compose↔Swarm cutover docs, deploy workflows, or `APP_VERSION` / version markers. Those tracks
-remain out of scope here. Live Swarm ship stays gated on explicit Diadon confirm.
+This paper Prefer-merge syncs Theory Paper UI revision chips and served_docs honesty companions
+with the manuscript, but does **not** change GitHub Actions runners, Hostinger CI VMs,
+Compose↔Swarm cutover docs, deploy workflows, or `APP_VERSION` / version markers. Live Swarm ship /
+Path B stays gated on explicit Diadon confirm.

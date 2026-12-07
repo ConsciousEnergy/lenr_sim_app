@@ -8,83 +8,58 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 ### Notes
-- Tip-`main` and tip-`dev` markers are **`0.4.1-beta`** after this promote
-  (#512–#515 + prior tip-`dev` honesty). Live share (`api.` /
-  `lenr-sim-beta`) **already** runs tip-`dev` Path B packs train @
-  **`bbad63c`** (`0.4.1-beta`; #512/#513/#514) — this PR is tip-`main`
-  catch-up only; **no** Path B from this promote. Tip-`dev` tip `#515`
-  (`824b72f`) is ahead of live. Revert path = Swarm **v0.3.9-beta**.
-  Honesty locks unchanged (`lenr_proved` false; all `EQ-OPEN-*` OPEN;
-  no Kasagi flip).
+- Tip-`main` / tip-`dev` markers are **`0.4.2-beta`** after this promote
+  (tip-`dev` through #566). Live Path B remains **`0.4.1-beta`**
+  (`9941587` / #559) until authorized Path B ship of 0.4.2. Revert path =
+  Swarm **v0.3.9-beta**. Honesty locks unchanged (`lenr_proved` false; all
+  `EQ-OPEN-*` OPEN; RH/theta not into scoring).
+
+## [v0.4.2-beta] - 2026-12-06
+
+Controlled four-marker bump on tip-`dev`: **`0.4.1-beta` → `0.4.2-beta`**
+after P0 orientation sync + P1 Themes A–C Prefer-merges. Promote tip-`dev`
+→ `main` lands via this controlled promote PR (Diadon go); Path B ships
+0.4.2 after CI green. No `CONFIRM_SWARM_*` from promote alone.
 
 ### Changed
-- **CodeRabbit #558 honesty Prefer-merge (tip-`dev` only):** attribute
-  prior honesty Prefer-merge to **#557** (promote #556 untouched); clarify
-  Q2 `Eligible` still_missing projections are **branch-specific**
-  (lattice vs detector); preserve configured Santilli
-  `claimed_mass_defect_mev=0.0` (no silent 10.339); agreement test covers
-  non-default override + Lean milli-MeV lock. Markers remain
-  **0.4.1-beta**; `lenr_proved` false; EQ-OPEN OPEN; does **not** touch
-  promote #556 / #558.
-- **CodeRabbit #557 honesty Prefer-merge (tip-`dev` only):** clarify
-  AFFIRM `Eligible` as caller-asserted flags (not verified IR evidence);
-  align Q2 affirmative runway with Lean `LatticeEligible ∨ DetectorEligible`;
-  PaperCrosswalk Pd/Ni → §3.9; Santilli provenance
-  `lean_default_claimed_mass_defect_milli_mev` (10339) vs configured MeV;
-  EQ-OPEN runway IR links → GitHub `blob/dev` URLs for DocViewer. Markers
-  remain **0.4.1-beta**; `lenr_proved` false; EQ-OPEN OPEN; does **not**
-  touch promote #556.
-- Frontend `overrides.dompurify` → `^3.5.1` (lock `3.5.1`) clears
-  GHSA-qm7q-q8h9-jg8q / GHSA-hrxw-jjj6-2g2j high gate blockers; markers
-  remain **0.4.1-beta**; honesty locks unchanged.
-- **Docs + physics honesty sync from Lean #549–#553:** SCIENCE ledger /
-  proof matrix / EQ-OPEN runway / CLAIM_TAXONOMY / FORMAL_PROOF_STATUS /
-  Lean README cite constructive + Decidable affirmative Eligible,
-  TheoryStubHonesty densify (milli-MeV `10339`, ARA P0, Holmlid≠`kim_bec`),
-  and LiquidPhaseHonesty. Python open-question payloads + Santilli/Holmlid
-  stubs carry matching AFFIRM / stub honesty provenance. Status stays
-  **OPEN**; `lenr_proved` false; no Path B / promote.
+- Four version markers (`config.py`, `package.json`, `version.js`,
+  `Dockerfile.backend`) → **`0.4.2-beta`**
+- Contract / campaign / e2e pins aligned to `v0.4.2-beta-science-gate-1`
+- AGENTS.md / BRANCHING.md tip-`dev` train tables
 
-### Fixed
-- **UBLV host atoms black on HSE canvas:** restore `MeshPhongMaterial` for
-  lattice hosts (regression from high-metalness `MeshStandardMaterial` with no
-  envMap). Interstitial solute beads use legend-aligned D teal / H green.
-  Schematic species colors only — not QM orbitals; honesty locks unchanged.
+### Honesty locks (binding)
+- `lenr_proved` remains **false**
+- All `EQ-OPEN-*` remain **OPEN**
+- RH / theta-lift stay appendix-only — **never** into discovery scoring
+- No Path B / `CONFIRM_SWARM_*` from this bump alone
 
-### Fixed
-- **UBLV Layers default closed + softer occupancy glow:** Layers drawer starts
-  collapsed; VIZ-08 occupancy glow is more transparent and applies a faint halo
-  to every host (occupancy modulates intensity) so empty sites do not look dead.
-  Incomplete engine occupancy arrays (`null` / blank) reject to schematic
-  fallback. Collapse R(t) ribbon toggle defaults OFF. Honesty chips unchanged.
-
-### Added
-- **UBLV Tier-2 schematic shells:** soft additive InstancedMesh electron-density
-  shells (opacity ↔ `loading_ratio` / occupancy) + mild bond lift; Layers OFF by
-  default with HUD chip “Schematic · not QM orbitals”. Paper-safe overlay only —
-  not QM/DFT/ab initio orbitals; honesty locks unchanged.
-- **UBLV collapse R(t) ribbon + occupancy glow:** engine `collapse_trajectory`
-  ODE path as a faint 3D ribbon (playhead + min-R mark); VIZ-08 occupancy glow
-  prefers exported site loading, else schematic mask + honesty chip. Markers
-  stay **0.4.1-beta**; honesty locks unchanged.
-- **UBLV Tier-1 lattice color modes:** shared `lenrParticlePalette` SOT (legend
-  CSS ↔ WebGL hex) plus Layers HUD switch Species · Loading · T · Phonon amp
-  driving host `instanceColor`. Schematic / EMP-sample presentation only —
-  not QM orbitals; honesty locks unchanged.
-- **VIZ-06** DynamicDraw InstancedMesh host lattice: per-instance matrix/color
-  path, schematic loading tint, pickable host sites, exclusive Pd/Ni colors
-  (prerequisite for VIZ-08/09). **No** liquid TheoryModules; **no** EQ-OPEN close.
+### Included from tip-`dev` (already Prefer-merged; promote carries)
+- **P0 orientation (#562):** AGENTS.md / BRANCHING.md / CONTRIBUTING live
+  wording synced to tip-`main`/`0.4.1` Path B truth
+- **P1 Theme A Analytics (#563):** Overview / Evidence / Ranking / Compare /
+  Export IA; honesty copy (scores ≠ lab posteriors; Eligible ≠ OPEN closed);
+  `AnalyticsPage` split into route-local components
+- **P1 Theme B Theory Paper (#564):** multi-format honesty refresh — Phase B
+  liquid helpers + VIZ-12…16 speculative overlays; AFFIRM Eligible =
+  bookkeeping; pack twins via `build_all.sh` / `verify_paper.py`
+- **P1 Theme C researcher nav (#565 @ `87cf8c7`):** Research sidebar group;
+  Unified wayfinding; Analytics↔Paper↔Open Q cross-links; dismissible
+  research onboarding (e2e-safe)
+- **Prior tip-`dev` carry (#549–#561):** Lean honesty densify + docs sync +
+  `dompurify` 3.5.1 + CodeRabbit honesty follow-ups + Santilli `None`/`""`
+  fallback; UBLV Tier-1/2 schematic polish (already Prefer-merged under
+  0.4.1 markers)
 
 ## [v0.4.1-beta] - 2026-11-23
 
-Controlled four-marker bump + promote tip-`dev` → `main`: **`0.4.0-beta` → `0.4.1-beta`**.
-Live share later Path-B shipped tip-`dev` packs train (`bbad63c`) — see Unreleased.
+Controlled four-marker bump on tip-`dev`: **`0.4.0-beta` → `0.4.1-beta`**.
+Promote tip-`dev` → `main` is Diadon Approve only; Path B only after Approve.
 
 ### Changed
 - Four version markers (`config.py`, `package.json`, `version.js`,
   `Dockerfile.backend`) → **`0.4.1-beta`**
 - Contract / campaign / e2e pins aligned to `v0.4.1-beta-science-gate-1`
-- AGENTS.md / BRANCHING.md train tables (tip-`main`/`dev` = 0.4.1-beta; live = tip-`dev` packs)
+- AGENTS.md / BRANCHING.md tip-`dev` train tables
 
 ### Honesty locks (binding)
 - `lenr_proved` remains **false**

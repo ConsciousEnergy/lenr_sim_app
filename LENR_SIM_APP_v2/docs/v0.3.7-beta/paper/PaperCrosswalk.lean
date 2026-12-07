@@ -10,6 +10,7 @@ import LenrFormal.WeightHonesty
 import LenrFormal.Miles
 import LenrFormal.CalorimetrySignificance
 import LenrFormal.TheoryStubHonesty
+import LenrFormal.LiquidPhaseHonesty
 import LenrFormal.Phonon
 import LenrFormal.RateBudget
 import LenrFormal.NBody
@@ -40,7 +41,7 @@ There is no `theorem lenr_occurs`. Hydro enhancement ≠ nuclear-rate proof (`EQ
 namespace LenrFormal.PaperCrosswalk
 
 /-- Paper revision tag for this crosswalk. -/
-def paperRevision : String := "v0.3.7-beta-2026-11-21-hip08-honesty-fold-in"
+def paperRevision : String := "v0.3.7-beta-2026-12-06-041-liquid-affirm-refresh"
 
 /-- Companion manuscript path (repo-relative). -/
 def canonicalPaperPath : String :=
@@ -89,6 +90,9 @@ def sectionModuleMap : List (String × String) :=
   , ("§2 / Shoulders EVO P0 stub ⇏ EQ-OPEN (EQ-SHOULDERS-STUB-NC-01)", "LenrFormal.TheoryStubHonesty")
   , ("§2 / Holmlid UDH P0 stub ≠ Kim BEC ⇏ EQ-OPEN (EQ-HOLMLID-STUB-NC-01)", "LenrFormal.TheoryStubHonesty")
   , ("§2 / Schwinger NEAL P0 scaffold ⇏ EQ-OPEN (EQ-SCHWINGER-STUB-NC-01)", "LenrFormal.TheoryStubHonesty")
+  , ("§3.9 / Phase B liquid-phase Pd helpers ⇏ EQ-OPEN (EQ-LIQUID-PHASE-PD-NC-01)", "LenrFormal.LiquidPhaseHonesty")
+  , ("§3.9 / Phase B liquid-phase Ni helpers ⇏ EQ-OPEN (EQ-LIQUID-PHASE-NI-NC-01)", "LenrFormal.LiquidPhaseHonesty")
+  , ("§2 / solid Z* model assumption ⇏ wattage (EQ-LIQUID-ZSTAR-NC-01)", "LenrFormal.LiquidPhaseHonesty")
   , ("§5A / phonon order", "LenrFormal.Phonon")
   , ("§5A.1 Q1 MeV remainder caps (EQ-WH-MEV-CAP-01; BOUNDED, OPEN)", "LenrFormal.MeVRemainderCaps")
   , ("§5A.1 collapse / bubble hydro ⇏ MeV remainder allocator (EQ-MEV-COLLAPSE-NC-01 / BDS-401)", "LenrFormal.MeVRemainderCaps")
@@ -116,6 +120,7 @@ def sectionModuleMap : List (String × String) :=
   , ("§5A WH-ENP-01 v2 bounds", "LenrFormal.WorkingHypothesisBounds")
   , ("§5A OPEN obligations", "LenrFormal.OpenObligations")
   , ("§6.1 would-close-if", "LenrFormal.OpenQuestionBounds")
+  , ("§5A / runway-accurate affirmative would-close-if (EQ-OPEN-AFFIRM-01)", "LenrFormal.OpenQuestionBounds")
   ]
 
 /-- Sanity: crosswalk records exactly five OPEN IDs. -/

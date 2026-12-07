@@ -1,4 +1,13 @@
-# Live share status (v0.3.9-beta Swarm)
+# Live share status
+
+> **Current train (operator truth):** markers / tip-`main` / live Path B =
+> **`0.4.1-beta`**. tip-`main` = **`4202416`** (#560 promote of #559). Live Path B
+> tip = **`9941587`** (#559). tip-`dev` may Prefer-merge ahead (#561) without
+> claiming tip-`main` includes it. Revert = Swarm **v0.3.9-beta**. Prefer root
+> [`AGENTS.md`](../../../AGENTS.md) over the archive probe tables below — do not
+> treat the 2026-11-02 **0.3.9-beta** rows as sole current live truth.
+
+## Archive probe (v0.3.9-beta Swarm cutover era)
 
 Probed **2026-11-02** (post-0.3.9 public Swarm cutover **2026-10-31**). The
 share host (`1280333` / `185.211.4.66`) is the **Swarm manager** running Traefik
@@ -6,12 +15,12 @@ share host (`1280333` / `185.211.4.66`) is the **Swarm manager** running Traefik
 + Caddy is **retired** on this host — keep Compose rollback tag/images ≥ one
 release (see cutover step 8).
 
-## What works today (share this)
+### What worked at that probe (historical)
 
 | URL | DNS / edge | `/api/health` | App version reported |
 |-----|------------|---------------|----------------------|
-| `https://api.conscious.energy` | **A → `185.211.4.66`** (Traefik) | **200** healthy, DB connected | **`0.3.9-beta`** |
-| `https://lenr-sim-beta.conscious.energy` | **A → `185.211.4.66`** (Traefik SPA + API) | **200** healthy, DB connected | **`0.3.9-beta`** |
+| `https://api.conscious.energy` | **A → `185.211.4.66`** (Traefik) | **200** healthy, DB connected | **`0.3.9-beta`** (archive probe) |
+| `https://lenr-sim-beta.conscious.energy` | **A → `185.211.4.66`** (Traefik SPA + API) | **200** healthy, DB connected | **`0.3.9-beta`** (archive probe) |
 | `https://app.conscious.energy` | Cloudflare Pages → API at `api.` | SPA origin (split CORS) | Pages build train |
 
 **Shareable API / same-origin SPA:**  
@@ -20,24 +29,27 @@ https://lenr-sim-beta.conscious.energy
 **Split-origin Pages SPA:**  
 https://app.conscious.energy  
 
-Operator probe:
+Operator probe (use the **current** train from [`AGENTS.md`](../../../AGENTS.md);
+do not invent probe numbers here):
 
 ```bash
-EXPECT_VERSION=0.3.9-beta \
+EXPECT_VERSION=0.4.1-beta \
   ./LENR_SIM_APP_v2/infrastructure/vps/scripts/verify-beta-share.sh
 # or:
 curl -fsS https://api.conscious.energy/api/health | jq .
 curl -fsS https://lenr-sim-beta.conscious.energy/api/health | jq .
 ```
 
-## Release line vs tip
+### Release line vs tip (pointer)
 
 | Surface | Ref | Notes |
 |---------|-----|-------|
-| Live Swarm | `0.3.9-beta` | Traefik stack on share manager + KVM1 worker/obs |
-| `main` tip | `0.3.9-beta` markers | Matches live after cutover promote |
-| `dev` | `0.3.9-beta` integration | Never auto-deployed by `deploy.yml` |
-| Compose rollback | `/opt/lenr-sim/.rollback-image-tag` → `0.3.8-beta` | Images for `0.3.8-beta` retained on share for ≥1 release |
+| Live Path B | **`0.4.1-beta`** @ `9941587` (#559) | Current; see [`AGENTS.md`](../../../AGENTS.md) |
+| `main` tip | **`0.4.1-beta`** @ `4202416` (#560) | Promote of #559; **missing** tip-`dev` #561 |
+| `dev` tip | **`0.4.1-beta`** | May Prefer-merge ahead of tip-`main` (#561) |
+| Revert | Swarm **v0.3.9-beta** | Unchanged |
+| Archive probe (2026-11-02) | `0.3.9-beta` tables above | Historical only |
+| Compose rollback | `/opt/lenr-sim/.rollback-image-tag` → prior train | Images retained on share for ≥1 release |
 
 ## Intended public name — still blocked by DNS
 

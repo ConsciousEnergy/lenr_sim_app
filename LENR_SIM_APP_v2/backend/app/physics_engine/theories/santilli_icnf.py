@@ -132,11 +132,22 @@ class SantilliICNFTheory:
 
         # Explicit key presence: configured 0.0 must not fall through the
         # falsy `or default` path and silently become 10.339 (then be
-        # reported as `configured_claimed_mass_defect_mev`).
+        # reported as `configured_claimed_mass_defect_mev`). Treat None/""
+        # as unset (fallback to default); keep float(0.0) as override.
         if "claimed_mass_defect_mev" in config:
-            claimed_mev = float(config["claimed_mass_defect_mev"])
+            raw_mev = config["claimed_mass_defect_mev"]
+            claimed_mev = (
+                SANTILLI_CLAIMED_MASS_DEFECT_MEV
+                if raw_mev is None or raw_mev == ""
+                else float(raw_mev)
+            )
         elif "claimed_mass_defect_mev" in conditions:
-            claimed_mev = float(conditions["claimed_mass_defect_mev"])
+            raw_mev = conditions["claimed_mass_defect_mev"]
+            claimed_mev = (
+                SANTILLI_CLAIMED_MASS_DEFECT_MEV
+                if raw_mev is None or raw_mev == ""
+                else float(raw_mev)
+            )
         else:
             claimed_mev = SANTILLI_CLAIMED_MASS_DEFECT_MEV
         # Phenomenological stub: no invented hadronic enhancement or wattage.

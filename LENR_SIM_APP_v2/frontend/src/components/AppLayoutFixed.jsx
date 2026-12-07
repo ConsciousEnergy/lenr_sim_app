@@ -39,8 +39,10 @@ import SettingsIcon from '@mui/icons-material/Settings';
 import ArticleIcon from '@mui/icons-material/Article';
 import AssessmentIcon from '@mui/icons-material/Assessment';
 import BiotechIcon from '@mui/icons-material/Biotech';
+import HelpOutlineIcon from '@mui/icons-material/HelpOutline';
 import InfoIcon from '@mui/icons-material/Info';
 import KeyboardArrowUpIcon from '@mui/icons-material/KeyboardArrowUp';
+import TravelExploreIcon from '@mui/icons-material/TravelExplore';
 // User profile icons removed - app is open access without authentication
 import ExpandLess from '@mui/icons-material/ExpandLess';
 import ExpandMore from '@mui/icons-material/ExpandMore';
@@ -48,6 +50,8 @@ import Brightness4Icon from '@mui/icons-material/Brightness4';
 import Brightness7Icon from '@mui/icons-material/Brightness7';
 import { APP_VERSION } from '../config/version';
 import BetaNotice from './BetaNotice';
+import ResearchOnboarding from './research/ResearchOnboarding';
+import { CLOSURE_SURFACE_LINKS } from '../config/unifiedTheoryScienceEvidence';
 
 const drawerWidth = 260;
 
@@ -116,7 +120,7 @@ const StyledListItemButton = styled(ListItemButton)(({ theme, selected }) => ({
   }),
 }));
 
-// Navigation menu structure
+// Navigation menu structure (Theme C / NAV-01 — Research group promotes Paper + Open Q)
 const menuItems = [
   {
     id: 'dashboard',
@@ -134,6 +138,32 @@ const menuItems = [
     path: '/unified-theory',
     icon: <HubIcon />,
     highlight: true
+  },
+  {
+    id: 'research',
+    title: 'Research',
+    path: '/theory-paper',
+    icon: <TravelExploreIcon />,
+    children: [
+      {
+        id: 'theory-paper',
+        title: 'Theory Paper',
+        path: CLOSURE_SURFACE_LINKS.theory_paper_route,
+        icon: <ArticleIcon />
+      },
+      {
+        id: 'open-questions',
+        title: 'Open Questions',
+        path: CLOSURE_SURFACE_LINKS.virtual_lab_route,
+        icon: <HelpOutlineIcon />
+      },
+      {
+        id: 'lab-experiments',
+        title: 'Laboratory Experiments',
+        path: CLOSURE_SURFACE_LINKS.lab_experiments_route,
+        icon: <BiotechIcon />
+      }
+    ]
   },
   {
     id: 'simulations',
@@ -189,18 +219,6 @@ const menuItems = [
         icon: <MenuBookIcon />
       },
       {
-        id: 'lab-experiments',
-        title: 'Laboratory Experiments',
-        path: '/lab-experiments',
-        icon: <BiotechIcon />
-      },
-      {
-        id: 'theory-paper',
-        title: 'Theory Paper',
-        path: '/theory-paper',
-        icon: <ArticleIcon />
-      },
-      {
         id: 'theory-guide',
         title: 'Theory Guide',
         path: '/theory',
@@ -228,6 +246,23 @@ const menuItems = [
   }
 ];
 
+function pathMatchesLocation(itemPath, location) {
+  if (!itemPath) return false;
+  const [pathname, search = ''] = itemPath.split('?');
+  if (location.pathname !== pathname) return false;
+  if (!search) return true;
+  const wanted = new URLSearchParams(search);
+  const actual = new URLSearchParams(location.search);
+  for (const [key, value] of wanted.entries()) {
+    if (actual.get(key) !== value) return false;
+  }
+  return true;
+}
+
+function childMatchesLocation(children, location) {
+  return (children || []).some((child) => pathMatchesLocation(child.path, location));
+}
+
 function AppLayoutFixed({ children, darkMode = false, toggleDarkMode = null }) {
   const theme = useTheme();
   const isMobile = useMediaQuery(theme.breakpoints.down('md'));
@@ -237,6 +272,19 @@ function AppLayoutFixed({ children, darkMode = false, toggleDarkMode = null }) {
   const [open, setOpen] = useState(!isMobile);
   const [submenuOpen, setSubmenuOpen] = useState({});
   const [showBackToTop, setShowBackToTop] = useState(false);
+
+  useEffect(() => {
+    // Auto-expand Research / Documentation when a child route is active
+    const next = {};
+    menuItems.forEach((item) => {
+      if (item.children && childMatchesLocation(item.children, location)) {
+        next[item.id] = true;
+      }
+    });
+    if (Object.keys(next).length > 0) {
+      setSubmenuOpen((prev) => ({ ...prev, ...next }));
+    }
+  }, [location.pathname, location.search]);
 
   useEffect(() => {
     // Auto-close drawer on mobile when route changes
@@ -286,9 +334,7 @@ function AppLayoutFixed({ children, darkMode = false, toggleDarkMode = null }) {
 
   // Profile menu handlers removed - app is open access without authentication
 
-  const isSelected = (path) => {
-    return location.pathname === path;
-  };
+  const isSelected = (path) => pathMatchesLocation(path, location);
 
   const renderMenuItem = (item, _level = 0) => {
     if (item.type === 'divider') {
@@ -299,7 +345,11 @@ function AppLayoutFixed({ children, darkMode = false, toggleDarkMode = null }) {
       const isSubmenuOpen = !!submenuOpen[item.id];
       return (
         <React.Fragment key={item.id}>
-          <StyledListItemButton onClick={() => handleSubmenuToggle(item.id)}>
+          <StyledListItemButton
+            onClick={() => handleSubmenuToggle(item.id)}
+            aria-expanded={isSubmenuOpen}
+            data-testid={`nav-submenu-${item.id}`}
+          >
             <ListItemIcon sx={{ minWidth: 40 }}>
               {item.icon}
             </ListItemIcon>
@@ -471,6 +521,7 @@ function AppLayoutFixed({ children, darkMode = false, toggleDarkMode = null }) {
       <Main ref={mainRef} open={open}>
         <DrawerHeader />
         <BetaNotice />
+        <ResearchOnboarding />
         {children}
       </Main>
 

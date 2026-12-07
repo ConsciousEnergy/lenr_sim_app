@@ -83,6 +83,13 @@ describe('UnifiedTheoryPage', () => {
     expect(screen.getByText('50 μs · ~2.5s vis')).toBeInTheDocument();
   });
 
+  test('shows compact What to do next wayfinding (Theme C / NAV-02)', () => {
+    render(<UnifiedTheoryPage />);
+    expect(screen.getByTestId('unified-wayfinding')).toBeInTheDocument();
+    expect(screen.getByText(/research preview of model outputs/i)).toBeInTheDocument();
+    expect(screen.getByLabelText(/Open Q:/i)).toBeInTheDocument();
+  });
+
   test('includes electrolyte_species in bubble-lattice payload', async () => {
     global.fetch = jest.fn().mockResolvedValue({
       ok: true,

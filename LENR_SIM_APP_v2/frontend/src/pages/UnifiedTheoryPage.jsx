@@ -90,6 +90,7 @@ import {
   probeApiHealthOk,
   shouldPreferEngineBootstrap,
 } from '../utils/preferEngineBootstrap';
+import UnifiedWayfinding from '../components/research/UnifiedWayfinding';
 
 const VisualizationPanel = lazy(() => import('../components/unified-theory/VisualizationPanel'));
 
@@ -341,10 +342,14 @@ const TAB_PARAM_MAP = {
   reactions: 4,
   'bubble-dynamics': 0,
   visualization: 0,
+  visual: 0,
   timeline: 1,
   phases: 2,
   results: 3,
+  'open-questions': 3,
+  'open-q': 3,
   testbed: 4,
+  models: 4,
   theory: 5,
 };
 
@@ -506,7 +511,7 @@ function EnhancementIndicator({ simulationData, parameters }) {
 }
 
 function UnifiedTheoryPage() {
-  const [searchParams] = useSearchParams();
+  const [searchParams, setSearchParams] = useSearchParams();
   const { setSimulationResult, theoryResult } = usePhysics();
   // State management
   const [selectedSystem, setSelectedSystem] = useState('pd_d');
@@ -1061,6 +1066,18 @@ function UnifiedTheoryPage() {
     setActiveTab(newValue);
   };
 
+  const handleWayfindingTab = useCallback((tabQuery) => {
+    const idx = TAB_PARAM_MAP[String(tabQuery || '').toLowerCase()];
+    if (typeof idx === 'number') {
+      setActiveTab(idx);
+      setSearchParams((prev) => {
+        const next = new URLSearchParams(prev);
+        next.set('tab', tabQuery);
+        return next;
+      }, { replace: true });
+    }
+  }, [setSearchParams]);
+
   const openExportHonesty = useCallback((kind) => {
     if (kind === 'export-json' && !simulationData) {
       setAlertMessage('No simulation data to export. Run a simulation first.');
@@ -1386,6 +1403,7 @@ function UnifiedTheoryPage() {
             </Button>
           </Stack>
         </Box>
+        <UnifiedWayfinding onSelectTab={handleWayfindingTab} />
       </Box>
 
       {/* System Selection */}

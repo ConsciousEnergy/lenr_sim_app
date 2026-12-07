@@ -21,7 +21,7 @@ test.use({
 async function stubShellApis(page) {
   await page.route('**/api/health', async (route) => {
     await route.fulfill({
-      json: { status: 'healthy', version: '0.4.1-beta', database: { connected: true } },
+      json: { status: 'healthy', version: '0.4.2-beta', database: { connected: true } },
     });
   });
   await page.route('**/api/physics/theories', async (route) => {
