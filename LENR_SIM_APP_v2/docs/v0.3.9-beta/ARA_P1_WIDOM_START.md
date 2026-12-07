@@ -1,7 +1,8 @@
-# ARA P1 — Widom–Larsen rebuild start (v0.3.9)
+# ARA P1 — Widom–Larsen rebuild start (v0.3.9 → v0.4.2)
 
-**Status:** Started after v0.3.8 P0 integrity foundation.  
-**Does not** close `EQ-OPEN-EC-01` or endorse the mechanism.
+**Status:** **Partial fidelity** on tip-`dev` (`widom_larsen_p1_v1`).  
+**Does not** close `EQ-OPEN-EC-01` or endorse the mechanism.  
+**Does not** flip `lenr_proved` or raise claim tier above speculative.
 
 ## Scope (first rebuild)
 
@@ -14,16 +15,26 @@
 
 ## Scaffold in code
 
-- Module remains `theories/widom_larsen.py` with `theory_model_version`
-  progressing `widom_larsen_p0_v1` → `widom_larsen_p1_*` when equation fidelity
-  lands.
-- Provenance flag `p1_rebuild_status: started_scaffold` on contributions once
-  P1 helpers land (see module).
-- Branch naming: `consciousenergy/v039-p1-widom-98d8`.
+- Module: `theories/widom_larsen.py`
+- `theory_model_version`: `widom_larsen_p1_v1`
+- Provenance: `p1_rebuild_status: fidelity_partial`
+- Named constants: `BETA_0_WL_2006` ≈ 2.531; `Q_INVERSE_BETA_MEV` ≈ 1.293;
+  `KINETIC_EC_THRESHOLD_MEV` ≈ 0.782 (distinct bookkeeping paths)
+- Branch naming (historical): `v039-p1-widom-*` topic branches;
+  0.4.2 train: `ara-p1-widom-fidelity-*` topic branches
 
-## Exit for this rebuild (later PR)
+## Exit for this rebuild
 
-- [ ] Cited conversion path or explicit free-param isolation for rate→enhancement
-- [ ] ≥1 additional paper numeric/regime benchmark in CI
-- [ ] Maturity axes update (`model_fidelity` upgrade only if equations match)
-- [ ] EQ-OPEN-* still OPEN
+- [x] Cited conversion path **or** explicit free-param isolation for rate→enhancement
+  (isolation landed; no invented paper conversion)
+- [x] ≥1 additional paper numeric/regime benchmark in CI
+  (`BETA_0_WL_2006`; kinetic EC vs Q distinction; hard below-β₀ falsifier)
+- [x] Maturity axes update (`model_fidelity` stays **approximate** — rate bridge
+  still free; `empirical_support` stays **speculative**)
+- [x] EQ-OPEN-* still OPEN; `lenr_proved` false
+
+## Remaining (not required for 0.4.2 honesty bar)
+
+- Full Standard-Model rate rebuild from Widom–Larsen 2007 if/when a cited
+  conversion path exists without inventing rates
+- Any claim-tier raise requires governed lab data (parked)

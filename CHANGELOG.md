@@ -25,6 +25,10 @@ after P0 orientation sync + P1 Themes A–C Prefer-merges. Promote tip-`dev`
   `Dockerfile.backend`) → **`0.4.2-beta`**
 - Contract / campaign / e2e pins aligned to `v0.4.2-beta-science-gate-1`
 - AGENTS.md / BRANCHING.md tip-`dev` train tables
+- **ARA P1 Widom partial fidelity:** `widom_larsen_p0_v1` →
+  `widom_larsen_p1_v1` — β₀/Q/kinetic-EC benchmarks, AuthorYear cites,
+  Tennfors falsifier, free isolation of `ULM_CHAIN_RATE_TO_ENHANCEMENT`
+  (no invented rates; speculative tier retained)
 
 ### Honesty locks (binding)
 - `lenr_proved` remains **false**
