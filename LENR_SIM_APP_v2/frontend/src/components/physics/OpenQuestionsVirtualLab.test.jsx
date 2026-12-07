@@ -55,9 +55,42 @@ const TWO_BODY_OQ = {
     energy_partition_mev: {
       phonon: 0, gamma: 0, recoil: 0, open_remainder: 23.8, q_total: 23.8,
     },
+    affirmative_underwrite: {
+      ir_id: 'EQ-OPEN-AFFIRM-01',
+      legacy_numeric_half_alone_not_eligible: true,
+      requires_still_missing_witnesses: true,
+      remainder_zero_alone_not_eligible: true,
+      lenr_proved: false,
+      note: 'Lean Q1AffirmativeUnderwrite: remainder=0 alone is not Eligible; Does not discharge.',
+    },
   },
-  q_radiation: { id: 'EQ-OPEN-RAD-01', status: 'OPEN', detector_ul_log10: -8 },
-  q_statistical: { id: 'EQ-OPEN-RATE-01', status: 'BUDGET_DOES_NOT_CLOSE', n_events_log10_two_body: -40 },
+  q_radiation: {
+    id: 'EQ-OPEN-RAD-01',
+    status: 'OPEN',
+    detector_ul_log10: -8,
+    affirmative_underwrite: {
+      ir_id: 'EQ-OPEN-AFFIRM-01',
+      legacy_numeric_half_alone_not_eligible: true,
+      requires_still_missing_witnesses: true,
+      ratio_alone_not_eligible: true,
+      bare_ul_alone_not_eligible: true,
+      lenr_proved: false,
+      note: 'Lean Q2AffirmativeUnderwrite: ratio-alone / bare UL not Eligible; Does not discharge.',
+    },
+  },
+  q_statistical: {
+    id: 'EQ-OPEN-RATE-01',
+    status: 'BUDGET_DOES_NOT_CLOSE',
+    n_events_log10_two_body: -40,
+    affirmative_underwrite: {
+      ir_id: 'EQ-OPEN-AFFIRM-01',
+      legacy_numeric_half_alone_not_eligible: true,
+      requires_still_missing_witnesses: true,
+      log_nonneg_alone_not_eligible: true,
+      lenr_proved: false,
+      note: 'Lean Q3AffirmativeUnderwrite: log≥0 alone is not Eligible; Does not discharge.',
+    },
+  },
   q_electron_capture: {
     id: 'EQ-OPEN-EC-01',
     status: 'OPEN',
@@ -70,6 +103,14 @@ const TWO_BODY_OQ = {
     energy_deficit_mev: 0,
     occurrence_claimed: false,
     unmet_reason: 'Meeting the speculative mass gate is necessary, not sufficient.',
+    affirmative_underwrite: {
+      ir_id: 'EQ-OPEN-AFFIRM-01',
+      legacy_numeric_half_alone_not_eligible: true,
+      requires_still_missing_witnesses: true,
+      energy_alone_not_eligible: true,
+      lenr_proved: false,
+      note: 'Lean Q4AffirmativeUnderwrite: E≥threshold alone is not Eligible; Does not discharge.',
+    },
   },
   q_integrated_yield: {
     id: 'EQ-OPEN-YIELD-01',
@@ -86,6 +127,14 @@ const TWO_BODY_OQ = {
     },
     retention_time_resolved_caveat: 'Retention and simultaneous time-resolved accounting remain required.',
     occurrence_claimed: false,
+    affirmative_underwrite: {
+      ir_id: 'EQ-OPEN-AFFIRM-01',
+      legacy_numeric_half_alone_not_eligible: true,
+      requires_still_missing_witnesses: true,
+      remainder_zero_alone_not_eligible: true,
+      lenr_proved: false,
+      note: 'Lean Q5AffirmativeUnderwrite: ΔN=0 alone is not Eligible; Does not discharge.',
+    },
   },
   composition: {
     not_combinable: true,
@@ -154,6 +203,18 @@ describe('OpenQuestionsVirtualLab', () => {
     expect(screen.getByTestId('oracle-b-panel')).toBeInTheDocument();
     expect(screen.getByTestId('next-measurement-ivg')).toBeInTheDocument();
     expect(screen.queryByText('LENR_PROVED', { exact: true })).not.toBeInTheDocument();
+  });
+
+  test('UX-03: surfaces AFFIRM Eligible bookkeeping; Eligible ≠ OPEN closed', () => {
+    render(<OpenQuestionsVirtualLab openQuestions={TWO_BODY_OQ} />);
+    expect(screen.getAllByText(/Eligible ≠ OPEN closed/i).length).toBeGreaterThanOrEqual(5);
+    expect(screen.getAllByTestId(/affirm-underwrite-EQ-OPEN-.*-bookkeeping/)).toHaveLength(5);
+    expect(screen.getAllByTestId(/affirm-underwrite-EQ-OPEN-.*-ne-open/)).toHaveLength(5);
+    expect(screen.getAllByTestId(/affirm-underwrite-EQ-OPEN-.*-still-missing/)).toHaveLength(5);
+    expect(screen.getAllByTestId(/affirm-underwrite-EQ-OPEN-.*-lenr-proved/)).toHaveLength(5);
+    expect(screen.getByTestId('affirm-underwrite-EQ-OPEN-MEV-01-note'))
+      .toHaveTextContent(/Does not discharge/);
+    expect(screen.queryByText(/lenr_proved:\s*true/i)).not.toBeInTheDocument();
   });
 
   test('shows occurrence anchored chip', () => {
