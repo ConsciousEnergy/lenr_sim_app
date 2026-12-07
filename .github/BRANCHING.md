@@ -5,7 +5,7 @@ This repository uses **two long-lived branches** aligned to version trains:
 | Branch | `APP_VERSION` | Purpose |
 |--------|---------------|---------|
 | `main` | `0.4.1-beta` | Public Swarm release line (Traefik SPA + API). Protected. Tip `4202416` (#560 promote of #559). Live Path B already on `0.4.1-beta` (`9941587` / #559). Revert = Swarm `v0.3.9-beta`. |
-| `dev` | `0.4.1-beta` | Integration tip; Prefer-merged #561 ahead of tip-`main` (not promoted / not Path B); **never** auto-deployed by `deploy.yml`. Default PR base. |
+| `dev` | `0.4.2-beta` | Integration tip; Prefer-merged Themes A–C (#563–#565) + #561 ahead of tip-`main` (not promoted / not Path B); **never** auto-deployed by `deploy.yml`. Default PR base. |
 
 Releases remain annotated `v*` tags (normally cut from `main` when a train
 ships). Short-lived topic branches are deleted on squash-merge.
@@ -25,7 +25,7 @@ release branches remain as `archive/*` tags only.
 | Branch | Lifetime | Purpose |
 |--------|----------|---------|
 | `main` | permanent | v0.4.1-beta Swarm release / ship line (tip `4202416` / #560; live Path B `9941587` / #559; revert v0.3.9-beta) |
-| `dev` | permanent | v0.4.1-beta integration; default base for new work (#561 ahead of tip-`main`) |
+| `dev` | permanent | v0.4.2-beta integration; default base for new work (Themes A–C + #561 ahead of tip-`main`) |
 | `feat/<topic>`, `fix/<topic>`, `chore/<topic>`, `docs/<topic>` | days | One change each; PR against **`dev`** (or `main` for 0.4.1 hotfixes only); squash-merged; auto-deleted |
 | `consciousenergy/<topic>-<id>` | days | Same as above (Cursor agents) |
 | `dependabot/**` | days | Automated dependency PRs against **`dev`** |
@@ -35,7 +35,7 @@ Naming rules: lowercase, hyphen-separated, no version numbers in feature
 branch names (the version lives in the four `APP_VERSION` markers, not in git
 refs).
 
-## Day-to-day flow (`main` / `dev` markers = `0.4.1-beta`; live Path B = `9941587` / #559; tip-main = `4202416` / #560)
+## Day-to-day flow (`main` / live = `0.4.1-beta`; `dev` = `0.4.2-beta`; live Path B = `9941587` / #559; tip-main = `4202416` / #560)
 
 ```mermaid
 gitGraph
