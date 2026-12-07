@@ -29,7 +29,13 @@ test.describe('Researcher nav (Theme C)', () => {
   });
 
   test('forced research onboarding dismiss clears the overlay', async ({ page }) => {
-    // ?research_onboarding=1 overrides webdriver skip; dismiss must still clear drawer
+    // Fixture pre-dismisses onboarding; clear that key AFTER the fixture init script
+    // so ?research_onboarding=1 can open despite webdriver + prior dismiss.
+    await page.addInitScript(() => {
+      try {
+        localStorage.removeItem('lenr-research-onboarding-dismissed');
+      } catch (_) {}
+    });
     await page.goto('/?research_onboarding=1');
     const dismiss = page.getByTestId('research-onboarding-dismiss');
     await expect(dismiss).toBeVisible();

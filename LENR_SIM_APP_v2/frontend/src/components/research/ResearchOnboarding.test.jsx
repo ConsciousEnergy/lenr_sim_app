@@ -62,6 +62,7 @@ describe('ResearchOnboarding', () => {
       configurable: true,
       get: () => true,
     });
+    window.localStorage.setItem(DISMISS_KEY, '1');
     window.history.pushState({}, '', '/?research_onboarding=1');
     render(<ResearchOnboarding />);
     expect(screen.getByTestId('research-onboarding-dismiss')).toBeInTheDocument();

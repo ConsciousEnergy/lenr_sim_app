@@ -46,8 +46,18 @@ const STEPS = Object.freeze([
   },
 ]);
 
+function wantsForcedOpenFromQuery() {
+  try {
+    return new URLSearchParams(window.location.search).get(FORCE_QUERY) === '1';
+  } catch (_) {
+    return false;
+  }
+}
+
 function readDismissed() {
   try {
+    // ?research_onboarding=1 must open even if fixtures pre-dismissed localStorage
+    if (wantsForcedOpenFromQuery()) return false;
     return window.localStorage.getItem(DISMISS_KEY) === '1';
   } catch (_) {
     return false;
@@ -62,22 +72,13 @@ function isAutomatedBrowser() {
   }
 }
 
-function wantsForcedOpenFromQuery() {
-  try {
-    return new URLSearchParams(window.location.search).get(FORCE_QUERY) === '1';
-  } catch (_) {
-    return false;
-  }
-}
-
 /**
  * @param {object} [props]
  * @param {boolean} [props.forceOpen] - test hook to bypass dismiss / webdriver skip
  */
 export default function ResearchOnboarding({ forceOpen = false }) {
   const [dismissed, setDismissed] = useState(readDismissed);
-  // Query force (?research_onboarding=1) overrides webdriver skip for e2e, but
-  // dismiss always wins so the overlay actually clears while the query remains.
+  // Query force overrides webdriver skip; session dismiss always wins after Got it.
   const open = forceOpen
     || (!dismissed && (wantsForcedOpenFromQuery() || !isAutomatedBrowser()));
 
