@@ -28,6 +28,7 @@ import OpenQuestionsScenarioControls from './OpenQuestionsScenarioControls';
 import TscClusterSceneUnavailable from './TscClusterSceneFallback';
 import { CLAIM_TIERS } from '../../utils/theoryGovernance';
 import { CLOSURE_SURFACE_LINKS } from '../../config/unifiedTheoryScienceEvidence';
+import ResearchCrossLinks from '../research/ResearchCrossLinks';
 import EngineMaturityBadge from '../EngineMaturityBadge';
 
 // three / @react-three ship in their own chunk; only load them when a WH with
@@ -379,6 +380,7 @@ export default function OpenQuestionsVirtualLab({ simulationData, openQuestions 
         Model when/how exploration is distinct from corpus NEXT_LAB MoE asks — Lab Ask met ≠
         EQ-OPEN discharge.
       </Typography>
+      <ResearchCrossLinks current="open-questions" testId="open-questions-research-crosslinks" />
       <Stack
         direction="row"
         spacing={1}

@@ -28,6 +28,7 @@ import {
   TrendingUp as TrendingUpIcon,
 } from '@mui/icons-material';
 import AnalyticsStatCard from './AnalyticsStatCard';
+import ResearchCrossLinks from '../research/ResearchCrossLinks';
 
 export default function AnalyticsPageHeader({
   isOffline,
@@ -61,6 +62,7 @@ export default function AnalyticsPageHeader({
           <code>experiments</code> fields. Auto-saved runs are model outputs — scores ≠ lab
           posteriors; Eligible/AFFIRM ≠ OPEN closed.
         </Typography>
+        <ResearchCrossLinks current="analytics" testId="analytics-research-crosslinks" />
         <Accordion
           defaultExpanded={false}
           disableGutters

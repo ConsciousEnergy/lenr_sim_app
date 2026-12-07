@@ -6,6 +6,9 @@ import { render } from '@testing-library/react';
 import AppLayoutFixed from './AppLayoutFixed';
 
 jest.mock('./BetaNotice', () => () => <div data-testid="beta-notice-stub" />);
+jest.mock('./research/ResearchOnboarding', () => () => (
+  <div data-testid="research-onboarding-stub" />
+));
 
 const theme = createTheme({ palette: { mode: 'dark' } });
 
@@ -65,18 +68,33 @@ function mockMainScrollMetrics(main, { scrollTop = 0, clientHeight = 400 } = {})
 describe('AppLayoutFixed documentation nav', () => {
   it('exposes Overview under Documentation pointing at /documentation', async () => {
     renderLayout('/');
-    fireEvent.click(screen.getByRole('button', { name: /Documentation/i }));
+    fireEvent.click(screen.getByTestId('nav-submenu-documentation'));
     const overview = await screen.findByRole('link', { name: /Overview/i });
     expect(overview).toHaveAttribute('href', '/documentation');
-    expect(screen.getByRole('link', { name: /Theory Paper/i })).toHaveAttribute('href', '/theory-paper');
     expect(screen.getByRole('link', { name: /Theory Guide/i })).toHaveAttribute('href', '/theory');
+    expect(screen.queryByRole('link', { name: /Theory Paper/i })).not.toBeInTheDocument();
   });
+});
 
-  it('exposes Laboratory Experiments under Documentation (HIP-03 LAB-01)', async () => {
+describe('AppLayoutFixed Research nav (Theme C / NAV-01)', () => {
+  it('promotes Theory Paper and Open Questions under Research without Documentation submenu', async () => {
     renderLayout('/');
-    fireEvent.click(screen.getByRole('button', { name: /Documentation/i }));
-    const lab = await screen.findByRole('link', { name: /Laboratory Experiments/i });
-    expect(lab).toHaveAttribute('href', '/lab-experiments');
+    fireEvent.click(screen.getByTestId('nav-submenu-research'));
+    const paper = await screen.findByRole('link', { name: /Theory Paper/i });
+    expect(paper).toHaveAttribute('href', '/theory-paper');
+    expect(screen.getByRole('link', { name: /Open Questions/i })).toHaveAttribute(
+      'href',
+      '/unified-theory?tab=results',
+    );
+    expect(screen.getByRole('link', { name: /Laboratory Experiments/i })).toHaveAttribute(
+      'href',
+      '/lab-experiments',
+    );
+    expect(screen.getByRole('link', { name: /Unified Theory/i })).toHaveAttribute(
+      'href',
+      '/unified-theory',
+    );
+    expect(screen.getByTestId('nav-submenu-documentation')).toBeInTheDocument();
   });
 });
 

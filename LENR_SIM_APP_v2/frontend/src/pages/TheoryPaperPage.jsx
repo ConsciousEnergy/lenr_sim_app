@@ -49,6 +49,7 @@ import Tooltip from '@mui/material/Tooltip';
 import ReferencesSection from './theory-paper/ReferencesSection';
 import ScienceEvidenceSection from './theory-paper/ScienceEvidenceSection';
 import OpenChallengesSection from '../components/OpenChallengesSection';
+import ResearchCrossLinks from '../components/research/ResearchCrossLinks';
 import { APP_VERSION } from '../config/version';
 import { FEEDBACK_EMAIL, PUBLIC_GITHUB_MAIN } from '../config/publicLinks';
 import { track } from '../analytics/events';
@@ -159,6 +160,10 @@ const TheoryPaperPage = () => {
               <code>EQ-OPEN-*</code> remain OPEN; <code>lenr_proved</code> stays false; AFFIRM Eligible is bookkeeping only.
             </Typography>
           </Alert>
+
+          <Box sx={{ mt: 2, textAlign: 'left' }}>
+            <ResearchCrossLinks current="theory-paper" testId="theory-paper-research-crosslinks" />
+          </Box>
 
           <Alert severity="info" sx={{ mt: 3, textAlign: 'left' }}>
             <AlertTitle><strong>Note for Contributors</strong></AlertTitle>
