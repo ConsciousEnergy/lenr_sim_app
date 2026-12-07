@@ -6,7 +6,7 @@ Physics:
     surfaces can renormalize the electron mass upward.  When the
     effective mass exceeds the Q-value for inverse beta decay:
 
-        eâ» + pâº â†’ n + Î½_e
+        e⁻ + p⁺ → n + ν_e
 
     ultra-low momentum (ULM) neutrons are produced.  These ULM neutrons
     have enormous capture cross-sections (1/v law) and are absorbed
@@ -14,18 +14,27 @@ Physics:
     penetrating radiation escaping the lattice.
 
     Key prediction: transmutation products (not just He-4), tritium
-    production via n + D â†’ T, and characteristic X-ray signatures.
+    production via n + D → T, and characteristic X-ray signatures.
+
+ARA P1 (widom_larsen_p1_v1):
+    Author-faithful entrance-channel bookkeeping (β₀ mass threshold,
+    Q-value, kinetic EC threshold distinction) with explicit free-param
+    isolation of the uncited rate→enhancement bridge. Speculative tier
+    retained; does not close EQ-OPEN-EC-01 or endorse the mechanism.
 
 References
 ----------
 [1] Widom, A. & Larsen, L. (2006). "Ultra low momentum neutron catalyzed
     nuclear reactions on metallic hydride surfaces". Eur. Phys. J. C 46,
-    107-111.
+    107-111. doi:10.1140/epjc/s2006-02479-8 — widomlarsen2006
 [2] Widom, A. & Larsen, L. (2007). "Theoretical Standard Model rates
     of proton to neutron conversions near metallic hydride surfaces".
-    arXiv:nucl-th/0608059v2.
+    arXiv:nucl-th/0608059v2 — widomlarsen2007
 [3] Larsen, L. & Widom, A. (2008). "Nuclear abundances in metallic
-    hydride electrodes of electrolytic chemical cells". arXiv:0709.3905.
+    hydride electrodes of electrolytic chemical cells". arXiv:0709.3905
+    — larsenwidom2008
+[4] Tennfors, E. (2013). Eur. Phys. J. Plus 128, 15 [critique]
+    doi:10.1140/epjp/i2013-13015-3 — tennfors2013
 """
 
 from __future__ import annotations
@@ -38,6 +47,7 @@ from scipy import constants as const
 
 from app.physics_engine.theory_protocol import TheoryContribution, TheoryMetadata
 from app.physics_engine.constants import MAX_ENHANCEMENT_FACTOR
+from app.physics_engine.workbench_enrichment import catalog_entry
 
 from app.physics.weak_interaction import (
     calculate_weak_interaction_cross_section,
@@ -55,15 +65,53 @@ MP = const.m_p
 MN = const.m_n
 C = const.c
 
-# Inverse beta decay threshold: Q = (m_n - m_p)cÂ² = 1.293 MeV
+# Inverse beta decay Q-value: Q = (m_n - m_p)c² ≈ 1.293 MeV (PDG / WL 2006).
 Q_INVERSE_BETA_J = (MN - MP) * C**2
 Q_INVERSE_BETA_MEV = Q_INVERSE_BETA_J / (1e6 * E_CHARGE)
 
-# Dimensional bridge from (neutron production rate x capture cross-section)
+# Widom & Larsen 2006 β₀: rest-mass renormalization threshold for
+# e⁻ + p⁺ → n + ν_e with heavy electrons at rest.
+# m*/m_e ≥ (m_n - m_p)/m_e ≈ 2.531 — widomlarsen2006.
+BETA_0_WL_2006 = (MN - MP) / ME
+
+# Kinetic EC threshold for rest-mass electrons: (m_n - m_p - m_e)c² ≈ 0.782 MeV.
+# Distinct from β₀ rest-mass path; both stay labelled. Does not close EQ-OPEN-EC-01.
+KINETIC_EC_THRESHOLD_MEV = float(THRESHOLD_ELECTRON_MEV)
+
+# Dimensional bridge from (neutron production rate × capture cross-section)
 # to the pipeline's dimensionless rate modifier. Model assumption (uncited):
 # the WL papers derive no such conversion, so this scale only sets where the
 # ULM chain saturates against the governance MAX_ENHANCEMENT_FACTOR ceiling.
-ULM_CHAIN_RATE_TO_ENHANCEMENT = 1e10  # model assumption
+ULM_CHAIN_RATE_TO_ENHANCEMENT = 1e10  # model assumption (free / simulator)
+
+# Mean capture heat release used only for display bookkeeping — not a cited
+# WL rate law. Typical neutron-capture Q is O(MeV); scalar is free.
+CAPTURE_ENERGY_MEV_MODEL = 6.0  # model assumption
+
+_PRIMARY_SOURCES = [
+    "Widom A. & Larsen L. (2006) Eur. Phys. J. C 46, 107 "
+    "— widomlarsen2006 — doi:10.1140/epjc/s2006-02479-8",
+    "Widom A. & Larsen L. (2007) arXiv:nucl-th/0608059v2 — widomlarsen2007",
+]
+
+_REFERENCES = [
+    "Widom A. & Larsen L. (2006) Eur. Phys. J. C 46, 107 "
+    "— widomlarsen2006 — doi:10.1140/epjc/s2006-02479-8",
+    "Widom A. & Larsen L. (2007) arXiv:nucl-th/0608059v2 — widomlarsen2007",
+    "Larsen L. & Widom A. (2008) arXiv:0709.3905 — larsenwidom2008",
+    # Contested: principal critique cited per RR-008 / citation policy.
+    "Tennfors E. (2013) Eur. Phys. J. Plus 128, 15 [critique] "
+    "— tennfors2013 — doi:10.1140/epjp/i2013-13015-3",
+]
+
+_FALSIFICATION_CONDITIONS = [
+    "ULM neutron production must turn off when mass-renormalization "
+    f"threshold β₀≈{BETA_0_WL_2006:.3f} is unmet (widomlarsen2006).",
+    "Product pattern should resemble a neutron-capture network, not D-D branching.",
+    "If condensed-matter mass enhancement remains ≪1% as Tennfors (2013) "
+    "estimates from Pd neutron scattering, the heavy-electron entrance "
+    "channel does not open (tennfors2013).",
+]
 
 
 def electroweak_sequence_stages(
@@ -72,17 +120,19 @@ def electroweak_sequence_stages(
     neutron_rate: float,
     capture_rate: float,
 ) -> Dict[str, Any]:
-    """ARA P1 scaffold: expose WL entrance sequence without changing numerics yet.
+    """ARA P1: expose WL entrance sequence as observational bookkeeping.
 
-    Stages are observational bookkeeping for fidelity rebuilds; they do not
-    close EQ-OPEN-EC-01 or endorse the mechanism.
+    Stages do not close EQ-OPEN-EC-01 or endorse the mechanism.
     """
     return {
         "spp_mass_renormalization": "evaluated",
         "inverse_beta_threshold_met": bool(mass_sufficient),
         "ulm_neutron_production": float(neutron_rate),
         "local_capture": float(capture_rate),
-        "p1_rebuild_status": "started_scaffold",
+        "beta_0_threshold": float(BETA_0_WL_2006),
+        "q_inverse_beta_MeV": float(Q_INVERSE_BETA_MEV),
+        "kinetic_ec_threshold_MeV": float(KINETIC_EC_THRESHOLD_MEV),
+        "p1_rebuild_status": "fidelity_partial",
     }
 
 
@@ -101,9 +151,11 @@ class WidomLarsenTheory:
     def description(self) -> str:
         return (
             "Collective surface plasmon oscillations renormalize the electron mass, "
-            "enabling inverse beta decay (eâ» + pâº â†’ n + Î½_e) on metal hydride "
+            "enabling inverse beta decay (e⁻ + p⁺ → n + ν_e) on metal hydride "
             "surfaces. The resulting ultra-low momentum neutrons have enormous "
-            "capture cross-sections, producing transmutations and heat."
+            "capture cross-sections, producing transmutations and heat. "
+            "Speculative/contested (Tennfors 2013 cited); ARA P1 entrance fidelity "
+            "does not close EQ-OPEN-EC-01."
         )
 
     @property
@@ -115,7 +167,9 @@ class WidomLarsenTheory:
             },
             "electron_mass_renormalization": {
                 "default": 4.0,
-                "description": "Ratio m*/m_e (threshold ~2.53 for inverse beta decay)",
+                "description": (
+                    f"Ratio m*/m_e (WL 2006 β₀ threshold ≈ {BETA_0_WL_2006:.3f})"
+                ),
             },
             "neutron_capture_cross_section_barn": {
                 "default": 1e6,
@@ -146,36 +200,40 @@ class WidomLarsenTheory:
             return self._neutral("Temperature or electron density is zero")
 
         E_spp = config.get("surface_plasmon_energy_eV", 10.0) * E_CHARGE
-        mass_ratio = config.get("electron_mass_renormalization", config.get("m_e_star_over_m_e", 4.0))
+        mass_ratio = config.get(
+            "electron_mass_renormalization",
+            config.get("m_e_star_over_m_e", 4.0),
+        )
         sigma_capture_barn = config.get("neutron_capture_cross_section_barn", 1e6)
 
-        # Mass renormalization condition (Widom & Larsen 2006, beta_0 ~ 2.531):
-        # energy conservation for e- + p+ -> n + nu_e requires
-        # m* + m_p >= m_n, i.e. m* >= (m_n - m_p) ~ 2.531 m_e.
-        # (A previous version added an extra m_e, using ~3.531 m_e.)
+        # Mass renormalization condition (Widom & Larsen 2006, β₀ ≈ 2.531):
+        # energy conservation for e⁻ + p⁺ → n + ν_e requires
+        # m* + m_p ≥ m_n, i.e. m* ≥ (m_n - m_p) ≈ 2.531 m_e.
         m_star = mass_ratio * ME
-        m_threshold = MN - MP  # ~2.531 m_e
+        m_threshold = MN - MP  # β₀ · m_e
 
-        # Is renormalization sufficient?
         mass_sufficient = m_star >= m_threshold
         # Weak cross-section and Boltzmann suppression (for observables)
         sigma_weak = calculate_weak_interaction_cross_section(1e6)
-        boltzmann_suppression = math.exp(-THRESHOLD_ELECTRON_MEV * 1e6 * E_CHARGE / (KB * T)) if T > 0 else 0.0
+        boltzmann_suppression = (
+            math.exp(-KINETIC_EC_THRESHOLD_MEV * 1e6 * E_CHARGE / (KB * T))
+            if T > 0
+            else 0.0
+        )
 
         if not mass_sufficient:
-            # Below threshold: no ULM neutron production
             enhancement = 1.0
             n_production_rate = 0.0
+            sigma_ulm = 0.0
         else:
-            # Kinetic energy of produced neutron: E_n = (m* - m_n + m_p - m_e) Ã— cÂ²
-            # For ULM neutrons: E_n â†’ 0  (ultra-low momentum)
+            # Kinetic energy of produced neutron: E_n = (m* - (m_n - m_p)) c²
+            # For ULM neutrons: E_n → 0 (ultra-low momentum)
             excess_mass_energy = (m_star - m_threshold) * C**2
             E_neutron = max(excess_mass_energy, 0.0)
 
-            # ULM neutron velocity
             v_neutron = math.sqrt(2.0 * max(E_neutron, 1e-30) / MN)
 
-            # Neutron capture cross-section: Ïƒ âˆ 1/v for thermal/ULM neutrons
+            # Neutron capture cross-section: σ ∝ 1/v for thermal/ULM neutrons
             sigma_capture_m2 = sigma_capture_barn * 1e-28
             v_thermal = math.sqrt(2.0 * KB * T / MN)
             if v_neutron > 0:
@@ -183,30 +241,35 @@ class WidomLarsenTheory:
             else:
                 sigma_ulm = sigma_capture_m2 * 1e6  # effectively infinite
 
-            # Surface proton density (protons on surface ~ loading * e- density)
             n_surface = n_e * loading
-            # Weak interaction rate via p + e- -> n + nu_e (cross-section + Boltzmann)
-            n_production_rate = calculate_neutron_formation_rate(n_surface, n_e, T, sigma=sigma_weak)
+            n_production_rate = calculate_neutron_formation_rate(
+                n_surface, n_e, T, sigma=sigma_weak
+            )
 
+            # Enhancement through neutron capture chain.
+            # ULM_CHAIN_RATE_TO_ENHANCEMENT is an uncited free simulator scale —
+            # not a Widom–Larsen paper conversion.
+            enhancement = max(
+                1.0,
+                min(
+                    n_production_rate * sigma_ulm * ULM_CHAIN_RATE_TO_ENHANCEMENT,
+                    MAX_ENHANCEMENT_FACTOR,
+                ),
+            )
 
-            # Enhancement through neutron capture chain
-            # Each captured ULM neutron releases ~6-8 MeV binding energy as heat
-            capture_energy_MeV = 6.0
-            capture_energy_J = capture_energy_MeV * 1e6 * E_CHARGE
-
-            enhancement = max(1.0, min(
-                n_production_rate * sigma_ulm * ULM_CHAIN_RATE_TO_ENHANCEMENT,
-                MAX_ENHANCEMENT_FACTOR
-            ))
-
-        # Products: transmutations, some tritium, heat
         transmutation_fraction = 0.7 if mass_sufficient else 0.0
         tritium_fraction = 0.2 if mass_sufficient else 0.0
 
-        # Confidence: depends on mass renormalization quality
-        mass_score = min(mass_ratio / 2.531, 1.0) if mass_sufficient else 0.3
+        mass_score = min(mass_ratio / BETA_0_WL_2006, 1.0) if mass_sufficient else 0.3
         loading_score = min(loading, 1.0)
         confidence = 0.5 * mass_score * loading_score  # 0.5 = theoretical model
+
+        wb = catalog_entry("widom_larsen")
+        sequence = electroweak_sequence_stages(
+            mass_sufficient=mass_sufficient,
+            neutron_rate=n_production_rate,
+            capture_rate=n_production_rate if mass_sufficient else 0.0,
+        )
 
         return TheoryContribution(
             theory_id=self.theory_id,
@@ -216,13 +279,17 @@ class WidomLarsenTheory:
             energy_output_watts=0.0,
             observables={
                 "mass_renormalization_ratio": mass_ratio,
-                "mass_threshold_ratio": m_threshold / ME,
+                "mass_threshold_ratio": BETA_0_WL_2006,
+                "beta_0_wl_2006": BETA_0_WL_2006,
                 "mass_sufficient": 1.0 if mass_sufficient else 0.0,
                 "Q_inverse_beta_MeV": Q_INVERSE_BETA_MEV,
+                "kinetic_ec_threshold_MeV": KINETIC_EC_THRESHOLD_MEV,
                 "weak_cross_section_m2": sigma_weak,
                 "boltzmann_suppression": boltzmann_suppression,
-                "threshold_MeV": THRESHOLD_ELECTRON_MEV,
+                "threshold_MeV": KINETIC_EC_THRESHOLD_MEV,
                 "neutron_production_rate": n_production_rate,
+                "ulm_capture_cross_section_m2": float(sigma_ulm) if mass_sufficient else 0.0,
+                "capture_energy_MeV_model": CAPTURE_ENERGY_MEV_MODEL,
                 "transmutation_fraction": transmutation_fraction,
                 "tritium_fraction": tritium_fraction,
                 "product_He4": 0.1,  # secondary
@@ -240,22 +307,15 @@ class WidomLarsenTheory:
             },
             is_applicable=True,
             confidence=confidence,
-            references=[
-                "Widom A. & Larsen L. (2006) Eur. Phys. J. C 46, 107",
-                "Widom A. & Larsen L. (2007) arXiv:nucl-th/0608059v2",
-                "Larsen L. & Widom A. (2008) arXiv:0709.3905",
-                # Contested: principal critique cited per RR-008 / citation policy.
-                "Tennfors E. (2013) Eur. Phys. J. Plus 128, 15 [critique] "
-                "doi:10.1140/epjp/i2013-13015-3",
-            ],
-            primary_sources=[
-                "Widom A. & Larsen L. (2006) Eur. Phys. J. C 46, 107",
-                "Widom A. & Larsen L. (2007) arXiv:nucl-th/0608059v2",
-            ],
-            theory_model_version="widom_larsen_p0_v1",
+            references=list(_REFERENCES),
+            primary_sources=list(_PRIMARY_SOURCES),
+            theory_model_version="widom_larsen_p1_v1",
             author_equations_vs_simulator_approximations={
-                "entrance_channel": "author_hypothesis_electroweak_ULM",
-                "ULM_CHAIN_RATE_TO_ENHANCEMENT": "simulator_approximation",
+                "entrance_channel_beta_0": "author_hypothesis_electroweak_ULM",
+                "Q_inverse_beta_MeV": "author_pdg_aligned",
+                "kinetic_ec_threshold_MeV": "pdg_rest_mass_electron_path",
+                "ULM_CHAIN_RATE_TO_ENHANCEMENT": "simulator_approximation_free",
+                "capture_energy_MeV_model": "simulator_assumption",
                 "not_dd_tunneling": "author_claim",
             },
             free_or_fitted_parameters=[
@@ -263,52 +323,104 @@ class WidomLarsenTheory:
                     "name": "ULM_CHAIN_RATE_TO_ENHANCEMENT",
                     "kind": "free",
                     "source": "simulator",
-                    "note": "Uncited dimensional bridge; not from Widom–Larsen papers",
+                    "value": ULM_CHAIN_RATE_TO_ENHANCEMENT,
+                    "note": (
+                        "Uncited dimensional bridge; not from Widom–Larsen papers. "
+                        "Isolated free param — no invented paper conversion."
+                    ),
+                },
+                {
+                    "name": "capture_energy_MeV_model",
+                    "kind": "free",
+                    "source": "simulator",
+                    "value": CAPTURE_ENERGY_MEV_MODEL,
+                    "note": "Display bookkeeping only; not a cited WL rate law",
+                },
+                {
+                    "name": "electron_mass_renormalization",
+                    "kind": "free",
+                    "source": "simulator_default_above_beta_0",
+                    "note": (
+                        f"Default 4.0 > β₀≈{BETA_0_WL_2006:.3f}; not measured. "
+                        "Tennfors 2013 argues condensed-matter m* enhancement ≪1%."
+                    ),
                 },
             ],
             source_domain_limits=[
-                "Requires collective surface plasmon / heavy-electron threshold for e-+p→n+ν.",
+                "Requires collective surface plasmon / heavy-electron threshold "
+                f"(β₀≈{BETA_0_WL_2006:.3f}) for e⁻+p→n+ν.",
                 "Do not recast as enhanced D-D Coulomb tunneling.",
+                "Rate→enhancement bridge is free; do not treat as empirical rate.",
+                "EQ-OPEN-EC-01 remains OPEN; ARA P1 fidelity ≠ closure.",
             ],
             model_fidelity="approximate",
             empirical_support="speculative",
-            falsification_conditions=[
-                "ULM neutron production must turn off when mass-renormalization threshold is unmet.",
-                "Product pattern should resemble neutron-capture network, not D-D branching.",
-            ],
+            claim_tier="speculative_exploratory",
+            falsification_conditions=list(_FALSIFICATION_CONDITIONS),
             provenance={
                 "entrance_channel": "electroweak_ulm_neutron",
                 "not_dd_tunneling": True,
                 "implementation_role": "equation_driven_with_simulator_scale",
-                "p1_rebuild_status": "started_scaffold",
-                "electroweak_sequence": electroweak_sequence_stages(
-                    mass_sufficient=mass_sufficient,
-                    neutron_rate=n_production_rate,
-                    capture_rate=n_production_rate if mass_sufficient else 0.0,
-                ),
+                "p1_rebuild_status": "fidelity_partial",
+                "p1_rebuild_targets_done": [
+                    "beta_0_threshold_constant",
+                    "q_value_benchmark",
+                    "kinetic_ec_threshold_distinction",
+                    "free_param_isolation_rate_to_enhancement",
+                    "tennfors_falsifier_visible",
+                    "author_year_citations",
+                ],
+                "p1_rebuild_targets_remaining": [
+                    "cited_rate_conversion_if_literature_supports",
+                    "full_standard_model_rate_rebuild_from_widomlarsen2007",
+                ],
+                "electroweak_sequence": sequence,
+                "eq_open_ec_01": "OPEN",
+                "lenr_proved": False,
             },
+            taxonomy_kind="named_theory",
+            display_model_version=str(
+                wb.get(
+                    "display_model_version",
+                    "widom_larsen_p1_v1 (electroweak entrance fidelity)",
+                )
+            ),
+            historical_parents=list(
+                wb.get("historical_parents", ["widom_larsen_2006"])
+            ),
+            predicted_signatures=list(wb.get("predicted_signatures", [])),
+            falsifiers=list(wb.get("falsifiers", [])),
+            equation_citations=list(wb.get("equation_citations", [])),
+            identifiability_warnings=list(wb.get("identifiability_warnings", [])),
         )
 
     def get_metadata(self) -> TheoryMetadata:
+        wb = catalog_entry("widom_larsen")
         return TheoryMetadata(
             theory_id=self.theory_id,
             theory_name=self.theory_name,
             description=self.description,
             configurable_parameters=self.configurable_parameters,
-            references=[
-                "Widom A. & Larsen L. (2006) Eur. Phys. J. C 46, 107",
-                "Widom A. & Larsen L. (2007) arXiv:nucl-th/0608059v2",
-                "Tennfors E. (2013) Eur. Phys. J. Plus 128, 15 [critique] "
-                "doi:10.1140/epjp/i2013-13015-3",
-            ],
+            references=list(_REFERENCES),
             category="mechanism",
-            primary_sources=[
-                "Widom A. & Larsen L. (2006) Eur. Phys. J. C 46, 107",
-                "Widom A. & Larsen L. (2007) arXiv:nucl-th/0608059v2",
-            ],
-            theory_model_version="widom_larsen_p0_v1",
+            primary_sources=list(_PRIMARY_SOURCES),
+            theory_model_version="widom_larsen_p1_v1",
             model_fidelity="approximate",
             empirical_support="speculative",
+            taxonomy_kind="named_theory",
+            display_model_version=str(
+                wb.get(
+                    "display_model_version",
+                    "widom_larsen_p1_v1 (electroweak entrance fidelity)",
+                )
+            ),
+            historical_parents=list(
+                wb.get("historical_parents", ["widom_larsen_2006"])
+            ),
+            predicted_signatures=list(wb.get("predicted_signatures", [])),
+            falsifiers=list(wb.get("falsifiers", [])),
+            equation_citations=list(wb.get("equation_citations", [])),
+            identifiability_warnings=list(wb.get("identifiability_warnings", [])),
         )
 
     def _neutral(self, reason: str) -> TheoryContribution:
@@ -318,5 +430,13 @@ class WidomLarsenTheory:
             theory_name=self.theory_name,
             is_applicable=False,
             confidence=0.0,
+            theory_model_version="widom_larsen_p1_v1",
+            model_fidelity="approximate",
+            empirical_support="speculative",
+            claim_tier="speculative_exploratory",
+            provenance={
+                "p1_rebuild_status": "fidelity_partial",
+                "eq_open_ec_01": "OPEN",
+                "lenr_proved": False,
+            },
         )
-

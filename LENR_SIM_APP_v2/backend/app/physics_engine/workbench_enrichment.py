@@ -151,7 +151,9 @@ _CATALOG: Dict[str, Dict[str, Any]] = {
     },
     "widom_larsen": {
         "taxonomy_kind": "named_theory",
-        "display_model_version": "widom_larsen_p0_v1 (electroweak entrance)",
+        "display_model_version": (
+            "widom_larsen_p1_v1 (electroweak entrance fidelity; rate bridge free)"
+        ),
         "historical_parents": ["widom_larsen_2006"],
         "predicted_signatures": [
             {"id": "collective_surface_EM", "polarity": "positive", "regime": "hydride_surface"},
@@ -162,26 +164,56 @@ _CATALOG: Dict[str, Dict[str, Any]] = {
         ],
         "falsifiers": [
             {
-                "required_condition": "Electron/proton state satisfying weak-capture threshold",
-                "prediction": "ULM neutron production turns on above mass/threshold condition",
+                "required_condition": (
+                    "Electron/proton state satisfying WL 2006 β₀≈2.531 mass threshold"
+                ),
+                "prediction": "ULM neutron production turns on only above β₀",
                 "contradicting_observation": (
                     "Neutron/transmutation signatures continue below the proposed threshold"
                 ),
-            }
+                "citation_key": "widomlarsen2006",
+            },
+            {
+                "required_condition": (
+                    "Condensed-matter electron mass enhancement large enough for β₀"
+                ),
+                "prediction": (
+                    "Heavy-electron entrance opens only if m*/m_e reaches β₀"
+                ),
+                "contradicting_observation": (
+                    "Tennfors (2013): Pd neutron-scattering m* enhancement ≪1% "
+                    "— entrance channel does not open"
+                ),
+                "citation_key": "tennfors2013",
+            },
         ],
         "equation_citations": [
             {
-                "source": "Widom A. & Larsen L. (2006) Eur. Phys. J. C 46, 107",
-                "equation_label": "e− + p → n + ν_e (ULM neutrons)",
-                "model_version": "widom_larsen_p0_v1",
-                "lenr_sim_modification": "ULM chain rate→enhancement scale is simulator assumption",
-                "inputs_from_paper": ["inverse beta threshold", "ULM capture idea"],
-                "inputs_added_by_simulator": ["ULM_CHAIN_RATE_TO_ENHANCEMENT"],
+                "source": (
+                    "Widom A. & Larsen L. (2006) Eur. Phys. J. C 46, 107 "
+                    "— widomlarsen2006 — doi:10.1140/epjc/s2006-02479-8"
+                ),
+                "equation_label": "e⁻ + p → n + ν_e ; β₀≈(m_n−m_p)/m_e≈2.531",
+                "model_version": "widom_larsen_p1_v1",
+                "lenr_sim_modification": (
+                    "ULM chain rate→enhancement scale remains isolated free "
+                    "simulator assumption (no invented paper conversion)"
+                ),
+                "inputs_from_paper": [
+                    "inverse beta Q≈1.293 MeV",
+                    "β₀ mass-renormalization threshold",
+                    "ULM capture idea",
+                ],
+                "inputs_added_by_simulator": [
+                    "ULM_CHAIN_RATE_TO_ENHANCEMENT",
+                    "capture_energy_MeV_model",
+                ],
             }
         ],
         "identifiability_warnings": [
             "Mass-renormalization scale and ULM→enhancement bridge are non-identifiable "
             "from heat alone.",
+            "Speculative tier retained; EQ-OPEN-EC-01 stays OPEN; lenr_proved false.",
         ],
     },
     "holmlid_udh": {

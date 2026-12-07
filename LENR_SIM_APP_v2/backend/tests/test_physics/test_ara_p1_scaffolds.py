@@ -1,4 +1,4 @@
-"""ARA P1 rebuild scaffolds — provenance markers only (no equation changes)."""
+"""ARA P1 rebuild scaffolds — provenance markers (Widom advanced to fidelity_partial)."""
 
 from __future__ import annotations
 
@@ -20,13 +20,20 @@ _STANDARD = {
 def _assert_p1_started(theory_id: str, provenance: dict) -> None:
     assert provenance.get("p1_rebuild_status") == "started_scaffold", theory_id
     targets = provenance.get("p1_rebuild_targets")
-    if theory_id != "widom_larsen":
-        assert isinstance(targets, list) and targets, theory_id
+    assert isinstance(targets, list) and targets, theory_id
 
 
-def test_widom_p1_scaffold_marker() -> None:
+def test_widom_p1_fidelity_partial_marker() -> None:
+    """Widom advanced beyond scaffold: entrance fidelity + free-param isolation."""
     result = WidomLarsenTheory().calculate(_STANDARD, {})
-    _assert_p1_started("widom_larsen", result.provenance or {})
+    provenance = result.provenance or {}
+    assert provenance.get("p1_rebuild_status") == "fidelity_partial"
+    assert result.theory_model_version == "widom_larsen_p1_v1"
+    done = provenance.get("p1_rebuild_targets_done") or []
+    assert "beta_0_threshold_constant" in done
+    assert "free_param_isolation_rate_to_enhancement" in done
+    remaining = provenance.get("p1_rebuild_targets_remaining") or []
+    assert "full_standard_model_rate_rebuild_from_widomlarsen2007" in remaining
 
 
 def test_hagelstein_p1_scaffold_marker() -> None:
