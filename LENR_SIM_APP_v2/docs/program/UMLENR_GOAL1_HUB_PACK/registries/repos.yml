@@ -2,7 +2,7 @@
 # Consumed by humans and future release tooling. Keep YAML additive.
 
 version: 1
-updated: "2026-12-07"
+updated: "2026-12-08"
 owner_org: ConsciousEnergy
 
 repos:
@@ -23,7 +23,7 @@ repos:
     status: public_research_preview
     app_version: "0.4.2-beta"
     live_compose_url: "https://lenr-sim-beta.conscious.energy"
-    notes: "One program pillar; tip-dev heading markers 0.4.2-beta; live Path B research preview 0.4.1-beta; reference Swarm/Ansible/Traefik/Terraform/Cloudflare stack"
+    notes: "One program pillar; tip-dev heading toward 0.4.3-beta (markers still 0.4.2-beta until Diadon bump); live Path B research preview 0.4.2-beta; reference Swarm/Ansible/Traefik/Terraform/Cloudflare stack"
 
   - id: lenr-ara
     github: null  # early/private LENR_ARA; org path in operator registry only
