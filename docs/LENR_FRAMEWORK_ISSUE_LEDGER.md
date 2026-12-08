@@ -13,7 +13,7 @@
 | **Location** | Section 2.5; later LaTeX section 2.6 |
 | **Quote** | Early: "F_Casimir ≈ -1.3 mN (not -10⁻⁷ N)"; later: "this force can reach 10⁻⁷ N" for A=1 µm², d=1 nm |
 | **Claim** | Casimir force for A=1 µm², d=1 nm is ~10⁻⁷ N |
-| **Re-derivation** | F = -π²ℏc/(240) × A/d⁴; ℏ≈1.055e-34 J·s, c≈3e8 m/s, A=1e-12 m², d=1e-9 m → F ≈ -1.3e-3 N (mN). For -10⁻⁷ N, need d≈3.16 nm or A≈7.7e-16 m². |
+| **Re-derivation** | F = -π²ℏc/(240) × A/d⁴; ℏ≈1.055e-34 J·s, c≈3e8 m/s, A=1e-12 m², d=1e-9 m → F ≈ -1.3e-3 N (mN). For |F|=10⁻⁷ N, need d≈10.68 nm or A≈7.69e-17 m² (F04; prior inverse values 3.16 nm / 7.7e-16 m² were incorrect). |
 | **Why it matters** | Wrong magnitude affects coupling estimates and pressure confinement claims. |
 | **Severity** | **Tier A** |
 | **Required assumption** | Pick one: either correct numerical result (mN) or different geometry (d or A) that yields 10⁻⁷ N. |
@@ -173,14 +173,15 @@
 | Field | Content |
 |-------|---------|
 | **Location** | §2.6, T_c = (2πℏ²/(mk_B))(n/ζ(3/2))^(2/3) |
-| **Quote** | T_c ≈ 7.9 K for n=10²⁸ m⁻³ deuterons |
+| **Quote** | Prior: T_c ≈ 7.9 K for n=10²⁸ m⁻³ deuterons (arithmetic error) |
 | **Claim** | Deuteron BEC possible in metal; "localized pockets" may reach BEC. |
-| **Re-derivation** | Formula is for ideal Bose gas. Deuterons in Pd are not free; they are in periodic potential, screened, possibly paired. Ideal-gas T_c may not apply. |
-| **Why it matters** | BEC claims for coherent nuclear effects need lattice-appropriate theory. |
+| **Re-derivation** | Ideal Bose-gas evaluator at stated inputs is T_c ≈ **3.70 K** (F03 / MATH-03). Deuterons in Pd are not free; they are in periodic potential, screened, possibly paired. Ideal-gas T_c is a **comparator only**, not a condensate claim. |
+| **Why it matters** | BEC claims for coherent nuclear effects need lattice-appropriate theory; wrong T_c also mis-scales illustrative non-equilibrium arithmetic (~85 K not ~182 K). |
 | **Severity** | **Tier B** |
-| **Required assumption** | Treat T_c as order-of-magnitude estimate for unbound D; add caveat that lattice invalidates ideal-gas formula. |
-| **Falsify/validate** | Compare to effective T_c in tight-binding or mean-field model for D in Pd. |
-| **Simulation impact** | If BEC used, implement lattice-modulated density of states. |
+| **Required assumption** | Label T_c as ideal-gas comparator for unbound D; lattice invalidates treating it as condensation criterion. |
+| **Falsify/validate** | Independent SciPy fixture MATH-03; compare to effective T_c in tight-binding or mean-field model for D in Pd. |
+| **Simulation impact** | If BEC used, implement lattice-modulated density of states; never infer nuclear rates from ideal T_c alone. |
+| **Status (2026-12-08 F03)** | **Arithmetic corrected** to ≈ 3.70 K; ideal-gas comparator label densified; no condensate claim. |
 
 ---
 

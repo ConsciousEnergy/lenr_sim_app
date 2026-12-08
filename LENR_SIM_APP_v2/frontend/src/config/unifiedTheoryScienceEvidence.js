@@ -755,8 +755,8 @@ export const CAMPAIGN_EVIDENCE = Object.freeze({
     'LENR_SIM_APP_v2/datasets/reviewer_packs/cavitation_collapse_campaign/',
   simulation_evidence_path:
     'LENR_SIM_APP_v2/docs/v0.3.7-beta/paper/simulation_evidence.json',
-  /** Mirrors simulation_evidence.json paper_revision (Theme B 2026-12-06). */
-  paper_revision: '2026-12-06-041-liquid-affirm-refresh',
+  /** Mirrors simulation_evidence.json paper_revision (F03/F04 2026-12-08). */
+  paper_revision: '2026-12-08-f03-f04-arith',
   /** Phase B ADR accepted; liquid_phase_pd/ni registered in get_default_pipeline(). */
   liquid_phase_status: 'PHASE_B_ADR',
   lab_ask_met_closes_eq_open: false,
@@ -1464,9 +1464,9 @@ export function assertScienceEvidenceHonesty(honesty = SCIENCE_EVIDENCE_HONESTY)
       'Science evidence UI must expose HIP-03 lab_experiments_route=/lab-experiments',
     );
   }
-  if (CAMPAIGN_EVIDENCE.paper_revision !== '2026-12-06-041-liquid-affirm-refresh') {
+  if (CAMPAIGN_EVIDENCE.paper_revision !== '2026-12-08-f03-f04-arith') {
     throw new Error(
-      'Science evidence UI must mirror Theme B simulation_evidence paper_revision',
+      'Science evidence UI must mirror F03/F04 simulation_evidence paper_revision',
     );
   }
   if (CAMPAIGN_EVIDENCE.liquid_phase_status !== 'PHASE_B_ADR') {

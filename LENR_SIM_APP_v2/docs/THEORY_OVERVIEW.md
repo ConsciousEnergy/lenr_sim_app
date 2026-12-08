@@ -64,7 +64,7 @@ For n=10, the energy is only -0.136 eV, much lower than ground state.
 
 **What it is**: In nano-confined geometries (lattice nano-gaps, bubble-lattice boundaries), the electromagnetic vacuum is modified. This is **not** standard Schwinger vacuum polarization (which gives negligible ε_eff - 1 ~ 10⁻²³ at LENR fields), but rather the Del Giudice/Preparata coherent domain model where collective N-particle coupling modifies virtual photon exchange.
 
-**Why it matters**: Coherent domains (~10-100 nm radius) can form at room temperature and provide enhancement beyond what classical double-layer fields alone produce. This subsumes the earlier BEC model (which required an implausible T_c ~ 7.9 K).
+**Why it matters**: Coherent domains (~10-100 nm radius) can form at room temperature and provide enhancement beyond what classical double-layer fields alone produce. This subsumes the earlier BEC model (whose ideal-gas comparator T_c ~ 3.70 K is not a lattice condensate claim).
 
 **Key concepts**:
 - Nano-gap geometry modifies EM mode density (analogous to Casimir but for virtual exchange photons)

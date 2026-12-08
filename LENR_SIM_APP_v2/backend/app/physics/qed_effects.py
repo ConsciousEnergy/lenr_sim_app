@@ -777,7 +777,7 @@ def coherence_domain_enhancement(
     state whose energy scales as N (not N^2) due to decoherence and
     finite-temperature damping.
 
-    This subsumes the role that BEC (T_c ~ 7.9 K) was supposed to play
+    This subsumes the role that BEC (ideal-gas comparator T_c ~ 3.70 K; not a condensate claim) was supposed to play
     in the original framework.  Coherent domains form at room temperature
     in condensed matter, avoiding the T_c implausibility.
 

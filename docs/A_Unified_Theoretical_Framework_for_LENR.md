@@ -4,8 +4,10 @@
 
 **Authors:** Diadon Acs (lead, Conscious Energies); contributing Autonomous Intelligences: LENR-ARA/GPT-4, GPT-5.2, Sonnet 4.5, Sonnet 4.6, Opus 4.5, Opus 4.6, Opus 4.8, Gemini 2.5, Gemini 3.0, Grok 4.6, Composer (Cursor)
 
-Date: 2026-02-14 (revised 2026-12-06, Theme B liquid/AFFIRM honesty refresh / companion software 0.4.1-beta heading 0.4.2; prior 2026-11-21 HIP-08 paper honesty fold-in / companion software 0.3.9-beta; prior 2026-11-12 unified single-document structure; 2026-11-11 EQ-OPEN peer-review refresh; 2026-11-11 multidisciplinary coherence; 2026-11-10 Pyyhtiä CR-39 cite + WS findings; 2026-11-05 honesty sync; 2026-09-25, v0.3.7-beta)
+Date: 2026-02-14 (revised 2026-12-08, F03/F04 paper arithmetic / companion software 0.4.2-beta heading unchanged; prior 2026-12-06 Theme B liquid/AFFIRM honesty refresh / companion software 0.4.1-beta heading 0.4.2; prior 2026-11-21 HIP-08 paper honesty fold-in / companion software 0.3.9-beta; prior 2026-11-12 unified single-document structure; 2026-11-11 EQ-OPEN peer-review refresh; 2026-11-11 multidisciplinary coherence; 2026-11-10 Pyyhtiä CR-39 cite + WS findings; 2026-11-05 honesty sync; 2026-09-25, v0.3.7-beta)
 Organization: Conscious Energies | www.conscious.energy
+
+**Revision note (2026-12-08, F03/F04 independent arithmetic).** Corrected ideal Bose-gas comparator \(T_c\approx 3.70\,\mathrm{K}\) (not \(7.9\,\mathrm{K}\)) at stated \(n=10^{28}\,\mathrm{m^{-3}}\) / bare deuteron mass, and Casimir inverse-geometry alternatives for \(|F|=10^{-7}\,\mathrm{N}\) to \(A\approx 7.69\times 10^{-17}\,\mathrm{m^{2}}\) / \(d\approx 10.68\,\mathrm{nm}\) (primary ideal-plate force remains \(-1.3\,\mathrm{mN}\)). Formula labelled **ideal-gas comparator only** — not a lattice condensate claim. Independent SciPy fixtures MATH-03/04. No marker bump / Path B / promote; all five `EQ-OPEN-*` remain **OPEN**; `lenr_proved` remains false; tunneling \(10^{3}\)–\(10^{5}\) and Miles \(24\pm4\,\mathrm{MeV}\) unchanged.
 
 **Revision note (2026-12-06, Theme B multi-format honesty refresh).** Companion-software train synced to tip-`dev` **0.4.1-beta** (heading **0.4.2**; markers not bumped in this academic Prefer-merge): (i) Phase B ADR liquid-phase helpers `liquid_phase_pd` / `liquid_phase_ni` registered (materials helpers, 0 W, no nuclear rate; \(f_L\) / \(T_m\) remain **speculative_exploratory**; GAP refuse invented liquid \(W_f\) / H/D \(Z^*\); Lean `LiquidPhaseHonesty`); (ii) VIZ-12…16 host-keyed \(f_L\) film / heating-mode markers / thermionic–EM arrows ship as **schematic speculative overlays**—not nuclear proof, not invented melt morph; (iii) Lean AFFIRM `Eligible` constructors (`EQ-OPEN-AFFIRM-01`) are **bookkeeping only**—Eligible ⇒ `still_missing`; Eligible ⇏ OPEN closed; `affirmativeUnderwriteLenrProved=false`; (iv) heating-mode taxonomy + excess heat ≠ melt + Lab Ask densify from HIP-08 retained. No quantitative band changes (tunneling \(10^{3}\)–\(10^{5}\); Casimir \(-1.3\,\mathrm{mN}\); Miles \(24\pm4\,\mathrm{MeV}\)); no speculative→EMP upgrades; all five `EQ-OPEN-*` remain **OPEN**; `lenr_proved` remains false; RH/theta stay aspirational only—never discovery scoring. No Path B / promote / marker bump from this paper Prefer-merge alone.
 
@@ -269,8 +271,8 @@ This threshold means free electrons at thermal energies cannot drive this reacti
    F_{\text{Casimir}} = -\frac{9.87 \times 1.055 \times 10^{-34} \times 3.00 \times 10^8}{240} \times \frac{10^{-12}}{(10^{-9})^4} \approx -1.3 \times 10^{-3} \text{ N}
    \]
    
-   **Corrected Note:** The value is approximately \( -1.3 \) mN (not \( -10^{-7} \) N). For \( -10^{-7} \) N, either \( A = 7.7 \times 10^{-16} \) m² or \( d = 3.16 \) nm would be required.  
-   (*Exact values vary by geometry and material; this is an order-of-magnitude estimate.*)
+   **Corrected Note:** The primary ideal-plate force is approximately \( -1.3 \) mN (not \( -10^{-7} \) N). Holding one variable fixed for magnitude \( 10^{-7} \) N gives either \( A \approx 7.69 \times 10^{-17} \) m² (at \( d = 1 \) nm) or \( d \approx 10.68 \) nm (at \( A = 1\,\mu\mathrm{m}^{2} \)).  
+   (*Ideal parallel-plate model only; exact values vary by geometry and material. Atomic-scale PdD environments need Lifshitz/material response—do not treat vacuum-fluctuation force as cyclic nuclear power.*)
 
 * **Implications:**
 
@@ -318,8 +320,8 @@ This sub-angstrom coherence length implies that deuteron-deuteron quantum cohere
 
 **Definition:** BEC occurs when particles coalesce into a single quantum state, enabling coherent interactions [25].
 
-* **Critical Temperature Estimate:**
- For a density \( n = 1 \times 10^{28} \) m⁻³ of deuterons (mass \( m = 3.344 \times 10^{-27} \) kg):
+* **Ideal-gas comparator (not a lattice condensate claim):**
+ For a homogeneous, noninteracting 3D Bose gas at density \( n = 1 \times 10^{28} \) m⁻³ of bare deuterons (mass \( m = 3.344 \times 10^{-27} \) kg), the ideal equilibrium transition temperature is
    
    \[
    T_c = \frac{2\pi \hbar^2}{m k_B} \left(\frac{n}{\zeta(3/2)}\right)^{2/3}
@@ -332,32 +334,34 @@ This sub-angstrom coherence length implies that deuteron-deuteron quantum cohere
    - \( \zeta(3/2) \approx 2.612 \)
    
    \[
-   T_c = \frac{2\pi \times (1.055 \times 10^{-34})^2}{3.344 \times 10^{-27} \times 1.381 \times 10^{-23}} \times \left(\frac{10^{28}}{2.612}\right)^{2/3} \approx 7.9 \text{ K}
+   T_c = \frac{2\pi \times (1.055 \times 10^{-34})^2}{3.344 \times 10^{-27} \times 1.381 \times 10^{-23}} \times \left(\frac{10^{28}}{2.612}\right)^{2/3} \approx 3.70 \text{ K}
    \]
+
+   A solid interstitial lattice is **not** an ideal gas. This \( T_c \) is an **ideal-gas arithmetic comparator** only—it does not establish a measured deuteron condensate, nor does it license nuclear rates from density and temperature alone.
 
 **Critical Assessment and Non-Equilibrium Extension:**
 
-The equilibrium BEC temperature of 7.9 K is far below LENR operating conditions (300-800 K), making equilibrium BEC impossible. However, non-equilibrium driven-dissipative mechanisms may achieve the required phase-space density through three synergistic effects:
+The ideal-gas comparator \( T_c \approx 3.70 \) K is far below LENR operating conditions (300-800 K), making equilibrium condensation under this free-gas formula impossible. Speculative non-equilibrium driven-dissipative mechanisms are sometimes invoked to raise phase-space density; the following multipliers are **illustrative model assumptions**, not measured condensate evidence:
 
-1. **Effective Mass Renormalization (Polaron Dressing):** Deuterons strongly coupled to the phonon cloud form polaronic quasiparticles with effective mass \( m^* < m_D \). For strong electron-phonon coupling in PdD systems, mass reduction factors of 3-5x are plausible, raising \( T_c \) to 24-40 K. *(Model assumption: the 3-5x factor is an order-of-magnitude estimate, not a measured value; it is treated as an uncertain input for the Monte Carlo / sensitivity analysis of Section 5.1 and is not independently cited.)*
+1. **Effective Mass Renormalization (Polaron Dressing):** Deuterons strongly coupled to the phonon cloud form polaronic quasiparticles with effective mass \( m^* < m_D \). For strong electron-phonon coupling in PdD systems, mass reduction factors of 3-5x are sometimes postulated, raising the ideal comparator to ~11–19 K. *(Model assumption: the 3-5x factor is an order-of-magnitude estimate, not a measured value; it is treated as an uncertain input for the Monte Carlo / sensitivity analysis of Section 5.1 and is not independently cited. Do not presume a light deuteron effective mass without measured dispersion.)*
 
-2. **Driven Dissipative Cooling (Phonon Standing Wave Mechanism):** Coherent phonon standing waves—whether acoustically driven or arising from lattice resonances—create a spatially periodic potential for interstitial deuterons. Through anharmonic coupling, deuteron kinetic energy is preferentially channeled into high-frequency optical phonon modes that rapidly dissipate into the bulk lattice. This mechanism is analogous to resolved sideband cooling in optomechanics and Sisyphus cooling in atomic physics. Estimated effective temperature reduction: factor of 3-5x, giving \( T_{\text{eff}} \sim 60\text{-}100 \) K.
+2. **Driven Dissipative Cooling (Phonon Standing Wave Mechanism):** Coherent phonon standing waves—whether acoustically driven or arising from lattice resonances—create a spatially periodic potential for interstitial deuterons. Through anharmonic coupling, deuteron kinetic energy is preferentially channeled into high-frequency optical phonon modes that rapidly dissipate into the bulk lattice. This mechanism is analogous to resolved sideband cooling in optomechanics and Sisyphus cooling in atomic physics. Estimated effective temperature reduction: factor of 3-5x, giving \( T_{\text{eff}} \sim 60\text{-}100 \) K. *(A driven system's distribution need not admit a thermodynamic temperature.)*
 
-3. **Local Density Enhancement at Standing Wave Nodes:** Phonon radiation pressure concentrates deuterons at nodes or antinodes of the standing wave pattern, locally increasing number density by factors of 5-10x. Since \( T_c \propto n^{2/3} \), this raises \( T_c \) by factors of 2.9-4.6x.
+3. **Local Density Enhancement at Standing Wave Nodes:** Phonon radiation pressure concentrates deuterons at nodes or antinodes of the standing wave pattern, locally increasing number density by factors of 5-10x. Since \( T_c \propto n^{2/3} \), this raises the ideal comparator by factors of 2.9-4.6x.
 
-**Combined Quantitative Estimate:**
+**Combined Quantitative Estimate (illustrative arithmetic only):**
 
 \[
-T_c^{\text{eff}} \approx 7.9 \text{ K} \times 5 \text{ (mass)} \times 4.6 \text{ (density)} \approx 182 \text{ K}
+T_c^{\text{eff}} \approx 3.70 \text{ K} \times 5 \text{ (mass)} \times 4.6 \text{ (density)} \approx 85 \text{ K}
 \]
 
 \[
 T_{\text{deuteron}}^{\text{eff}} \approx 300 \text{ K} / 5 \text{ (cooling)} \approx 60 \text{ K}
 \]
 
-Since \( T_{\text{deuteron}}^{\text{eff}} < T_c^{\text{eff}} \), BEC becomes formally possible under combined non-equilibrium conditions.
+Under these speculative multipliers, \( T_{\text{deuteron}}^{\text{eff}} < T_c^{\text{eff}} \) is arithmetically possible; that inequality alone is **not** evidence of a real deuteron condensate or of LENR.
 
-**Open Constraints:** (a) Phonon-phonon thermalization in metals occurs on ~ps timescales; the cooling mechanism must cycle faster than thermalization re-equilibrates. (b) The direct criterion is phase-space density \( n \lambda_{\text{dB}}^3 \geq \zeta(3/2) \) rather than temperature comparison alone. (c) Whether the resulting state is true BEC (spontaneous symmetry breaking) or a coherently driven state (analogous to a laser) affects the predicted nuclear enhancement and must be distinguished experimentally.
+**Open Constraints:** (a) Phonon-phonon thermalization in metals occurs on ~ps timescales; the cooling mechanism must cycle faster than thermalization re-equilibrates. (b) The direct criterion is phase-space density \( n \lambda_{\text{dB}}^3 \geq \zeta(3/2) \) rather than temperature comparison alone. (c) Whether any resulting state would be true BEC (spontaneous symmetry breaking) or a coherently driven state (analogous to a laser) affects predicted nuclear enhancement and must be distinguished experimentally—none of the above establishes such a state.
 
 ---
 
