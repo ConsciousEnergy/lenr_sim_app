@@ -5,7 +5,7 @@ close EQ-OPEN-*, or endorse mechanisms.
 
 | Theory | Module | `p1_rebuild_status` | First rebuild targets |
 |--------|--------|---------------------|------------------------|
-| Hagelstein | `hagelstein_phonon.py` | `started_scaffold` | Coupling matrix elements; excitation-transfer expansion |
+| Hagelstein | `hagelstein_phonon.py` | `fidelity_partial` (`hagelstein_phonon_p1_v1`) | See [ARA_P1_HAGELSTEIN_START.md](./ARA_P1_HAGELSTEIN_START.md) |
 | Storms NAE | `nae_model.py` | `started_scaffold` | 2012–13 void dynamics; 2026 electron-channel dynamics |
 | Takahashi TSC | `takahashi_tsc.py` | `started_scaffold` | Langevin condensation trajectory; 4D geometry observables |
 | Shoulders EVO | `shoulders_evo.py` | `started_scaffold` | Phenomenological branch network; no invented rate laws |

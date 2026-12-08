@@ -874,6 +874,32 @@ export default function ReferencesSection() {
 
             <ListItem sx={{ flexDirection: 'column', alignItems: 'flex-start', mb: 2 }}>
               <Typography variant="body1" sx={{ fontWeight: 'bold', mb: 0.5 }}>
+                [hagelstein2010] / [hagelstein2012] / [hagelstein2015] Hagelstein phonon-nuclear
+              </Typography>
+              <Typography variant="body2" paragraph>
+                Hagelstein (2010, <em>Naturwissenschaften</em> 97, 345); Hagelstein (2012, JCMNS 12, 18);
+                Hagelstein &amp; Chaudhary (2015, JCMNS 16, 46). Primary sources for the speculative
+                <code>hagelstein_phonon</code> ARA P1 energy-accounting scaffold. Does <strong>not</strong> close
+                EQ-OPEN-MEV-01; rates are not inferred from the phonon count.
+              </Typography>
+              <MuiLink href="https://www.lenr-canr.org/acrobat/HagelsteinPcoherenten.pdf" target="_blank" rel="noopener noreferrer" sx={{ fontSize: '0.875rem' }}>
+                Related coherent energy exchange (LENR-CANR)
+              </MuiLink>
+            </ListItem>
+
+            <ListItem sx={{ flexDirection: 'column', alignItems: 'flex-start', mb: 2 }}>
+              <Typography variant="body1" sx={{ fontWeight: 'bold', mb: 0.5 }}>
+                [guffey2016] Guffey et al. (2016)
+              </Typography>
+              <Typography variant="body2" paragraph>
+                Dual-laser / phonon-stimulation excess-heat non-replication (<em>JCMNS</em> 20). Contested critique
+                cited beside Hagelstein phonon-nuclear claims; does <strong>not</strong> prove or disprove LENR,
+                and does not close EQ-OPEN-MEV-01.
+              </Typography>
+            </ListItem>
+
+            <ListItem sx={{ flexDirection: 'column', alignItems: 'flex-start', mb: 2 }}>
+              <Typography variant="body1" sx={{ fontWeight: 'bold', mb: 0.5 }}>
                 [widomlarsen2006] Widom, A. &amp; Larsen, L. (2006)
               </Typography>
               <Typography variant="body2" paragraph>

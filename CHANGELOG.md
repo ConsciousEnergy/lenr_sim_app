@@ -13,6 +13,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   + Path B. Revert path = Swarm **v0.3.9-beta**. Honesty locks unchanged
   (`lenr_proved` false; all `EQ-OPEN-*` OPEN; RH/theta not into scoring).
 
+### Changed
+- **ARA P1 Hagelstein partial fidelity:** `hagelstein_phonon_p0_v1` →
+  `hagelstein_phonon_p1_v1` — Q/N=Q/ℏω energy accounting at 10 THz,
+  AuthorYear cites (`hagelstein2012`/`hagelstein2015`/`guffey2016`),
+  free isolation of `coupling_strength` + `BRANCHING_TO_ENHANCEMENT`
+  (no invented rates from phonon count; speculative tier retained;
+  EQ-OPEN-MEV-01 stays OPEN)
+
 ### Docs
 - UMLENR Goal 1 hub pack maturity chips: Sim preview **0.4.1 → heading
   0.4.2** (pack-only; Diadon opens external UMLENR hub PR separately; not a
