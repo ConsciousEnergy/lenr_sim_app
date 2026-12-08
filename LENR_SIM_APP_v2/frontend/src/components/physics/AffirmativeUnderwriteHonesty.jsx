@@ -1,13 +1,24 @@
 /**
  * AFFIRM Eligible honesty chips — bookkeeping only (EQ-OPEN-AFFIRM-01).
- * Eligible ≠ OPEN closed; still_missing required; lenr_proved stays false.
+ * Eligible ≠ OPEN closed; Eligible = caller assertion ≠ lab evidence;
+ * provenance/hash/typed-units attestation unbound; lenr_proved stays false.
  */
 import React from 'react';
 import { Box, Chip, Stack, Tooltip, Typography } from '@mui/material';
 
 export const AFFIRM_ELIGIBLE_BANNER =
   'AFFIRM Eligible is Lean/IR bookkeeping only — Eligible ≠ OPEN closed; '
+  + 'Eligible = caller assertion ≠ lab evidence; '
+  + 'provenance/hash/typed-units attestation remains unbound (FORM-IMPORT); '
   + 'still_missing witnesses required; lenr_proved stays false.';
+
+export const AFFIRM_ELIGIBLE_CALLER_ASSERTION_TOOLTIP =
+  'Eligible Bool flags are caller assertions shaped like IR still_missing — '
+  + 'not verified laboratory evidence, calibration, or signed review.';
+
+export const AFFIRM_ELIGIBLE_PROVENANCE_TOOLTIP =
+  'Source hashes, typed SI units, and calibration provenance are not bound '
+  + 'by Eligible; FORM-IMPORT attestation stays external until governed lab review.';
 
 /**
  * @param {object} props
@@ -21,6 +32,10 @@ export default function AffirmativeUnderwriteHonesty({ underwrite, questionId })
   const requiresStillMissing = underwrite.requires_still_missing_witnesses !== false;
   const lenrProvedFalse = underwrite.lenr_proved !== true;
   const legacyHalfAlone = underwrite.legacy_numeric_half_alone_not_eligible === true;
+  // F13 residual: Eligible is always a caller assertion on AFFIRM surfaces.
+  const isCallerAssertion = underwrite.eligible_is_caller_assertion !== false;
+  const notLabEvidence = underwrite.eligible_not_lab_evidence !== false;
+  const provenanceUnbound = underwrite.provenance_hash_units_unbound !== false;
   const aloneKeys = [
     ['remainder_zero_alone_not_eligible', 'remainder=0 alone ⇏ Eligible'],
     ['ratio_alone_not_eligible', 'ratio alone ⇏ Eligible'],
@@ -54,6 +69,27 @@ export default function AffirmativeUnderwriteHonesty({ underwrite, questionId })
             data-testid={`${testPrefix}-ne-open`}
           />
         </Tooltip>
+        {isCallerAssertion && notLabEvidence && (
+          <Tooltip title={AFFIRM_ELIGIBLE_CALLER_ASSERTION_TOOLTIP}>
+            <Chip
+              label="Eligible = caller assertion ≠ lab evidence"
+              size="small"
+              color="warning"
+              variant="outlined"
+              data-testid={`${testPrefix}-caller-assertion`}
+            />
+          </Tooltip>
+        )}
+        {provenanceUnbound && (
+          <Tooltip title={AFFIRM_ELIGIBLE_PROVENANCE_TOOLTIP}>
+            <Chip
+              label="provenance/hash/units unbound"
+              size="small"
+              variant="outlined"
+              data-testid={`${testPrefix}-provenance-unbound`}
+            />
+          </Tooltip>
+        )}
         {requiresStillMissing && (
           <Chip
             label="still_missing required"

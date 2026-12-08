@@ -26,6 +26,38 @@ INTEGRATED_YIELD_DISCREPANCY_LO = 100
 INTEGRATED_YIELD_DISCREPANCY_HI = 10_000
 # Companion DEF densification (constructive + Decidable Eligible; does not discharge).
 AFFIRMATIVE_UNDERWRITE_IR_ID = "EQ-OPEN-AFFIRM-01"
+# F13 residual (independent review 2026-12-08): Eligible Bool flags are caller
+# assertions ≠ lab evidence; provenance/hash/typed-units attestation unbound.
+ELIGIBLE_ATTESTATION_HONESTY = (
+    "Eligible is a caller assertion ≠ lab evidence; "
+    "provenance/hash/typed-units attestation remains unbound (FORM-IMPORT)."
+)
+
+
+def affirmative_underwrite_honesty(
+    *,
+    note: str,
+    **flags: bool,
+) -> Dict[str, Any]:
+    """Shared AFFIRM Eligible honesty keys (additive; does not discharge)."""
+    payload: Dict[str, Any] = {
+        "ir_id": AFFIRMATIVE_UNDERWRITE_IR_ID,
+        "legacy_numeric_half_alone_not_eligible": True,
+        "requires_still_missing_witnesses": True,
+        "lenr_proved": False,
+        "eligible_is_caller_assertion": True,
+        "eligible_not_lab_evidence": True,
+        "provenance_hash_units_unbound": True,
+        "note": note,
+    }
+    payload.update(flags)
+    return payload
+
+
+def affirmative_underwrite_note(prefix: str) -> str:
+    """Append F13 attestation honesty to a Q-specific Eligible note."""
+    stem = prefix.rstrip().rstrip(".")
+    return f"{stem}. {ELIGIBLE_ATTESTATION_HONESTY} Does not discharge."
 # Governed in LENR_FRAMEWORK_ISSUE_LEDGER and the unified-framework §5.2.2.
 _REPORTED_INTEGRATED_YIELD_DISCREPANCY_BAND = (
     float(INTEGRATED_YIELD_DISCREPANCY_LO),
@@ -125,17 +157,13 @@ def build_electron_capture_question(
             "EQ-OPEN-EC-DEFICIT-01",
             AFFIRMATIVE_UNDERWRITE_IR_ID,
         ],
-        "affirmative_underwrite": {
-            "ir_id": AFFIRMATIVE_UNDERWRITE_IR_ID,
-            "legacy_numeric_half_alone_not_eligible": True,
-            "requires_still_missing_witnesses": True,
-            "energy_alone_not_eligible": True,
-            "lenr_proved": False,
-            "note": (
+        "affirmative_underwrite": affirmative_underwrite_honesty(
+            energy_alone_not_eligible=True,
+            note=affirmative_underwrite_note(
                 "Lean Q4AffirmativeUnderwrite: E≥threshold alone is not Eligible; "
-                "needs independent measurement + mass-renorm gates. Does not discharge."
+                "needs independent measurement + mass-renorm gates"
             ),
-        },
+        ),
     }
 
 
@@ -210,15 +238,11 @@ def build_integrated_yield_question(
         },
         "references": ["miles1993"],
         "lean_theorems": ["EQ-MILES-CONV-01", AFFIRMATIVE_UNDERWRITE_IR_ID],
-        "affirmative_underwrite": {
-            "ir_id": AFFIRMATIVE_UNDERWRITE_IR_ID,
-            "legacy_numeric_half_alone_not_eligible": True,
-            "requires_still_missing_witnesses": True,
-            "remainder_zero_alone_not_eligible": True,
-            "lenr_proved": False,
-            "note": (
+        "affirmative_underwrite": affirmative_underwrite_honesty(
+            remainder_zero_alone_not_eligible=True,
+            note=affirmative_underwrite_note(
                 "Lean Q5AffirmativeUnderwrite: ΔN=0 alone is not Eligible; "
-                "needs simultaneous heat+He + efficiency provenance. Does not discharge."
+                "needs simultaneous heat+He + efficiency provenance"
             ),
-        },
+        ),
     }

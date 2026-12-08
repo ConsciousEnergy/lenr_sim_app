@@ -61,7 +61,10 @@ const TWO_BODY_OQ = {
       requires_still_missing_witnesses: true,
       remainder_zero_alone_not_eligible: true,
       lenr_proved: false,
-      note: 'Lean Q1AffirmativeUnderwrite: remainder=0 alone is not Eligible; Does not discharge.',
+      eligible_is_caller_assertion: true,
+      eligible_not_lab_evidence: true,
+      provenance_hash_units_unbound: true,
+      note: 'Lean Q1AffirmativeUnderwrite: remainder=0 alone is not Eligible. Eligible is a caller assertion ≠ lab evidence; provenance/hash/typed-units attestation remains unbound (FORM-IMPORT). Does not discharge.',
     },
   },
   q_radiation: {
@@ -75,7 +78,10 @@ const TWO_BODY_OQ = {
       ratio_alone_not_eligible: true,
       bare_ul_alone_not_eligible: true,
       lenr_proved: false,
-      note: 'Lean Q2AffirmativeUnderwrite: ratio-alone / bare UL not Eligible; Does not discharge.',
+      eligible_is_caller_assertion: true,
+      eligible_not_lab_evidence: true,
+      provenance_hash_units_unbound: true,
+      note: 'Lean Q2AffirmativeUnderwrite: ratio-alone / bare UL not Eligible. Eligible is a caller assertion ≠ lab evidence; provenance/hash/typed-units attestation remains unbound (FORM-IMPORT). Does not discharge.',
     },
   },
   q_statistical: {
@@ -88,7 +94,10 @@ const TWO_BODY_OQ = {
       requires_still_missing_witnesses: true,
       log_nonneg_alone_not_eligible: true,
       lenr_proved: false,
-      note: 'Lean Q3AffirmativeUnderwrite: log≥0 alone is not Eligible; Does not discharge.',
+      eligible_is_caller_assertion: true,
+      eligible_not_lab_evidence: true,
+      provenance_hash_units_unbound: true,
+      note: 'Lean Q3AffirmativeUnderwrite: log≥0 alone is not Eligible. Eligible is a caller assertion ≠ lab evidence; provenance/hash/typed-units attestation remains unbound (FORM-IMPORT). Does not discharge.',
     },
   },
   q_electron_capture: {
@@ -109,7 +118,10 @@ const TWO_BODY_OQ = {
       requires_still_missing_witnesses: true,
       energy_alone_not_eligible: true,
       lenr_proved: false,
-      note: 'Lean Q4AffirmativeUnderwrite: E≥threshold alone is not Eligible; Does not discharge.',
+      eligible_is_caller_assertion: true,
+      eligible_not_lab_evidence: true,
+      provenance_hash_units_unbound: true,
+      note: 'Lean Q4AffirmativeUnderwrite: E≥threshold alone is not Eligible. Eligible is a caller assertion ≠ lab evidence; provenance/hash/typed-units attestation remains unbound (FORM-IMPORT). Does not discharge.',
     },
   },
   q_integrated_yield: {
@@ -133,7 +145,10 @@ const TWO_BODY_OQ = {
       requires_still_missing_witnesses: true,
       remainder_zero_alone_not_eligible: true,
       lenr_proved: false,
-      note: 'Lean Q5AffirmativeUnderwrite: ΔN=0 alone is not Eligible; Does not discharge.',
+      eligible_is_caller_assertion: true,
+      eligible_not_lab_evidence: true,
+      provenance_hash_units_unbound: true,
+      note: 'Lean Q5AffirmativeUnderwrite: ΔN=0 alone is not Eligible. Eligible is a caller assertion ≠ lab evidence; provenance/hash/typed-units attestation remains unbound (FORM-IMPORT). Does not discharge.',
     },
   },
   composition: {
@@ -205,11 +220,17 @@ describe('OpenQuestionsVirtualLab', () => {
     expect(screen.queryByText('LENR_PROVED', { exact: true })).not.toBeInTheDocument();
   });
 
-  test('UX-03: surfaces AFFIRM Eligible bookkeeping; Eligible ≠ OPEN closed', () => {
+  test('UX-03/F13: AFFIRM Eligible bookkeeping; caller assertion ≠ lab evidence; provenance unbound', () => {
     render(<OpenQuestionsVirtualLab openQuestions={TWO_BODY_OQ} />);
     expect(screen.getAllByText(/Eligible ≠ OPEN closed/i).length).toBeGreaterThanOrEqual(5);
+    expect(screen.getAllByText(/Eligible = caller assertion ≠ lab evidence/i).length)
+      .toBeGreaterThanOrEqual(5);
+    expect(screen.getAllByText(/provenance\/hash\/units unbound/i).length)
+      .toBeGreaterThanOrEqual(5);
     expect(screen.getAllByTestId(/affirm-underwrite-EQ-OPEN-.*-bookkeeping/)).toHaveLength(5);
     expect(screen.getAllByTestId(/affirm-underwrite-EQ-OPEN-.*-ne-open/)).toHaveLength(5);
+    expect(screen.getAllByTestId(/affirm-underwrite-EQ-OPEN-.*-caller-assertion/)).toHaveLength(5);
+    expect(screen.getAllByTestId(/affirm-underwrite-EQ-OPEN-.*-provenance-unbound/)).toHaveLength(5);
     expect(screen.getAllByTestId(/affirm-underwrite-EQ-OPEN-.*-still-missing/)).toHaveLength(5);
     expect(screen.getAllByTestId(/affirm-underwrite-EQ-OPEN-.*-lenr-proved/)).toHaveLength(5);
     expect(screen.getByTestId('affirm-underwrite-EQ-OPEN-MEV-01-note'))
