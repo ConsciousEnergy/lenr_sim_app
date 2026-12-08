@@ -23,6 +23,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   EQ-OPEN-MEV-01 stays OPEN)
 
 ### Docs
+- RealShim F01/F02 honesty (scoped, tip-`dev`): axiom inventory
+  (`docs/FORMALIZATION/AXIOM_INVENTORY.md`) — **two** labelled bridge
+  axioms (`expZ_strict_mono`, `expZ_zero`); Lean
+  `expZ_negative_argument_not_positive`; Gamow `penetration` labelled
+  non-probability / non-log-domain Int proxy; paper axiom-count sync.
+  **No** full mathlib migration; `lenr_proved` false; `EQ-OPEN-*` OPEN
 - UMLENR Goal 1 hub pack maturity chips: Sim preview **0.4.2 → heading
   toward 0.4.3** (pack-only; markers still 0.4.2 until Diadon bump;
   Diadon opens external UMLENR hub PR separately; not a sim marker bump;
