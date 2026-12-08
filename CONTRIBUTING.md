@@ -54,16 +54,16 @@ See `LENR_SIM_APP_v2/docs/v0.3.6-beta/RUBRIC_GOVERNANCE.md` and
 
 ## Development workflow
 
-The repository has two long-lived branches: `main` (v0.4.1-beta Swarm release
-line; tip `4202416` / #560) and `dev` (v0.4.1-beta integration tip; Prefer-merged
-#561 may sit ahead of tip-`main`; never auto-deployed). Live Path B is
-**0.4.1-beta** at `9941587` (#559). Revert = Swarm **v0.3.9-beta**. Releases are
+The repository has two long-lived branches: `main` (v0.4.2-beta Swarm release
+line; tip `0d49b66` / #567) and `dev` (v0.4.2-beta integration tip; Prefer-merged
+#568–#570 may sit ahead of tip-`main`; never auto-deployed). Live Path B is
+**0.4.2-beta** at `0d49b66` (#567). Revert = Swarm **v0.3.9-beta**. Releases are
 `v*` tags. See [`.github/BRANCHING.md`](.github/BRANCHING.md) for the full
 model, naming rules, and the hotfix flow. Prefer root [`AGENTS.md`](AGENTS.md)
 over stale live wording elsewhere.
 
 1. Create a short-lived branch from **`dev`** (default) or from `main` for
-   0.4.1 hotfixes only: `feat/<topic>`, `fix/<topic>`, `chore/<topic>`, or
+   0.4.2 hotfixes only: `feat/<topic>`, `fix/<topic>`, `chore/<topic>`, or
    `docs/<topic>`.
 2. Keep changes focused; do not mix unrelated refactors.
 3. Add or update tests for behaviour you change.
@@ -71,7 +71,7 @@ over stale live wording elsewhere.
    slice that applies (at minimum: relevant pytest, frontend lint/test/build,
    and `npm audit --audit-level=high` / `pip-audit` when touching deps).
 5. Update [`CHANGELOG.md`](CHANGELOG.md) for user-visible changes.
-6. Open a PR against **`dev`** (or `main` for 0.4.1 hotfixes) using
+6. Open a PR against **`dev`** (or `main` for 0.4.2 hotfixes) using
    [`.github/PULL_REQUEST_TEMPLATE.md`](.github/PULL_REQUEST_TEMPLATE.md).
    PRs are squash-merged once CI is green and reviewed; the head branch is
    deleted automatically on merge.
@@ -107,10 +107,10 @@ Use GitHub Discussions/Issues for product questions.
 ## Deployment (current truth)
 
 **Live today:** Swarm Traefik serves `lenr-sim-beta.conscious.energy` (SPA + API)
-and `api.conscious.energy` at **0.4.1-beta** (Path B tip `9941587` / #559).
-tip-`main` is `4202416` (#560 promote of #559) and does **not** include tip-`dev`
-#561. Revert = Swarm **v0.3.9-beta**. Compose share is retired. Dedicated
-`lenr-ci` is never part of Swarm. See root [`AGENTS.md`](AGENTS.md),
+and `api.conscious.energy` at **0.4.2-beta** (Path B tip `0d49b66` / #567).
+tip-`main` is `0d49b66` (#567 promote through #566) and does **not** include
+tip-`dev` #568–#570. Revert = Swarm **v0.3.9-beta**. Compose share is retired.
+Dedicated `lenr-ci` is never part of Swarm. See root [`AGENTS.md`](AGENTS.md),
 [`FULL_STACK_BUILD_UNLOCK.md`](LENR_SIM_APP_v2/docs/v0.3.8-beta/FULL_STACK_BUILD_UNLOCK.md),
 and the [v0.3.8 docs map](LENR_SIM_APP_v2/docs/v0.3.8-beta/README.md).
 Open-PR cleanup order:
@@ -119,7 +119,7 @@ Merges need an explicit operator ask (Slack alone is not authorization).
 
 | Stage | Status | Notes |
 |-------|--------|-------|
-| Live public Swarm | **Live** at **0.4.1-beta** (Path B `9941587` / #559; cutover was 2026-10-31) | Current tip map: [`AGENTS.md`](AGENTS.md); archive probe tables: [`LIVE_SHARE_STATUS.md`](LENR_SIM_APP_v2/docs/v0.3.7-beta/LIVE_SHARE_STATUS.md); cutover: [`SWARM_PUBLIC_CUTOVER.md`](LENR_SIM_APP_v2/docs/v0.3.9-beta/SWARM_PUBLIC_CUTOVER.md) |
+| Live public Swarm | **Live** at **0.4.2-beta** (Path B `0d49b66` / #567; cutover was 2026-10-31) | Current tip map: [`AGENTS.md`](AGENTS.md); archive probe tables: [`LIVE_SHARE_STATUS.md`](LENR_SIM_APP_v2/docs/v0.3.7-beta/LIVE_SHARE_STATUS.md); cutover: [`SWARM_PUBLIC_CUTOVER.md`](LENR_SIM_APP_v2/docs/v0.3.9-beta/SWARM_PUBLIC_CUTOVER.md) |
 | Staging Swarm (KVM1) | Retired | KVM1 is now prod worker+obs — [`STAGING_SWARM_DRY_RUN.md`](LENR_SIM_APP_v2/docs/v0.3.8-beta/STAGING_SWARM_DRY_RUN.md) |
 | Compose share | Retired | Rollback images retained |
 
