@@ -254,10 +254,11 @@ const TheoryPaperPage = () => {
                     f = exp(πη·Uₑ/E)
                   </Box>
                   <Typography variant="caption" color="text.secondary" display="block" sx={{ mb: 1 }}>
-                    Assenbaum–Rolfs form. Claimed only when Uₑ &lt; E (EQ-ASSEN-DOM-01);
-                    outside that domain the software reports a capped sensitivity factor,
-                    not a physical Assenbaum enhancement. Material Uₑ ranges are RR-007
-                    cited priors (distinct from domain validity).
+                    Assenbaum–Rolfs form. Algebraic claim gate Uₑ &lt; E (EQ-ASSEN-DOM-01)
+                    is weaker than the ALR small-perturbation accuracy domain Uₑ/E ≪ 1 (F07);
+                    outside either, report capped sensitivity bookkeeping — not a physical
+                    Assenbaum enhancement. Material Uₑ ranges are RR-007 cited priors
+                    (distinct from algebraic and accuracy domains).
                   </Typography>
                   <Button 
                     size="small" 
@@ -568,10 +569,12 @@ const TheoryPaperPage = () => {
                   </Typography>
                   <Typography variant="body2">
                     Companion software uses the Assenbaum–Rolfs form f = exp(πη·Uₑ/E) with
-                    cited material Uₑ ranges (RR-007), claimed only for Uₑ &lt; E
-                    (EQ-ASSEN-DOM-01 / Lean Assenbaum). Thermal metal hosts usually sit
-                    outside that domain; reported factors are capped sensitivity
-                    bookkeeping. The adiabatic gas-target floor (~25 eV) is a separate
+                    cited material Uₑ ranges (RR-007). Algebraic applicability is Uₑ &lt; E
+                    (EQ-ASSEN-DOM-01 / Lean Assenbaum) — a stand-in weaker than the ALR
+                    small-perturbation accuracy domain Uₑ/E ≪ 1 (F07). Thermal metal hosts
+                    usually sit outside that accuracy regime; reported factors are capped
+                    sensitivity bookkeeping / out-of-domain labels (full error quantification
+                    deferred). The adiabatic gas-target floor (~25 eV) is a separate
                     RR-007 anomalous-screening flag, not the Assenbaum predicate.
                   </Typography>
                 </Alert>
