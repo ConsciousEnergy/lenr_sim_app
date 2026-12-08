@@ -655,6 +655,24 @@ def _compute_unified_simulation(request: SimulationRequest):
                 "heat_he_honesty_class": result.observables_bridge.get("excess_heat", {}).get(
                     "honesty_class", "model_output"
                 ),
+                "model_q_ne_literature_q": bool(
+                    result.observables_bridge.get("coupled_heat_he", {}).get(
+                        "model_q_ne_literature_q", True
+                    )
+                ),
+                "unified_null_not_literature_residual": bool(
+                    result.observables_bridge.get("coupled_heat_he", {}).get(
+                        "unified_null_not_literature_residual", False
+                    )
+                ),
+                "letts_off_protocol_dominance_gated": bool(
+                    result.observables_bridge.get("coupled_heat_he", {}).get(
+                        "letts_off_protocol_dominance_gated",
+                        result.observables_bridge.get("coupled_heat_he", {}).get(
+                            "letts_gated_off_non_laser", False
+                        ),
+                    )
+                ),
                 "miles_heat_scale": hip04_fields.get("miles_heat_scale"),
             },
             analytics_transparency={
@@ -665,6 +683,10 @@ def _compute_unified_simulation(request: SimulationRequest):
                 "electrolyte_diagnostics": electrolyte_diagnostics,
                 "is_model_output": True,
                 "coupled_heat_he": result.observables_bridge.get("coupled_heat_he", {}),
+                "heat_bridge_honesty": result.observables_bridge.get("coupled_heat_he", {}).get(
+                    "honesty_labels", {}
+                ),
+                "model_q_ne_literature_q": True,
                 "lenr_proved": False,
                 **hip04_fields,
             },

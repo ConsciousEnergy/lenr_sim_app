@@ -30,6 +30,14 @@ Crosswalk of claim status across **natural language**, **Markdown**, **JSON** /
 | ENG-WKB-01 | **Beta (live):** Established WKB/Gamow reference; screening domain-limited | Ledger | `ENG-WKB-01` | (existing PHYS docs) | Lean `Gamow` monotonicity **PROVED** (`EQ-GAMOW-01`); screening Assenbaum domain-limited (`EQ-ASSEN-DOM-01`) |
 | ENG-ASPIRATIONAL-FEM-01 | **Aspirational (NOT live):** COMSOL FEM / PS continuum — research roadmap only; never public-beta numerics | Theory Methods honesty + paper §3.1 | `ENG-ASPIRATIONAL-FEM-01` | — | IR `EQ-PS-01` + `EQ-PS-POISSON/SCHROD/COUPLE/DOM/TOL/NONDEPLOY-01`; Lean `PoissonSchrodinger` continuum DEF / residual / domain / tolerance / honesty **PROVED** — **≠** continuum FEM, **≠** nature proof, **≠** EQ-OPEN closure |
 
+## Heat-bridge honesty densify (0.4.3 ENG-01/02; labels only)
+
+| Surface | Honest claim | Still locked |
+|---------|--------------|--------------|
+| Unified unbridged / volumetric path | `excess_heat ≈ 0` on literature-positive Miles/Kasagi-class cells is algebraic/uncomputed null — **≠** measured residual=0 **≠** literature Q | No invented rates; `lenr_proved` false |
+| Pipeline HIP-01 bridge | Non-zero model_output watts may appear — still **model Q ≠ literature Q** | No claim-tier raise; EQ-OPEN stay OPEN |
+| `letts_laser` | Off-protocol dominance gated on non-photonic regimes | Photonic arm only |
+
 ## Lean computable densify (#549–#553 tip-`dev`; honesty only)
 
 | Surface | Artifact | Status |

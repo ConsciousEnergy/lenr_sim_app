@@ -13,6 +13,9 @@ Historical long-form path (pre-0.3.9 branding):
 - Extra simulations are **model outputs**. They do not prove LENR occurs.
 - They do **not** close any `EQ-OPEN-*` obligation.
 - `lenr_proved` remains false.
+- **Model Q ≠ literature Q:** unified heat/He (incl. nulls on literature-positive
+  Miles/Kasagi-class cells and gated `letts_laser`) are honesty-labelled
+  model_output only — see the served pack section.
 
 ## Do not conflate surfaces
 

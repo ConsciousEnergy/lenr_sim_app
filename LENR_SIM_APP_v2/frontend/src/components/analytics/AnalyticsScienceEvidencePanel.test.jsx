@@ -36,6 +36,12 @@ describe('AnalyticsScienceEvidencePanel live MoE coverage', () => {
     render(<AnalyticsScienceEvidencePanel />);
     expect(screen.getByTestId('analytics-science-evidence-panel')).toBeInTheDocument();
     expect(screen.getByTestId('analytics-5b-honesty')).toHaveTextContent(/lenr_proved: false/);
+    expect(screen.getByTestId('analytics-5b-model-q-ne-lit')).toHaveTextContent(
+      /model Q ≠ literature Q/,
+    );
+    expect(screen.getByTestId('analytics-5b-letts-gated')).toHaveTextContent(
+      /letts off-protocol gated/,
+    );
     await waitFor(() => {
       expect(screen.getByTestId('analytics-5b-moe-coverage-source')).toHaveTextContent(
         'live_api',
