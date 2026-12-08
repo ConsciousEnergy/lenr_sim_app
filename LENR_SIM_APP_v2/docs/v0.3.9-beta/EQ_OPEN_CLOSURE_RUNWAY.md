@@ -5,7 +5,7 @@
 **Hard line:** every row below stays **OPEN**; ledger twin `lenr_proved` stays **`false`**  
 **North star:** prove or disprove the Unified Theory / electro-nuclear collapse account against applied experimental data under UMLENR governance — never by aspiration or simulation-only Lean identities.
 
-This note drafts **what would later count** as affirmative discharge or negative discharge (falsification) for each open obligation. Closing a row requires a **separate** academic-review PR series with IR/Lean predicate updates, linked governed evidence, ledger + proof-matrix edits, and explicit human sign-off. See Lean `OpenQuestionBounds` / IR YAML (`EQ-OPEN-AFFIRM-01`): would-close-if lemmas and constructive/Decidable Eligible underwrites are bookkeeping, not nature proof — legacy numeric halves alone are **not** Eligible; `Eligible` records caller-asserted flags shaped like IR `still_missing` (not verified IR evidence), and even Eligible keeps `affirmativeUnderwriteLenrProved` / `lenr_proved` false.
+This note drafts **what would later count** as affirmative discharge or negative discharge (falsification) for each open obligation. Closing a row requires a **separate** academic-review PR series with IR/Lean predicate updates, linked governed evidence, ledger + proof-matrix edits, and explicit human sign-off. See Lean `OpenQuestionBounds` / IR YAML (`EQ-OPEN-AFFIRM-01`): would-close-if lemmas and constructive/Decidable Eligible underwrites are bookkeeping, not nature proof — legacy numeric halves alone are **not** Eligible; `Eligible` records caller-asserted flags shaped like IR `still_missing` (**≠ lab evidence**), and provenance / content-hash / typed-units / calibration attestation remains **unbound** here (FORM-IMPORT). Even Eligible keeps `affirmativeUnderwriteLenrProved` / `lenr_proved` false and does **not** discharge any `EQ-OPEN-*`.
 
 | Pointer | Artifact |
 |---------|----------|
@@ -29,7 +29,7 @@ This note drafts **what would later count** as affirmative discharge or negative
 
 ## Closure / falsification criteria (draft; status OPEN)
 
-Predicates align with Equation IR + Lean `OpenQuestionBounds` / `OpenObligations`. Units and Nat-scaled bookkeeping follow existing IR rows; lab evidence must map into those predicates with provenance, not free narrative.
+Predicates align with Equation IR + Lean `OpenQuestionBounds` / `OpenObligations`. Units and Nat-scaled bookkeeping follow existing IR rows; lab evidence must map into those predicates with provenance, content-hash, and typed units — not free narrative, and not by setting Eligible Bool flags alone.
 
 ### EQ-OPEN-MEV-01 (Q1 — MeV energy-partition channel)
 

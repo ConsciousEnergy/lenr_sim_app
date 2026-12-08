@@ -21,6 +21,12 @@ paths; still does **not** discharge any EQ-OPEN-*.
 
 Pass 4: `Decidable` instances for Q1–Q5 affirmative Eligible (and Q2 lattice /
 detector paths) so concrete underwrites are `decide`-checkable.
+
+Pass 5 (F13 residual densify): Eligible Bool fields are **caller assertions**
+shaped like IR `still_missing`, **not** verified laboratory evidence. Source
+hashes, typed SI units, calibration provenance, and signed review remain
+**unbound** here (FORM-IMPORT); even Eligible ⇏ lab attestation and still
+does **not** discharge any EQ-OPEN-*.
 -/
 
 namespace LenrFormal.OpenQuestionBounds
@@ -399,6 +405,10 @@ independent EC measurement + mass-renorm gates, simultaneous heat+He with
 efficiency). These underwrites densify that gap into clearer hypotheses:
 partial numeric closure alone is **not** affirmative Eligible; even an
 Eligible underwrite does **not** flip `lenr_proved` or discharge EQ-OPEN-*.
+
+Honesty (F13): the Bool conjuncts on these structures are **caller
+assertions**, not verified IR / lab evidence. Provenance, content-hash,
+typed units, and calibration attestation stay external (FORM-IMPORT).
 -/
 
 /-- Module-local nature-proof token on affirmative underwrite surfaces. -/

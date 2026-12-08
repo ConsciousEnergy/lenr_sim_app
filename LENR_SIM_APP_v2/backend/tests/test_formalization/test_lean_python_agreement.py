@@ -401,6 +401,11 @@ def test_open_question_affirmative_underwrite_locks_agree_with_lean() -> None:
     assert "q3_log_nonneg_alone_not_Eligible_decide" in lean_text
     assert "q4_energy_alone_not_Eligible_decide" in lean_text
     assert "q5_remainder_zero_alone_not_Eligible_decide" in lean_text
+    # F13 residual: Eligible = caller assertion ≠ lab evidence; hash/units unbound
+    assert "caller assertions" in lean_text
+    assert "FORM-IMPORT" in lean_text
+    assert "verified laboratory evidence" in lean_text
+    assert "typed SI units" in lean_text
 
     _assert_agreement(
         lean_path=lean_path,

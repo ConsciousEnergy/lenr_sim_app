@@ -1,5 +1,5 @@
 /**
- * AFFIRM Eligible honesty — Eligible ≠ OPEN closed (UX-03).
+ * AFFIRM Eligible honesty — Eligible ≠ OPEN closed; caller assertion ≠ lab evidence (F13).
  */
 import React from 'react';
 import { render, screen } from '../../tests/test-utils';
@@ -13,11 +13,14 @@ const Q1_UNDERWRITE = {
   requires_still_missing_witnesses: true,
   remainder_zero_alone_not_eligible: true,
   lenr_proved: false,
-  note: 'Lean Q1AffirmativeUnderwrite: remainder=0 alone is not Eligible; Does not discharge.',
+  eligible_is_caller_assertion: true,
+  eligible_not_lab_evidence: true,
+  provenance_hash_units_unbound: true,
+  note: 'Lean Q1AffirmativeUnderwrite: remainder=0 alone is not Eligible; Does not discharge. Eligible is a caller assertion ≠ lab evidence; provenance/hash/typed-units attestation remains unbound (FORM-IMPORT).',
 };
 
 describe('AffirmativeUnderwriteHonesty', () => {
-  test('renders bookkeeping chips; Eligible ≠ OPEN closed; lenr_proved false', () => {
+  test('renders bookkeeping chips; Eligible ≠ OPEN closed; caller assertion ≠ lab evidence; lenr_proved false', () => {
     render(
       <AffirmativeUnderwriteHonesty
         underwrite={Q1_UNDERWRITE}
@@ -28,6 +31,10 @@ describe('AffirmativeUnderwriteHonesty', () => {
       .toHaveTextContent(/AFFIRM Eligible = bookkeeping/);
     expect(screen.getByTestId('affirm-underwrite-EQ-OPEN-MEV-01-ne-open'))
       .toHaveTextContent(/Eligible ≠ OPEN closed/);
+    expect(screen.getByTestId('affirm-underwrite-EQ-OPEN-MEV-01-caller-assertion'))
+      .toHaveTextContent(/Eligible = caller assertion ≠ lab evidence/);
+    expect(screen.getByTestId('affirm-underwrite-EQ-OPEN-MEV-01-provenance-unbound'))
+      .toHaveTextContent(/provenance\/hash\/units unbound/);
     expect(screen.getByTestId('affirm-underwrite-EQ-OPEN-MEV-01-still-missing'))
       .toHaveTextContent(/still_missing required/);
     expect(screen.getByTestId('affirm-underwrite-EQ-OPEN-MEV-01-lenr-proved'))
@@ -38,6 +45,8 @@ describe('AffirmativeUnderwriteHonesty', () => {
     expect(screen.getByTestId('affirm-underwrite-EQ-OPEN-MEV-01-note'))
       .toHaveTextContent(/Does not discharge/);
     expect(AFFIRM_ELIGIBLE_BANNER).toMatch(/Eligible ≠ OPEN closed/);
+    expect(AFFIRM_ELIGIBLE_BANNER).toMatch(/caller assertion ≠ lab evidence/);
+    expect(AFFIRM_ELIGIBLE_BANNER).toMatch(/provenance\/hash\/typed-units/);
     expect(AFFIRM_ELIGIBLE_BANNER).toMatch(/lenr_proved stays false/);
   });
 

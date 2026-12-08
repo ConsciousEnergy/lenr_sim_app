@@ -67,10 +67,15 @@ export const LOCAL_FALLBACK_OPEN_QUESTIONS = {
       requires_still_missing_witnesses: true,
       remainder_zero_alone_not_eligible: true,
       lenr_proved: false,
+      eligible_is_caller_assertion: true,
+      eligible_not_lab_evidence: true,
+      provenance_hash_units_unbound: true,
       note:
         'Lean Q1AffirmativeUnderwrite: algebraic remainder=0 alone is not Eligible '
         + 'and is not an empirical equivalence band (F09); null/underflow/uncomputed '
-        + '≠ measured residual=0. Does not discharge.',
+        + '≠ measured residual=0. Eligible is a caller assertion ≠ lab evidence; '
+        + 'provenance/hash/typed-units attestation remains unbound (FORM-IMPORT). '
+        + 'Does not discharge.',
     },
   },
   q_radiation: {
@@ -84,7 +89,10 @@ export const LOCAL_FALLBACK_OPEN_QUESTIONS = {
       ratio_alone_not_eligible: true,
       bare_ul_alone_not_eligible: true,
       lenr_proved: false,
-      note: 'Lean Q2AffirmativeUnderwrite: ratio-alone / bare UL not Eligible; Does not discharge.',
+      eligible_is_caller_assertion: true,
+      eligible_not_lab_evidence: true,
+      provenance_hash_units_unbound: true,
+      note: 'Lean Q2AffirmativeUnderwrite: ratio-alone / bare UL not Eligible. Eligible is a caller assertion ≠ lab evidence; provenance/hash/typed-units attestation remains unbound (FORM-IMPORT). Does not discharge.',
     },
   },
   q_statistical: {
@@ -97,11 +105,15 @@ export const LOCAL_FALLBACK_OPEN_QUESTIONS = {
       requires_still_missing_witnesses: true,
       log_nonneg_alone_not_eligible: true,
       lenr_proved: false,
+      eligible_is_caller_assertion: true,
+      eligible_not_lab_evidence: true,
+      provenance_hash_units_unbound: true,
       note:
         'Lean Q3AffirmativeUnderwrite: log≥0 alone is not Eligible (F05). '
         + 'Nonzero prediction ≠ detectability ≠ power/energy ≠ empirical inference; '
         + 'one expected event ≠ measurable rate (Poisson P(≥1)≈0.632 at mean 1). '
-        + 'Does not discharge.',
+        + 'Eligible is a caller assertion ≠ lab evidence; provenance/hash/typed-units '
+        + 'attestation remains unbound (FORM-IMPORT). Does not discharge.',
     },
   },
   q_electron_capture: {
@@ -117,7 +129,10 @@ export const LOCAL_FALLBACK_OPEN_QUESTIONS = {
       requires_still_missing_witnesses: true,
       energy_alone_not_eligible: true,
       lenr_proved: false,
-      note: 'Lean Q4AffirmativeUnderwrite: E≥threshold alone is not Eligible; Does not discharge.',
+      eligible_is_caller_assertion: true,
+      eligible_not_lab_evidence: true,
+      provenance_hash_units_unbound: true,
+      note: 'Lean Q4AffirmativeUnderwrite: E≥threshold alone is not Eligible. Eligible is a caller assertion ≠ lab evidence; provenance/hash/typed-units attestation remains unbound (FORM-IMPORT). Does not discharge.',
     },
   },
   q_integrated_yield: {
@@ -134,10 +149,15 @@ export const LOCAL_FALLBACK_OPEN_QUESTIONS = {
       requires_still_missing_witnesses: true,
       remainder_zero_alone_not_eligible: true,
       lenr_proved: false,
+      eligible_is_caller_assertion: true,
+      eligible_not_lab_evidence: true,
+      provenance_hash_units_unbound: true,
       note:
         'Lean Q5AffirmativeUnderwrite: algebraic ΔN=0 alone is not Eligible (F09). '
         + 'Exact bookkeeping zero ≠ empirical tolerance/equivalence band; '
-        + 'null/underflow/uncomputed ≠ measured residual=0. Does not discharge.',
+        + 'null/underflow/uncomputed ≠ measured residual=0. Eligible is a caller '
+        + 'assertion ≠ lab evidence; provenance/hash/typed-units attestation '
+        + 'remains unbound (FORM-IMPORT). Does not discharge.',
     },
   },
   composition: { not_combinable: true, illegal_product: null },

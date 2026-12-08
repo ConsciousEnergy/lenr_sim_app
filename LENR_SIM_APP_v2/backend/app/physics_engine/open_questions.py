@@ -40,6 +40,8 @@ from app.physics_engine.mechanism_path_diagrams import enrich_mechanism_paths
 from app.physics_engine.open_question_details import (
     ElectronCaptureQuestionInput,
     IntegratedYieldQuestionInput,
+    affirmative_underwrite_honesty,
+    affirmative_underwrite_note,
     build_electron_capture_question,
     build_integrated_yield_question,
 )
@@ -381,17 +383,13 @@ def build_open_questions(
             "label": "SPEC heuristic; remainder is OPEN (does not sum as solved).",
         },
         "lean_theorems": ["EQ-PHONON-N-01", "EQ-NAIVE-GN-01", "EQ-OPEN-AFFIRM-01"],
-        "affirmative_underwrite": {
-            "ir_id": "EQ-OPEN-AFFIRM-01",
-            "legacy_numeric_half_alone_not_eligible": True,
-            "requires_still_missing_witnesses": True,
-            "remainder_zero_alone_not_eligible": True,
-            "lenr_proved": False,
-            "note": (
+        "affirmative_underwrite": affirmative_underwrite_honesty(
+            remainder_zero_alone_not_eligible=True,
+            note=affirmative_underwrite_note(
                 "Lean Q1AffirmativeUnderwrite: remainder=0 alone is not Eligible; "
-                "needs constrained |M|² + occupation. Does not discharge."
+                "needs constrained |M|² + occupation"
             ),
-        },
+        ),
         "kgrp_lock": "necessary_not_sufficient",
         "required_V_nuc_sketch": (
             "WOULD_CLOSE_IF: |V_eff| such that cascade rate matches excess_power_W "
@@ -429,19 +427,14 @@ def build_open_questions(
         "lattice_gamma_target": branch_part["lattice_gamma_target"],
         "lattice_gamma_target_label": branch_part["lattice_gamma_target_label"],
         "lean_theorems": list(branch_part["lean_theorems"]) + ["EQ-OPEN-AFFIRM-01"],
-        "affirmative_underwrite": {
-            "ir_id": "EQ-OPEN-AFFIRM-01",
-            "legacy_numeric_half_alone_not_eligible": True,
-            "requires_still_missing_witnesses": True,
-            "ratio_alone_not_eligible": True,
-            "bare_ul_alone_not_eligible": True,
-            "lenr_proved": False,
-            "note": (
+        "affirmative_underwrite": affirmative_underwrite_honesty(
+            ratio_alone_not_eligible=True,
+            bare_ul_alone_not_eligible=True,
+            note=affirmative_underwrite_note(
                 "Lean Q2AffirmativeUnderwrite: ratio-alone / bare UL not Eligible; "
-                "lattice cited-absorption or detector efficiency/geometry/coincidence. "
-                "Does not discharge."
+                "lattice cited-absorption or detector efficiency/geometry/coincidence"
             ),
-        },
+        ),
     }
     q_stat = {
         "id": "EQ-OPEN-RATE-01",
@@ -470,18 +463,13 @@ def build_open_questions(
             "EQ-RATE-COND-01",
             "EQ-OPEN-AFFIRM-01",
         ],
-        "affirmative_underwrite": {
-            "ir_id": "EQ-OPEN-AFFIRM-01",
-            "legacy_numeric_half_alone_not_eligible": True,
-            "requires_still_missing_witnesses": True,
-            "log_nonneg_alone_not_eligible": True,
-            "lenr_proved": False,
-            "note": (
+        "affirmative_underwrite": affirmative_underwrite_honesty(
+            log_nonneg_alone_not_eligible=True,
+            note=affirmative_underwrite_note(
                 "Lean Q3AffirmativeUnderwrite: log≥0 alone is not Eligible; "
-                "needs experimentally constrained occupancy/collective + named rate mode. "
-                "Does not discharge."
+                "needs experimentally constrained occupancy/collective + named rate mode"
             ),
-        },
+        ),
     }
     q_ec = build_electron_capture_question(
         ElectronCaptureQuestionInput(
