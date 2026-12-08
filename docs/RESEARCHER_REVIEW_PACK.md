@@ -23,4 +23,5 @@ Historical long-form path (pre-0.3.9 branding):
 | Researcher review pack (this doc) | `/docs/researcher-review-pack` |
 
 See the served `RESEARCHER_REVIEW_PACK.md` for hydrate/export commands on the
-**0.3.9-beta** train.
+**0.4.2-beta** train (includes `--hydrate-high-prob`, open Zip downloads via
+`GET /api/docs/campaign-packs`, and the F08 driven-beam MH pack).

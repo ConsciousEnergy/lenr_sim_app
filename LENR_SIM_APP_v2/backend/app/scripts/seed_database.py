@@ -226,6 +226,47 @@ async def hydrate_demo_pack(session: AsyncSession) -> dict:
     return await import_pack_rows(session, pack_dir)
 
 
+# High-prob EMP / open-review packs (Kasagi/Miles/association/iccf27 + F08 MH).
+# Never fabricates σ_Q; import demotes discovery; lenr_proved stays false.
+HIGH_PROB_PACK_DIRS = (
+    "high_prob_association_v1",
+    "iccf27_hydration",
+    "driven_beam_metal_hydride_v1",
+    "celani_exploratory_moe",
+)
+
+
+async def hydrate_high_prob_packs(session: AsyncSession) -> dict:
+    """Import high-prob + ICCF + F08 driven-beam packs (model/cite-gated only)."""
+    from app.data.dataset_io import datasets_root
+    from app.services.reviewer_pack import import_pack_rows
+
+    summaries = []
+    totals = {
+        "experiments_inserted": 0,
+        "experiments_updated": 0,
+        "theory_runs_inserted": 0,
+        "theory_runs_updated": 0,
+        "packs": [],
+    }
+    for pack_name in HIGH_PROB_PACK_DIRS:
+        pack_dir = datasets_root() / "reviewer_packs" / pack_name
+        if not (pack_dir / "manifest.json").is_file():
+            raise FileNotFoundError(f"high-prob pack missing: {pack_dir}")
+        logger.info("Hydrating high-prob pack from %s", pack_dir)
+        summary = await import_pack_rows(session, pack_dir)
+        summaries.append({"pack": pack_name, **summary})
+        for key in (
+            "experiments_inserted",
+            "experiments_updated",
+            "theory_runs_inserted",
+            "theory_runs_updated",
+        ):
+            totals[key] += int(summary.get(key) or 0)
+    totals["packs"] = summaries
+    return totals
+
+
 async def seed_cite_gated_kasagi_moe(
     session: AsyncSession,
     force: bool = False,
@@ -329,6 +370,7 @@ async def main(
     force: bool = False,
     skip_timeline: bool = False,
     hydrate_demo: bool = False,
+    hydrate_high_prob: bool = False,
     seed_kasagi_moe: bool = True,
 ):
     """
@@ -338,6 +380,7 @@ async def main(
         force: If True, re-seed even if data exists
         skip_timeline: If True, skip timeline data seeding
         hydrate_demo: If True, import q_campaign_demo after baselines
+        hydrate_high_prob: If True, import high-prob / ICCF / F08 MH packs
         seed_kasagi_moe: If True (default), seed cite-gated Kasagi MoE rows
     """
     logger.info("Starting database seeding...")
@@ -370,6 +413,10 @@ async def main(
         pack_summary = None
         if hydrate_demo:
             pack_summary = await hydrate_demo_pack(session)
+
+        high_prob_summary = None
+        if hydrate_high_prob:
+            high_prob_summary = await hydrate_high_prob_packs(session)
     
     # Close database
     await db_manager.close()
@@ -390,6 +437,19 @@ async def main(
             pack_summary.get("theory_runs_inserted"),
             pack_summary.get("theory_runs_updated"),
         )
+    if high_prob_summary:
+        logger.info(
+            "  High-prob packs experiments: %s inserted / %s updated",
+            high_prob_summary.get("experiments_inserted"),
+            high_prob_summary.get("experiments_updated"),
+        )
+        for pack_row in high_prob_summary.get("packs") or []:
+            logger.info(
+                "    %s: exp +%s/~%s",
+                pack_row.get("pack"),
+                pack_row.get("experiments_inserted"),
+                pack_row.get("experiments_updated"),
+            )
     logger.info("=" * 50)
     logger.info("Database seeding complete!")
 
@@ -414,6 +474,15 @@ if __name__ == "__main__":
         help="Import datasets/reviewer_packs/q_campaign_demo after seeding (model outputs, 150 experiments / 132 theory_runs)",
     )
     parser.add_argument(
+        "--hydrate-high-prob",
+        action="store_true",
+        help=(
+            "Import high_prob_association_v1 + iccf27_hydration + "
+            "driven_beam_metal_hydride_v1 + celani_exploratory_moe "
+            "(cite-gated / model-output only; never fabricates σ_Q)"
+        ),
+    )
+    parser.add_argument(
         "--skip-kasagi-moe",
         action="store_true",
         help="Skip cite-gated Kasagi MoE seed (default: seed both Kasagi rows from literature_iccf27)",
@@ -425,5 +494,6 @@ if __name__ == "__main__":
         force=args.force,
         skip_timeline=args.skip_timeline,
         hydrate_demo=args.hydrate_demo,
+        hydrate_high_prob=args.hydrate_high_prob,
         seed_kasagi_moe=not args.skip_kasagi_moe,
     ))

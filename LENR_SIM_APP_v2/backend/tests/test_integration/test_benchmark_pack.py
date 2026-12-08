@@ -6,6 +6,7 @@ import io
 import json
 import zipfile
 
+import pytest
 from fastapi.testclient import TestClient
 
 from app.services.benchmark_pack import (
@@ -101,6 +102,30 @@ def test_campaign_pack_zip_download_smoke() -> None:
             assert any(n.endswith("manifest.json") for n in names)
             assert "smoke/DOWNLOAD_PROVENANCE.json" in names
             honesty = json.loads(zf.read("smoke/DOWNLOAD_PROVENANCE.json"))
+            assert honesty["lenr_proved"] is False
+
+
+@pytest.mark.parametrize(
+    "pack_id",
+    ["high_prob_association_v1", "driven_beam_metal_hydride_v1", "iccf27_hydration"],
+)
+def test_campaign_pack_zip_download_open_review_packs(pack_id: str) -> None:
+    with _client() as client:
+        resp = client.get(f"/api/docs/campaign-packs/{pack_id}/download")
+        assert resp.status_code == 200
+        assert resp.headers.get("X-LENR-Proved") == "false"
+        assert resp.headers.get("X-EQ-Open-Status") == "OPEN"
+        with zipfile.ZipFile(io.BytesIO(resp.content)) as zf:
+            manifest = json.loads(zf.read(f"{pack_id}/manifest.json"))
+            assert manifest["lenr_proved"] is False
+            assert set(manifest["open_ids"]) >= {
+                "EQ-OPEN-MEV-01",
+                "EQ-OPEN-RAD-01",
+                "EQ-OPEN-RATE-01",
+                "EQ-OPEN-EC-01",
+                "EQ-OPEN-YIELD-01",
+            }
+            honesty = json.loads(zf.read(f"{pack_id}/DOWNLOAD_PROVENANCE.json"))
             assert honesty["lenr_proved"] is False
 
 
