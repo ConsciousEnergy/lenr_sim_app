@@ -116,7 +116,10 @@ _CATALOG: Dict[str, Dict[str, Any]] = {
     },
     "hagelstein_phonon": {
         "taxonomy_kind": "named_theory",
-        "display_model_version": "hagelstein_phonon_p0_v1 (2025 matrix-element path = P1 target)",
+        "display_model_version": (
+            "hagelstein_phonon_p1_v1 (energy accounting fidelity; "
+            "coupling/branching bridges free; relativistic matrix remaining)"
+        ),
         "historical_parents": ["phonon_nuclear_coupling_pre_2025"],
         "predicted_signatures": [
             {"id": "nuclear_excitation_transfer", "polarity": "positive", "regime": "coupled_modes"},
@@ -132,21 +135,55 @@ _CATALOG: Dict[str, Dict[str, Any]] = {
                     "Hard gamma spectrum matching conventional nuclear de-excitation "
                     "with no phonon coupling dependence"
                 ),
-            }
+                "citation_key": "hagelstein2015",
+            },
+            {
+                "required_condition": "Naive multi-phonon pathway at weak coupling",
+                "prediction": "Naive pathway ruled out (P_naive → 0)",
+                "contradicting_observation": (
+                    "Claimed MeV transfer via naive multiphonon at g ≪ 1 without "
+                    "coherent / off-shell mechanism"
+                ),
+                "citation_key": "hagelstein2012",
+            },
+            {
+                "required_condition": "Dual-laser beat-frequency excess heat (contested)",
+                "prediction": "Independent replication of phonon-stimulation heat",
+                "contradicting_observation": (
+                    "Guffey et al. 2016 JCMNS 20 non-replication of dual-laser heat"
+                ),
+                "citation_key": "guffey2016",
+            },
         ],
         "equation_citations": [
             {
-                "source": "Hagelstein P.L. & Chaudhary I.U. (2015) JCMNS 16, 46",
+                "source": (
+                    "Hagelstein P.L. & Chaudhary I.U. (2015) JCMNS 16, 46 "
+                    "— hagelstein2015"
+                ),
                 "equation_label": "phonon-exchange / coupling matrix element (approx)",
-                "model_version": "hagelstein_phonon_p0_v1",
-                "lenr_sim_modification": "Approximate coupling; relativistic matrix rebuild = P1",
-                "inputs_from_paper": ["phonon–nuclear coupling concept"],
-                "inputs_added_by_simulator": ["coupling_strength"],
+                "model_version": "hagelstein_phonon_p1_v1",
+                "lenr_sim_modification": (
+                    "Energy accounting N=Q/ℏω locked; coupling_strength and "
+                    "BRANCHING_TO_ENHANCEMENT free; relativistic matrix remaining"
+                ),
+                "inputs_from_paper": [
+                    "Q≈23.8 MeV D+D→He-4",
+                    "phonon–nuclear coupling concept",
+                    "N≈Q/ℏω energy fractionation bookkeeping",
+                ],
+                "inputs_added_by_simulator": [
+                    "coupling_strength",
+                    "BRANCHING_TO_ENHANCEMENT",
+                ],
             }
         ],
         "identifiability_warnings": [
             "coupling_strength is a free simulator parameter; not identifiable from "
             "heat without independent spectroscopic constraints.",
+            "N=Q/ℏω is energy accounting only — do not infer rates or branching "
+            "from the phonon count.",
+            "BRANCHING_TO_ENHANCEMENT is an uncited free bridge; speculative tier.",
         ],
     },
     "widom_larsen": {

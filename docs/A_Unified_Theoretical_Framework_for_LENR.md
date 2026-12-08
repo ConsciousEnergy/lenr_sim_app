@@ -1317,7 +1317,12 @@ These `AuthorYear` keys resolve claims in the companion app and `docs/REVIEW_202
 - **[czerski2023]** → entry 12 above  
 - **[miles1993]** → entry 7 above  
 - **[takahashi2016]** → entry 20 above  
+- **[hagelstein2010]** Hagelstein, P. L. (2010). Lattice-induced nuclear excitation and energy release. *Naturwissenschaften*, 97, 345–352.
+- **[hagelstein2012]** Hagelstein, P. L. (2012). Phonon-nuclear coupling. *Journal of Condensed Matter Nuclear Science*, 12, 18–40.
+- **[hagelstein2015]** Hagelstein, P. L., & Chaudhary, I. U. (2015). Phonon-nuclear coupling for anomalies in condensed matter nuclear science. *Journal of Condensed Matter Nuclear Science*, 16, 46–63.
 - **[hagelstein2025]** Hagelstein, P. L. (2025). Relativistic phonon–nuclear coupling / lossy spin-boson reviews (MeV-gap channel).  
+- **[guffey2016]** Guffey et al. (2016). Dual-laser / phonon-stimulation heat non-replication. *Journal of Condensed Matter Nuclear Science*, 20. Contested critique; does **not** close EQ-OPEN-MEV-01.  
+
 - **[screeningreview2024]** Electron screening in laboratory nuclear reactions. *Particles*, 7(3), 50. DOI: [10.3390/particles7030050](https://doi.org/10.3390/particles7030050)  
 - **[storms2015]** Storms, E. (2015). Efficient production of energy from the LENR effect. *Current Science*, 108(4), 574–577.  
 - **[tennfors2013]** Tennfors, E. (2013). On the assumptions for an effective electron mass. *European Physical Journal Plus*, 128, 15. DOI: [10.1140/epjp/i2013-13015-3](https://doi.org/10.1140/epjp/i2013-13015-3)  

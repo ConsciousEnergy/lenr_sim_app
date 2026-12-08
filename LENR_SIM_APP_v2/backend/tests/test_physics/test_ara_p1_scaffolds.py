@@ -1,4 +1,4 @@
-"""ARA P1 rebuild scaffolds — provenance markers (Widom advanced to fidelity_partial)."""
+"""ARA P1 rebuild scaffolds — provenance markers (Widom + Hagelstein fidelity_partial)."""
 
 from __future__ import annotations
 
@@ -36,10 +36,19 @@ def test_widom_p1_fidelity_partial_marker() -> None:
     assert "full_standard_model_rate_rebuild_from_widomlarsen2007" in remaining
 
 
-def test_hagelstein_p1_scaffold_marker() -> None:
+def test_hagelstein_p1_fidelity_partial_marker() -> None:
+    """Hagelstein advanced beyond scaffold: energy accounting + free-param isolation."""
     result = HagelsteinPhononTheory().calculate(_STANDARD, {})
+    provenance = result.provenance or {}
     assert result.is_applicable
-    _assert_p1_started("hagelstein_phonon", result.provenance or {})
+    assert provenance.get("p1_rebuild_status") == "fidelity_partial"
+    assert result.theory_model_version == "hagelstein_phonon_p1_v1"
+    done = provenance.get("p1_rebuild_targets_done") or []
+    assert "q_value_energy_accounting" in done
+    assert "free_param_isolation_coupling_and_branching_bridge" in done
+    remaining = provenance.get("p1_rebuild_targets_remaining") or []
+    assert "cited_relativistic_matrix_element_from_hagelstein2025" in remaining
+    assert "full_excitation_transfer_expansion" in remaining
 
 
 def test_storms_nae_p1_scaffold_marker() -> None:
