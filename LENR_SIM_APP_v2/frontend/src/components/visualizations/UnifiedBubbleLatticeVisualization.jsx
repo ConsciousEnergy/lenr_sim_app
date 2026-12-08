@@ -181,7 +181,6 @@ import {
   PHONON_STANDING_CHIP,
   PHONON_WAVEGUIDE_CHIP,
   buildPhononStandingWaveDisplacements,
-  createPhononWaveguideRibbon,
   phononModeMix,
   resolvePhononStandingWaveParams,
 } from '../../utils/phononElectronViz';
@@ -193,6 +192,7 @@ import {
 // Import TouchControls for mobile optimization (v0.2.2-beta)
 import TouchControls, { isMobileDevice, getRecommendedQualitySettings } from '../controls/TouchControls';
 import { track } from '../../analytics/events';
+import { ublvCenterLineArtifactPresent } from '../../utils/ublvCenterLineGuard';
 import {
   getMaterialScale,
   getLatticeMetersPerVisUnit,
@@ -887,13 +887,7 @@ const UnifiedBubbleLatticeVisualization = ({
     };
     latticeGroup.add(hostAtoms);
 
-    // Catalyst-as-waveguide ribbon (schematic) — opacity driven when Phonon ON
-    const waveguide = createPhononWaveguideRibbon({
-      span: dimension * spacing,
-      y: PHYSICS_CONFIG.LATTICE_Y_OFFSET,
-    });
-    waveguide.visible = true;
-    latticeGroup.add(waveguide);
+    // Phonon waveguide cue: host-atom standing-wave displacement only (no center-span gold Line).
 
     if (hydrogenPositions.length > 0) {
       const hydrogenAtoms = new THREE.InstancedMesh(
@@ -971,7 +965,7 @@ const UnifiedBubbleLatticeVisualization = ({
     gridHelper.material.transparent = true;
     gridHelper.material.opacity = 0.25;
     gridHelper.material.depthWrite = false;
-    gridHelper.rotation.x = -Math.PI / 2;
+    // GridHelper is already XZ-aligned; do not re-rotate (was a vertical crosshair artifact).
     gridHelper.position.set(0, latticeSurfaceY + 0.01, 0);
     gridHelper.name = 'LatticeSurfaceGrid';
     boundaryVisualGroup.add(gridHelper);
@@ -2424,8 +2418,6 @@ const UnifiedBubbleLatticeVisualization = ({
     phononFactor = 1,
   } = {}) => {
     if (!showLattice || !showPhonon || !latticeGroupRef.current) {
-      const ribbon = latticeGroupRef.current?.getObjectByName('PhononWaveguideRibbon');
-      if (ribbon) ribbon.visible = false;
       return;
     }
     const hostAtoms = latticeGroupRef.current.getObjectByName('LatticeHostAtoms');
@@ -2507,13 +2499,6 @@ const UnifiedBubbleLatticeVisualization = ({
         arr[base + 5] = sb.z + db.z;
       }
       bondPos.needsUpdate = true;
-    }
-
-    const waveguideRibbon = latticeGroupRef.current.getObjectByName('PhononWaveguideRibbon');
-    if (waveguideRibbon?.material) {
-      waveguideRibbon.visible = true;
-      const pulse = 0.5 + 0.5 * Math.sin(phononTimeRef.current * 3.1);
-      waveguideRibbon.material.opacity = 0.35 + wgNorm * 0.55 * pulse + meltSoft * 0.2;
     }
 
     const acousticPct = Math.round(acousticWeight * 100);
@@ -3689,8 +3674,6 @@ const UnifiedBubbleLatticeVisualization = ({
       });
     } else if (showLattice && !showPhonon && latticeGroupRef.current) {
       // Rest lattices when Phonon layer off (no residual standing-wave pose)
-      const waveguideRibbon = latticeGroupRef.current.getObjectByName('PhononWaveguideRibbon');
-      if (waveguideRibbon) waveguideRibbon.visible = false;
       const hostAtoms = latticeGroupRef.current.getObjectByName('LatticeHostAtoms');
       const restSites = hostAtoms?.userData?.restSites;
       if (hostAtoms && restSites?.length) {
@@ -4441,6 +4424,12 @@ const UnifiedBubbleLatticeVisualization = ({
     applyGroupVisibility(casimirFieldRef.current, showCasimir);
     applyGroupVisibility(rydbergOrbitalsRef.current, showRydberg);
     applyGroupVisibility(haloElectronsRef.current, showHalo);
+
+    if (canvasRef.current?.dataset) {
+      canvasRef.current.dataset.ublvCenterGoldLineArtifact = ublvCenterLineArtifactPresent(scene)
+        ? '1'
+        : '0';
+    }
 
     // Animation loop - uses ref to avoid re-initialization when animation function changes.
     // Prime the timer so the first frame delta is one frame, matching Clock's
