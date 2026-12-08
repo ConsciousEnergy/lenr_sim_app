@@ -1,7 +1,8 @@
 /**
  * Renders electron-screening provenance from mechanism_provenance.screening.
  *
- * Distinguishes Assenbaum domain (EQ-ASSEN-DOM-01: Uₑ < E) from the RR-007
+ * Distinguishes Assenbaum algebraic domain (EQ-ASSEN-DOM-01: Uₑ < E) from the
+ * ALR small-perturbation accuracy domain (Uₑ/E ≪ 1; F07) and from the RR-007
  * adiabatic metal/gas-target floor — those must not be conflated in UI copy.
  */
 import React from 'react';
@@ -52,8 +53,10 @@ export default function ScreeningProvenancePanel({ screening, title = 'Electron 
       <Typography variant="body2" color="text.secondary" sx={{ mb: 1 }}>
         Canonical Assenbaum–Rolfs kernel with cited material potential (RR-007).
         The claim-tier display ceiling (10⁵) may hide the true magnitude — read
-        log₁₀(raw) below. Assenbaum formula claim requires Uₑ &lt; E
-        ({domainEquationId || 'EQ-ASSEN-DOM-01'}).
+        log₁₀(raw) below. Algebraic claim gate is Uₑ &lt; E
+        ({domainEquationId || 'EQ-ASSEN-DOM-01'}); that stand-in is weaker than
+        the ALR small-perturbation accuracy domain Uₑ/E ≪ 1 (F07) — out-of-domain
+        results stay labelled sensitivity bookkeeping only.
       </Typography>
       <Divider sx={{ mb: 2 }} />
       <Stack spacing={1}>
@@ -73,7 +76,7 @@ export default function ScreeningProvenancePanel({ screening, title = 'Electron 
             <Chip
               size="small"
               color="warning"
-              label="Assenbaum domain: not claimed"
+              label="Assenbaum: out-of-domain"
               data-testid="assenbaum-domain-chip"
             />
           ) : isFormulaClaimed === true ? (
@@ -81,7 +84,7 @@ export default function ScreeningProvenancePanel({ screening, title = 'Electron 
               size="small"
               color="success"
               variant="outlined"
-              label="Assenbaum domain: applicable"
+              label="Assenbaum: Uₑ < E (≠ accuracy)"
               data-testid="assenbaum-domain-chip"
             />
           ) : null}
@@ -100,16 +103,26 @@ export default function ScreeningProvenancePanel({ screening, title = 'Electron 
         </Typography>
         {outsideAssenbaumDomain && (
           <Alert severity="warning" sx={{ py: 0 }} data-testid="assenbaum-domain-alert">
-            Assenbaum domain ({domainEquationId || 'EQ-ASSEN-DOM-01'}): formula not claimed
-            when U<sub>e</sub> ≥ E. Reported factor is capped sensitivity bookkeeping,
-            not a physical Assenbaum enhancement.
+            Assenbaum out-of-domain ({domainEquationId || 'EQ-ASSEN-DOM-01'}): formula
+            not claimed when U<sub>e</sub> ≥ E. Reported factor is capped sensitivity
+            bookkeeping, not a physical Assenbaum enhancement. Even U<sub>e</sub> &lt; E
+            is only an algebraic stand-in — ALR accuracy needs U<sub>e</sub>/E ≪ 1 (F07);
+            full error quantification is deferred.
+          </Alert>
+        )}
+        {!outsideAssenbaumDomain && isFormulaClaimed === true && (
+          <Alert severity="info" sx={{ py: 0 }} data-testid="assenbaum-accuracy-domain-alert">
+            U<sub>e</sub> &lt; E holds (algebraic EQ-ASSEN-DOM-01), but that is
+            weaker than the ALR small-perturbation accuracy domain
+            U<sub>e</sub>/E ≪ 1 (F07). Do not treat algebraic applicability as
+            calibrated accuracy; out-of-accuracy cases stay labelled accordingly.
           </Alert>
         )}
         {exceedsAdiabatic && (
           <Alert severity="info" sx={{ py: 0 }} data-testid="adiabatic-limit-alert">
             Metal-host U<sub>e</sub> exceeds the ~25 eV adiabatic gas-target floor
-            (RR-007 anomalous screening). This is separate from Assenbaum domain
-            validity (U<sub>e</sub> &lt; E).
+            (RR-007 anomalous screening). This is separate from Assenbaum algebraic
+            domain validity (U<sub>e</sub> &lt; E) and from ALR accuracy (U<sub>e</sub>/E ≪ 1).
           </Alert>
         )}
         {Array.isArray(citations) && citations.length > 0 && (

@@ -45,7 +45,7 @@ engines:
     analytical: open
     numerical: open
     lean: two_body_non_closure_plus_affirm_eligible
-  affirmative_underwrite_note: "EQ-OPEN-AFFIRM-01: log>=0 alone not Eligible; needs experimentally constrained occupancy/collective; does not discharge"
+  affirmative_underwrite_note: "EQ-OPEN-AFFIRM-01: log>=0 alone not Eligible; needs experimentally constrained occupancy/collective; F05 gate split nonzero≠detectability≠power≠empirical; does not discharge"
   artifacts:
   - md
   - json
@@ -79,7 +79,7 @@ engines:
     analytical: open
     numerical: open
     lean: band_def_plus_affirm_eligible
-  affirmative_underwrite_note: "EQ-OPEN-AFFIRM-01: DeltaN=0 alone not Eligible; needs simultaneous heat+He + efficiency provenance; does not discharge"
+  affirmative_underwrite_note: "EQ-OPEN-AFFIRM-01: DeltaN=0 alone not Eligible; needs simultaneous heat+He + efficiency provenance; F09 algebraic zero≠empirical tolerance; null/underflow/uncomputed≠measured residual=0; does not discharge"
   artifacts:
   - md
   - json
@@ -149,7 +149,7 @@ engines:
   - lean
   beta_label: beta
   priority: P1
-  rd_next: Screening domain badges
+  rd_next: Screening domain badges; F07 U_e<E ≠ ALR accuracy domain
 - id: ENG-THEORY-PIPELINE-01
   module_path: backend/app/physics_engine/theory_protocol.py
   ui_surface: theory_methods
