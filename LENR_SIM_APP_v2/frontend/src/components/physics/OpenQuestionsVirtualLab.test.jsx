@@ -269,9 +269,23 @@ describe('OpenQuestionsVirtualLab', () => {
     expect(screen.getByTestId('q5-computed-fields')).toHaveTextContent(
       /No observed integrated yield was supplied/i,
     );
+    expect(screen.getByTestId('q5-exact-zero-tolerance-note')).toHaveTextContent(
+      /exact algebraic ΔN=0|equivalence band|null.*underflow.*uncomputed/i,
+    );
     expect(screen.getAllByText('Speculative / exploratory').length).toBeGreaterThan(0);
     expect(screen.getByText('Empirical LENR correlation')).toBeInTheDocument();
     expect(TWO_BODY_OQ.lenr_proved).toBe(false);
+  });
+
+  test('Q3 rate gate split keeps nonzero distinct from detectability and power', () => {
+    render(<OpenQuestionsVirtualLab openQuestions={TWO_BODY_OQ} />);
+    expect(screen.getByTestId('q3-rate-gate-split')).toHaveTextContent(
+      /nonzero prediction ≠ detectability ≠ power\/energy ≠ empirical inference/i,
+    );
+    expect(screen.getByTestId('q3-rate-gate-split')).toHaveTextContent(
+      /Poisson P\(≥1\)≈0\.632|one expected event/i,
+    );
+    expect(screen.getByText(/Even a hypothetical log₁₀\(N\)≥0/i)).toBeInTheDocument();
   });
 
   test('zero Q4 deficit carries the scenario-input / deficit-identity caveat', () => {

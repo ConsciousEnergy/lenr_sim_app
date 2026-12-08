@@ -12,7 +12,7 @@ export const UBLV_LAYER_BINDINGS = Object.freeze([
   {
     id: 'phonon',
     label: 'Phonon acoustic+optical (schematic / contested)',
-    targets: ['LatticeHostAtoms.displacements', 'PhononWaveguideRibbon'],
+    targets: ['LatticeHostAtoms.displacements'],
     requires: ['lattice'],
   },
   {

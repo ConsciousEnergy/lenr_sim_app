@@ -8,10 +8,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 ### Notes
-- Tip-`dev` train markers are **`0.4.2-beta`**. tip-`main` / live Path B
-  remain **`0.4.1-beta`** (`9941587` / #559) until Diadon Approves promote
-  + Path B. Revert path = Swarm **v0.3.9-beta**. Honesty locks unchanged
-  (`lenr_proved` false; all `EQ-OPEN-*` OPEN; RH/theta not into scoring).
+- Tip-`dev` / tip-`main` / live Path B markers are **`0.4.2-beta`**.
+  Tip-`dev` is heading toward **0.4.3-beta** (markers stay 0.4.2 until
+  Diadon bump approval). Revert path = Swarm **v0.3.9-beta**. Honesty
+  locks unchanged (`lenr_proved` false; all `EQ-OPEN-*` OPEN; RH/theta
+  not into scoring).
 
 ### Changed
 - **ARA P1 Hagelstein partial fidelity:** `hagelstein_phonon_p0_v1` →
@@ -22,9 +23,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   EQ-OPEN-MEV-01 stays OPEN)
 
 ### Docs
-- UMLENR Goal 1 hub pack maturity chips: Sim preview **0.4.1 → heading
-  0.4.2** (pack-only; Diadon opens external UMLENR hub PR separately; not a
-  sim marker bump; does not close `EQ-OPEN-*`)
+- UMLENR Goal 1 hub pack maturity chips: Sim preview **0.4.2 → heading
+  toward 0.4.3** (pack-only; markers still 0.4.2 until Diadon bump;
+  Diadon opens external UMLENR hub PR separately; not a sim marker bump;
+  does not close `EQ-OPEN-*`)
 
 ## [v0.4.2-beta] - 2026-12-06
 

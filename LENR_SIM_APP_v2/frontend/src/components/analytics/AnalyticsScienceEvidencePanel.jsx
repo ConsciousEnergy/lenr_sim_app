@@ -111,6 +111,21 @@ export default function AnalyticsScienceEvidencePanel() {
             variant="outlined"
             data-testid="analytics-5b-5sigma"
           />
+          <Chip
+            label="model Q ≠ literature Q"
+            size="small"
+            color="info"
+            variant="outlined"
+            title="Unified / pipeline watts are model_output only; cite-gated literature calorimetry stays on literature_reported MoE. Unified null on literature-positive cells ≠ measured residual=0."
+            data-testid="analytics-5b-model-q-ne-lit"
+          />
+          <Chip
+            label="letts off-protocol gated"
+            size="small"
+            variant="outlined"
+            title="letts_laser gated off non-photonic regimes so laser watts cannot dominate radiant/electrolytic/resistive rankings."
+            data-testid="analytics-5b-letts-gated"
+          />
         </Stack>
         <Stack direction="row" spacing={0.5} useFlexGap flexWrap="wrap" sx={{ mt: 0.5 }}>
           {OPEN_EQ_IDS.map((id) => (

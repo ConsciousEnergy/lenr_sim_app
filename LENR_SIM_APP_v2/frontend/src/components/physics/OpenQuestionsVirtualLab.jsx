@@ -67,7 +67,10 @@ export const LOCAL_FALLBACK_OPEN_QUESTIONS = {
       requires_still_missing_witnesses: true,
       remainder_zero_alone_not_eligible: true,
       lenr_proved: false,
-      note: 'Lean Q1AffirmativeUnderwrite: remainder=0 alone is not Eligible; Does not discharge.',
+      note:
+        'Lean Q1AffirmativeUnderwrite: algebraic remainder=0 alone is not Eligible '
+        + 'and is not an empirical equivalence band (F09); null/underflow/uncomputed '
+        + '≠ measured residual=0. Does not discharge.',
     },
   },
   q_radiation: {
@@ -94,7 +97,11 @@ export const LOCAL_FALLBACK_OPEN_QUESTIONS = {
       requires_still_missing_witnesses: true,
       log_nonneg_alone_not_eligible: true,
       lenr_proved: false,
-      note: 'Lean Q3AffirmativeUnderwrite: log≥0 alone is not Eligible; Does not discharge.',
+      note:
+        'Lean Q3AffirmativeUnderwrite: log≥0 alone is not Eligible (F05). '
+        + 'Nonzero prediction ≠ detectability ≠ power/energy ≠ empirical inference; '
+        + 'one expected event ≠ measurable rate (Poisson P(≥1)≈0.632 at mean 1). '
+        + 'Does not discharge.',
     },
   },
   q_electron_capture: {
@@ -127,7 +134,10 @@ export const LOCAL_FALLBACK_OPEN_QUESTIONS = {
       requires_still_missing_witnesses: true,
       remainder_zero_alone_not_eligible: true,
       lenr_proved: false,
-      note: 'Lean Q5AffirmativeUnderwrite: ΔN=0 alone is not Eligible; Does not discharge.',
+      note:
+        'Lean Q5AffirmativeUnderwrite: algebraic ΔN=0 alone is not Eligible (F09). '
+        + 'Exact bookkeeping zero ≠ empirical tolerance/equivalence band; '
+        + 'null/underflow/uncomputed ≠ measured residual=0. Does not discharge.',
     },
   },
   composition: { not_combinable: true, illegal_product: null },
@@ -262,6 +272,12 @@ function ElectronCaptureDetails({ block }) {
   );
 }
 
+const Q5_ZERO_TOLERANCE_NOTE = (
+  'Exact algebraic ΔN=0 is IR bookkeeping only — empirical acceptance needs a '
+  + 'predeclared equivalence band with uncertainty (F09). Null, underflow, and '
+  + 'uncomputed yield fields are not a measured residual of 0.'
+);
+
 function IntegratedYieldDetails({ block }) {
   if (!block) return null;
   const discrepancy = block.reported_integrated_yield_discrepancy;
@@ -296,6 +312,32 @@ function IntegratedYieldDetails({ block }) {
       {block.observed_integrated_he4_yield_atoms == null && block.observed_integrated_yield_note && (
         <Typography variant="caption" color="text.secondary" display="block">
           {block.observed_integrated_yield_note}
+        </Typography>
+      )}
+      <Typography
+        variant="caption"
+        color="text.secondary"
+        display="block"
+        data-testid="q5-exact-zero-tolerance-note"
+      >
+        {block.exact_zero_tolerance_note || Q5_ZERO_TOLERANCE_NOTE}
+      </Typography>
+    </Box>
+  );
+}
+
+function RateGateHonesty({ underwrite }) {
+  return (
+    <Box sx={{ mt: 0.75, pl: 1 }} data-testid="q3-rate-gate-split">
+      <Typography variant="caption" color="text.secondary" display="block">
+        Rate gates stay split (F05 / MATH-06): nonzero prediction ≠ detectability ≠
+        power/energy ≠ empirical inference. log₁₀(N)≥0 / one expected event is
+        nonzero-expectation bookkeeping only — at mean N=1, Poisson P(≥1)≈0.632
+        before instrument losses; prefer residual / log-gap over pass/fail cosmetics.
+      </Typography>
+      {underwrite?.note && (
+        <Typography variant="caption" color="text.secondary" display="block" sx={{ mt: 0.25 }}>
+          EQ-OPEN-RATE-01 remains OPEN; lenr_proved stays false.
         </Typography>
       )}
     </Box>
@@ -499,6 +541,8 @@ export default function OpenQuestionsVirtualLab({ simulationData, openQuestions 
           <Typography variant="body2">
             Two-body rate budget does not close under f ≤ 10^5
             (log10 N_events = −40). Occurrence EMP is separate from this reference.
+            Even a hypothetical log₁₀(N)≥0 / one expected event would not by itself
+            establish detectability, watt-level energy, or empirical inference (F05).
           </Typography>
         )}
         {status === 'OCCURRENCE_ANCHORED_EMP' && (
@@ -559,7 +603,9 @@ export default function OpenQuestionsVirtualLab({ simulationData, openQuestions 
       <Divider sx={{ mb: 2 }} />
       <QuestionRow title="Q1 MeV energy gap" block={oq.q_mev_gap} />
       <QuestionRow title="Q2 Radiation suppression" block={oq.q_radiation} />
-      <QuestionRow title="Q3 Statistical feasibility" block={oq.q_statistical} />
+      <QuestionRow title="Q3 Statistical feasibility" block={oq.q_statistical}>
+        <RateGateHonesty underwrite={oq.q_statistical?.affirmative_underwrite} />
+      </QuestionRow>
       <QuestionRow title="Q4 Electron capture" block={oq.q_electron_capture} dimmed>
         <ElectronCaptureDetails block={oq.q_electron_capture} />
       </QuestionRow>

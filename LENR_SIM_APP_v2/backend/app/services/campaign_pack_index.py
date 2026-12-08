@@ -35,6 +35,8 @@ PACK_ROLES: Dict[str, str] = {
     "detector_weak_screen": "campaign",
     "iccf27_hydration": "campaign",
     "celani_exploratory_moe": "campaign",
+    "high_prob_association_v1": "campaign",
+    "driven_beam_metal_hydride_v1": "campaign",
 }
 
 

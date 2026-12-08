@@ -13,7 +13,7 @@ Encode these before promoting child products or rewriting public UMLENR `main`.
 9. **Academic honesty** — research-preview language; never close `EQ-OPEN-*` via hub docs.
 10. **Secret hygiene** — no live secrets on the public hub; strip committed `.env` from new `main`.
 11. **Agentic governance** — name allowed frameworks/MCP; read-only defaults; no DAQ/deploy tokens for agents.
-12. **Version honesty** — hub states sim live share vs git tip carefully (live Path B / tip-`main` **0.4.1-beta**; tip-`dev` heading markers **0.4.2-beta**).
+12. **Version honesty** — hub states sim live share vs git tip carefully (live Path B / tip-`main` **0.4.2-beta**; tip-`dev` heading toward **0.4.3-beta**, markers still **0.4.2-beta** until Diadon bump).
 13. **Changelog / release evidence** when any child flips public or major hub baseline lands.
 14. **CODEOWNERS** separating science claim paths vs ops docs when paths are public.
 15. **Dependabot / SBOM** on public product repos.
