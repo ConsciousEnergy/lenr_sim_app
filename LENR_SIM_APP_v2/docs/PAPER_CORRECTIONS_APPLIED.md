@@ -42,7 +42,7 @@ the Casimir force for separations comparable to the skin depth (~22 nm for Pd).
 ## 3. BEC Critical Temperature Correction
 
 **Issue**: The Kim BEC model required unrealistically low temperatures
-(T_c ~ 7.9 K) for deuteron condensation in a palladium lattice.
+(ideal-gas comparator T_c ~ 3.70 K; not a condensate claim) for deuteron condensation in a palladium lattice.
 
 **Resolution**: The `coherent_qed.py` module subsumes BEC-like collective
 effects through Del Giudice / Preparata coherent EM domains, which form at

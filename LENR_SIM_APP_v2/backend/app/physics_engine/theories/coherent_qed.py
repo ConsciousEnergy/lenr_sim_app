@@ -11,7 +11,7 @@ Physics:
     - In coherent EM domains, N particles collectively couple to the radiation
       field producing superradiant energy scaling.
     - Subsumes BEC-like effects: coherent domains form at room temperature,
-      avoiding the implausible T_c ~ 7.9 K requirement for deuteron BEC.
+      avoiding the implausible ideal-gas comparator T_c ~ 3.70 K as a condensate criterion for deuteron BEC.
 
 References:
     Del Giudice & Preparata (1998), J. Biol. Phys. 24, 121-137

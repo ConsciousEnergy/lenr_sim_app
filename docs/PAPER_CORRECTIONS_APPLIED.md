@@ -30,9 +30,10 @@ This document provides the corrected equations and sections that should replace 
    F_{\text{Casimir}} = -\frac{3.12 \times 10^{-25}}{240} \times 10^{24} \approx -1.3 \times 10^{-3} \text{ N}
    \]
    
-   **Note:** For the original estimate of \( -10^{-7} \) N to be valid, either:
-   - \( A = 7.7 \times 10^{-16} \) m² (much smaller area), or
-   - \( d = 3.16 \) nm (larger separation)
+   **Note:** For magnitude \( 10^{-7} \) N with the same ideal-plate formula, either:
+   - \( A \approx 7.69 \times 10^{-17} \) m² at \( d = 1 \) nm, or
+   - \( d \approx 10.68 \) nm at \( A = 1\,\mu\mathrm{m}^{2} \)
+   (F04; prior inverse values \( 7.7\times 10^{-16} \) m² / \( 3.16 \) nm were incorrect.)
 
 ---
 
@@ -83,10 +84,10 @@ T_c = \frac{2\pi \times (1.055 \times 10^{-34})^2}{3.344 \times 10^{-27} \times 
 \]
 
 \[
-T_c \approx 7.9 \text{ K}
+T_c \approx 3.70 \text{ K}
 \]
 
-**Note:** The corrected value is approximately 8 K, not 5 K. If 5 K is intended, specify different particle type (e.g., electrons) or density.
+**Note (F03 / MATH-03):** Independent SciPy evaluation of the stated inputs gives ≈ 3.70 K (not 7.9 K / ~8 K). This is an **ideal-gas comparator only** — not a lattice deuteron condensate claim.
 
 ---
 

@@ -82,7 +82,7 @@ MCP) and analytically. PASS = matches adopted value within rounding.
 |----------|--------|---------------|--------------|--------|
 | Casimir force `pi^2 hbar c/240 * A/d^4` | A=1 um^2, d=1 nm | -1.3 mN | 0.0013 N = 1.3 mN | PASS (RR-003/IL-001) |
 | Debye screening length `sqrt(eps0 kB T/(n_e e^2))` | n_e=6.8e28 m^-3, T=300 K | ~4.6 pm | 4.584 pm | PASS (units correct) |
-| BEC `T_c` structure `2 pi hbar^2/(m kB) (n/zeta(3/2))^(2/3)` | m=2.014u, n=1e28 | ~7.9 K | dimensionally consistent (parse caveat) | PASS (analytic) |
+| BEC ideal-gas comparator `T_c` `2 pi hbar^2/(m kB) (n/zeta(3/2))^(2/3)` | m=2.014u, n=1e28 | ~3.70 K (not 7.9 K; F03/MATH-03; not a condensate claim) | independent SciPy fixture | PASS (analytic) |
 
 Notes:
 - The Casimir check confirms the Part 2 reconciliation (was -10^-7 N) is correct.
