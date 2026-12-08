@@ -19,6 +19,7 @@ import { usePhysics } from '../contexts/PhysicsContext';
 import EnhancementWaterfallChart from '../components/physics/EnhancementWaterfallChart';
 import PredictionReadoutPanel from '../components/physics/PredictionReadoutPanel';
 import ScreeningProvenancePanel from '../components/physics/ScreeningProvenancePanel';
+import HeatBridgeHonestyChips from '../components/physics/HeatBridgeHonestyChips';
 import TheoryFidelityHonestySummary from '../components/physics/TheoryFidelityHonestySummary';
 
 function TabPanel(props) {
@@ -744,11 +745,14 @@ const AdvancedAnalysisPage = () => {
                 &ldquo;Run Physics Simulation&rdquo; on the Unified Theory page.
               </Alert>
             )}
-            {observablesBridge && (
-              <Alert severity="info" sx={{ mb: 2 }}>
-                Observable bridge active: heat, helium proxy, and radiation bound fields are coming from the backend contract.
-              </Alert>
-            )}
+            <HeatBridgeHonestyChips
+              observablesBridge={observablesBridge}
+              analyticsTransparency={
+                theoryResult?.analytics_transparency
+                || simulationResult?.analytics_transparency
+              }
+              testIdPrefix="analysis-heat-bridge-honesty"
+            />
             <Box
               sx={{
                 borderBottom: 1,

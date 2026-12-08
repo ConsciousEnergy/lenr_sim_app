@@ -3,6 +3,21 @@
 How to collect, inspect, **import**, and export **model-output** rows for other researchers.
 Extra simulations do **not** prove LENR, close `EQ-OPEN-*`, or raise `claim_tier`.
 
+## Model Q ≠ literature Q (heat-bridge honesty)
+
+Unified `/simulate` heat/He are **model_output** only. Do **not** read them as
+cite-gated literature calorimetry:
+
+| Case | Honest reading |
+|------|----------------|
+| Pipeline path (HIP-01 bridge) | Non-zero watts may appear from theory-pipeline energy × Miles He/W — still **model Q**, not Miles/Kasagi literature Q |
+| Legacy / unbridged volumetric path | `excess_heat_watts ≈ 0` on literature-positive Miles/Kasagi-class cells is an **algebraic / uncomputed null**, not a measured residual of zero and not literature Q |
+| `letts_laser` | Gated off non-photonic regimes so off-protocol laser watts cannot dominate radiant / electrolytic / resistive rankings |
+
+UI chips: `model Q ≠ literature Q`, `unified null ≠ literature residual`,
+`letts off-protocol gated`. Honesty labels only — **no fake heat bridge**, no
+invented σ_Q, `lenr_proved: false`, all five `EQ-OPEN-*` stay **OPEN**.
+
 **Do not conflate surfaces**
 
 | Surface | What it is | Where |

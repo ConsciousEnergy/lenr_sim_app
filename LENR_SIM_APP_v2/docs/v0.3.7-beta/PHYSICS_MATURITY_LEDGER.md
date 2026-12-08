@@ -52,6 +52,7 @@ Fidelity ≠ validity. `EQ-OPEN-*` remain OPEN.
 - **EQ-OPEN-RAD-01:** Pyyhtiä et al. 2026 (`pyyhtia2026`, DOI 10.1016/j.jelechem.2026.120104) strengthens experimental support that electrolytic HER nanobubble cavitation damages CR-39 and confounds SPAWAR/Mosier-Boss-class pit=nuclear interpretations. Obligation remains **OPEN**; `lenr_proved` false.
 - **ENG-BUBBLE-FUSION-01:** Cite Pyyhtiä 2026 beside Taleyarkhan / Mulnix cavitation peers as electrolytic cavitation / detector-confounder evidence. Nuclear pathway remains **modelled enhancement / contested hydro**; clamp/UQ Lean DEFs unchanged; EQ-OPEN-* stay OPEN.
 - **Widom ARA P1 (ENG-THEORY-PIPELINE-01 / EQ-OPEN-EC-01):** tip-`dev` `widom_larsen_p1_v1` adds author-faithful β₀≈2.531 / Q≈1.293 MeV / kinetic-EC≈0.782 MeV bookkeeping, AuthorYear cites (`widomlarsen2006`, `tennfors2013`), and isolates `ULM_CHAIN_RATE_TO_ENHANCEMENT` as free. Speculative tier unchanged; **EQ-OPEN-EC-01 stays OPEN**; `lenr_proved` false.
+- **ENG heat-bridge honesty (ENG-HS-01/03 labels):** unified null on unbridged literature-positive Miles/Kasagi-class cells ≠ measured residual=0 ≠ literature Q; `letts_laser` off-protocol dominance stays gated. Labels only — **no fake heat bridge**, no invented rates, `lenr_proved` false, EQ-OPEN stay OPEN.
 
 ## Lean computable honesty (tip-`dev` #549–#553; status unchanged)
 
