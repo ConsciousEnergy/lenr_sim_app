@@ -2,7 +2,7 @@
   "schema": "lenr-paper-simulation-evidence-v1",
   "train": "v0.3.7-beta",
   "paper_revision": "2026-12-09-r2-paper-units-channels",
-  "prior_paper_revision": "2026-12-08-realshim-axiom-honesty",
+  "prior_paper_revision": "2026-12-09-typed-proxy-quarantine",
   "canonical_paper": "docs/A_Unified_Theoretical_Framework_for_LENR.md",
   "paper_pack": "LENR_SIM_APP_v2/docs/v0.3.7-beta/paper/",
   "companion_software_train": "0.4.3-beta",
@@ -145,9 +145,9 @@
     "note": "Review 02 R2-01/02/05/06 manuscript + MATH-R2-01/02/03 fixtures: phonon g energy / ℏω≈6.582 meV; OP Φ_d entrance channel; normalized 1s overlap; named rate_mode; PaperCrosswalk paperRevision=v0.3.7-beta-2026-12-09-r2-paper-units-channels; no new rates; EQ-OPEN-* OPEN; lenr_proved false; markers stay 0.4.3-beta"
   },
   "prior_manuscript_refresh": {
-    "id": "theory_paper_realshim_axiom_honesty",
-    "date": "2026-12-08",
-    "note": "RealShim F01/F02 scoped honesty: two labelled bridge axioms (expZ_strict_mono + expZ_zero); AXIOM_INVENTORY.md; Lean expZ_negative_argument_not_positive; Gamow penetration non-probability/non-log-domain labels; PaperCrosswalk paperRevision=v0.3.7-beta-2026-12-08-realshim-axiom-honesty; keeps tip-dev F03/F04 arithmetic; multi-format rebuild; NO full mathlib migration; EQ-OPEN-* OPEN; lenr_proved false; markers stay 0.4.2-beta"
+    "id": "theory_paper_typed_proxy_quarantine",
+    "date": "2026-12-09",
+    "note": "Review 02 F01 typed-proxy quarantine Prefer-merge #584: OrderingProxy ⇏ Probability; PaperCrosswalk paperRevision=v0.3.7-beta-2026-12-09-typed-proxy-quarantine; EQ-OPEN-* OPEN; lenr_proved false; markers stay 0.4.3-beta"
   },
   "engine_sync_notes": [
     "ENG-RP-KM-01: Rayleigh-Plesset domain-limited; Keller-Miksis auto when Mach >= 0.3; Lean EQ-BBL-RP-DOM-01 (#328)",
