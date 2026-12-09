@@ -129,8 +129,9 @@ this band is a software sensitivity envelope, not a first-principles
 prediction. Reported isotopic shifts, neutron signals, and excess heat
 remain disputed empirical correlations that motivate---but do not
 validate---the framework. A companion Lean 4 formalization (no mathlib;
-no \texttt{sorry}; one labelled RealShim axiom) records identities, DEF
-clamps, and negative/bound results under stated assumptions; it does
+no \texttt{sorry}; two labelled RealShim axioms
+(\texttt{expZ\_strict\_mono}, \texttt{expZ\_zero})) records identities,
+DEF clamps, and negative/bound results under stated assumptions; it does
 \textbf{not} prove LENR ({\ttfamily lenr\_\allowbreak{}proved\ =\allowbreak{}\ false}). All five
 \texttt{EQ-OPEN-*} obligations remain open: affirmative closure requires
 governed experimental evidence with calibration and provenance, not Lean
@@ -165,10 +166,12 @@ contested hydro}, not nuclear-rate proof. No quantitative band changes
 \(24\pm4\,\mathrm{MeV}\)).
 \end{quote}
 
-\subsection{1. Introduction}\label{introduction}
+\hypertarget{introduction}{%
+\subsection{1. Introduction}\label{introduction}}
 
+\hypertarget{background-and-challenges}{%
 \subsubsection{1.1 Background and
-Challenges}\label{background-and-challenges}
+Challenges}\label{background-and-challenges}}
 
 Low-Energy Nuclear Reactions (LENR) refer to nuclear processes
 hypothesized to occur at or near room temperature and pressure,
@@ -209,7 +212,8 @@ a priority for scientific understanding. Energetic / practical freedom
 outcomes stay a permanent non-goal of the companion software governance
 (see \texttt{GOALS.md}).
 
-\subsubsection{1.2 Objectives}\label{objectives}
+\hypertarget{objectives}{%
+\subsubsection{1.2 Objectives}\label{objectives}}
 
 This paper aims to:
 
@@ -235,9 +239,11 @@ This paper aims to:
 
 \begin{center}\rule{0.5\linewidth}{0.5pt}\end{center}
 
-\subsection{2. Theoretical Framework}\label{theoretical-framework}
+\hypertarget{theoretical-framework}{%
+\subsection{2. Theoretical Framework}\label{theoretical-framework}}
 
-\subsubsection{2.1 Rydberg Matter (RM)}\label{rydberg-matter-rm}
+\hypertarget{rydberg-matter-rm}{%
+\subsubsection{2.1 Rydberg Matter (RM)}\label{rydberg-matter-rm}}
 
 \textbf{Claim tier:} speculative / exploratory mechanism (lattice--RM
 hypothesis stack). Lean \texttt{LenrFormal.Rydberg} locks the \(n=10\)
@@ -278,8 +284,9 @@ molecules occupy highly excited electronic states with extended orbitals
 
 \begin{center}\rule{0.5\linewidth}{0.5pt}\end{center}
 
+\hypertarget{delocalized-interface-electrons-extended-electronic-states}{%
 \subsubsection{2.2 Delocalized Interface Electrons (Extended Electronic
-States)}\label{delocalized-interface-electrons-extended-electronic-states}
+States)}\label{delocalized-interface-electrons-extended-electronic-states}}
 
 \textbf{Claim tier:} modelled / exploratory construct. Lean
 \texttt{LenrFormal.Overlap} records ensemble-count bookkeeping
@@ -393,8 +400,9 @@ Section 5.1 rather than asserted from {[}12{]}.)
 
 \begin{center}\rule{0.5\linewidth}{0.5pt}\end{center}
 
+\hypertarget{double-layer-qed-effects}{%
 \subsubsection{2.3 Double-Layer QED
-Effects}\label{double-layer-qed-effects}
+Effects}\label{double-layer-qed-effects}}
 
 \textbf{Claim tier:} speculative / exploratory QED--lattice coupling.
 Lean \texttt{LenrFormal.Field} / \texttt{ScaleQED} document identities
@@ -429,8 +437,9 @@ E = \frac{\Delta V}{d} = \frac{0.1\,\text{V}}{1\times 10^{-9}\,\text{m}} = 1\tim
   \end{itemize}
 \end{itemize}
 
+\hypertarget{quantum-field-theory-foundation}{%
 \paragraph{2.3.1 Quantum Field Theory
-Foundation}\label{quantum-field-theory-foundation}
+Foundation}\label{quantum-field-theory-foundation}}
 
 The double-layer QED effects can be rigorously formulated using quantum
 electrodynamics in condensed matter. The fundamental QED Lagrangian
@@ -495,8 +504,9 @@ screening effects beyond simple electrostatic models
 
 \begin{center}\rule{0.5\linewidth}{0.5pt}\end{center}
 
+\hypertarget{neutron-formation-via-electron-capture}{%
 \subsubsection{2.4 Neutron Formation via Electron
-Capture}\label{neutron-formation-via-electron-capture}
+Capture}\label{neutron-formation-via-electron-capture}}
 
 The reaction:
 
@@ -588,7 +598,8 @@ momentum, coherent excitation, or effective mass renormalization).
 
 \begin{center}\rule{0.5\linewidth}{0.5pt}\end{center}
 
-\subsubsection{2.5 Casimir Effect}\label{casimir-effect}
+\hypertarget{casimir-effect}{%
+\subsubsection{2.5 Casimir Effect}\label{casimir-effect}}
 
 \textbf{Definition:} Quantum vacuum fluctuations produce an attractive
 force between closely spaced conductive or dielectric surfaces {[}17{]}.
@@ -630,8 +641,9 @@ force between closely spaced conductive or dielectric surfaces {[}17{]}.
   \end{itemize}
 \end{itemize}
 
+\hypertarget{quantum-coherence-length-scale}{%
 \paragraph{2.5.1 Quantum Coherence Length
-Scale}\label{quantum-coherence-length-scale}
+Scale}\label{quantum-coherence-length-scale}}
 
 For coherent tunneling clusters, the coherence length determines the
 spatial extent over which quantum correlations persist. This is a
@@ -698,8 +710,9 @@ may extend to the electronic scale.
 
 \begin{center}\rule{0.5\linewidth}{0.5pt}\end{center}
 
+\hypertarget{bose-einstein-condensation-bec}{%
 \subsubsection{2.6 Bose-Einstein Condensation
-(BEC)}\label{bose-einstein-condensation-bec}
+(BEC)}\label{bose-einstein-condensation-bec}}
 
 \textbf{Definition:} BEC occurs when particles coalesce into a single
 quantum state, enabling coherent interactions {[}25{]}.
@@ -810,8 +823,9 @@ state.
 
 \begin{center}\rule{0.5\linewidth}{0.5pt}\end{center}
 
+\hypertarget{oppenheimer-phillips-process}{%
 \subsubsection{2.7 Oppenheimer-Phillips
-Process}\label{oppenheimer-phillips-process}
+Process}\label{oppenheimer-phillips-process}}
 
 \textbf{Definition:} A mechanism where a deuteron interacts with a
 nucleus at low energies, resulting in neutron capture and proton
@@ -850,8 +864,9 @@ free-neutron flux).
 
 \begin{center}\rule{0.5\linewidth}{0.5pt}\end{center}
 
+\hypertarget{quantum-tunneling-enhancements}{%
 \subsubsection{2.8 Quantum Tunneling
-Enhancements}\label{quantum-tunneling-enhancements}
+Enhancements}\label{quantum-tunneling-enhancements}}
 
 \textbf{Standard Tunneling Probability}
 
@@ -892,8 +907,9 @@ subject to software caps and claim-tier labels.\footnote{Software
 Monte Carlo / Sobol runs in the companion app explore this band; they do
 not by themselves validate microscopic mechanisms.
 
+\hypertarget{phonon-nuclear-coupling-strength}{%
 \paragraph{2.8.1 Phonon-Nuclear Coupling
-Strength}\label{phonon-nuclear-coupling-strength}
+Strength}\label{phonon-nuclear-coupling-strength}}
 
 A critical mechanism for LENR is the coupling between lattice phonons
 and nuclear degrees of freedom. This coupling enables energy transfer
@@ -994,7 +1010,8 @@ for further discussion.
 
 \begin{center}\rule{0.5\linewidth}{0.5pt}\end{center}
 
-\subsection{3. Computational Methods}\label{computational-methods}
+\hypertarget{computational-methods}{%
+\subsection{3. Computational Methods}\label{computational-methods}}
 
 \textbf{Methods epistemic map (peer-review).} Four layers are kept
 distinct throughout this section and §5A: (i) \textbf{exploratory
@@ -1004,7 +1021,7 @@ trapped-state / three-body) with stated would-close conditions; (ii)
 governed data; (iii) \textbf{Lean theorems} --- identities, non-closure,
 and BOUNDED / form- or class-DISPROVEN / proved-GAP results under
 \emph{stated} caps or model classes (Lean 4 without mathlib; no
-\texttt{sorry}; one labelled bridge axiom); (iv) \textbf{DEF
+\texttt{sorry}; two labelled bridge axioms); (iv) \textbf{DEF
 bookkeeping} --- clamps, bands, detector-flag mirrors, expected-yield
 accounting that do not allocate MeV remainder, derive γ suppression,
 close a rate budget, supply the EC threshold, or account for integrated
@@ -1029,8 +1046,9 @@ domain, and non-deployment honesty only; they do \textbf{not} prove LENR
 or close any \texttt{EQ-OPEN-*}.
 \end{quote}
 
+\hypertarget{poissonschruxf6dinger-coupled-dynamics}{%
 \subsubsection{3.1 Poisson--Schrödinger Coupled
-Dynamics}\label{poissonschruxf6dinger-coupled-dynamics}
+Dynamics}\label{poissonschruxf6dinger-coupled-dynamics}}
 
 \textbf{Honesty label:} Continuum FEM / self-consistent
 Poisson--Schrödinger below is an \textbf{aspirational modeling roadmap}
@@ -1095,8 +1113,9 @@ permittivity domain, explicit tolerance axiom, and non-deployment flags
 
 \begin{center}\rule{0.5\linewidth}{0.5pt}\end{center}
 
+\hypertarget{bubble-collapse-dynamics}{%
 \subsubsection{3.2 Bubble Collapse
-Dynamics}\label{bubble-collapse-dynamics}
+Dynamics}\label{bubble-collapse-dynamics}}
 
 \textbf{Honesty label:} Cavitation--collapse in this framework is
 \textbf{modelled enhancement / contested hydro}. Rayleigh--Plesset /
@@ -1186,8 +1205,9 @@ grids that stress cavitation/collapse cells remain model output only
 
 \begin{center}\rule{0.5\linewidth}{0.5pt}\end{center}
 
+\hypertarget{heterogeneous-nucleation-at-surfaces}{%
 \subsubsection{3.3 Heterogeneous Nucleation at
-Surfaces}\label{heterogeneous-nucleation-at-surfaces}
+Surfaces}\label{heterogeneous-nucleation-at-surfaces}}
 
 Bubble formation in LENR systems occurs predominantly at lattice
 surfaces (heterogeneous nucleation), where cavities, defects, and
@@ -1219,8 +1239,9 @@ in the bulk.
 
 \begin{center}\rule{0.5\linewidth}{0.5pt}\end{center}
 
+\hypertarget{bubblesurface-coupling}{%
 \subsubsection{3.4 Bubble--Surface
-Coupling}\label{bubblesurface-coupling}
+Coupling}\label{bubblesurface-coupling}}
 
 The physical coupling between a cavitation bubble and the lattice
 surface determines equilibrium standoff, attachment/detachment, and
@@ -1258,8 +1279,9 @@ asymmetric collapse.
 
 \begin{center}\rule{0.5\linewidth}{0.5pt}\end{center}
 
+\hypertarget{thermal-and-diffusion-boundary-layers}{%
 \subsubsection{3.5 Thermal and Diffusion Boundary
-Layers}\label{thermal-and-diffusion-boundary-layers}
+Layers}\label{thermal-and-diffusion-boundary-layers}}
 
 Thin layers adjacent to the lattice control where nucleation is favored
 and how heat and mass are transported.
@@ -1288,8 +1310,9 @@ and how heat and mass are transported.
 
 \begin{center}\rule{0.5\linewidth}{0.5pt}\end{center}
 
+\hypertarget{acoustic-and-ultrasonic-forcing}{%
 \subsubsection{3.6 Acoustic and Ultrasonic
-Forcing}\label{acoustic-and-ultrasonic-forcing}
+Forcing}\label{acoustic-and-ultrasonic-forcing}}
 
 External or flow-driven acoustic fields alter bubble dynamics and
 nucleation in electrolytic and sonochemical LENR configurations.
@@ -1330,16 +1353,18 @@ nucleation in electrolytic and sonochemical LENR configurations.
 
 \begin{center}\rule{0.5\linewidth}{0.5pt}\end{center}
 
+\hypertarget{non-equilibrium-thermodynamics}{%
 \subsubsection{3.7 Non-Equilibrium
-Thermodynamics}\label{non-equilibrium-thermodynamics}
+Thermodynamics}\label{non-equilibrium-thermodynamics}}
 
 LENR systems operate far from thermodynamic equilibrium, requiring a
 proper treatment of energy flow, entropy production, and dissipative
 structures. This section provides the thermodynamic foundation for
 understanding energy transport in active LENR systems.
 
+\hypertarget{energy-continuity-equation}{%
 \paragraph{3.7.1 Energy Continuity
-Equation}\label{energy-continuity-equation}
+Equation}\label{energy-continuity-equation}}
 
 The fundamental energy balance in a LENR system is governed by the
 continuity equation:
@@ -1364,7 +1389,8 @@ where \(R_{\text{nuc}}\) is the nuclear reaction rate,
 \(\sigma_{\text{rad}}\) accounts for radiative losses, and
 \(\sigma_{\text{chem}}\) represents chemical energy contributions.
 
-\paragraph{3.7.2 Entropy Production}\label{entropy-production}
+\hypertarget{entropy-production}{%
+\paragraph{3.7.2 Entropy Production}\label{entropy-production}}
 
 The local entropy production rate in LENR systems is:
 
@@ -1379,8 +1405,9 @@ temperature
 The second law requires \(\dot{s} \geq 0\), constraining the allowed
 energy flow patterns.
 
+\hypertarget{heat-transport-equations}{%
 \paragraph{3.7.3 Heat Transport
-Equations}\label{heat-transport-equations}
+Equations}\label{heat-transport-equations}}
 
 For practical LENR systems, heat transport follows:
 
@@ -1400,8 +1427,9 @@ At the electrode-electrolyte interface: \[
 where \(h\) is the convective heat transfer coefficient, \(\epsilon\) is
 emissivity, and \(\sigma_{\text{SB}}\) is the Stefan-Boltzmann constant.
 
+\hypertarget{connection-to-experimental-measurements}{%
 \paragraph{3.7.4 Connection to Experimental
-Measurements}\label{connection-to-experimental-measurements}
+Measurements}\label{connection-to-experimental-measurements}}
 
 The excess power measured in calorimetry experiments is:
 
@@ -1435,8 +1463,9 @@ where \(UA\) is the overall heat transfer coefficient-area product.
 
 \begin{center}\rule{0.5\linewidth}{0.5pt}\end{center}
 
+\hypertarget{companion-software-simulation-evidence-v0.3.7-beta}{%
 \subsubsection{3.8 Companion-software simulation evidence
-(v0.3.7-beta)}\label{companion-software-simulation-evidence-v0.3.7-beta}
+(v0.3.7-beta)}\label{companion-software-simulation-evidence-v0.3.7-beta}}
 
 Pinned, version-controlled model runs---not laboratory
 experiments---anchor the quantitative claims in this revision.
@@ -1547,9 +1576,10 @@ multi-format pack provenance file (\texttt{PROVENANCE.md}).
   raise empirical claim tiers or prove LENR.
 \end{enumerate}
 
+\hypertarget{heating-mode-taxonomy-liquid-phase-phase-b-helpers-and-viz-fidelity-software-honesty}{%
 \subsubsection{3.9 Heating-mode taxonomy, liquid-phase Phase B helpers,
 and viz fidelity (software
-honesty)}\label{heating-mode-taxonomy-liquid-phase-phase-b-helpers-and-viz-fidelity-software-honesty}
+honesty)}\label{heating-mode-taxonomy-liquid-phase-phase-b-helpers-and-viz-fidelity-software-honesty}}
 
 \textbf{Claim tier:} engineering / software-status documentation ---
 \textbf{not} empirical LENR validation, \textbf{not} host-melt proof.
@@ -1621,10 +1651,12 @@ never \texttt{lenr\_proved} flips.
 
 \begin{center}\rule{0.5\linewidth}{0.5pt}\end{center}
 
+\hypertarget{experimental-context-and-reported-correlations}{%
 \subsection{4. Experimental Context and Reported
-Correlations}\label{experimental-context-and-reported-correlations}
+Correlations}\label{experimental-context-and-reported-correlations}}
 
-\subsubsection{4.1 Electrolytic Reactors}\label{electrolytic-reactors}
+\hypertarget{electrolytic-reactors}{%
+\subsubsection{4.1 Electrolytic Reactors}\label{electrolytic-reactors}}
 
 \begin{enumerate}
 \def\labelenumi{\arabic{enumi}.}
@@ -1682,7 +1714,8 @@ Correlations}\label{experimental-context-and-reported-correlations}
 
 \begin{center}\rule{0.5\linewidth}{0.5pt}\end{center}
 
-\subsubsection{4.2 Gaseous Reactors}\label{gaseous-reactors}
+\hypertarget{gaseous-reactors}{%
+\subsubsection{4.2 Gaseous Reactors}\label{gaseous-reactors}}
 
 \begin{enumerate}
 \def\labelenumi{\arabic{enumi}.}
@@ -1735,10 +1768,12 @@ Correlations}\label{experimental-context-and-reported-correlations}
 
 \begin{center}\rule{0.5\linewidth}{0.5pt}\end{center}
 
-\subsection{5. Results and Discussion}\label{results-and-discussion}
+\hypertarget{results-and-discussion}{%
+\subsection{5. Results and Discussion}\label{results-and-discussion}}
 
+\hypertarget{computationalexperimental-correlation}{%
 \subsubsection{5.1 Computational--Experimental
-Correlation}\label{computationalexperimental-correlation}
+Correlation}\label{computationalexperimental-correlation}}
 
 \begin{itemize}
 \tightlist
@@ -1756,8 +1791,9 @@ Correlation}\label{computationalexperimental-correlation}
   production.
 \end{itemize}
 
+\hypertarget{statistical-mechanics-of-reaction-rates}{%
 \paragraph{5.1.1 Statistical Mechanics of Reaction
-Rates}\label{statistical-mechanics-of-reaction-rates}
+Rates}\label{statistical-mechanics-of-reaction-rates}}
 
 A rigorous treatment of LENR reaction rates requires proper statistical
 mechanics, accounting for thermal distributions, enhancement factors,
@@ -1887,8 +1923,9 @@ Extra runs do not close §5A or prove LENR.
   identification of optimal conditions
 \end{enumerate}
 
+\hypertarget{reported-nuclear-product-correlations-contested}{%
 \subsubsection{5.2 Reported Nuclear-Product Correlations
-(contested)}\label{reported-nuclear-product-correlations-contested}
+(contested)}\label{reported-nuclear-product-correlations-contested}}
 
 \emph{Claim-tier note.} This subsection inventories \textbf{reported}
 isotopic / heat correlations from the contested LENR corpus. It does
@@ -1913,8 +1950,9 @@ isotopic / heat correlations from the contested LENR corpus. It does
   {\ttfamily empirical\_\allowbreak{}lenr\_\allowbreak{}correlation}), not an established result.
 \end{itemize}
 
+\hypertarget{detailed-energy-accounting}{%
 \paragraph{5.2.1 Detailed Energy
-Accounting}\label{detailed-energy-accounting}
+Accounting}\label{detailed-energy-accounting}}
 
 For D+D → ⁴He reactions, the total energy release must be properly
 accounted for:
@@ -1964,8 +2002,9 @@ excess heat without commensurate high-energy radiation; it does
 \textbf{not} establish that observed heat is nuclear, does \textbf{not}
 close \texttt{EQ-OPEN-RAD-01}, and is not a validated LENR signature.
 
+\hypertarget{energy-product-yield-reconciliation}{%
 \paragraph{5.2.2 Energy-Product Yield
-Reconciliation}\label{energy-product-yield-reconciliation}
+Reconciliation}\label{energy-product-yield-reconciliation}}
 
 A self-consistency check between excess heat and nuclear product yields
 is essential. For the primary channel D+D → ⁴He + 23.8 MeV:
@@ -2039,7 +2078,8 @@ fundamental inconsistency.
   (§5A.2 / §6.1).
 \end{itemize}
 
-\subsubsection{5.3 Implications for LENR}\label{implications-for-lenr}
+\hypertarget{implications-for-lenr}{%
+\subsubsection{5.3 Implications for LENR}\label{implications-for-lenr}}
 
 \begin{itemize}
 \tightlist
@@ -2057,8 +2097,9 @@ fundamental inconsistency.
 
 \begin{center}\rule{0.5\linewidth}{0.5pt}\end{center}
 
+\hypertarget{a.-open-theoretical-challenges-and-fundamental-questions}{%
 \subsection{5A. Open Theoretical Challenges and Fundamental
-Questions}\label{a.-open-theoretical-challenges-and-fundamental-questions}
+Questions}\label{a.-open-theoretical-challenges-and-fundamental-questions}}
 
 Occurrence under Miles-class heat--helium correlations is empirically
 anchored in parts of the corpus; the open theoretical work is
@@ -2143,8 +2184,9 @@ at the assumed 25 pm trap, above the engine cap product
 \(\neg Q_1\wedge\neg Q_2\wedge\neg Q_3\) (\texttt{EQ-WH-NONCLOSE-02});
 \texttt{lenr\_proved} stays false.
 
+\hypertarget{a.1-the-mev-energy-gap-problem-q1}{%
 \subsubsection{5A.1 The MeV Energy Gap Problem
-(Q1)}\label{a.1-the-mev-energy-gap-problem-q1}
+(Q1)}\label{a.1-the-mev-energy-gap-problem-q1}}
 
 The central theoretical challenge in LENR: how does energy from
 meV-scale lattice phonons (\(\hbar\omega_{\text{ph}} \sim 50\) meV)
@@ -2231,8 +2273,9 @@ that drives \(E_{\text{open remainder}}\) to 0, \textbf{plus}
 experimental licensing. The critical next step remains an explicit,
 experimentally constrained coupling matrix element.
 
+\hypertarget{a.2-radiation-suppression-mechanism-q2}{%
 \subsubsection{5A.2 Radiation Suppression Mechanism
-(Q2)}\label{a.2-radiation-suppression-mechanism-q2}
+(Q2)}\label{a.2-radiation-suppression-mechanism-q2}}
 
 If D+D → ⁴He releases 23.8 MeV, standard nuclear physics predicts a 23.8
 MeV gamma ray. LENR experiments consistently show excess heat with
@@ -2299,8 +2342,9 @@ bounded classes giving
 \(\mathrm{BR}_{\gamma}\le\) UL with calibrated efficiency + coincidence
 provenance.
 
+\hypertarget{a.3-statistical-feasibility-and-rate-closure-q3}{%
 \subsubsection{5A.3 Statistical Feasibility and Rate Closure
-(Q3)}\label{a.3-statistical-feasibility-and-rate-closure-q3}
+(Q3)}\label{a.3-statistical-feasibility-and-rate-closure-q3}}
 
 Given the enhancement factors derived in Section 2.8
 (\(f_{\text{total}} \sim 10^3\text{-}10^5\)) applied to bare D+D
@@ -2419,8 +2463,9 @@ rate mode giving \(\log_{10}N_{\mathrm{events}}\ge0\) with
 measured trap separation / matrix element), then governed data +
 ledger/matrix PR + sign-off.
 
+\hypertarget{a.4-electron-capture-energy-source-q4}{%
 \subsubsection{5A.4 Electron Capture Energy Source
-(Q4)}\label{a.4-electron-capture-energy-source-q4}
+(Q4)}\label{a.4-electron-capture-energy-source-q4}}
 
 The Widom-Larsen mechanism requires electrons with kinetic energy
 \(> 0.782\) MeV for \(p + e^- \to n + \nu_e\). Double-layer fields
@@ -2489,8 +2534,9 @@ per-atom form delivering \(\ge0.782\,\mathrm{MeV}\) to one capture (or
 physical \(m^*/m_e\ge2.53\) within Tennfors domain if Widom--Larsen),
 then governed evidence + ledger/matrix PR + sign-off.
 
+\hypertarget{a.5-energy-product-consistency-q5}{%
 \subsubsection{5A.5 Energy-Product Consistency
-(Q5)}\label{a.5-energy-product-consistency-q5}
+(Q5)}\label{a.5-energy-product-consistency-q5}}
 
 As detailed in Section 5.2.2, the Miles heat-helium correlation
 \((2.6 \pm 0.6) \times 10^{11}\) ⁴He/s/W is within a factor of
@@ -2520,8 +2566,9 @@ He-assay efficiency/retention provenance yielding integrated
 \(\Delta N_{^4\mathrm{He}}=0\) shortfall (or equivalent licensed
 discharge); instantaneous band membership provably does not count.
 
+\hypertarget{a.6-laboratory-experiments-path-lab-ask-next_lab}{%
 \subsubsection{5A.6 Laboratory Experiments path (Lab Ask /
-NEXT\_LAB)}\label{a.6-laboratory-experiments-path-lab-ask-next_lab}
+NEXT\_LAB)}\label{a.6-laboratory-experiments-path-lab-ask-next_lab}}
 
 \textbf{Claim tier:} experimental-path guidance / bookkeeping ---
 \textbf{not} EQ-OPEN discharge and \textbf{not} \texttt{lenr\_proved}.
@@ -2584,7 +2631,8 @@ Draft criteria and instrument sketches:
 
 \begin{center}\rule{0.5\linewidth}{0.5pt}\end{center}
 
-\subsection{6. Conclusion}\label{conclusion}
+\hypertarget{conclusion}{%
+\subsection{6. Conclusion}\label{conclusion}}
 
 This work presents a unified theoretical and mathematical framework that
 addresses key LENR phenomena---anomalous heat production, isotopic
@@ -2632,16 +2680,22 @@ remain disputed and are not treated as validation of the framework.
   LENR challenges without overclaiming nuclear detection.
 \end{enumerate}
 
+\hypertarget{mechanized-consistency-lean}{%
 \subsubsection{6.1 Mechanized consistency
-(Lean)}\label{mechanized-consistency-lean}
+(Lean)}\label{mechanized-consistency-lean}}
 
 A companion formalization pilot ({\ttfamily formalization/\allowbreak{}lean}, Lean 4
 \textbf{without mathlib}; \textbf{no \texttt{sorry}}; exactly
-\textbf{one} explicitly labelled bridge axiom
-{\ttfamily RealShim.\allowbreak{}expZ\_\allowbreak{}strict\_\allowbreak{}mono}, plus finite
-\texttt{native\_decide} checks that trust the Lean compiler)
-mechanically checks \textbf{mathematical consistency} of the adopted
-classical core: Rydberg \(n=10\) identity, Casimir check-geometry band
+\textbf{two} explicitly labelled bridge axioms
+{\ttfamily RealShim.\allowbreak{}expZ\_\allowbreak{}strict\_\allowbreak{}mono} / \texttt{expZ\_zero}, plus finite
+\texttt{native\_decide} checks that trust the Lean compiler; see
+{\ttfamily docs/\allowbreak{}FORMALIZATION/\allowbreak{}AXIOM\_\allowbreak{}INVENTORY.\allowbreak{}md} --- the Int
+\texttt{expZ} proxy is \textbf{not} a positive probability
+({\ttfamily expZ\_\allowbreak{}negative\_\allowbreak{}argument\_\allowbreak{}not\_\allowbreak{}positive}), and Gamow
+\texttt{penetration} is an ordering proxy only, not a log-domain
+physical probability) mechanically checks \textbf{mathematical
+consistency} of the adopted classical core: Rydberg \(n=10\) identity,
+Casimir check-geometry band
 (\(\lvert F\rvert\approx 1.3\,\mathrm{mN}\)), Gamow penetration
 anti-monotonicity, Assenbaum domain predicate
 (\(U_e < E_{\mathrm{kin}}\)), enhancement composition with cap
@@ -2747,8 +2801,9 @@ model assumption, not a nature theorem. There is no
 
 \begin{center}\rule{0.5\linewidth}{0.5pt}\end{center}
 
+\hypertarget{mathematical-approaches-and-their-relevance-to-lenr}{%
 \subsection{7. Mathematical Approaches and Their Relevance to
-LENR}\label{mathematical-approaches-and-their-relevance-to-lenr}
+LENR}\label{mathematical-approaches-and-their-relevance-to-lenr}}
 
 While the preceding sections introduced key theoretical constructs, LENR
 also relies heavily on rigorous mathematical methods for both modeling
@@ -2906,8 +2961,9 @@ reproducibility, and credibility of the field.
 
 \begin{center}\rule{0.5\linewidth}{0.5pt}\end{center}
 
+\hypertarget{glossary-of-key-mathematical-symbols}{%
 \subsection{8. Glossary of Key Mathematical
-Symbols}\label{glossary-of-key-mathematical-symbols}
+Symbols}\label{glossary-of-key-mathematical-symbols}}
 
 Below is a reference list defining the primary symbols and terms used in
 this paper:
@@ -3049,7 +3105,8 @@ disambiguated as \texttt{E\_eigen} / \texttt{E\_field} /
 
 \begin{center}\rule{0.5\linewidth}{0.5pt}\end{center}
 
-\subsection{References}\label{references}
+\hypertarget{references}{%
+\subsection{References}\label{references}}
 
 Citations below support the mathematical modeling in this paper.
 Preference is given to sources tied to \textbf{replicable experimental
@@ -3058,7 +3115,8 @@ and to \textbf{established mechanisms} used in the equations (tunneling,
 Casimir, Oppenheimer--Phillips, phonon--nuclear coupling). Speculative
 mechanisms remain claim-tiered in the body text even when cited.
 
-\subsubsection{Subtitle homage}\label{subtitle-homage}
+\hypertarget{subtitle-homage}{%
+\subsubsection{Subtitle homage}\label{subtitle-homage}}
 
 \textbf{{[}vaswani2017{]}} Vaswani, A., Shazeer, N., Parmar, N.,
 Uszkoreit, J., Jones, L., Gomez, A. N., Kaiser, Ł., \& Polosukhin, I.
@@ -3071,9 +3129,10 @@ framing of coupled multi-agent representations.\\
 \href{https://papers.nips.cc/paper_files/paper/2017/hash/3f5ee243547dee91fbd053c1c4a845aa-Abstract.html}{NeurIPS
 2017}
 
+\hypertarget{primary-sources-for-mathematical-modeling-replicable-evidence-established-mechanisms}{%
 \subsubsection{Primary sources for mathematical modeling (replicable
 evidence \& established
-mechanisms)}\label{primary-sources-for-mathematical-modeling-replicable-evidence-established-mechanisms}
+mechanisms)}\label{primary-sources-for-mathematical-modeling-replicable-evidence-established-mechanisms}}
 
 Drawn from the project's evidence-base bibliography
 ({\ttfamily Unified\_\allowbreak{}LENR\_\allowbreak{}Theory\_\allowbreak{}D.\allowbreak{}Acs.\allowbreak{}docx.\allowbreak{}md}) and from DOI-backed
@@ -3252,14 +3311,14 @@ screening / heat--helium constraints used by the companion simulation.
   \textbf{Link:} \url{https://doi.org/10.1007/s40995-023-01437-3}
 \end{enumerate}
 
+\hypertarget{supplementary-keys-software-uq-traceability}{%
 \subsubsection{Supplementary keys (software / UQ
-traceability)}\label{supplementary-keys-software-uq-traceability}
+traceability)}\label{supplementary-keys-software-uq-traceability}}
 
 These \texttt{AuthorYear} keys resolve claims in the companion app and
 {\ttfamily docs/\allowbreak{}REVIEW\_\allowbreak{}2026/\allowbreak{}TRACEABILITY\_\allowbreak{}MATRIX.\allowbreak{}md}:
 
 \begin{itemize}
-\tightlist
 \item
   \textbf{{[}steinetz2020exp{]}} → entry 8 above\\
 \item
@@ -3275,9 +3334,27 @@ These \texttt{AuthorYear} keys resolve claims in the companion app and
 \item
   \textbf{{[}takahashi2016{]}} → entry 20 above\\
 \item
+  \textbf{{[}hagelstein2010{]}} Hagelstein, P. L. (2010).
+  Lattice-induced nuclear excitation and energy release.
+  \emph{Naturwissenschaften}, 97, 345--352.
+\item
+  \textbf{{[}hagelstein2012{]}} Hagelstein, P. L. (2012). Phonon-nuclear
+  coupling. \emph{Journal of Condensed Matter Nuclear Science}, 12,
+  18--40.
+\item
+  \textbf{{[}hagelstein2015{]}} Hagelstein, P. L., \& Chaudhary, I. U.
+  (2015). Phonon-nuclear coupling for anomalies in condensed matter
+  nuclear science. \emph{Journal of Condensed Matter Nuclear Science},
+  16, 46--63.
+\item
   \textbf{{[}hagelstein2025{]}} Hagelstein, P. L. (2025). Relativistic
   phonon--nuclear coupling / lossy spin-boson reviews (MeV-gap
   channel).\\
+\item
+  \textbf{{[}guffey2016{]}} Guffey et al.~(2016). Dual-laser /
+  phonon-stimulation heat non-replication. \emph{Journal of Condensed
+  Matter Nuclear Science}, 20. Contested critique; does \textbf{not}
+  close EQ-OPEN-MEV-01.
 \item
   \textbf{{[}screeningreview2024{]}} Electron screening in laboratory
   nuclear reactions. \emph{Particles}, 7(3), 50. DOI:

@@ -1,7 +1,9 @@
 # Formal Proof Status — Unified LENR Theory
 
-**Updated:** 2026-12-05  
+**Updated:** 2026-12-08  
 **Epistemic scope:** Lean certifies *mathematical consistency* of tagged claims under stated definitions and axioms. It does **not** prove that LENR occurs in nature, that contested experiments are correct, or that §5A open challenges are solved. `lenr_proved` stays **false**; no `EQ-OPEN-*` closures in this pass.
+
+**RealShim honesty (F01/F02, 0.4.3 scoped):** custom axiom count is **two** (`expZ_strict_mono`, `expZ_zero`) — not one. `expZ : Int → Int` cannot represent a positive probability at negative arguments (`expZ_negative_argument_not_positive`). Gamow `penetration` is an Int ordering proxy (non-probability / non-log-domain). Full mathlib migration is **not** armed. See [AXIOM_INVENTORY.md](AXIOM_INVENTORY.md).
 
 ## Oracle stack (siblings, not substitutes)
 
@@ -19,7 +21,7 @@
 | EQ-RYD-01 | \(E_{10}=-136\,\mathrm{meV}\) with \(E_0=13.6\,\mathrm{eV}\) | `Rydberg` | **PROVED** |
 | EQ-FIELD-01 | Double-layer \(E=\Delta V/d\) example identity | `Field` | **PROVED** |
 | EQ-CAS-01/02 | Check geometry exponent \(10^{24}\); \|F\| band around 1.3 mN | `Casimir` | **PROVED** |
-| EQ-GAMOW-01 | Penetration strictly anti-monotone in η | `Gamow` (+ `RealShim` bridge) | **PROVED** |
+| EQ-GAMOW-01 | Penetration proxy strictly anti-monotone in η (ordering only; **not** a probability) | `Gamow` (+ `RealShim` bridge) | **PROVED** |
 | EQ-ASSEN-DOM-01 | Outside \(U_e < E_{\mathrm{kin}}\) formula not claimed | `Assenbaum` | **PROVED** |
 | EQ-COMP-01 | Composed enhancement ≤ \(10^5\) | `Composition` | **PROVED** |
 | EQ-COMP-02 | Intra-group selection is max, not product of rivals | `Composition` | **PROVED** |
@@ -139,7 +141,7 @@
 | EQ-MILES-EMP-01 | Miles heat–helium correlation remains `EMP` |
 | EQ-TRAP-SEP-01 / EQ-TRAP-TAU-01 | 25 pm and \(10^{-20}\,\mathrm{s}\) are inputs, not derivations |
 | EQ-UQ-PRIOR-01 / EQ-UQ-BF-01 | Oracle B priors and approximate Bayes factor are definitions; proved Int/Nat identities (self-zero, antisymm, cocycle, ExpHom multiplicative cocycle / reciprocal / swap) do **not** flip OPEN rows |
-| `RealShim.expZ_strict_mono` / `expZ_zero` | Analysis bridges until mathlib upgrade (`expZ_neg_le_one` proved from them) |
+| `RealShim.expZ_strict_mono` / `expZ_zero` | **Exactly two** labelled analysis bridges (F02). Int proxy forces `¬ (0 < expZ (-1))` (F01). See [AXIOM_INVENTORY.md](AXIOM_INVENTORY.md). Full mathlib upgrade **parked** unless Diadon arms it. |
 
 ## Open obligations (unchanged)
 
@@ -175,6 +177,7 @@ cd formalization/lean && lake build
 
 ## Related docs
 
+- [AXIOM_INVENTORY.md](AXIOM_INVENTORY.md) — RealShim F01/F02 custom-axiom count, paper crosswalk, negative-arg note
 - [CLAIM_TAXONOMY.md](CLAIM_TAXONOMY.md)
 - [MATH_AUDIT_2026.md](MATH_AUDIT_2026.md)
 - [TRACEABILITY_MATRIX.md](../REVIEW_2026/TRACEABILITY_MATRIX.md)
