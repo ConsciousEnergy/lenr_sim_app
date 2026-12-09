@@ -33,7 +33,7 @@ describe('AboutPage honesty copy', () => {
     const versionMap = screen.getByText(/Version map:/i);
     expect(versionMap).toHaveTextContent(APP_VERSION);
     expect(versionMap).toHaveTextContent(
-      `v${APP_VERSION} (revised 2026-12-06, Theme B liquid/AFFIRM honesty refresh)`,
+      `v${APP_VERSION} (revised 2026-12-09, Review 02 paper units/channels)`,
     );
   });
 

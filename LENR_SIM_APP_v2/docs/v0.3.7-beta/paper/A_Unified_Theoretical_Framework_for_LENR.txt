@@ -4,8 +4,10 @@
 
 **Authors:** Diadon Acs (lead, Conscious Energies); contributing Autonomous Intelligences: LENR-ARA/GPT-4, GPT-5.2, Sonnet 4.5, Sonnet 4.6, Opus 4.5, Opus 4.6, Opus 4.8, Gemini 2.5, Gemini 3.0, Grok 4.6, Composer (Cursor)
 
-Date: 2026-02-14 (revised 2026-12-08, F03/F04 paper arithmetic / companion software 0.4.2-beta heading unchanged; prior 2026-12-06 Theme B liquid/AFFIRM honesty refresh / companion software 0.4.1-beta heading 0.4.2; prior 2026-11-21 HIP-08 paper honesty fold-in / companion software 0.3.9-beta; prior 2026-11-12 unified single-document structure; 2026-11-11 EQ-OPEN peer-review refresh; 2026-11-11 multidisciplinary coherence; 2026-11-10 Pyyhtiä CR-39 cite + WS findings; 2026-11-05 honesty sync; 2026-09-25, v0.3.7-beta)
+Date: 2026-02-14 (revised 2026-12-09, Review 02 paper units/channels / companion software 0.4.3-beta heading unchanged; prior 2026-12-08 F03/F04 paper arithmetic / companion software 0.4.2-beta heading unchanged; prior 2026-12-06 Theme B liquid/AFFIRM honesty refresh / companion software 0.4.1-beta heading 0.4.2; prior 2026-11-21 HIP-08 paper honesty fold-in / companion software 0.3.9-beta; prior 2026-11-12 unified single-document structure; 2026-11-11 EQ-OPEN peer-review refresh; 2026-11-11 multidisciplinary coherence; 2026-11-10 Pyyhtiä CR-39 cite + WS findings; 2026-11-05 honesty sync; 2026-09-25, v0.3.7-beta)
 Organization: Conscious Energies | www.conscious.energy
+
+**Revision note (2026-12-09, Review 02 paper units and channels).** Manuscript + independent SciPy fixtures only (no new rates): (i) **R2-01** phonon coupling — \(g\) has units **energy**; at stated \(\omega=10^{13}\,\mathrm{rad/s}\) / bare \(m_d\), \(u_{\mathrm{zpf}}\approx 0.397\,\mathrm{Å}\), illustrative \(g\approx 0.397\)–\(3.97\,\mathrm{eV}\) for \(\partial V/\partial u=1\)–\(10\,\mathrm{eV/Å}\), \(\hbar\omega\approx 6.582\,\mathrm{meV}\) (the separate \(50\,\mathrm{meV}\) accounting example is a different frequency); distinguish `frequency_hz` vs `angular_frequency_rad_s`; (ii) **R2-02 / F14** OP entrance channel — §5.1.1 uses deuteron flux \(\Phi_d\), not neutron flux, for the stripping channel; (iii) **R2-05** normalized 1s comparator overlap \(P\approx 1.125\times 10^{-15}\) (cubic proxy \(\approx 8.435\times 10^{-16}\) is order-of-magnitude only); (iv) **R2-06** named `rate_mode` / energy definition for the \(10^{-40}\) bookkeeping comparator. Independent fixtures MATH-R2-01/02/03. No marker bump / Path B / promote; all five `EQ-OPEN-*` remain **OPEN**; `lenr_proved` remains false; tunneling \(10^{3}\)–\(10^{5}\) and Miles \(24\pm4\,\mathrm{MeV}\) unchanged.
 
 **Revision note (2026-12-08, F03/F04 independent arithmetic).** Corrected ideal Bose-gas comparator \(T_c\approx 3.70\,\mathrm{K}\) (not \(7.9\,\mathrm{K}\)) at stated \(n=10^{28}\,\mathrm{m^{-3}}\) / bare deuteron mass, and Casimir inverse-geometry alternatives for \(|F|=10^{-7}\,\mathrm{N}\) to \(A\approx 7.69\times 10^{-17}\,\mathrm{m^{2}}\) / \(d\approx 10.68\,\mathrm{nm}\) (primary ideal-plate force remains \(-1.3\,\mathrm{mN}\)). Formula labelled **ideal-gas comparator only** — not a lattice condensate claim. Independent SciPy fixtures MATH-03/04. No marker bump / Path B / promote; all five `EQ-OPEN-*` remain **OPEN**; `lenr_proved` remains false; tunneling \(10^{3}\)–\(10^{5}\) and Miles \(24\pm4\,\mathrm{MeV}\) unchanged.
 
@@ -103,39 +105,43 @@ This paper aims to:
     P_{\text{overlap}} = \int_{0}^{r_0} |\psi_e(r)|^2 \, 4\pi r^2 \, dr
     \]
     
-    For extended electronic states with characteristic orbital scale \( a = 10\,a_0 = 0.529 \) nm and the nuclear interaction radius \( r_0 \approx 5 \) fm \( = 5 \times 10^{-6} \) nm (the nuclear radius of deuterium, \( r_0 \approx r_d \approx 1.2 A^{1/3} \) fm \( \approx 1.5 \) fm, though we use \( \sim 5 \) fm as an effective nuclear interaction range), the overlap probability is approximated by:
+    For extended electronic states with characteristic orbital scale \( a = 10\,a_0 = 0.529 \) nm and the nuclear interaction radius \( r_0 \approx 5 \) fm \( = 5 \times 10^{-6} \) nm (the nuclear radius of deuterium, \( r_0 \approx r_d \approx 1.2 A^{1/3} \) fm \( \approx 1.5 \) fm, though we use \( \sim 5 \) fm as an effective nuclear interaction range), a **normalized hydrogenic 1s comparator** (not a claim that metal-interface states are hydrogenic) gives \(|\psi(r)|^2 = e^{-2r/a}/(\pi a^3)\) and
     
     \[
-    P_{\text{overlap}} \approx \left(\frac{r_0}{a}\right)^3 e^{-2r_0/a}
+    P_{\text{1s}} = 1 - e^{-2x}(1+2x+2x^2) = \gamma(3,2x)/\Gamma(3), \qquad x = r_0/a,
     \]
     
-    Since \( r_0/a = 5 \times 10^{-6} / 0.529 = 9.45 \times 10^{-6} \), the exponential factor is \( e^{-2 \times 9.45 \times 10^{-6}} \approx 1.0 \), giving:
+    which evaluates stably (regularized incomplete gamma) to \( P_{\text{1s}} \approx 1.125\times 10^{-15} \) at the stated inputs (MATH-R2-03). In the small-\(x\) limit \( P_{\text{1s}}\approx 4x^3/3 \), **not** \( x^3 e^{-2x} \) as an equality.
+    
+    An **illustrative cubic small-radius proxy** (order-of-magnitude only; rename of the earlier equality) is
     
     \[
-    P_{\text{overlap}} \approx (9.45 \times 10^{-6})^3 \approx 8.5 \times 10^{-16}
+    P_{\text{proxy}} \approx \left(\frac{r_0}{a}\right)^3 e^{-2r_0/a} \approx 8.435\times 10^{-16}
     \]
     
-    This is consistent with an alternate fm-scale overlap estimate in the same framework, which uses \( \sim 1 \) fm scales and obtains \( P \sim 10^{-10} \) to \( 10^{-12} \) per event (the difference reflecting different assumptions about the effective wavefunction amplitude at the nucleus).
+    at \( x = r_0/a = 9.45\times 10^{-6} \). The proxy/comparator ratio approaches \( 4/3 \) in the small-\(x\) limit; the proxy is **not** the normalized probability. Distinguish (i) probability inside an arbitrary effective interaction radius, (ii) electronic density at the nucleus, and (iii) a weak-interaction rate.
     
-    **Ensemble scaling (order-of-magnitude only).** Individually, \( P_{\text{overlap}} \sim 10^{-16} \) (or \( 10^{-10} \)–\( 10^{-12} \) under alternate nuclear-radius assumptions) is negligible. Multiplying by macroscopic site counts and attempt frequencies does **not** by itself establish nuclear reaction rates: most "overlap events" are not reaction events, and the conversion factor is precisely the unknown matrix element under test. The following product is therefore an **upper-bound counting argument**, not a predicted LENR rate (\( R_{\text{rate}} \)):
+    An alternate band \( P \sim 10^{-10} \)–\( 10^{-12} \) **cannot** be obtained merely by choosing a smaller nuclear radius at fixed orbital scale (that would *reduce* \( P \)); it requires a separately specified wavefunction or independently established contact density.
+    
+    **Ensemble scaling (order-of-magnitude only).** Individually, \( P_{\text{1s}} \sim 10^{-15} \) (or \( 10^{-10} \)–\( 10^{-12} \) under *separately specified* contact-density assumptions) is negligible. Multiplying by macroscopic site counts and attempt frequencies does **not** by itself establish nuclear reaction rates: most "overlap events" are not reaction events, and the conversion factor is precisely the unknown matrix element under test. The following product is therefore an **upper-bound counting argument**, not a predicted LENR rate (\( R_{\text{rate}} \)):
     
     \[
     R_{\mathrm{overlap\_count}} = N_{\text{sites}}\, f_{\text{attempt}}\, P_{\text{overlap}}
     \quad [\mathrm{s^{-1}}],
     \]
     
-    where \( N_{\text{sites}} \) is a **dimensionless site count** of local electron–nucleus pairs (or \( n_{\text{sites}} V \) with volume \( V \) stated—never a bare number density), \( f_{\text{attempt}} \) is a **model assumption** for the electronic/phonon attempt scale (illustrative order \( \sim 10^{12}\,\mathrm{s^{-1}} \), or left symbolic), and \( P_{\text{overlap}} \) uses the **same** numerical band as the preceding derivation. Worked example with illustrative **model-assumption** \( N_{\text{sites}} \sim 10^{23} \) (not a measured inventory), \( f_{\text{attempt}} \sim 10^{12}\,\mathrm{s^{-1}} \), and derived \( P_{\text{overlap}} \approx 8.5\times 10^{-16} \):
+    where \( N_{\text{sites}} \) is a **dimensionless site count** of local electron–nucleus pairs (or \( n_{\text{sites}} V \) with volume \( V \) stated—never a bare number density), \( f_{\text{attempt}} \) is a **model assumption** for the electronic/phonon attempt scale (illustrative order \( \sim 10^{12}\,\mathrm{s^{-1}} \), or left symbolic), and \( P_{\text{overlap}} \) uses a **named** comparator or proxy (default: \( P_{\text{1s}} \)). Worked example with illustrative **model-assumption** \( N_{\text{sites}} \sim 10^{23} \) (not a measured inventory), \( f_{\text{attempt}} \sim 10^{12}\,\mathrm{s^{-1}} \), and \( P_{\text{1s}} \approx 1.125\times 10^{-15} \):
     
     \[
-    R_{\mathrm{overlap\_count}} \sim 10^{23} \times 10^{12} \times 8.5\times 10^{-16} \sim 10^{20}\,\mathrm{s^{-1}}.
+    R_{\mathrm{overlap\_count}} \sim 10^{23} \times 10^{12} \times 1.125\times 10^{-15} \sim 10^{20}\,\mathrm{s^{-1}}.
     \]
     
-    An alternate worked example that substitutes the alternate fm-scale band \( P \sim 10^{-12} \) (instead of the derived \( 8.5\times 10^{-16} \)) yields \( R_{\mathrm{overlap\_count}} \sim 10^{23}\,\mathrm{s^{-1}} \). This construction counts potential **local** electron–nucleus overlap opportunities; it is **not** \( n \times P \) “every atom with every atom,” and it is **not** \( R_{\text{rate}} \). Formal bookkeeping: IR `EQ-OVERLAP-02.yaml` / Lean `Overlap.lean` (IL-015 symbol `R_overlap_count`).
+    An alternate worked example that substitutes a separately specified contact-density band \( P \sim 10^{-12} \) yields \( R_{\mathrm{overlap\_count}} \sim 10^{23}\,\mathrm{s^{-1}} \). This construction counts potential **local** electron–nucleus overlap opportunities; it is **not** \( n \times P \) “every atom with every atom,” and it is **not** \( R_{\text{rate}} \). Formal bookkeeping: IR `EQ-OVERLAP-02.yaml` / Lean `Overlap.lean` (IL-015 symbol `R_overlap_count`).
     
     This large statistical ensemble is a key feature distinguishing condensed matter nuclear processes from few-body scattering experiments.
 
 2. **Enhanced Nuclear Interaction**  
-    This non-zero overlap at nuclear scales enables weak-interaction processes such as electron capture (\( p + e^- \to n + \nu_e \)), which is an essential element in proposed LENR transmutation pathways. The rate depends critically on the electron density at the nucleus, \( |\psi_e(0)|^2 \), which can be enhanced by lattice confinement, coherent many-body effects, and the anomalous screening discussed in Section 2.1.
+    Non-zero spatial overlap is **necessary in the model** for weak-interaction processes such as electron capture (\( p + e^- \to n + \nu_e \)), but it is **not sufficient** to make an energetically forbidden transition possible (see §5A.4 kinematic threshold). The rate depends critically on the electron density at the nucleus, \( |\psi_e(0)|^2 \), which can be enhanced by lattice confinement, coherent many-body effects, and the anomalous screening discussed in Section 2.1 — still subject to the energy-source obligation.
 
 ---
 
@@ -383,7 +389,7 @@ d + {}^{A}_{Z}\text{X} \longrightarrow {}^{A+1}_{Z}\text{Y} + p.
 R_{\text{rate}} = n_d\,n_X\,\langle\sigma_{\text{OP}} v_d\rangle,
 \]
 
-where \( \sigma_{\text{OP}} \) is the Oppenheimer-Phillips (deuteron-stripping) cross-section, \( n_d \) and \( n_X \) are deuteron and target densities, and \( \langle\sigma_{\text{OP}} v_d\rangle \) is the reactivity formed with the deuteron velocity distribution (not a free-neutron flux).
+where \( \sigma_{\text{OP}} \) is the Oppenheimer-Phillips (deuteron-stripping) cross-section, \( n_d \) and \( n_X \) are deuteron and target densities, and \( \langle\sigma_{\text{OP}} v_d\rangle \) is the reactivity formed with the deuteron velocity distribution (`entrance_channel=deuteron_stripping`, `incident_species=d`; **not** a free-neutron flux). Output basis: rate density [\(\mathrm{m^{-3}s^{-1}}\)] unless a thin-target deuteron-flux form is explicitly declared (§5.1.1).
 
 ---
 
@@ -411,50 +417,65 @@ A critical mechanism for LENR is the coupling between lattice phonons and nuclea
 
 **Coupling Constant Definition:**
 
-The phonon-nuclear coupling strength can be expressed as:
+An illustrative *lattice displacement coupling* (not a validated nuclear transition matrix element unless a nuclear operator and initial/final nuclear states are specified) can be written:
 
 \[
-g_{\text{ph-nuc}} = \frac{\partial V_{\text{nuclear}}}{\partial u} \cdot \sqrt{\frac{\hbar}{2M\omega_{\text{ph}}}}
+g_{\text{ph-nuc}} = \underbrace{\frac{\partial V_{\text{eff}}}{\partial u}}_{\text{energy/length}} \cdot \underbrace{\sqrt{\frac{\hbar}{2M\omega_{\text{ph}}}}}_{u_{\mathrm{zpf}}\;[\text{length}]}
 \]
 
+Consequently \( g_{\text{ph-nuc}} \) has units of **energy**. Distinguish `angular_frequency_rad_s` (\( \omega \)) from `frequency_hz` (\( f=\omega/2\pi \)): phonon energy is \( \hbar\omega = h f \).
+
 where:
-- \( V_{\text{nuclear}} \) is the nuclear potential
+- \( V_{\text{eff}} \) is an effective interatomic / lattice potential (not automatically the off-diagonal nuclear matrix element)
 - \( u \) is the lattice displacement
 - \( M \) is the nuclear mass
-- \( \omega_{\text{ph}} \) is the characteristic phonon frequency
+- \( \omega_{\text{ph}} \) is the characteristic phonon **angular** frequency [\(\mathrm{rad/s}\)]
 
 **Calculation for Deuterons in Palladium:**
 
-For deuterons in Pd lattice:
+For deuterons in Pd lattice (stated inputs):
 - \( M = 3.344 \times 10^{-27} \) kg (deuteron mass)
-- \( \omega_{\text{ph}} \approx 10^{13} \) rad/s (optical phonon frequency in Pd-D)
-- \( \partial V / \partial u \approx 1-10 \) eV/Å (estimated from lattice strain effects)
+- \( \omega_{\text{ph}} \approx 10^{13} \) rad/s (`angular_frequency_rad_s`; optical phonon scale in Pd-D)
+- \( \partial V / \partial u \approx 1 \)–\( 10 \) eV/Å (`potential_gradient_eV_per_A`; model assumption from lattice strain)
+
+Zero-point amplitude and phonon energy at these inputs (MATH-R2-01):
 
 \[
-g_{\text{ph-nuc}} \approx (1-10) \times \sqrt{\frac{1.055 \times 10^{-34}}{2 \times 3.344 \times 10^{-27} \times 10^{13}}} \approx 0.1-1 \text{ eV/Å}
+u_{\mathrm{zpf}} = \sqrt{\frac{\hbar}{2M\omega_{\text{ph}}}} \approx 0.397\,\text{Å}, \qquad
+\hbar\omega_{\text{ph}} \approx 6.582\,\text{meV}.
 \]
+
+Illustrative coupling **energy** (`coupling_energy_eV`):
+
+\[
+g_{\text{ph-nuc}} \approx (1\text{–}10\,\text{eV/Å})\times u_{\mathrm{zpf}} \approx 0.397\text{–}3.97\,\text{eV}
+\]
+
+(not \( 0.1 \)–\( 1 \) eV/Å — that range quoted the wrong dimension for \( g \)). A separate accounting example that uses \( \hbar\omega\sim 50 \) meV implies a **different** frequency (\( N\sim 2\times 10^7 \) for a 1 MeV gap); at the stated \( \omega=10^{13}\,\mathrm{rad/s} \), \( N=\Delta E/\hbar\omega\approx 1.52\times 10^{8} \) for \( \Delta E=1 \) MeV. Quanta counts are energy identities only — not transition probabilities or proof of feasibility. Companion Hagelstein module accounting that uses \( h f \) (ordinary frequency) must not be silently mixed with \( \hbar f \).
 
 **Energy Transfer Mechanism:**
 
-The phonon-mediated energy transfer rate is given by:
+A Golden Rule schematic (conditional / perturbative; requires a density of final states **per energy**, absorption/emission occupation factors, and specified nuclear states) is:
 
 \[
-\Gamma_{\text{transfer}} = \frac{2\pi}{\hbar} |g_{\text{ph-nuc}}|^2 \rho(\omega) n_{\text{ph}}(\omega)
+\Gamma_{\text{transfer}} = \frac{2\pi}{\hbar} |g_{\text{ph-nuc}}|^2 \rho_E\, n_{\text{ph}}(\omega)
 \]
 
-where \( \rho(\omega) \) is the phonon density of states and \( n_{\text{ph}}(\omega) = (e^{\hbar\omega/k_B T} - 1)^{-1} \) is the Bose-Einstein distribution.
+If a density per angular frequency is supplied, transform \( \rho_E = \rho_\omega/\hbar \). A generic phonon DOS is not automatically a nuclear final-state DOS.
 
 **Multi-Phonon Processes:**
 
-For reactions requiring energy \( \Delta E \sim 1 \) MeV, coherent multi-phonon processes are necessary:
+For reactions requiring energy \( \Delta E \sim 1 \) MeV, coherent multi-phonon processes are sometimes sketched as:
 
 \[
-P_{\text{multi-phonon}} \propto \left(\frac{g_{\text{ph-nuc}}}{\hbar \omega_{\text{ph}}}\right)^{N} \quad \text{where } N = \frac{\Delta E}{\hbar \omega_{\text{ph}}}
+\left(\frac{g_{\text{ph-nuc}}}{\hbar \omega_{\text{ph}}}\right)^{N} \quad \text{where } N = \frac{\Delta E}{\hbar \omega_{\text{ph}}}
 \]
 
-For \( \Delta E \sim 1 \) MeV and \( \hbar \omega_{\text{ph}} \sim 50 \) meV, \( N \sim 2 \times 10^7 \) phonons must act coherently. This highlights the importance of quantum coherence in LENR systems, as discussed in Section 2.5.1.
+This schematic multiphonon power law has **no established normalization** and is **not** a licensed probability formula across regimes (do not clip into \([0,1]\) and call it physical). A coupling/energy ratio greater than one would also violate a naive probability interpretation. Label it perturbative and conditional pending a licensed derivation.
 
-**Critical Assessment:** The probability of \( N \sim 2 \times 10^7 \) phonons acting coherently through independent coupling scales as \( (g_{\text{ph-nuc}}/\hbar\omega_{\text{ph}})^N \), which for any coupling ratio less than unity yields a probability indistinguishable from zero (e.g., \( 0.99^{2 \times 10^7} \sim 10^{-87,000} \)). This effectively rules out the naive multi-phonon pathway for bridging the MeV energy gap.
+For the separate \( 50\,\mathrm{meV} \) accounting example, \( N \sim 2 \times 10^7 \). At the stated \( \omega=10^{13}\,\mathrm{rad/s} \) (\( \hbar\omega\approx 6.582\,\mathrm{meV} \)), \( N\sim 1.52\times 10^{8} \). Either case highlights why independent multi-phonon bookkeeping fails without coherence (Section 2.5.1).
+
+**Critical Assessment:** Independent coupling scales as \( (g_{\text{ph-nuc}}/\hbar\omega_{\text{ph}})^N \). For any coupling ratio less than unity and \( N\sim 10^{7} \)–\( 10^{8} \), the schematic factor is indistinguishable from zero (e.g., \( 0.99^{2 \times 10^7} \sim 10^{-87,000} \)). This effectively rules out the naive multi-phonon pathway for bridging the MeV energy gap.
 
 However, several alternative mechanisms may circumvent this limitation:
 1. **Stimulated phonon cascades:** Analogous to stimulated emission in lasers, where each phonon absorption event increases the probability of the next, creating a cooperative avalanche rather than independent events.
@@ -791,9 +812,16 @@ R = \frac{n_1 n_2}{1+\delta_{12}} \langle \sigma v \rangle_{\text{thermal}} \tim
 where \( \delta_{12} = 1 \) for identical reacting species (e.g., D+D self-fusion, giving the
 familiar \( \tfrac{1}{2}n^2 \) form used by `reaction_rate_engine.py::compute_two_body_rate`)
 and \( \delta_{12} = 0 \) for distinct species. This is the *thermal self-fusion* rate and is
-distinct from the Oppenheimer–Phillips capture rate \( R_{\text{rate}} = \sigma_{\text{OP}}\Phi_n N \)
-(§2.7, a flux-driven capture process) and the generic placeholder \( R_{\text{rate}} = n\sigma_{\text{nuc}}v \)
-(§7); see the Glossary (§8) note on \( R \) for how these three regimes relate.
+distinct from the Oppenheimer–Phillips **deuteron stripping** channel of §2.7. For a monoenergetic
+flux convention under a uniform thin-target assumption the OP rate (s\(^{-1}\)) is
+\( R_{\text{OP}} = \sigma_{\text{OP}}\Phi_d N_X \) with **deuteron** flux \( \Phi_d \)
+(`entrance_channel=deuteron_stripping`, `incident_species=d`) — **not** free-neutron flux \( \Phi_n \).
+A neutron-induced capture channel uses its own evaluated cross-section and source flux and must not
+share an untyped \( \sigma_{\text{nuc}} \) or generic flux field with OP (Review 02 R2-02 / F14).
+Rate **density** for a distribution of incident deuterons and targets remains
+\( n_d n_X\langle\sigma_{\text{OP}} v_d\rangle \) in \(\mathrm{m^{-3}\,s^{-1}}\) (multiply by volume
+**exactly once** when converting to a rate). The generic placeholder \( R_{\text{rate}} = n\sigma_{\text{nuc}}v \)
+(§7) is a third regime; see the Glossary (§8) note on \( R \).
 
 where:
 - \( n_1, n_2 \) are the number densities of reacting species [m⁻³]
@@ -958,7 +986,7 @@ The central theoretical challenge in LENR: how does energy from meV-scale lattic
 
 **Quantitative assessment of proposed pathways:**
 
-1. **Direct multi-phonon coupling (ruled out):** As shown in Section 2.8.1, the probability of \( N \sim 2 \times 10^7 \) independently coupled phonons acting coherently is \( \sim 10^{-87,000} \). This pathway is definitively excluded for independent coupling.
+1. **Direct multi-phonon coupling (ruled out):** As shown in Section 2.8.1, independent multi-phonon bookkeeping for \( N \sim 10^{7} \)–\( 10^{8} \) (depending on whether the \( 50\,\mathrm{meV} \) accounting example or the stated \( \omega=10^{13}\,\mathrm{rad/s} \) / \( \hbar\omega\approx 6.582\,\mathrm{meV} \) is used) is \( \sim 10^{-87,000} \) or smaller. This pathway is definitively excluded for independent coupling.
 
 2. **Hagelstein coherent energy transfer:** Hagelstein and Chaudhary (2015) propose that lattice-nuclear energy exchange proceeds through virtual (off-shell) intermediate states, analogous to stimulated Raman scattering at nuclear energy scales. In this model, the full \( \Delta E \) need not be assembled simultaneously; instead, energy is transferred coherently through a chain of virtual phonon-nuclear transitions. The predicted coupling matrix element scales as \( |V_{\text{eff}}|^2 \propto n_{\text{ph}}^N / N! \) for stimulated processes, which is dramatically larger than the independent coupling estimate. *Status:* A complete QFT derivation remains outstanding, but the model is internally consistent and makes testable predictions about the relationship between excess heat and phonon spectrum.
 
@@ -984,7 +1012,14 @@ If D+D → ⁴He releases 23.8 MeV, standard nuclear physics predicts a 23.8 MeV
 
 ### **5A.3 Statistical Feasibility and Rate Closure (Q3)**
 
-Given the enhancement factors derived in Section 2.8 (\( f_{\text{total}} \sim 10^3\text{-}10^5 \)) applied to bare D+D tunneling probabilities at thermal energies (\( P_{\text{bare}} \sim 10^{-85} \)):
+**Named `rate_mode` / energy definition (R2-06).** A free-scattering Gamow probability at a specified relative energy, a Maxwellian-averaged reactivity, and a confined-pair / trapped-state barrier integral are different mathematical objects. Companion software discriminates at least:
+- `rate_mode=two_body` — free-scattering / thermal two-body reference (default established reference baseline);
+- `rate_mode=trapped_state` — confined-pair barrier calculation with an explicit separation / energy definition;
+- unlicensed / scenario modes — must not return an absolute physical rate as if validated.
+
+The bookkeeping below uses a **named free-scattering thermal comparator** with stated inputs; it is **not** a universal thermal fusion rate, and it must not be silently swapped for a trapped-state separation comparator. A Maxwellian reactivity already averages over energies — multiplying by another independently selected threshold probability can double-count a restriction unless the threshold is a distinct conditional physical state.
+
+Given the enhancement factors derived in Section 2.8 (\( f_{\text{total}} \sim 10^3\text{-}10^5 \)) applied to an illustrative bare D+D tunneling probability at thermal energies (\( P_{\text{bare}} \sim 10^{-85} \); model-assumption input, not a measured lattice rate):
 
 \[
 P_{\text{enhanced}} = P_{\text{bare}} \times f_{\text{total}} \sim 10^{-85} \times 10^5 = 10^{-80}
@@ -996,7 +1031,7 @@ For a system with \( 10^{23} \) atoms cycling at \( 10^{12} \) Hz for \( 10^5 \)
 N_{\text{events}} = 10^{23} \times 10^{12} \times 10^5 \times 10^{-80} = 10^{-40}
 \]
 
-This predicts zero observable events—many orders of magnitude below any detection threshold.
+This \( 10^{-40} \) result is **internally consistent arithmetic under the chosen inputs only** — not a universal physical reference. Under those assumptions it predicts zero observable events—many orders of magnitude below any detection threshold.
 
 **Resolution pathways:**
 
@@ -1161,11 +1196,13 @@ Below is a reference list defining the primary symbols and terms used in this pa
 * \( \boldsymbol{a_0} \): Bohr radius, \( a_0 \approx 0.0529\,\text{nm} \).
 * \( \boldsymbol{n} \): (1) Principal quantum number; (2) Number density \([\text{m}^{-3}]\), depending on context.
 * \( \boldsymbol{n_1, n_2} \): Number densities of two (possibly identical) reacting species \([\text{m}^{-3}]\); use \( \tfrac{1}{2}n^2 \) rather than \( n_1 n_2 \) when the species are identical (§5.1.1).
-* \( \boldsymbol{N} \): Number density of target nuclei (OP process, §2.7) \([\text{m}^{-3}]\).
-* \( \boldsymbol{\Phi_n} \): Neutron flux \([\text{m}^{-2}\text{s}^{-1}]\) (§2.7).
+* \( \boldsymbol{N_X} \): Number of target nuclei (thin-target OP flux convention, §2.7 / §5.1.1) [dimensionless count]; density form uses \( n_X \) [\(\text{m}^{-3}\)].
+* \( \boldsymbol{\Phi_d} \): Deuteron flux for the OP stripping entrance channel \([\text{m}^{-2}\text{s}^{-1}]\) (§2.7 / §5.1.1; `incident_species=d`).
+* \( \boldsymbol{\Phi_n} \): Free-neutron flux for a **separately typed** neutron-induced channel \([\text{m}^{-2}\text{s}^{-1}]\) — not interchangeable with \( \Phi_d \) for OP.
 * \( \boldsymbol{a} \): Characteristic distance scale (e.g., extended orbital radius).
 * \( \boldsymbol{r_0} \): Nuclear core or reference radius.
-* \( \boldsymbol{P_{\text{overlap}}} \): Overlap probability between interface electron and nuclear wavefunctions.
+* \( \boldsymbol{P_{\text{1s}}} \): Normalized hydrogenic 1s comparator overlap (§2.2); \( P_{\text{proxy}} \) is the cubic small-radius proxy (order-of-magnitude only).
+* \( \boldsymbol{P_{\text{overlap}}} \): Generic overlap symbol — always name the comparator/proxy and contact-density source.
 * \( \boldsymbol{p} \): Proton, or momentum operator (\( \hat{p} \)) depending on context.
 * \( \boldsymbol{e^-} \): Electron.
 * \( \boldsymbol{\nu_e} \): Electron neutrino.
@@ -1180,10 +1217,13 @@ Below is a reference list defining the primary symbols and terms used in this pa
 * \( \boldsymbol{\sigma} \): (1) Generic cross-section \([\text{m}^2]\); (2) surface tension \([\text{N/m}]\) in Rayleigh–Plesset. Context clarifies usage.
 * \( \boldsymbol{\sigma_0} \): Base/reference cross-section \([\text{m}^2]\).
 * \( \boldsymbol{\sigma_{\text{nuc}}} \): Nuclear (fusion) cross-section used in the generic rate expression \( R_{\text{rate}} = n\sigma_{\text{nuc}}v \) (§7) \([\text{m}^2]\).
-* \( \boldsymbol{\sigma_{\text{OP}}} \): Oppenheimer–Phillips capture cross-section (§2.7) \([\text{m}^2]\).
+* \( \boldsymbol{\sigma_{\text{OP}}} \): Oppenheimer–Phillips deuteron-stripping cross-section (§2.7) \([\text{m}^2]\); typed to `entrance_channel=deuteron_stripping`.
 * \( \boldsymbol{\sigma_{\text{surf}}} \): Bubble surface tension in the Rayleigh–Plesset equation (§3.2) \([\text{N/m}]\).
 * \( \boldsymbol{\langle\sigma v\rangle} \): Thermally-averaged cross-section–velocity product (§5.1.1) \([\text{m}^3/\text{s}]\).
-* \( \boldsymbol{R} \): (1) Reaction rate **per unit volume**, \([\text{reactions}\cdot\text{m}^{-3}\text{s}^{-1}]\) — see §2.7/§5.1.1/§7 for three distinct regimes of this quantity; (2) Bubble radius in the Rayleigh–Plesset equation \([\text{m}]\).
+* \( \boldsymbol{g_{\text{ph-nuc}}} \): Illustrative lattice-displacement coupling **energy** [\(\text{eV}\)] (§2.8.1); not eV/Å.
+* \( \boldsymbol{\omega_{\text{ph}}} \): Phonon angular frequency [\(\text{rad/s}\)]; ordinary frequency \( f=\omega/2\pi \) [\(\text{Hz}\)].
+* \( \boldsymbol{R} \): (1) Reaction rate **per unit volume**, \([\text{reactions}\cdot\text{m}^{-3}\text{s}^{-1}]\) — see §2.7/§5.1.1/§7 for three distinct regimes of this quantity (OP thin-target flux form is a rate in \(\text{s}^{-1}\)); (2) Bubble radius in the Rayleigh–Plesset equation \([\text{m}]\).
+* **rate_mode**: Named software/paper comparator — `two_body` (free-scattering thermal reference), `trapped_state` (confined-pair), or unlicensed scenario (§5A.3).
 * \( \boldsymbol{P_{\text{tunnel}}} \): Quantum tunneling (Gamow) probability, dimensionless.
 * \( \boldsymbol{P_{\text{threshold}}} \): Probability of exceeding reaction threshold conditions, dimensionless (§5.1.1).
 * \( \boldsymbol{f_{\text{enhancement}}} \): Cumulative tunneling-enhancement factor, dimensionless; \( f_{\text{enhancement}} = f_{\text{screening}} \times f_{\text{field}} \times f_{\text{coherence}} \times f_{\text{phonon}} \) (§2.8, §5.1.1).
