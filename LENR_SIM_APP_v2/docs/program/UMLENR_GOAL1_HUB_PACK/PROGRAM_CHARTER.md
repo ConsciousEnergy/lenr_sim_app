@@ -18,9 +18,9 @@ narrative, schemas, registries, and release manifests.
 ## Out of scope (Goal 1)
 
 - Closing scientific `EQ-OPEN-*` items (remain OPEN in LENR-Sim ledgers)
-- Live Swarm cutover or Cloudflare apex cutover
+- Re-arming public Swarm / Path B or Cloudflare apex cutover from the hub
 - Merging private LENR-ARA DAQ into public UMLENR
-- Rewriting LENR-Sim Compose share topology
+- Rewriting LENR-Sim Swarm / share topology
 - Purchasing VPS or applying Terraform from the hub repo
 
 ## Child surfaces
@@ -32,6 +32,8 @@ narrative, schemas, registries, and release manifests.
 | LENR-ARA DAQ | Private early `LENR_ARA` (hub registry `lenr-ara`) | No | Separate host/secrets; DAQ trust plane |
 | Project Proteus | TBD under org | Mixed | Refresh after hub baseline |
 | Marketing site | WordPress.com → Astro/Pages | Yes | Apex phase-1 stays WP.com |
+
+Sim pillar maturity (public hub chips): live Path B research preview on Swarm (Traefik SPA + API; Compose share retired) — **0.4.2-beta** live / tip-`dev` markers **0.4.3-beta** (Promote / Path B pending Diadon Approve). See [`SCOPE_AND_MATURITY.md`](SCOPE_AND_MATURITY.md) and repo-root `AGENTS.md`.
 
 ## Decision rights
 

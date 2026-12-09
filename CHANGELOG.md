@@ -14,6 +14,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   locks unchanged (`lenr_proved` false; all `EQ-OPEN-*` OPEN; RH/theta
   not into scoring).
 
+### Docs
+- UMLENR Goal 1 hub docs Prefer-merge (pack-only): Swarm-live infra /
+  charter honesty; `AGENTS.md` cross-links; SCOPE chips sync to tip-`dev`
+  **0.4.3-beta** markers with live Path B / tip-`main` still **0.4.2-beta**
+  until Approve + Path B. No Path B / `EQ-OPEN-*` / `lenr_proved` flip;
+  external UMLENR hub PR stays human-owned
+
 ## [v0.4.3-beta] - 2026-12-08
 
 Controlled four-marker bump on tip-`dev`: **`0.4.2-beta` → `0.4.3-beta`**

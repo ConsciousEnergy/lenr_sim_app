@@ -2,11 +2,11 @@
 
 **Draft:** [`UMLENR_README.md`](UMLENR_README.md)  
 **Framing (Diadon):** UMLENR is the **encompassing program hub**. The LENR Sim App is **one pillar**, not the whole story. Do **not** publish a sim-app README with the title swapped — use the program-pillars draft.  
-**Confirmed sim markers:** tip-`dev` / tip-`main` / live Path B **`0.4.2-beta`** (four surfaces); tip heading toward **0.4.3-beta** (no marker bump until Diadon). Do not treat the UMLENR hub PR as a sim marker bump.  
+**Confirmed sim markers:** tip-`dev` **`0.4.3-beta`**; tip-`main` / live Path B **`0.4.2-beta`** until Diadon Approve promote + Path B. Do not treat the UMLENR hub PR as a sim marker bump or Path B.  
 **Sim visibility:** public — hub may link the sim repo as a child product after placeholder substitution  
 **LENR_ARA / DAQ:** still not public — **Coming soon** (no private clone URL)  
 **License:** GPL-3.0 · **ICCF pptx:** do not restore (PDF is enough)  
-**PR policy:** do not open a new sim-app pack PR unless asked; keep this draft for the **public UMLENR** README when write access exists.
+**PR policy:** Prefer-merge pack syncs in `lenr_sim_app` tip-`dev` when Diadon asks (chips / docs-first readiness). Keep this draft for the **public UMLENR** forge README — only a write-access human opens that PR. Never treat a sim-app pack Prefer-merge as a marker bump / Path B / `EQ-OPEN-*` close.
 
 ## Why this file exists
 
@@ -41,7 +41,7 @@ sed -e "s/{{GITHUB_OWNER}}/${OWNER}/g" \
     "$SRC" > README.md
 
 git add README.md
-git commit -m "docs(readme): stage In Development program hub (sim 0.4.2 → heading 0.4.3)"
+git commit -m "docs(readme): stage In Development program hub (sim tip-dev 0.4.3 / live 0.4.2)"
 git push -u origin docs/goal1-hub-readme
 # Open PR against main
 ```
