@@ -159,9 +159,21 @@ def resolve_measured_excess_power_w(
 
     Prefers explicitly measured fields over seed-scale ``excess_heat_watts``.
     Invalid / non-finite values are treated as missing (never raise).
+    R2-03: typed ``not_measured`` / synthetic null contracts never contribute
+    measured Q (placeholder 0.0 is not a measurement).
 
     Returns ``(q_w, source_label, is_seed_scale)``.
     """
+    from app.data.observation_typing import (
+        is_not_measured_excess_heat,
+        usable_for_empirical_likelihood,
+    )
+
+    if is_not_measured_excess_heat(record) or not usable_for_empirical_likelihood(
+        record
+    ):
+        return None, None, False
+
     params = record.get("parameters") or {}
     results = record.get("results") or {}
     bags: Tuple[Mapping[str, Any], ...] = (record, params, results)

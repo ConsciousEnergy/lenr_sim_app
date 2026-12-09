@@ -3,7 +3,7 @@
   "disclaimer": "Model output only. Not a laboratory experiment. Additional runs do not raise empirical claim tiers or close EQ-OPEN-*.",
   "lenr_proved": false,
   "empirical_claim_tiers_raised": false,
-  "git_sha": "351fb01f7bc8541a4a3b902e6ff086735fb87bb7",
+  "git_sha": "6d63489a431ba25986191bfad13f9859f93ff6d5",
   "preset": "driven_beam_metal_hydride_v1",
   "n_experiments": 3,
   "n_theory_runs": 0,

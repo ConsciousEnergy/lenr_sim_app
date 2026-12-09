@@ -114,6 +114,9 @@ class StatsResponse(BaseModel):
     avgEnhancement: float
     totalEnergy: float
     maxEnhancement: float
+    # R2-03: measured calorimetric heat only (excludes typed not_measured / synthetic nulls).
+    measuredExcessHeatCount: int = 0
+    avgMeasuredExcessHeatWatts: Optional[float] = None
     completedCount: int
     failedCount: int
     outcomeCounts: Dict[str, int] = Field(default_factory=dict)

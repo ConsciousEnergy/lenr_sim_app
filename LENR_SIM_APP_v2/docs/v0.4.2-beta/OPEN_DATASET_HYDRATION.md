@@ -17,7 +17,7 @@ metal-hydride benchmarks for open review. Markers stay **0.4.2-beta**.
 |------|------|
 | `datasets/reviewer_packs/high_prob_association_v1/` | Kasagi cite-gated MoE, Miles/Celani exploratory, McKubre floor, association_screen + ICCF Kasagi model-output subset |
 | `datasets/reviewer_packs/driven_beam_metal_hydride_v1/` | Nature 2025 / Nat Commun July 2026 cite-gates + explicit no-drive null (F08) |
-| `datasets/literature_driven_beam_mh.v1.json` | Corpus SOT for F08 rows |
+| `datasets/literature_driven_beam_mh.v1.json` | Corpus SOT for F08 rows; no-drive synthetic uses typed `not_measured` / `value_W: null` (R2-03) — not a measured `0.0` |
 
 ## Reviewer access (no SSH)
 

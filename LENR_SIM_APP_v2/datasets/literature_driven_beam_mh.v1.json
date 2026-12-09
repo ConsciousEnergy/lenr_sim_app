@@ -120,14 +120,38 @@
         "expected_ambient_rate_claim": "not_inferred_from_driven_enhancement",
         "enhancement_cap_inflation_forbidden": true
       },
-      "excess_heat_watts": 0.0,
+      "record_kind": "synthetic_null_contract",
+      "usable_for_empirical_likelihood": false,
+      "observation": {
+        "observable": "excess_heat",
+        "value_W": null,
+        "status": "not_measured",
+        "uncertainty_W": null
+      },
+      "model_expectation": {
+        "hypothesis": "no_drive_reference",
+        "value_W": 0.0
+      },
+      "excess_heat_watts": null,
       "moe_provenance": null,
-      "moe_notes": "Null control only. Zero excess heat is an honesty placeholder for no-drive, not a measured calorimetric closure.",
+      "moe_notes": "Null control only. Excess heat is typed not_measured (value_W null), not a measured calorimetric zero. Model expectation 0 W lives only under model_expectation.value_W.",
       "results": {
         "observable": "no_drive_null",
         "drive_regime": "no_drive",
         "spontaneous_ambient_claim": false,
-        "lenr_proved": false
+        "lenr_proved": false,
+        "record_kind": "synthetic_null_contract",
+        "usable_for_empirical_likelihood": false,
+        "observation": {
+          "observable": "excess_heat",
+          "value_W": null,
+          "status": "not_measured",
+          "uncertainty_W": null
+        },
+        "model_expectation": {
+          "hypothesis": "no_drive_reference",
+          "value_W": 0.0
+        }
       }
     }
   ]
