@@ -8,6 +8,10 @@ from __future__ import annotations
 from typing import Any, Dict, List
 
 from app.data.dataset_io import literature_records
+from app.data.observation_typing import (
+    measured_excess_heat_watts,
+    usable_for_empirical_likelihood,
+)
 from app.physics_engine.theory_protocol import TheoryContribution
 
 SCORE_MODE_FIVE_FACTOR = "five_factor"
@@ -41,15 +45,25 @@ def literature_likelihood_score(contrib: TheoryContribution) -> float:
     """Compare one contribution to tagged EMP/null literature rows."""
     score = 0.5
     records: List[Dict[str, Any]] = literature_records()
-    emp_heat = [
-        row for row in records
-        if row.get("claim_tag") == "EMP" and float(row.get("excess_heat_watts") or 0) > 0
+    emp_heat = []
+    for row in records:
+        if row.get("claim_tag") != "EMP":
+            continue
+        if not usable_for_empirical_likelihood(row):
+            continue
+        heat = measured_excess_heat_watts(row)
+        if heat is not None and heat > 0:
+            emp_heat.append(row)
+    null_rows = [
+        row
+        for row in records
+        if row.get("claim_tag") == "null" and usable_for_empirical_likelihood(row)
     ]
-    null_rows = [row for row in records if row.get("claim_tag") == "null"]
     radiation_rows = [
         row for row in records
         if "EQ-OPEN-RAD-01" in (row.get("open_question_ids") or [])
         and row.get("claim_tag") == "EMP"
+        and usable_for_empirical_likelihood(row)
     ]
 
     if emp_heat and _he4_fraction(contrib) > 0.5:
