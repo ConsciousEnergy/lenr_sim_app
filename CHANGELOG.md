@@ -33,6 +33,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   toward 0.4.3** (pack-only; markers still 0.4.2 until Diadon bump;
   Diadon opens external UMLENR hub PR separately; not a sim marker bump;
   does not close `EQ-OPEN-*`)
+- UMLENR Goal 1 hub docs Prefer-merge (pack-only): Swarm-live infra /
+  charter honesty; `AGENTS.md` cross-links for tip SOT; chips remain
+  **0.4.2 → heading 0.4.3**. No marker bump / Path B / `EQ-OPEN-*` /
+  `lenr_proved` flip; external UMLENR hub PR stays human-owned
 
 ## [v0.4.2-beta] - 2026-12-06
 
