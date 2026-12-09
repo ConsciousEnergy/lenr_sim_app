@@ -37,7 +37,7 @@ class Settings(BaseSettings):
     
     # Base configuration
     APP_NAME: str = "LENR_Sim_App"
-    APP_VERSION: str = "0.4.2-beta"
+    APP_VERSION: str = "0.4.3-beta"
     API_PREFIX: str = "/api"
     DEBUG: bool = False
     
