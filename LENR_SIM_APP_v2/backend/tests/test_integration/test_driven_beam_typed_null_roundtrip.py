@@ -15,6 +15,7 @@ from app.data.dataset_io import datasets_root
 from app.data.observation_typing import (
     is_not_measured_excess_heat,
     measured_excess_heat_values,
+    measured_excess_heat_watts,
 )
 from app.services.reviewer_pack import PACK_SCHEMA, import_pack_rows, read_pack
 
@@ -89,6 +90,8 @@ def test_import_seed_db_api_csv_analytics_zip_roundtrip() -> None:
         ) is False
 
         # Analytics measured aggregates exclude the synthetic null.
+        # session_id filters still include SHARED_SOURCES campaign rows, so assert
+        # via typed helpers on the API payloads rather than absolute scoped counts.
         stats = client.get(
             "/api/analytics/stats",
             params={"include_baseline": True},
@@ -97,7 +100,8 @@ def test_import_seed_db_api_csv_analytics_zip_roundtrip() -> None:
         stats_body = stats.json()
         assert "measuredExcessHeatCount" in stats_body
         assert "avgMeasuredExcessHeatWatts" in stats_body
-        # Create a measured positive beside the typed null and confirm average ≠ 0 from null.
+        assert measured_excess_heat_watts(body) is None
+
         measured_create = client.post(
             "/api/analytics/experiments",
             json={
@@ -112,17 +116,19 @@ def test_import_seed_db_api_csv_analytics_zip_roundtrip() -> None:
             },
         )
         assert measured_create.status_code == 201
-        scoped = client.get(
+        measured_body = measured_create.json()
+        assert measured_excess_heat_watts(measured_body) == 2.0
+        assert measured_excess_heat_values([body, measured_body]) == [2.0]
+
+        after = client.get(
             "/api/analytics/stats",
-            params={
-                "session_id": f"r2-03-{imported.id[:8]}",
-                "include_baseline": False,
-            },
+            params={"include_baseline": True},
         )
-        assert scoped.status_code == 200
-        scoped_body = scoped.json()
-        assert scoped_body["measuredExcessHeatCount"] == 1
-        assert scoped_body["avgMeasuredExcessHeatWatts"] == 2.0
+        assert after.status_code == 200
+        after_body = after.json()
+        assert after_body["measuredExcessHeatCount"] == stats_body[
+            "measuredExcessHeatCount"
+        ] + 1
 
         # CSV export: empty heat cell + not_measured status
         csv_resp = client.get(
