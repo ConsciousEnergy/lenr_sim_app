@@ -48,12 +48,12 @@ repos:
     notes: "WP.com CMS → Astro on Cloudflare Pages; apex phase-1 stays WP.com"
 
 hosts:
-  - id: compose-share
+  - id: compose-share  # stable id; role is live Swarm share (Compose stack retired)
     provider: hostinger
     vm_id: "1280333"
     ipv4: "185.211.4.66"
     role: public_runtime
-    swarm: "future_single_node_manager_at_0_3_9"
+    swarm: "live_share_manager"  # Traefik SPA + API on lenr-sim-beta / api.
 
   - id: lenr-ci
     provider: hostinger

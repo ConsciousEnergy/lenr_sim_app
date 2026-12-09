@@ -12,6 +12,13 @@ opening the UMLENR PR. The cloud-agent GitHub token for this workspace has
 **read-only** access to UMLENR (cannot fork/push). Open the hub PR from an
 account with write access (see [`HUB_STAGING_RUNBOOK.md`](HUB_STAGING_RUNBOOK.md)).
 
+**Train SOT:** live tip / marker truth for the Sim pillar lives in repo-root
+[`AGENTS.md`](../../../../AGENTS.md) (four markers, tip-`main` vs tip-`dev`,
+Path B). Hub maturity chips below mirror that SOT — live Path B / tip-`main`
+**0.4.2-beta**; tip-`dev` heading toward **0.4.3-beta** (markers still
+**0.4.2-beta** until Diadon bump). This pack is **not** a sim marker bump,
+Path B ship, `EQ-OPEN-*` close, or `lenr_proved` flip.
+
 ---
 
 ## Program goal (north star)

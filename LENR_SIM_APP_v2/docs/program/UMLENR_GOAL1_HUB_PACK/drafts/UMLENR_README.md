@@ -63,7 +63,7 @@ Private or unfinished product trees are **not** merged here until each passes a 
                     UMLENR (this hub)
                    /       |        \
           LENR Sim App   LENR-ARA    DAQ software
-         (public beta)  (Coming soon) (Coming soon)
+     (research preview) (Coming soon) (Coming soon)
                    \       |        /
               later: Purple operator TUI
 ```

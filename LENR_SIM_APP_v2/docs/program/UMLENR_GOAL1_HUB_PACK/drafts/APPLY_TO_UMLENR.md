@@ -6,7 +6,7 @@
 **Sim visibility:** public — hub may link the sim repo as a child product after placeholder substitution  
 **LENR_ARA / DAQ:** still not public — **Coming soon** (no private clone URL)  
 **License:** GPL-3.0 · **ICCF pptx:** do not restore (PDF is enough)  
-**PR policy:** do not open a new sim-app pack PR unless asked; keep this draft for the **public UMLENR** README when write access exists.
+**PR policy:** Prefer-merge pack syncs in `lenr_sim_app` tip-`dev` when Diadon asks (chips / docs-first readiness). Keep this draft for the **public UMLENR** forge README — only a write-access human opens that PR. Never treat a sim-app pack Prefer-merge as a marker bump / Path B / `EQ-OPEN-*` close.
 
 ## Why this file exists
 

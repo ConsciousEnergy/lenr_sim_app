@@ -52,6 +52,7 @@ flowchart LR
 
 ## Related
 
+- Repo-root [`AGENTS.md`](../../../../AGENTS.md) — Sim tip / marker / Path B SOT (chips above must not drift)
 - [`drafts/UMLENR_README.md`](drafts/UMLENR_README.md) — program-hub README draft
 - [`LATER_GOALS.md`](LATER_GOALS.md) — Purple / ARA↔Sim / DAQ ladder
 - [`TRUST_PLANES.md`](TRUST_PLANES.md) — security model
