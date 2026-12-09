@@ -8,31 +8,49 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 ### Notes
-- Tip-`dev` / tip-`main` / live Path B markers are **`0.4.2-beta`**.
-  Tip-`dev` is heading toward **0.4.3-beta** (markers stay 0.4.2 until
-  Diadon bump approval). Revert path = Swarm **v0.3.9-beta**. Honesty
+- Tip-`dev` markers are **`0.4.3-beta`** after this bump. Tip-`main` /
+  live Path B remain **`0.4.2-beta`** (`0d49b66` / #567) until Diadon
+  Approve promote + Path B. Revert path = Swarm **v0.3.9-beta**. Honesty
   locks unchanged (`lenr_proved` false; all `EQ-OPEN-*` OPEN; RH/theta
   not into scoring).
 
-### Changed
-- **ARA P1 Hagelstein partial fidelity:** `hagelstein_phonon_p0_v1` →
-  `hagelstein_phonon_p1_v1` — Q/N=Q/ℏω energy accounting at 10 THz,
-  AuthorYear cites (`hagelstein2012`/`hagelstein2015`/`guffey2016`),
-  free isolation of `coupling_strength` + `BRANCHING_TO_ENHANCEMENT`
-  (no invented rates from phonon count; speculative tier retained;
-  EQ-OPEN-MEV-01 stays OPEN)
+## [v0.4.3-beta] - 2026-12-08
 
-### Docs
-- RealShim F01/F02 honesty (scoped, tip-`dev`): axiom inventory
-  (`docs/FORMALIZATION/AXIOM_INVENTORY.md`) — **two** labelled bridge
-  axioms (`expZ_strict_mono`, `expZ_zero`); Lean
-  `expZ_negative_argument_not_positive`; Gamow `penetration` labelled
-  non-probability / non-log-domain Int proxy; paper axiom-count sync.
-  **No** full mathlib migration; `lenr_proved` false; `EQ-OPEN-*` OPEN
-- UMLENR Goal 1 hub pack maturity chips: Sim preview **0.4.2 → heading
-  toward 0.4.3** (pack-only; markers still 0.4.2 until Diadon bump;
-  Diadon opens external UMLENR hub PR separately; not a sim marker bump;
-  does not close `EQ-OPEN-*`)
+Controlled four-marker bump on tip-`dev`: **`0.4.2-beta` → `0.4.3-beta`**
+after the Prefer-merge honesty / hydration / viz train (#571–#580). Promote
+tip-`dev` → `main` is Diadon Approve only; Path B only after Approve. No
+`CONFIRM_SWARM_*` from this bump alone.
+
+### Changed
+- Four version markers (`config.py`, `package.json`, `version.js`,
+  `Dockerfile.backend`) → **`0.4.3-beta`**
+- Contract / campaign / e2e pins aligned to `v0.4.3-beta-science-gate-1`
+- AGENTS.md / BRANCHING.md / CONTRIBUTING tip-`dev` train tables
+
+### Honesty locks (binding)
+- `lenr_proved` remains **false**
+- All `EQ-OPEN-*` remain **OPEN**
+- RH / theta-lift stay appendix-only — **never** into discovery scoring
+- No Path B / `CONFIRM_SWARM_*` from this bump alone
+- Full mathlib / Athena++·PyMHD / joint ledger remain parked
+
+### Included from tip-`dev` (already Prefer-merged; promote carries)
+- **P0 yellow-line (#574):** remove UBLV center gold/yellow line artifact
+- **P0 orientation (#572):** tip-`dev` docs synced to live 0.4.2 Path B
+- **P0 RealShim F01/F02 (#578):** scoped Lean honesty — axiom inventory,
+  `expZ_negative_argument_not_positive`, Gamow non-probability labels;
+  **no** full mathlib migration
+- **P0 RATE / exact-zero / ALR (#575):** F05/F09/F07 runway + UI honesty
+- **P1 paper arithmetic (#580):** F03/F04 ideal BEC Tc ~3.70 K + Casimir
+  inverse-geometry alternatives + SciPy fixtures
+- **P1 datasets (#579):** high-prob EMP hydrate + F08 driven-beam MH open
+  packs (cite-gated; no fabricated σ_Q)
+- **P1 engine heat-bridge honesty (#576):** null + letts gate labels only
+- **P2 Eligible densify (#577):** F13 attestation residual after #569
+- **P2 ARA Hagelstein partial (#573):** phonon-nuclear fidelity scaffold
+- **P2 hub chips (#571):** UMLENR Goal 1 Sim preview heading 0.4.3
+- **Prior tip-`dev` carry (#568–#570):** hub chips / Eligible honesty /
+  Widom P1 (ahead of tip-`main` since #567)
 
 ## [v0.4.2-beta] - 2026-12-06
 

@@ -1,4 +1,4 @@
-# Researcher review pack (v0.4.2-beta)
+# Researcher review pack (v0.4.3-beta)
 
 How to collect, inspect, **import**, and export **model-output** rows for other researchers.
 Extra simulations do **not** prove LENR, close `EQ-OPEN-*`, or raise `claim_tier`.
@@ -47,7 +47,7 @@ and **Zip** downloads for every committed pack (honesty modal first).
 
 ## Clone ≠ 150 Analytics rows
 
-`git pull` of the `0.4.2-beta` train ships **code** and literature JSON, not
+`git pull` of the `0.4.3-beta` train ships **code** and literature JSON, not
 the cloud agent's SQLite. App startup creates tables only.
 
 | After | Analytics Total Records | What it is |
