@@ -33,7 +33,7 @@ narrative, schemas, registries, and release manifests.
 | Project Proteus | TBD under org | Mixed | Refresh after hub baseline |
 | Marketing site | WordPress.com → Astro/Pages | Yes | Apex phase-1 stays WP.com |
 
-Sim pillar maturity (public hub chips): live Path B research preview on Swarm (Traefik SPA + API; Compose share retired) — **0.4.2-beta** live / tip heading toward **0.4.3-beta** (markers still **0.4.2-beta** until Diadon bump). See [`SCOPE_AND_MATURITY.md`](SCOPE_AND_MATURITY.md) and repo-root `AGENTS.md`.
+Sim pillar maturity (public hub chips): live Path B research preview on Swarm (Traefik SPA + API; Compose share retired) — **0.4.2-beta** live / tip-`dev` markers **0.4.3-beta** (Promote / Path B pending Diadon Approve). See [`SCOPE_AND_MATURITY.md`](SCOPE_AND_MATURITY.md) and repo-root `AGENTS.md`.
 
 ## Decision rights
 

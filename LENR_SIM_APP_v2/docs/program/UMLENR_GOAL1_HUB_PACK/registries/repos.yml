@@ -21,9 +21,9 @@ repos:
     trust_plane: runtime
     infra_reference: true
     status: public_research_preview
-    app_version: "0.4.2-beta"
+    app_version: "0.4.3-beta"
     live_compose_url: "https://lenr-sim-beta.conscious.energy"
-    notes: "One program pillar; tip-dev heading toward 0.4.3-beta (markers still 0.4.2-beta until Diadon bump); live Path B research preview 0.4.2-beta; reference Swarm/Ansible/Traefik/Terraform/Cloudflare stack"
+    notes: "One program pillar; tip-dev markers 0.4.3-beta; live Path B / tip-main research preview 0.4.2-beta until Approve+Path B; reference Swarm/Ansible/Traefik/Terraform/Cloudflare stack"
 
   - id: lenr-ara
     github: null  # early/private LENR_ARA; org path in operator registry only
