@@ -8,11 +8,49 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 ### Notes
-- Tip-`main` / tip-`dev` markers are **`0.4.2-beta`** after this promote
-  (tip-`dev` through #566). Live Path B remains **`0.4.1-beta`**
-  (`9941587` / #559) until authorized Path B ship of 0.4.2. Revert path =
-  Swarm **v0.3.9-beta**. Honesty locks unchanged (`lenr_proved` false; all
-  `EQ-OPEN-*` OPEN; RH/theta not into scoring).
+- Tip-`main` / tip-`dev` markers are **`0.4.3-beta`** after this promote
+  (tip-`dev` through #571–#580 + marker bump). Live Path B remains
+  **`0.4.2-beta`** (`0d49b66` / #567) until authorized Path B ship of
+  0.4.3. Revert path = Swarm **v0.3.9-beta**. Honesty locks unchanged
+  (`lenr_proved` false; all `EQ-OPEN-*` OPEN; RH/theta not into scoring).
+
+## [v0.4.3-beta] - 2026-12-08
+
+Controlled four-marker bump on tip-`dev`: **`0.4.2-beta` → `0.4.3-beta`**
+after the Prefer-merge honesty / hydration / viz train (#571–#580). Promote
+tip-`dev` → `main` lands via this controlled promote PR (Diadon go); Path B
+ships 0.4.3 after CI green. No `CONFIRM_SWARM_*` from promote alone.
+
+### Changed
+- Four version markers (`config.py`, `package.json`, `version.js`,
+  `Dockerfile.backend`) → **`0.4.3-beta`**
+- Contract / campaign / e2e pins aligned to `v0.4.3-beta-science-gate-1`
+- AGENTS.md / BRANCHING.md / CONTRIBUTING tip-`dev` train tables
+
+### Honesty locks (binding)
+- `lenr_proved` remains **false**
+- All `EQ-OPEN-*` remain **OPEN**
+- RH / theta-lift stay appendix-only — **never** into discovery scoring
+- No Path B / `CONFIRM_SWARM_*` from this bump alone
+- Full mathlib / Athena++·PyMHD / joint ledger remain parked
+
+### Included from tip-`dev` (already Prefer-merged; promote carries)
+- **P0 yellow-line (#574):** remove UBLV center gold/yellow line artifact
+- **P0 orientation (#572):** tip-`dev` docs synced to live 0.4.2 Path B
+- **P0 RealShim F01/F02 (#578):** scoped Lean honesty — axiom inventory,
+  `expZ_negative_argument_not_positive`, Gamow non-probability labels;
+  **no** full mathlib migration
+- **P0 RATE / exact-zero / ALR (#575):** F05/F09/F07 runway + UI honesty
+- **P1 paper arithmetic (#580):** F03/F04 ideal BEC Tc ~3.70 K + Casimir
+  inverse-geometry alternatives + SciPy fixtures
+- **P1 datasets (#579):** high-prob EMP hydrate + F08 driven-beam MH open
+  packs (cite-gated; no fabricated σ_Q)
+- **P1 engine heat-bridge honesty (#576):** null + letts gate labels only
+- **P2 Eligible densify (#577):** F13 attestation residual after #569
+- **P2 ARA Hagelstein partial (#573):** phonon-nuclear fidelity scaffold
+- **P2 hub chips (#571):** UMLENR Goal 1 Sim preview heading 0.4.3
+- **Prior tip-`dev` carry (#568–#570):** hub chips / Eligible honesty /
+  Widom P1 (ahead of tip-`main` since #567)
 
 ## [v0.4.2-beta] - 2026-12-06
 
@@ -26,6 +64,10 @@ after P0 orientation sync + P1 Themes A–C Prefer-merges. Promote tip-`dev`
   `Dockerfile.backend`) → **`0.4.2-beta`**
 - Contract / campaign / e2e pins aligned to `v0.4.2-beta-science-gate-1`
 - AGENTS.md / BRANCHING.md tip-`dev` train tables
+- **ARA P1 Widom partial fidelity:** `widom_larsen_p0_v1` →
+  `widom_larsen_p1_v1` — β₀/Q/kinetic-EC benchmarks, AuthorYear cites,
+  Tennfors falsifier, free isolation of `ULM_CHAIN_RATE_TO_ENHANCEMENT`
+  (no invented rates; speculative tier retained)
 
 ### Honesty locks (binding)
 - `lenr_proved` remains **false**

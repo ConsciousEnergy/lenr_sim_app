@@ -78,11 +78,13 @@ LEAN_THERMAL_E_KIN_EV = 0.1
 def assenbaum_applicable(u_e_ev: float, e_kin_ev: float) -> bool:
     """EQ-ASSEN-DOM-01 / Lean ``Assenbaum.applicable``: ``U_e < E_kin``.
 
-    Strict ``<`` is the machine-checkable stand-in for the physical ≪ domain of
-    the Assenbaum–Rolfs screened-cross-section expansion. Outside this
-    predicate the formula is computed for sensitivity bookkeeping but is
-    **not claimed** as a physical Assenbaum enhancement (see
-    ``formula_claimed``).
+    Strict ``<`` is a machine-checkable *algebraic* stand-in. It is **weaker**
+    than the Assenbaum–Rolfs (ALR) small-perturbation accuracy domain
+    ``U_e/E ≪ 1`` (independent review F07). Outside the algebraic predicate
+    the formula is computed for sensitivity bookkeeping but is **not claimed**
+    as a physical Assenbaum enhancement (see ``formula_claimed``). Passing
+    ``U_e < E`` alone does **not** certify calibrated approximation accuracy;
+    out-of-accuracy cases should stay labelled (full error quantification later).
     """
     return float(u_e_ev) < float(e_kin_ev)
 

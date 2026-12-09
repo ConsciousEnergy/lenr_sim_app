@@ -116,7 +116,10 @@ _CATALOG: Dict[str, Dict[str, Any]] = {
     },
     "hagelstein_phonon": {
         "taxonomy_kind": "named_theory",
-        "display_model_version": "hagelstein_phonon_p0_v1 (2025 matrix-element path = P1 target)",
+        "display_model_version": (
+            "hagelstein_phonon_p1_v1 (energy accounting fidelity; "
+            "coupling/branching bridges free; relativistic matrix remaining)"
+        ),
         "historical_parents": ["phonon_nuclear_coupling_pre_2025"],
         "predicted_signatures": [
             {"id": "nuclear_excitation_transfer", "polarity": "positive", "regime": "coupled_modes"},
@@ -132,26 +135,62 @@ _CATALOG: Dict[str, Dict[str, Any]] = {
                     "Hard gamma spectrum matching conventional nuclear de-excitation "
                     "with no phonon coupling dependence"
                 ),
-            }
+                "citation_key": "hagelstein2015",
+            },
+            {
+                "required_condition": "Naive multi-phonon pathway at weak coupling",
+                "prediction": "Naive pathway ruled out (P_naive → 0)",
+                "contradicting_observation": (
+                    "Claimed MeV transfer via naive multiphonon at g ≪ 1 without "
+                    "coherent / off-shell mechanism"
+                ),
+                "citation_key": "hagelstein2012",
+            },
+            {
+                "required_condition": "Dual-laser beat-frequency excess heat (contested)",
+                "prediction": "Independent replication of phonon-stimulation heat",
+                "contradicting_observation": (
+                    "Guffey et al. 2016 JCMNS 20 non-replication of dual-laser heat"
+                ),
+                "citation_key": "guffey2016",
+            },
         ],
         "equation_citations": [
             {
-                "source": "Hagelstein P.L. & Chaudhary I.U. (2015) JCMNS 16, 46",
+                "source": (
+                    "Hagelstein P.L. & Chaudhary I.U. (2015) JCMNS 16, 46 "
+                    "— hagelstein2015"
+                ),
                 "equation_label": "phonon-exchange / coupling matrix element (approx)",
-                "model_version": "hagelstein_phonon_p0_v1",
-                "lenr_sim_modification": "Approximate coupling; relativistic matrix rebuild = P1",
-                "inputs_from_paper": ["phonon–nuclear coupling concept"],
-                "inputs_added_by_simulator": ["coupling_strength"],
+                "model_version": "hagelstein_phonon_p1_v1",
+                "lenr_sim_modification": (
+                    "Energy accounting N=Q/ℏω locked; coupling_strength and "
+                    "BRANCHING_TO_ENHANCEMENT free; relativistic matrix remaining"
+                ),
+                "inputs_from_paper": [
+                    "Q≈23.8 MeV D+D→He-4",
+                    "phonon–nuclear coupling concept",
+                    "N≈Q/ℏω energy fractionation bookkeeping",
+                ],
+                "inputs_added_by_simulator": [
+                    "coupling_strength",
+                    "BRANCHING_TO_ENHANCEMENT",
+                ],
             }
         ],
         "identifiability_warnings": [
             "coupling_strength is a free simulator parameter; not identifiable from "
             "heat without independent spectroscopic constraints.",
+            "N=Q/ℏω is energy accounting only — do not infer rates or branching "
+            "from the phonon count.",
+            "BRANCHING_TO_ENHANCEMENT is an uncited free bridge; speculative tier.",
         ],
     },
     "widom_larsen": {
         "taxonomy_kind": "named_theory",
-        "display_model_version": "widom_larsen_p0_v1 (electroweak entrance)",
+        "display_model_version": (
+            "widom_larsen_p1_v1 (electroweak entrance fidelity; rate bridge free)"
+        ),
         "historical_parents": ["widom_larsen_2006"],
         "predicted_signatures": [
             {"id": "collective_surface_EM", "polarity": "positive", "regime": "hydride_surface"},
@@ -162,26 +201,56 @@ _CATALOG: Dict[str, Dict[str, Any]] = {
         ],
         "falsifiers": [
             {
-                "required_condition": "Electron/proton state satisfying weak-capture threshold",
-                "prediction": "ULM neutron production turns on above mass/threshold condition",
+                "required_condition": (
+                    "Electron/proton state satisfying WL 2006 β₀≈2.531 mass threshold"
+                ),
+                "prediction": "ULM neutron production turns on only above β₀",
                 "contradicting_observation": (
                     "Neutron/transmutation signatures continue below the proposed threshold"
                 ),
-            }
+                "citation_key": "widomlarsen2006",
+            },
+            {
+                "required_condition": (
+                    "Condensed-matter electron mass enhancement large enough for β₀"
+                ),
+                "prediction": (
+                    "Heavy-electron entrance opens only if m*/m_e reaches β₀"
+                ),
+                "contradicting_observation": (
+                    "Tennfors (2013): Pd neutron-scattering m* enhancement ≪1% "
+                    "— entrance channel does not open"
+                ),
+                "citation_key": "tennfors2013",
+            },
         ],
         "equation_citations": [
             {
-                "source": "Widom A. & Larsen L. (2006) Eur. Phys. J. C 46, 107",
-                "equation_label": "e− + p → n + ν_e (ULM neutrons)",
-                "model_version": "widom_larsen_p0_v1",
-                "lenr_sim_modification": "ULM chain rate→enhancement scale is simulator assumption",
-                "inputs_from_paper": ["inverse beta threshold", "ULM capture idea"],
-                "inputs_added_by_simulator": ["ULM_CHAIN_RATE_TO_ENHANCEMENT"],
+                "source": (
+                    "Widom A. & Larsen L. (2006) Eur. Phys. J. C 46, 107 "
+                    "— widomlarsen2006 — doi:10.1140/epjc/s2006-02479-8"
+                ),
+                "equation_label": "e⁻ + p → n + ν_e ; β₀≈(m_n−m_p)/m_e≈2.531",
+                "model_version": "widom_larsen_p1_v1",
+                "lenr_sim_modification": (
+                    "ULM chain rate→enhancement scale remains isolated free "
+                    "simulator assumption (no invented paper conversion)"
+                ),
+                "inputs_from_paper": [
+                    "inverse beta Q≈1.293 MeV",
+                    "β₀ mass-renormalization threshold",
+                    "ULM capture idea",
+                ],
+                "inputs_added_by_simulator": [
+                    "ULM_CHAIN_RATE_TO_ENHANCEMENT",
+                    "capture_energy_MeV_model",
+                ],
             }
         ],
         "identifiability_warnings": [
             "Mass-renormalization scale and ULM→enhancement bridge are non-identifiable "
             "from heat alone.",
+            "Speculative tier retained; EQ-OPEN-EC-01 stays OPEN; lenr_proved false.",
         ],
     },
     "holmlid_udh": {

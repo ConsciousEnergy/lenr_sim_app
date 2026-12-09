@@ -57,7 +57,7 @@ This document summarizes all improvements and corrections applied to the LENR th
 - Calculation actually gives ~8 K for deuterons
 
 **Correction Applied:**
-- Corrected value: \( T_c \approx 7.9 \) K
+- Corrected value: \( T_c \approx 3.70 \) K (ideal-gas comparator; F03 — not a condensate claim)
 - Added explicit calculation with all constants
 - Specified particle type (deuterons) and mass
 

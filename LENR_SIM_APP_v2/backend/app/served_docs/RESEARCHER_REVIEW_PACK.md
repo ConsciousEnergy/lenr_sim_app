@@ -1,7 +1,22 @@
-# Researcher review pack (v0.4.2-beta)
+# Researcher review pack (v0.4.3-beta)
 
 How to collect, inspect, **import**, and export **model-output** rows for other researchers.
 Extra simulations do **not** prove LENR, close `EQ-OPEN-*`, or raise `claim_tier`.
+
+## Model Q ≠ literature Q (heat-bridge honesty)
+
+Unified `/simulate` heat/He are **model_output** only. Do **not** read them as
+cite-gated literature calorimetry:
+
+| Case | Honest reading |
+|------|----------------|
+| Pipeline path (HIP-01 bridge) | Non-zero watts may appear from theory-pipeline energy × Miles He/W — still **model Q**, not Miles/Kasagi literature Q |
+| Legacy / unbridged volumetric path | `excess_heat_watts ≈ 0` on literature-positive Miles/Kasagi-class cells is an **algebraic / uncomputed null**, not a measured residual of zero and not literature Q |
+| `letts_laser` | Gated off non-photonic regimes so off-protocol laser watts cannot dominate radiant / electrolytic / resistive rankings |
+
+UI chips: `model Q ≠ literature Q`, `unified null ≠ literature residual`,
+`letts off-protocol gated`. Honesty labels only — **no fake heat bridge**, no
+invented σ_Q, `lenr_proved: false`, all five `EQ-OPEN-*` stay **OPEN**.
 
 **Do not conflate surfaces**
 
@@ -12,11 +27,27 @@ Extra simulations do **not** prove LENR, close `EQ-OPEN-*`, or raise `claim_tier
 | **This page — Researcher review pack** | Operator seed / hydrate / export how-to | `/docs/researcher-review-pack` |
 
 In-app: `/docs/reviewer-packets` also renders a **read-only** campaign pack manifest index
-(`GET /api/docs/campaign-packs`) with honesty chips (`lenr_proved: false`, EQ-OPEN OPEN).
+(`GET /api/docs/campaign-packs`) with honesty chips (`lenr_proved: false`, EQ-OPEN OPEN)
+and **Zip** downloads for every committed pack (honesty modal first).
+
+## How reviewers open the data (no SSH)
+
+| Step | Surface |
+|------|---------|
+| 1. Pack index | In-app `/docs/reviewer-packets` → campaign pack table, or `GET /api/docs/campaign-packs` |
+| 2. Zip download | UI **Zip** (honesty modal) → `GET /api/docs/campaign-packs/{pack_id}/download` |
+| 3. UMLENR P1–P6 pack | Unified Theory **P1–P6 benchmark pack** or `GET /api/benchmark-packs/umlenr-p1-p6-v1/download` |
+| 4. Honesty doc | `/docs/researcher-review-pack` (this page) |
+| 5. Optional SQL hydrate | CLI below — local Analytics only; production writes stay token-gated |
+
+**EMP vs `model_output`:** EMP / cite-gated rows carry literature MoE only when corpus-sourced
+(`literature_reported` or exploratory instrument_precision / floor). Campaign cells are
+`is_model_output: true`. Eligible / `discovery_grade_eligible` is analytics bookkeeping —
+**not** EQ-OPEN closed and **not** `lenr_proved`. Never invent σ_Q.
 
 ## Clone ≠ 150 Analytics rows
 
-`git pull` of the `0.4.2-beta` train ships **code** and literature JSON, not
+`git pull` of the `0.4.3-beta` train ships **code** and literature JSON, not
 the cloud agent's SQLite. App startup creates tables only.
 
 | After | Analytics Total Records | What it is |
@@ -25,6 +56,7 @@ the cloud agent's SQLite. App startup creates tables only.
 | `seed_database` | ~17 | Literature baselines (includes Miles 1993). Old DBs without `--force` stay at 16 |
 | Seed + a couple of UI runs | ~18 | The usual “I synced but I am not on 150” state |
 | Import `q_campaign_demo` or `--hydrate-demo` | ~150 | 17 Baseline + Campaign model-output rows (includes association_screen and testbed_review) |
+| `--hydrate-high-prob` | baselines + Kasagi MoE + high-prob / ICCF / F08 MH packs | Cite-gated EMP + model-output open-review hydrate |
 | Re-run campaign presets including testbed_review | ~150+ | Live physics; same honest N, slower |
 
 Point `LENR_SQLITE_PATH` at the **same** file the API uses. A second sqlite
@@ -36,7 +68,9 @@ N is in the caption. Use the commands below (from `LENR_SIM_APP_v2/backend`).
 ```bash
 # Match the cloud/PR Analytics screenshot (from LENR_SIM_APP_v2/backend)
 python -m app.scripts.seed_database --force --hydrate-demo
-# equivalent:
+# High-prob EMP + ICCF + F08 driven-beam MH open-review packs (no fabricated σ_Q):
+python -m app.scripts.seed_database --force --hydrate-high-prob
+# equivalent demo import:
 python -m app.scripts.import_reviewer_pack --in ../datasets/reviewer_packs/q_campaign_demo
 ```
 
@@ -56,8 +90,11 @@ Do **not** write campaign or UI model outputs into `literature_baselines.v1.json
 | `detector_weak_screen/` | campaign | 19 / 19 |
 | `iccf27_hydration/` | campaign | 14 / 14 |
 | `celani_exploratory_moe/` | campaign | 1 / 0 |
+| `high_prob_association_v1/` | campaign (Kasagi/Miles/McKubre/Celani + association_screen) | 13 / 0 |
+| `driven_beam_metal_hydride_v1/` | campaign (F08 Nature 2025 / Nat Commun 2026 + no-drive null) | 3 / 0 |
 
 Every committed `manifest.json` keeps `lenr_proved: false` and all five `EQ-OPEN-*` **OPEN**.
+Driven-beam relative enhancements must **not** inflate `MAX_ENHANCEMENT_FACTOR` (1e5).
 
 ## Commands (from `LENR_SIM_APP_v2/backend`)
 

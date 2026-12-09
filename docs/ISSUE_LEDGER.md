@@ -95,24 +95,24 @@
 |-------|-------|
 | **Location** | Section 2.6, lines 287-330 |
 | **Original Claim** | Equilibrium BEC at T_c ~ 7.9 K enables coherent effects at 300-800 K |
-| **Re-derivation** | T_c = 7.9 K is correct for ideal Bose gas with deuterons. LENR operates at 300-800 K (40-100× above T_c) |
-| **Severity** | M — Equilibrium BEC impossible; requires non-equilibrium mechanism |
-| **Assumptions** | Non-equilibrium effects (polaron dressing, phonon cooling, density enhancement) may rescue |
+| **Re-derivation** | Ideal Bose-gas comparator at stated n / bare m_d is T_c ≈ **3.70 K** (not 7.9 K; F03 / MATH-03). LENR operates at 300-800 K (~80–200× above this comparator). Formula is an **ideal-gas comparator only** — not a lattice condensate claim. |
+| **Severity** | M — Equilibrium ideal-gas condensation impossible at LENR T; arithmetic correction required |
+| **Assumptions** | Speculative non-equilibrium multipliers (polaron / cooling / density) remain model assumptions, not condensate evidence |
 | **Falsifiability** | Measure deuteron momentum distribution in PdD via neutron Compton scattering |
-| **Simulation Impact** | Code does not currently model BEC; should implement phase-space density check |
-| **Status** | FIXED — Replaced with non-equilibrium driven-dissipative framework; T_c^eff ~ 182 K, T_eff ~ 60 K |
+| **Simulation Impact** | Code must not treat ideal T_c as proof of condensate; Kim BEC module stays claim-tiered |
+| **Status** | FIXED (2026-12-08) — Paper + fixtures corrected to ~3.70 K; illustrative T_c^eff ~ 85 K (×5×4.6), T_eff ~ 60 K; no condensate claim |
 
 ### M2 — Casimir Force Value Discrepancy
 | Field | Value |
 |-------|-------|
 | **Location** | Section 2.5 (Part 1) vs LaTeX Section 2.6 (Part 2) |
 | **Original Claim** | Part 1: ~1.3 mN (correct). Part 2: "10^-7 N" (wrong by 4 orders) |
-| **Re-derivation** | F = π²ℏcA/(240d⁴) = 9.87×1.055e-34×3e8/(240) × 1e-12/(1e-9)⁴ ≈ 1.3e-3 N |
-| **Severity** | M — Factor of 10,000 discrepancy between parts |
+| **Re-derivation** | Primary F = π²ℏcA/(240d⁴) ≈ 1.3e-3 N (stays). For \|F\|=10⁻⁷ N: A ≈ **7.69×10⁻¹⁷ m²** at d=1 nm, or d ≈ **10.68 nm** at A=1 µm² (not 7.7×10⁻¹⁶ m² / 3.16 nm; F04 / MATH-04) |
+| **Severity** | M — Factor of 10,000 discrepancy between parts; inverse-geometry alternatives also mis-evaluated |
 | **Assumptions** | Ideal Casimir formula at d=1 nm is at domain-of-validity edge |
-| **Falsifiability** | Standard calculation; WolframAlpha verified |
-| **Simulation Impact** | Code computes Casimir force correctly |
-| **Status** | FIXED — Part 2 corrected; domain-of-validity caveat added |
+| **Falsifiability** | Standard calculation; independent SciPy fixture + WolframAlpha |
+| **Simulation Impact** | Code computes primary Casimir force correctly |
+| **Status** | FIXED (2026-12-08) — Primary -1.3 mN retained; inverse geometries corrected; ideal-model caveat densified |
 
 ### M3 — Vacuum Polarization Negligible
 | Field | Value |

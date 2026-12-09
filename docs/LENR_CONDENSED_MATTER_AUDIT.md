@@ -52,7 +52,7 @@
 | Formula | T_c = (2πℏ²/(mk_B)) (n/ζ(3/2))^(2/3) |
 |---------|--------------------------------------|
 | n | 10²⁸ m⁻³ |
-| T_c | ~7.9 K |
+| T_c (ideal-gas comparator) | ~3.70 K (not a condensate claim; F03) |
 | Assumption | Ideal Bose gas |
 
 **Problem:** Deuterons in Pd are not free; they sit in interstitial sites, screened by electrons. Ideal-gas formula assumes no potential. Lattice breaks translational invariance.

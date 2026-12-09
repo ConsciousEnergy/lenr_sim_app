@@ -254,10 +254,11 @@ const TheoryPaperPage = () => {
                     f = exp(πη·Uₑ/E)
                   </Box>
                   <Typography variant="caption" color="text.secondary" display="block" sx={{ mb: 1 }}>
-                    Assenbaum–Rolfs form. Claimed only when Uₑ &lt; E (EQ-ASSEN-DOM-01);
-                    outside that domain the software reports a capped sensitivity factor,
-                    not a physical Assenbaum enhancement. Material Uₑ ranges are RR-007
-                    cited priors (distinct from domain validity).
+                    Assenbaum–Rolfs form. Algebraic claim gate Uₑ &lt; E (EQ-ASSEN-DOM-01)
+                    is weaker than the ALR small-perturbation accuracy domain Uₑ/E ≪ 1 (F07);
+                    outside either, report capped sensitivity bookkeeping — not a physical
+                    Assenbaum enhancement. Material Uₑ ranges are RR-007 cited priors
+                    (distinct from algebraic and accuracy domains).
                   </Typography>
                   <Button 
                     size="small" 
@@ -568,10 +569,12 @@ const TheoryPaperPage = () => {
                   </Typography>
                   <Typography variant="body2">
                     Companion software uses the Assenbaum–Rolfs form f = exp(πη·Uₑ/E) with
-                    cited material Uₑ ranges (RR-007), claimed only for Uₑ &lt; E
-                    (EQ-ASSEN-DOM-01 / Lean Assenbaum). Thermal metal hosts usually sit
-                    outside that domain; reported factors are capped sensitivity
-                    bookkeeping. The adiabatic gas-target floor (~25 eV) is a separate
+                    cited material Uₑ ranges (RR-007). Algebraic applicability is Uₑ &lt; E
+                    (EQ-ASSEN-DOM-01 / Lean Assenbaum) — a stand-in weaker than the ALR
+                    small-perturbation accuracy domain Uₑ/E ≪ 1 (F07). Thermal metal hosts
+                    usually sit outside that accuracy regime; reported factors are capped
+                    sensitivity bookkeeping / out-of-domain labels (full error quantification
+                    deferred). The adiabatic gas-target floor (~25 eV) is a separate
                     RR-007 anomalous-screening flag, not the Assenbaum predicate.
                   </Typography>
                 </Alert>
@@ -673,8 +676,8 @@ const TheoryPaperPage = () => {
                   </Box>
                   <Typography variant="caption" color="text.secondary">
                     <strong>Correction:</strong> Original estimate was -10⁻⁷ N (incorrect by 4 orders of magnitude). 
-                    The corrected value is -1.3 mN. For the original estimate to be valid, either A = 7.7 × 10⁻¹⁶ m² 
-                    or d = 3.16 nm would be required.
+                    The primary ideal-plate force remains -1.3 mN. For |F| = 10⁻⁷ N, either A ≈ 7.69 × 10⁻¹⁷ m² 
+                    (at d = 1 nm) or d ≈ 10.68 nm (at A = 1 μm²). Ideal parallel-plate model only.
                   </Typography>
                 </Alert>
 
@@ -700,16 +703,16 @@ const TheoryPaperPage = () => {
                 </Typography>
 
                 <Alert severity="warning" sx={{ mt: 2 }}>
-                  <AlertTitle><strong>Corrected Critical Temperature</strong> <AutoFixHighIcon sx={{ fontSize: 14, verticalAlign: 'middle' }} /></AlertTitle>
+                  <AlertTitle><strong>Ideal-Gas Comparator T_c (F03)</strong> <AutoFixHighIcon sx={{ fontSize: 14, verticalAlign: 'middle' }} /></AlertTitle>
                   <Typography variant="body2" paragraph>
-                    For density n = 1 × 10²⁸ m⁻³ of deuterons:
+                    For density n = 1 × 10²⁸ m⁻³ of bare deuterons (ideal homogeneous 3D Bose gas):
                   </Typography>
                   <Box sx={{ p: 1.5, bgcolor: 'background.paper', borderRadius: 1, fontFamily: 'monospace', fontSize: '0.85rem', mb: 1 }}>
-                    T_c = (2πℏ²/mk_B) × (n/ζ(3/2))^(2/3) ≈ 7.9 K
+                    T_c = (2πℏ²/mk_B) × (n/ζ(3/2))^(2/3) ≈ 3.70 K
                   </Box>
                   <Typography variant="caption" color="text.secondary">
-                    <strong>Correction:</strong> Original value was 5 K (incorrect). The corrected value is approximately 8 K 
-                    for deuterons at this density.
+                    <strong>Correction:</strong> Prior manuscript evaluation ≈ 7.9 K was arithmetic error; independent SciPy check gives ≈ 3.70 K.
+                    This is an ideal-gas comparator only — not a lattice deuteron condensate claim.
                   </Typography>
                 </Alert>
               </Box>
@@ -1513,20 +1516,20 @@ const TheoryPaperPage = () => {
             </AccordionSummary>
             <AccordionDetails>
               <Typography variant="body1" paragraph>
-                <strong>Original Error:</strong> Stated T_c ≈ 5 K (calculation actually gives ~8 K for deuterons)
+                <strong>Original Error:</strong> Manuscript evaluated ideal-gas T_c ≈ 7.9 K (earlier drafts also stated ~5 K)
               </Typography>
               <Typography variant="body1" paragraph>
-                <strong>Corrected Value:</strong> T_c ≈ 7.9 K for n = 1 × 10²⁸ m⁻³ deuterons
+                <strong>Corrected Value:</strong> Ideal-gas comparator T_c ≈ 3.70 K for n = 1 × 10²⁸ m⁻³ bare deuterons (MATH-03 / F03)
               </Typography>
               <Paper sx={{ p: 2, bgcolor: 'background.default', borderRadius: 1, fontFamily: 'monospace', fontSize: '0.85rem', mb: 2 }}>
                 T_c = (2πℏ²/mk_B) × (n/ζ(3/2))^(2/3)
                 <br />
                 Using m = 3.344 × 10⁻²⁷ kg (deuteron mass)
                 <br />
-                Result: 7.9 K
+                Result: ≈ 3.70 K (ideal-gas comparator only — not a condensate claim)
               </Paper>
               <Typography variant="body2" color="text.secondary">
-                <strong>Impact:</strong> Ensures accurate temperature estimates for BEC conditions.
+                <strong>Impact:</strong> Corrects arithmetic; keeps the formula labelled as an ideal-gas comparator, not lattice BEC proof.
               </Typography>
             </AccordionDetails>
           </Accordion>

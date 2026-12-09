@@ -7,9 +7,13 @@ adopted core. This is **not** a proof that LENR occurs.
 
 The pilot builds on Lean 4 **without** a mathlib dependency so CI stays light
 and deterministic. Algebra uses `Nat`/`Int` with explicit unit scales; Gamow
-monotonicity and the FC \(e^{-S}\le1\) bridge use labelled `RealShim`
-axioms (`expZ_strict_mono`, `expZ_zero`). Upgrading to mathlib replaces
-`RealShim` with `Real.exp` lemmas and can restore ℚ/`Real` Casimir κ proofs.
+monotonicity and the FC \(e^{-S}\le1\) bridge use **exactly two** labelled
+`RealShim` axioms (`expZ_strict_mono`, `expZ_zero`). `expZ : Int → Int` is an
+ordering proxy — **not** a positive probability (see
+`expZ_negative_argument_not_positive`); Gamow `penetration` is likewise a
+non-probability / non-log-domain Int proxy. Inventory:
+[`docs/FORMALIZATION/AXIOM_INVENTORY.md`](../../docs/FORMALIZATION/AXIOM_INVENTORY.md).
+Full RealShim→mathlib migration stays parked unless Diadon arms it.
 
 ## Build
 
@@ -54,7 +58,7 @@ lake build
 | `WorkingHypothesisBounds` | EQ-WH-FC-01, EQ-WH-PART-02, EQ-WH-DICKE-N-01, EQ-WH-CAP-01, EQ-WH-NONCLOSE-02 | WH-ENP-01 v2 bounds: Poisson multi-phonon tail, general partition, Dicke count, engine-cap product; v2 non-closure |
 | `MeVRemainderCaps` | EQ-WH-MEV-CAP-01 | Q1 remainder floor \(R_{\min}\) under engine channel caps; collapse/ENC hydro allocate none of the MeV remainder; does **not** close `EQ-OPEN-MEV-01` |
 | `PaperCrosswalk` | — | Paper § → Lean module map (documentation strings only) |
-| `RealShim` | — | `expZ` mono + `expZ_zero` bridges; proves `expZ_neg_le_one` |
+| `RealShim` | — | **Two** axioms (`expZ_strict_mono`, `expZ_zero`); `expZ_neg_le_one`; F01 `expZ_negative_argument_not_positive` (Int proxy ≠ positive probability) |
 
 ## Hygiene
 

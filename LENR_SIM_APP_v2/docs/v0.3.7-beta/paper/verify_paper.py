@@ -364,8 +364,8 @@ def check_honesty() -> None:
             ok("pack PaperCrosswalk.lean mirrors formalization")
     else:
         fail("PaperCrosswalk.lean missing from pack or formalization")
-    expected_rev = "v0.3.7-beta-2026-12-06-041-liquid-affirm-refresh"
-    expected_json_rev = "2026-12-06-041-liquid-affirm-refresh"
+    expected_rev = "v0.3.7-beta-2026-12-08-realshim-axiom-honesty"
+    expected_json_rev = "2026-12-08-realshim-axiom-honesty"
     lean_text = pack_lean.read_text(encoding="utf-8") if pack_lean.exists() else ""
     if expected_rev not in lean_text:
         fail(f"PaperCrosswalk paperRevision missing {expected_rev}")

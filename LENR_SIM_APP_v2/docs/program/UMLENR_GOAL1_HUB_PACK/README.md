@@ -19,7 +19,7 @@ account with write access (see [`HUB_STAGING_RUNBOOK.md`](HUB_STAGING_RUNBOOK.md
 | Track | Near-term | Later |
 |-------|-----------|-------|
 | **UMLENR hub** | **In Development** — docs-first README + Goal 1 pack; [Project 6](https://github.com/users/{{GITHUB_OWNER}}/projects/6) | Registries + manifests consumed by children |
-| **LENR-Sim** (`lenr_sim_app`) | Public research preview **v0.4.0-beta** (one pillar) | Deeper ARA coupling |
+| **LENR-Sim** (`lenr_sim_app`) | Public research preview **v0.4.2-beta** → tip heading toward **0.4.3-beta** (one pillar) | Deeper ARA coupling |
 | **LENR-ARA** | **Coming soon** (private) | Connect to Sim; agentic refresh |
 | **DAQ** | **Coming soon** — separate trust plane | `lenr-ara-daq-sample-v1` sanitized samples |
 | **Operator TUI** | Optional D-Force (`d4s`) | [Purple](https://github.com/erickochen/purple) (not a cutover gate) |

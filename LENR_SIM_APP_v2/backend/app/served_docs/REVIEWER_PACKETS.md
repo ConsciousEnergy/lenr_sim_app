@@ -44,8 +44,8 @@ Honesty: `lenr_proved` stays **false**; all five `EQ-OPEN-*` stay **OPEN**. Comp
 3. [ ] Confirm overlap probability: P ~ 8.5 × 10^-16 with r_0 = 5 fm, a = 0.529 nm
 4. [ ] Verify weak interaction cross-section: σ ~ 10^-47 m^2 from G_F formula
 5. [ ] Check Gamow energy formula for unit consistency (Gaussian vs SI: e² → e²/(4πε_0))
-6. [ ] Verify BEC T_c = 7.9 K calculation with given parameters
-7. [ ] Verify Casimir force: F = 1.3 mN for A = 1 μm², d = 1 nm
+6. [ ] Verify ideal-gas BEC comparator T_c ≈ 3.70 K (not 7.9 K) at n=10²⁸ m⁻³ / bare m_d; label as ideal-gas comparator only (MATH-03 / F03)
+7. [ ] Verify Casimir primary force F ≈ 1.3 mN for A = 1 μm², d = 1 nm; inverse geometries for 10⁻⁷ N are A ≈ 7.69×10⁻¹⁷ m² or d ≈ 10.68 nm (MATH-04 / F04)
 8. [ ] Check all enhancement factor arithmetic: f_screen × f_field × f_coherence × f_phonon → 10^3-10^5
 9. [ ] Verify energy-product accounting: 3600 J / 3.81e-12 J = 9.4e14 reactions per W·hr
 10. [ ] Scan entire document for Gaussian/SI unit mixing (e² vs e²/(4πε_0))
@@ -102,7 +102,7 @@ Honesty: `lenr_proved` stays **false**; all five `EQ-OPEN-*` stay **OPEN**. Comp
 4. [ ] Assess phonon standing wave cooling mechanism: resolved sideband cooling analogy validity
 5. [ ] Verify electronic coherence length: ξ_e ~ 6.6 nm at v_F ~ 10^6 m/s, ΔE ~ 0.1 eV
 6. [ ] Verify nuclear coherence length: ξ_D ~ 7.2 pm at v_D ~ 1100 m/s
-7. [ ] Evaluate non-equilibrium BEC estimate: T_c^eff ~ 182 K, T_eff ~ 60 K — are factors plausible?
+7. [ ] Evaluate illustrative non-equilibrium arithmetic: T_c^eff ~ 85 K (3.70×5×4.6), T_eff ~ 60 K — are factors plausible? (still not a condensate claim)
 8. [ ] Assess Rydberg Matter states in metallic environment: can n >> 1 states persist?
 9. [ ] Verify vacuum polarization negligibility: Δε ~ 6×10^-25
 10. [ ] Check gauge-invariant Lagrangian: L_int = g φ F_μν F^μν is gauge-invariant

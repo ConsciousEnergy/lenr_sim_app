@@ -5,7 +5,7 @@
 **Hard line:** every row below stays **OPEN**; ledger twin `lenr_proved` stays **`false`**  
 **North star:** prove or disprove the Unified Theory / electro-nuclear collapse account against applied experimental data under UMLENR governance — never by aspiration or simulation-only Lean identities.
 
-This note drafts **what would later count** as affirmative discharge or negative discharge (falsification) for each open obligation. Closing a row requires a **separate** academic-review PR series with IR/Lean predicate updates, linked governed evidence, ledger + proof-matrix edits, and explicit human sign-off. See Lean `OpenQuestionBounds` / IR YAML (`EQ-OPEN-AFFIRM-01`): would-close-if lemmas and constructive/Decidable Eligible underwrites are bookkeeping, not nature proof — legacy numeric halves alone are **not** Eligible; `Eligible` records caller-asserted flags shaped like IR `still_missing` (not verified IR evidence), and even Eligible keeps `affirmativeUnderwriteLenrProved` / `lenr_proved` false.
+This note drafts **what would later count** as affirmative discharge or negative discharge (falsification) for each open obligation. Closing a row requires a **separate** academic-review PR series with IR/Lean predicate updates, linked governed evidence, ledger + proof-matrix edits, and explicit human sign-off. See Lean `OpenQuestionBounds` / IR YAML (`EQ-OPEN-AFFIRM-01`): would-close-if lemmas and constructive/Decidable Eligible underwrites are bookkeeping, not nature proof — legacy numeric halves alone are **not** Eligible; `Eligible` records caller-asserted flags shaped like IR `still_missing` (**≠ lab evidence**), and provenance / content-hash / typed-units / calibration attestation remains **unbound** here (FORM-IMPORT). Even Eligible keeps `affirmativeUnderwriteLenrProved` / `lenr_proved` false and does **not** discharge any `EQ-OPEN-*`.
 
 | Pointer | Artifact |
 |---------|----------|
@@ -29,7 +29,7 @@ This note drafts **what would later count** as affirmative discharge or negative
 
 ## Closure / falsification criteria (draft; status OPEN)
 
-Predicates align with Equation IR + Lean `OpenQuestionBounds` / `OpenObligations`. Units and Nat-scaled bookkeeping follow existing IR rows; lab evidence must map into those predicates with provenance, not free narrative.
+Predicates align with Equation IR + Lean `OpenQuestionBounds` / `OpenObligations`. Units and Nat-scaled bookkeeping follow existing IR rows; lab evidence must map into those predicates with provenance, content-hash, and typed units — not free narrative, and not by setting Eligible Bool flags alone.
 
 ### EQ-OPEN-MEV-01 (Q1 — MeV energy-partition channel)
 
@@ -37,9 +37,9 @@ Predicates align with Equation IR + Lean `OpenQuestionBounds` / `OpenObligations
 |--|--|
 | **IR / Lean** | [`EQ-OPEN-MEV-01.yaml`](https://github.com/ConsciousEnergy/lenr_sim_app/blob/dev/formalization/ir/equations/EQ-OPEN-MEV-01.yaml); companion [`EQ-OPEN-AFFIRM-01.yaml`](https://github.com/ConsciousEnergy/lenr_sim_app/blob/dev/formalization/ir/equations/EQ-OPEN-AFFIRM-01.yaml) (`Q1AffirmativeUnderwrite`: remainder \(= 0\) **and** constrained matrix+occupation; legacy `q1WouldCloseIf` alone ⇏ Eligible) | <!-- pragma: allowlist secret -->
 | **Obligation** | Account for nuclear-scale energy remainder so the unallocated MeV-gap bookkeeping closes under a **named** mechanism path (Hagelstein / Dicke / BEC remain labels until evidenced). |
-| **Affirmative discharge (draft)** | Governed experiment or equivalently curated corpus shows a constrained phonon→nuclear (or ENC collapse) channel such that the open energy remainder maps to **identically zero** under the IR definition, with cited matrix element / occupation bounds (not free parameters past engine caps), and claim-tier + provenance attached — matching AFFIRM Eligible witnesses (`still_missing` cleared), not remainder=0 alone. |
+| **Affirmative discharge (draft)** | Governed experiment or equivalently curated corpus shows a constrained phonon→nuclear (or ENC collapse) channel such that the open energy remainder satisfies the IR **algebraic** identity (exact bookkeeping zero under named terms), **and** the empirical heat/product residual falls inside a **predeclared equivalence band with measurement uncertainty** — with cited matrix element / occupation bounds (not free parameters past engine caps), and claim-tier + provenance attached — matching AFFIRM Eligible witnesses (`still_missing` cleared). Exact algebraic remainder=0 alone ⇏ empirical equivalence; null / underflow / uncomputed fields are **not** measured residual=0. |
 | **Falsification (draft)** | Under the stated mechanism definitions and measurement gates, the remainder stays strictly positive across the licensed domain (or the named channel is ruled out by calorimetry / spectroscopy upper limits incompatible with the required partition), recorded as negative discharge of this obligation’s **stated form** — not as “LENR impossible” globally. |
-| **Does not count** | Working-hypothesis partition theorems (`EQ-WH-PART-01` / `EQ-WH-NONCLOSE-01`); campaign scenario tables; UI chips. |
+| **Does not count** | Working-hypothesis partition theorems (`EQ-WH-PART-01` / `EQ-WH-NONCLOSE-01`); campaign scenario tables; UI chips; treating missing/null/underflow exports as “zero residual.” |
 | **Status now** | **OPEN** |
 
 ### EQ-OPEN-RAD-01 (Q2 — radiation / γ suppression)
@@ -57,11 +57,17 @@ Predicates align with Equation IR + Lean `OpenQuestionBounds` / `OpenObligations
 
 | | |
 |--|--|
-| **IR / Lean** | [`EQ-OPEN-RATE-01.yaml`](https://github.com/ConsciousEnergy/lenr_sim_app/blob/dev/formalization/ir/equations/EQ-OPEN-RATE-01.yaml); companion [`EQ-OPEN-AFFIRM-01.yaml`](https://github.com/ConsciousEnergy/lenr_sim_app/blob/dev/formalization/ir/equations/EQ-OPEN-AFFIRM-01.yaml) (log≥0 **and** experimentally constrained occupancy/collective **and** named attested rate mode; log≥0 alone ⇏ Eligible); two-body \(\log_{10} N = -40\) non-closure (`EQ-RATE-2B-NC-01`) | <!-- pragma: allowlist secret -->
-| **Obligation** | Named rate model yields \(\log_{10}(N_{\mathrm{events}}) \ge 0\) with **experimentally constrained** occupancy / collective factors (not free \(10^{6}\) cap assumptions). |
-| **Affirmative discharge (draft)** | Under a named `rate_mode` (not silently replacing `two_body`), constrained \(n_{\mathrm{occ}}\) and \(f_{\mathrm{nuc}}\) from lab or governed corpus make the RateBudget product close, with Lean/IR AFFIRM Eligible witnesses attested and the two-body reference retained beside the closing path. |
+| **IR / Lean** | [`EQ-OPEN-RATE-01.yaml`](https://github.com/[REDACTED]/lenr_sim_app/blob/dev/formalization/ir/equations/EQ-OPEN-RATE-01.yaml); companion [`EQ-OPEN-AFFIRM-01.yaml`](https://github.com/[REDACTED]/lenr_sim_app/blob/dev/formalization/ir/equations/EQ-OPEN-AFFIRM-01.yaml) (log≥0 **and** experimentally constrained occupancy/collective **and** named attested rate mode; log≥0 alone ⇏ Eligible); two-body \(\log_{10} N = -40\) non-closure (`EQ-RATE-2B-NC-01`) | <!-- pragma: allowlist secret -->
+| **Obligation** | Named rate model yields \(\log_{10}(N_{\mathrm{events}}) \ge 0\) with **experimentally constrained** occupancy / collective factors (not free \(10^{6}\) cap assumptions) — **and** the split gates below for any claim of measurable / energetic / empirical rate. |
+| **Gate split (F05 / MATH-06)** | \(\log_{10} N \ge 0\) is a **nonzero-expectation bookkeeping** bar only. It does **not** establish detectability, watt-level energy, or empirical inference. Keep these axes separate: |
+| 1. **Nonzero prediction** | Physically valid named model with a meaningful probability / rate scale (not NaN, silent clamp, underflow-as-zero, or uncomputed). |
+| 2. **Detectability** | Declared observation operator, exposure, background, and calibrated sensitivity — expected counts map to instrument response. |
+| 3. **Power / energy compatibility** | Predicted deposited heat over the **same** interval as measured excess energy, with uncertainty. One expected event is many decades below a 1 W full-Q comparator for typical run windows. |
+| 4. **Empirical inference** | Held-out / independent confirmation of a **predeclared** quantitative prediction (not scenario-grid cosmetics). |
+| **One expected event ≠ measurable rate** | At mean \(N=1\), a Poisson process has \(P(\ge 1)=1-e^{-1}\approx 0.632\) of one or more events **before** instrument losses — not automatic detection, not a measured rate, and not watt-scale energy. Prefer **residual / log-gap** vs a declared watt or product reference over unsupported pass/fail chips. |
+| **Affirmative discharge (draft)** | Under a named `rate_mode` (not silently replacing `two_body`), constrained \(n_{\mathrm{occ}}\) and \(f_{\mathrm{nuc}}\) from lab or governed corpus make the RateBudget product close **and** gates 2–4 above are met with Lean/IR AFFIRM Eligible witnesses attested; two-body reference retained beside the closing path. |
 | **Falsification (draft)** | All licensed mechanism paths remain below closure after capping factors at measured / literature-bounded values (negative discharge of “budget closes under current caps”); two-body non-closure stays as proved reference. |
-| **Does not count** | UI `BUDGET_DOES_NOT_CLOSE` chip; engine cap product scenario grids labelled “not a posterior.” |
+| **Does not count** | UI `BUDGET_DOES_NOT_CLOSE` / `log≥0` cosmetics alone; engine cap product scenario grids labelled “not a posterior”; treating one expected event as detectability or power. |
 | **Status now** | **OPEN** |
 
 ### EQ-OPEN-EC-01 (Q4 — electron-capture energy path)
@@ -80,11 +86,16 @@ Predicates align with Equation IR + Lean `OpenQuestionBounds` / `OpenObligations
 | | |
 |--|--|
 | **IR / Lean** | [`EQ-OPEN-YIELD-01.yaml`](https://github.com/ConsciousEnergy/lenr_sim_app/blob/dev/formalization/ir/equations/EQ-OPEN-YIELD-01.yaml); band DEF [`EQ-OPEN-YIELD-BAND-01`](https://github.com/ConsciousEnergy/lenr_sim_app/blob/dev/formalization/ir/equations/EQ-OPEN-YIELD-BAND-01.yaml); companion [`EQ-OPEN-AFFIRM-01.yaml`](https://github.com/ConsciousEnergy/lenr_sim_app/blob/dev/formalization/ir/equations/EQ-OPEN-AFFIRM-01.yaml) (ΔN=0 **and** simultaneous heat+He **and** efficiency provenance; zero-remainder alone ⇏ Eligible) | <!-- pragma: allowlist secret -->
-| **Obligation** | Integrated \(^{4}\mathrm{He}\) vs heat discrepancy closes (\(\Delta N_{^{4}\mathrm{He},\mathrm{integrated}} = 0\) under IR scaling), distinguishing instantaneous Miles EMP (~2× band) from integrated \(10^{2}\)–\(10^{4}\) remainder. |
-| **Affirmative discharge (draft)** | Time-resolved simultaneous heat + He with retention / collection efficiency provenance shows integrated yield within the IR closure definition (discrepancy → 0), not merely instantaneous atoms/s/W inside the Miles EMP factor band — matching AFFIRM Eligible witnesses. |
-| **Falsification (draft)** | Simultaneous calorimetry + He under stated protocols keep integrated discrepancy inside the open remainder band after efficiency corrections, with no duty-cycle resolution that zeros \(\Delta N\) — negative discharge of integrated-yield closure under those protocols. |
-| **Does not count** | Instantaneous Miles EMP band membership alone; paper section existence (`ISSUE_LEDGER` “FIXED”). |
+| **Obligation** | Integrated \(^{4}\mathrm{He}\) vs heat discrepancy closes under IR scaling, distinguishing instantaneous Miles EMP (~2× band) from integrated \(10^{2}\)–\(10^{4}\) remainder — with **exact algebraic** \(\Delta N=0\) kept separate from **empirical** tolerance / equivalence. |
+| **Exact zero vs tolerance (F09)** | IR \(\Delta N_{^{4}\mathrm{He},\mathrm{integrated}} = 0\) is an **algebraic bookkeeping identity** (formal remainder). Empirical acceptance requires a **predeclared equivalence band + measurement uncertainty** (and positive evidence that heat and He both exceed calibrated nulls). Failure to reject zero discrepancy ≠ proof of equivalence. **Null / underflow / uncomputed** yield fields are distinct from a **measured residual = 0**. |
+| **Affirmative discharge (draft)** | Time-resolved simultaneous heat + He with retention / collection efficiency provenance shows the integrated residual inside the predeclared equivalence band (not merely “looks like zero” or instantaneous atoms/s/W inside the Miles EMP factor band) — matching AFFIRM Eligible witnesses. Algebraic \(\Delta N=0\) alone ⇏ Eligible / discharge. |
+| **Falsification (draft)** | Simultaneous calorimetry + He under stated protocols keep the integrated residual outside the justified equivalence band after efficiency corrections, with no duty-cycle resolution that satisfies the empirical gate — negative discharge of integrated-yield closure under those protocols. |
+| **Does not count** | Instantaneous Miles EMP band membership alone; paper section existence (`ISSUE_LEDGER` “FIXED”); treating null/underflow/uncomputed as measured zero residual; exact algebraic zero as a general empirical acceptance test. |
 | **Status now** | **OPEN** |
+
+### ALR / Assenbaum domain honesty (F07; light)
+
+The Assenbaum–Rolfs expansion used for screening enhancement is derived under a **small-perturbation** accuracy domain (\(U_e/E \ll 1\)). The machine-checkable Lean/IR predicate `EQ-ASSEN-DOM-01` uses the weaker algebraic stand-in \(U_e < E\) (`Assenbaum.applicable`). **\(U_e < E\) ≠ small-perturbation accuracy domain.** Outside the calibrated accuracy regime, label results **out-of-domain** (capped sensitivity bookkeeping only); full approximation-error quantification is deferred. This note does **not** close any `EQ-OPEN-*`.
 
 ### Global bit
 

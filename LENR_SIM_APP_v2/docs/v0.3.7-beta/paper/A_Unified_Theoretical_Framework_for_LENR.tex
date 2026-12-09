@@ -77,13 +77,14 @@
 \title{A Unified Theoretical and Mathematical Framework for Low-Energy
 Nuclear Reactions (LENR)\\\large\textit{Coupling is all you need}}
 \author{Diadon Acs (lead, Conscious Energies)}
-\date{2026-02-14 (revised 2026-12-06, Theme B liquid/AFFIRM honesty
-refresh / companion software 0.4.1-beta heading 0.4.2;~prior 2026-11-21
-HIP-08 paper honesty fold-in / companion software 0.3.9-beta;~prior
-2026-11-12 unified single-document structure;~2026-11-11 EQ-OPEN
-peer-review refresh;~2026-11-11 multidisciplinary coherence;~2026-11-10
-Pyyhtiä CR-39 cite + WS findings;~2026-11-05 honesty sync;~2026-09-25,
-v0.3.7-beta)}
+\date{2026-02-14 (revised 2026-12-08, F03/F04 paper arithmetic /
+companion software 0.4.2-beta heading unchanged;~prior 2026-12-06 Theme
+B liquid/AFFIRM honesty refresh / companion software 0.4.1-beta heading
+0.4.2;~prior 2026-11-21 HIP-08 paper honesty fold-in / companion
+software 0.3.9-beta;~prior 2026-11-12 unified single-document
+structure;~2026-11-11 EQ-OPEN peer-review refresh;~2026-11-11
+multidisciplinary coherence;~2026-11-10 Pyyhtiä CR-39 cite + WS
+findings;~2026-11-05 honesty sync;~2026-09-25, v0.3.7-beta)}
 
 \begin{document}
 \maketitle
@@ -128,8 +129,9 @@ this band is a software sensitivity envelope, not a first-principles
 prediction. Reported isotopic shifts, neutron signals, and excess heat
 remain disputed empirical correlations that motivate---but do not
 validate---the framework. A companion Lean 4 formalization (no mathlib;
-no \texttt{sorry}; one labelled RealShim axiom) records identities, DEF
-clamps, and negative/bound results under stated assumptions; it does
+no \texttt{sorry}; two labelled RealShim axioms
+(\texttt{expZ\_strict\_mono}, \texttt{expZ\_zero})) records identities,
+DEF clamps, and negative/bound results under stated assumptions; it does
 \textbf{not} prove LENR ({\ttfamily lenr\_\allowbreak{}proved\ =\allowbreak{}\ false}). All five
 \texttt{EQ-OPEN-*} obligations remain open: affirmative closure requires
 governed experimental evidence with calibration and provenance, not Lean
@@ -616,11 +618,15 @@ force between closely spaced conductive or dielectric surfaces {[}17{]}.
    F_{\text{Casimir}} = -\frac{9.87 \times 1.055 \times 10^{-34} \times 3.00 \times 10^8}{240} \times \frac{10^{-12}}{(10^{-9})^4} \approx -1.3 \times 10^{-3} \text{ N}
    \]
 
-  \textbf{Corrected Note:} The value is approximately \(-1.3\) mN (not
-  \(-10^{-7}\) N). For \(-10^{-7}\) N, either
-  \(A = 7.7 \times 10^{-16}\) m² or \(d = 3.16\) nm would be required.\\
-  (\emph{Exact values vary by geometry and material; this is an
-  order-of-magnitude estimate.})
+  \textbf{Corrected Note:} The primary ideal-plate force is
+  approximately \(-1.3\) mN (not \(-10^{-7}\) N). Holding one variable
+  fixed for magnitude \(10^{-7}\) N gives either
+  \(A \approx 7.69 \times 10^{-17}\) m² (at \(d = 1\) nm) or
+  \(d \approx 10.68\) nm (at \(A = 1\,\mu\mathrm{m}^{2}\)).\\
+  (\emph{Ideal parallel-plate model only; exact values vary by geometry
+  and material. Atomic-scale PdD environments need Lifshitz/material
+  response---do not treat vacuum-fluctuation force as cyclic nuclear
+  power.})
 \item
   \textbf{Implications:}
 
@@ -713,9 +719,11 @@ quantum state, enabling coherent interactions {[}25{]}.
 
 \begin{itemize}
 \item
-  \textbf{Critical Temperature Estimate:} For a density
-  \(n = 1 \times 10^{28}\) m⁻³ of deuterons (mass
-  \(m = 3.344 \times 10^{-27}\) kg):
+  \textbf{Ideal-gas comparator (not a lattice condensate claim):} For a
+  homogeneous, noninteracting 3D Bose gas at density
+  \(n = 1 \times 10^{28}\) m⁻³ of bare deuterons (mass
+  \(m = 3.344 \times 10^{-27}\) kg), the ideal equilibrium transition
+  temperature is
 
   \[
    T_c = \frac{2\pi \hbar^2}{m k_B} \left(\frac{n}{\zeta(3/2)}\right)^{2/3}
@@ -736,16 +744,23 @@ quantum state, enabling coherent interactions {[}25{]}.
   \end{itemize}
 
   \[
-   T_c = \frac{2\pi \times (1.055 \times 10^{-34})^2}{3.344 \times 10^{-27} \times 1.381 \times 10^{-23}} \times \left(\frac{10^{28}}{2.612}\right)^{2/3} \approx 7.9 \text{ K}
+   T_c = \frac{2\pi \times (1.055 \times 10^{-34})^2}{3.344 \times 10^{-27} \times 1.381 \times 10^{-23}} \times \left(\frac{10^{28}}{2.612}\right)^{2/3} \approx 3.70 \text{ K}
    \]
+
+  A solid interstitial lattice is \textbf{not} an ideal gas. This
+  \(T_c\) is an \textbf{ideal-gas arithmetic comparator} only---it does
+  not establish a measured deuteron condensate, nor does it license
+  nuclear rates from density and temperature alone.
 \end{itemize}
 
 \textbf{Critical Assessment and Non-Equilibrium Extension:}
 
-The equilibrium BEC temperature of 7.9 K is far below LENR operating
-conditions (300-800 K), making equilibrium BEC impossible. However,
-non-equilibrium driven-dissipative mechanisms may achieve the required
-phase-space density through three synergistic effects:
+The ideal-gas comparator \(T_c \approx 3.70\) K is far below LENR
+operating conditions (300-800 K), making equilibrium condensation under
+this free-gas formula impossible. Speculative non-equilibrium
+driven-dissipative mechanisms are sometimes invoked to raise phase-space
+density; the following multipliers are \textbf{illustrative model
+assumptions}, not measured condensate evidence:
 
 \begin{enumerate}
 \def\labelenumi{\arabic{enumi}.}
@@ -753,11 +768,13 @@ phase-space density through three synergistic effects:
   \textbf{Effective Mass Renormalization (Polaron Dressing):} Deuterons
   strongly coupled to the phonon cloud form polaronic quasiparticles
   with effective mass \(m^* < m_D\). For strong electron-phonon coupling
-  in PdD systems, mass reduction factors of 3-5x are plausible, raising
-  \(T_c\) to 24-40 K. \emph{(Model assumption: the 3-5x factor is an
-  order-of-magnitude estimate, not a measured value; it is treated as an
-  uncertain input for the Monte Carlo / sensitivity analysis of Section
-  5.1 and is not independently cited.)}
+  in PdD systems, mass reduction factors of 3-5x are sometimes
+  postulated, raising the ideal comparator to \textasciitilde11--19 K.
+  \emph{(Model assumption: the 3-5x factor is an order-of-magnitude
+  estimate, not a measured value; it is treated as an uncertain input
+  for the Monte Carlo / sensitivity analysis of Section 5.1 and is not
+  independently cited. Do not presume a light deuteron effective mass
+  without measured dispersion.)}
 \item
   \textbf{Driven Dissipative Cooling (Phonon Standing Wave Mechanism):}
   Coherent phonon standing waves---whether acoustically driven or
@@ -768,37 +785,41 @@ phase-space density through three synergistic effects:
   bulk lattice. This mechanism is analogous to resolved sideband cooling
   in optomechanics and Sisyphus cooling in atomic physics. Estimated
   effective temperature reduction: factor of 3-5x, giving
-  \(T_{\text{eff}} \sim 60\text{-}100\) K.
+  \(T_{\text{eff}} \sim 60\text{-}100\) K. \emph{(A driven system's
+  distribution need not admit a thermodynamic temperature.)}
 \item
   \textbf{Local Density Enhancement at Standing Wave Nodes:} Phonon
   radiation pressure concentrates deuterons at nodes or antinodes of the
   standing wave pattern, locally increasing number density by factors of
-  5-10x. Since \(T_c \propto n^{2/3}\), this raises \(T_c\) by factors
-  of 2.9-4.6x.
+  5-10x. Since \(T_c \propto n^{2/3}\), this raises the ideal comparator
+  by factors of 2.9-4.6x.
 \end{enumerate}
 
-\textbf{Combined Quantitative Estimate:}
+\textbf{Combined Quantitative Estimate (illustrative arithmetic only):}
 
 \[
-T_c^{\text{eff}} \approx 7.9 \text{ K} \times 5 \text{ (mass)} \times 4.6 \text{ (density)} \approx 182 \text{ K}
+T_c^{\text{eff}} \approx 3.70 \text{ K} \times 5 \text{ (mass)} \times 4.6 \text{ (density)} \approx 85 \text{ K}
 \]
 
 \[
 T_{\text{deuteron}}^{\text{eff}} \approx 300 \text{ K} / 5 \text{ (cooling)} \approx 60 \text{ K}
 \]
 
-Since \(T_{\text{deuteron}}^{\text{eff}} < T_c^{\text{eff}}\), BEC
-becomes formally possible under combined non-equilibrium conditions.
+Under these speculative multipliers,
+\(T_{\text{deuteron}}^{\text{eff}} < T_c^{\text{eff}}\) is
+arithmetically possible; that inequality alone is \textbf{not} evidence
+of a real deuteron condensate or of LENR.
 
 \textbf{Open Constraints:} (a) Phonon-phonon thermalization in metals
 occurs on \textasciitilde ps timescales; the cooling mechanism must
 cycle faster than thermalization re-equilibrates. (b) The direct
 criterion is phase-space density
 \(n \lambda_{\text{dB}}^3 \geq \zeta(3/2)\) rather than temperature
-comparison alone. (c) Whether the resulting state is true BEC
+comparison alone. (c) Whether any resulting state would be true BEC
 (spontaneous symmetry breaking) or a coherently driven state (analogous
-to a laser) affects the predicted nuclear enhancement and must be
-distinguished experimentally.
+to a laser) affects predicted nuclear enhancement and must be
+distinguished experimentally---none of the above establishes such a
+state.
 
 \begin{center}\rule{0.5\linewidth}{0.5pt}\end{center}
 
@@ -1000,7 +1021,7 @@ trapped-state / three-body) with stated would-close conditions; (ii)
 governed data; (iii) \textbf{Lean theorems} --- identities, non-closure,
 and BOUNDED / form- or class-DISPROVEN / proved-GAP results under
 \emph{stated} caps or model classes (Lean 4 without mathlib; no
-\texttt{sorry}; one labelled bridge axiom); (iv) \textbf{DEF
+\texttt{sorry}; two labelled bridge axioms); (iv) \textbf{DEF
 bookkeeping} --- clamps, bands, detector-flag mirrors, expected-yield
 accounting that do not allocate MeV remainder, derive γ suppression,
 close a rate budget, supply the EC threshold, or account for integrated
@@ -2665,11 +2686,16 @@ remain disputed and are not treated as validation of the framework.
 
 A companion formalization pilot ({\ttfamily formalization/\allowbreak{}lean}, Lean 4
 \textbf{without mathlib}; \textbf{no \texttt{sorry}}; exactly
-\textbf{one} explicitly labelled bridge axiom
-{\ttfamily RealShim.\allowbreak{}expZ\_\allowbreak{}strict\_\allowbreak{}mono}, plus finite
-\texttt{native\_decide} checks that trust the Lean compiler)
-mechanically checks \textbf{mathematical consistency} of the adopted
-classical core: Rydberg \(n=10\) identity, Casimir check-geometry band
+\textbf{two} explicitly labelled bridge axioms
+{\ttfamily RealShim.\allowbreak{}expZ\_\allowbreak{}strict\_\allowbreak{}mono} / \texttt{expZ\_zero}, plus finite
+\texttt{native\_decide} checks that trust the Lean compiler; see
+{\ttfamily docs/\allowbreak{}FORMALIZATION/\allowbreak{}AXIOM\_\allowbreak{}INVENTORY.\allowbreak{}md} --- the Int
+\texttt{expZ} proxy is \textbf{not} a positive probability
+({\ttfamily expZ\_\allowbreak{}negative\_\allowbreak{}argument\_\allowbreak{}not\_\allowbreak{}positive}), and Gamow
+\texttt{penetration} is an ordering proxy only, not a log-domain
+physical probability) mechanically checks \textbf{mathematical
+consistency} of the adopted classical core: Rydberg \(n=10\) identity,
+Casimir check-geometry band
 (\(\lvert F\rvert\approx 1.3\,\mathrm{mN}\)), Gamow penetration
 anti-monotonicity, Assenbaum domain predicate
 (\(U_e < E_{\mathrm{kin}}\)), enhancement composition with cap
@@ -3293,7 +3319,6 @@ These \texttt{AuthorYear} keys resolve claims in the companion app and
 {\ttfamily docs/\allowbreak{}REVIEW\_\allowbreak{}2026/\allowbreak{}TRACEABILITY\_\allowbreak{}MATRIX.\allowbreak{}md}:
 
 \begin{itemize}
-\tightlist
 \item
   \textbf{{[}steinetz2020exp{]}} → entry 8 above\\
 \item
@@ -3309,9 +3334,27 @@ These \texttt{AuthorYear} keys resolve claims in the companion app and
 \item
   \textbf{{[}takahashi2016{]}} → entry 20 above\\
 \item
+  \textbf{{[}hagelstein2010{]}} Hagelstein, P. L. (2010).
+  Lattice-induced nuclear excitation and energy release.
+  \emph{Naturwissenschaften}, 97, 345--352.
+\item
+  \textbf{{[}hagelstein2012{]}} Hagelstein, P. L. (2012). Phonon-nuclear
+  coupling. \emph{Journal of Condensed Matter Nuclear Science}, 12,
+  18--40.
+\item
+  \textbf{{[}hagelstein2015{]}} Hagelstein, P. L., \& Chaudhary, I. U.
+  (2015). Phonon-nuclear coupling for anomalies in condensed matter
+  nuclear science. \emph{Journal of Condensed Matter Nuclear Science},
+  16, 46--63.
+\item
   \textbf{{[}hagelstein2025{]}} Hagelstein, P. L. (2025). Relativistic
   phonon--nuclear coupling / lossy spin-boson reviews (MeV-gap
   channel).\\
+\item
+  \textbf{{[}guffey2016{]}} Guffey et al.~(2016). Dual-laser /
+  phonon-stimulation heat non-replication. \emph{Journal of Condensed
+  Matter Nuclear Science}, 20. Contested critique; does \textbf{not}
+  close EQ-OPEN-MEV-01.
 \item
   \textbf{{[}screeningreview2024{]}} Electron screening in laboratory
   nuclear reactions. \emph{Particles}, 7(3), 50. DOI:

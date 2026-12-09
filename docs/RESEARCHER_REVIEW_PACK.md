@@ -13,6 +13,9 @@ Historical long-form path (pre-0.3.9 branding):
 - Extra simulations are **model outputs**. They do not prove LENR occurs.
 - They do **not** close any `EQ-OPEN-*` obligation.
 - `lenr_proved` remains false.
+- **Model Q ≠ literature Q:** unified heat/He (incl. nulls on literature-positive
+  Miles/Kasagi-class cells and gated `letts_laser`) are honesty-labelled
+  model_output only — see the served pack section.
 
 ## Do not conflate surfaces
 
@@ -23,4 +26,5 @@ Historical long-form path (pre-0.3.9 branding):
 | Researcher review pack (this doc) | `/docs/researcher-review-pack` |
 
 See the served `RESEARCHER_REVIEW_PACK.md` for hydrate/export commands on the
-**0.3.9-beta** train.
+**0.4.2-beta** train (includes `--hydrate-high-prob`, open Zip downloads via
+`GET /api/docs/campaign-packs`, and the F08 driven-beam MH pack).

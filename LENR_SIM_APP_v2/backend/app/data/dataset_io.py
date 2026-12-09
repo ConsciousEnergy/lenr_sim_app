@@ -81,6 +81,11 @@ def literature_exploratory_moe() -> Dict[str, Any]:
     return load_dataset("literature_exploratory_moe.v1.json")
 
 
+@lru_cache(maxsize=8)
+def literature_driven_beam_mh() -> Dict[str, Any]:
+    return load_dataset("literature_driven_beam_mh.v1.json")
+
+
 def iccf27_literature_records() -> List[Dict[str, Any]]:
     records = literature_iccf27().get("records") or []
     if not isinstance(records, list):
@@ -96,8 +101,20 @@ def exploratory_moe_literature_records() -> List[Dict[str, Any]]:
     return records
 
 
+def driven_beam_mh_literature_records() -> List[Dict[str, Any]]:
+    """F08 driven-beam MH cite-gates + no-drive null (never discovery σ_Q)."""
+    records = literature_driven_beam_mh().get("records") or []
+    if not isinstance(records, list):
+        raise ValueError("literature_driven_beam_mh.v1.json records must be a list")
+    return records
+
+
 def curated_literature_corpus_records() -> List[Dict[str, Any]]:
-    """Locked baselines + ICCF-27 + exploratory MoE companions (governed corpus)."""
+    """Locked baselines + ICCF-27 + exploratory MoE companions (governed corpus).
+
+    Driven-beam MH (F08) stays on ``driven_beam_mh_literature_records`` — it is
+    a separate cite-gated benchmark track, not calorimetry MoE discovery corpus.
+    """
     return (
         list(literature_records())
         + list(iccf27_literature_records())

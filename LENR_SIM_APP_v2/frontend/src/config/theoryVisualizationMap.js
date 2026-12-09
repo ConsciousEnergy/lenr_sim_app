@@ -93,10 +93,11 @@ export const THEORY_VISUALIZATION_MAP = {
     legendGroup: 'Phonon Transfer',
     has3DOverlay: true,
     fidelity: 'schematic',
+    claimTier: 'speculative_exploratory',
     displayName: 'Hagelstein Phonon-Nuclear',
     description:
-      'Phonon-nuclear coupling for energy transfer to lattice. UBLV schematic: acoustic+optical standing waves on material-size lattice from temperature_k / compression / enhancement_breakdown.phonon — not mode eigenvectors or MD. Continuum phonon wavefronts parked; contested dual-laser heat claims stay contested.',
-    reference: 'Hagelstein & Chaudhary (2015)',
+      'Phonon-nuclear coupling for energy transfer to lattice (ARA P1 partial: Q/N=Q/ℏω energy accounting; coupling/branching bridges free — not rates from phonon count). UBLV schematic: acoustic+optical standing waves on material-size lattice from temperature_k / compression / enhancement_breakdown.phonon — not mode eigenvectors or MD. Continuum phonon wavefronts parked; contested dual-laser heat claims stay contested (guffey2016). EQ-OPEN-MEV-01 stays OPEN.',
+    reference: 'Hagelstein & Chaudhary (2015) — hagelstein2015; Hagelstein (2012) — hagelstein2012',
   },
   kim_bec: {
     vizLayer: null,

@@ -60,7 +60,37 @@ def test_simulate_letts_gated_off_by_default() -> None:
     assert resp.status_code == 200
     data = resp.json()
     assert data["observables_bridge"]["coupled_heat_he"]["letts_gated_off_non_laser"] is True
+    assert data["observables_bridge"]["coupled_heat_he"][
+        "letts_off_protocol_dominance_gated"
+    ] is True
+    assert data["observables_bridge"]["coupled_heat_he"]["model_q_ne_literature_q"] is True
     assert data["validation"]["heating_mode"] == "joule"
+    assert data["validation"]["model_q_ne_literature_q"] is True
+    assert data["validation"]["letts_off_protocol_dominance_gated"] is True
+    assert data["analytics_transparency"]["model_q_ne_literature_q"] is True
+    assert data["analytics_transparency"]["heat_bridge_honesty"][
+        "model_q_ne_literature_q"
+    ] is True
+
+
+def test_simulate_legacy_miles_null_honesty_not_literature_q() -> None:
+    """ENG-01: unbridged literature-positive cell stays null — labels only."""
+    resp = _client().post(
+        "/api/unified/simulate",
+        json=_miles_payload(use_theory_pipeline=False),
+    )
+    assert resp.status_code == 200
+    data = resp.json()
+    assert float(data["observables"]["excess_heat_watts"]) < 1e-6
+    bridge = data["observables_bridge"]["coupled_heat_he"]
+    assert bridge["bridged"] is False
+    assert bridge["model_q_ne_literature_q"] is True
+    assert bridge["unified_null_not_literature_residual"] is True
+    assert bridge["unified_null_on_literature_positive_cells"] is True
+    assert bridge["letts_off_protocol_dominance_gated"] is True
+    assert bridge["lenr_proved"] is False
+    assert data["validation"]["unified_null_not_literature_residual"] is True
+    assert data["analytics_transparency"]["lenr_proved"] is False
 
 
 def test_simulate_photonic_stimulation_arms_letts_path() -> None:

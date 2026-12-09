@@ -30,6 +30,9 @@ import { CLAIM_TIERS } from '../../utils/theoryGovernance';
 import { CLOSURE_SURFACE_LINKS } from '../../config/unifiedTheoryScienceEvidence';
 import ResearchCrossLinks from '../research/ResearchCrossLinks';
 import EngineMaturityBadge from '../EngineMaturityBadge';
+import AffirmativeUnderwriteHonesty, {
+  AFFIRM_ELIGIBLE_BANNER,
+} from './AffirmativeUnderwriteHonesty';
 
 // three / @react-three ship in their own chunk; only load them when a WH with
 // Dicke geometry is actually present. If that chunk fails to evaluate (e.g. the
@@ -54,9 +57,65 @@ export const LOCAL_FALLBACK_OPEN_QUESTIONS = {
   how: {},
   emp_chips: [],
   lenr_proved: false,
-  q_mev_gap: { id: 'EQ-OPEN-MEV-01', status: 'OPEN', claim_tier: 'speculative_exploratory' },
-  q_radiation: { id: 'EQ-OPEN-RAD-01', status: 'OPEN', claim_tier: 'speculative_exploratory' },
-  q_statistical: { id: 'EQ-OPEN-RATE-01', status: 'OPEN', claim_tier: 'speculative_exploratory' },
+  q_mev_gap: {
+    id: 'EQ-OPEN-MEV-01',
+    status: 'OPEN',
+    claim_tier: 'speculative_exploratory',
+    affirmative_underwrite: {
+      ir_id: 'EQ-OPEN-AFFIRM-01',
+      legacy_numeric_half_alone_not_eligible: true,
+      requires_still_missing_witnesses: true,
+      remainder_zero_alone_not_eligible: true,
+      lenr_proved: false,
+      eligible_is_caller_assertion: true,
+      eligible_not_lab_evidence: true,
+      provenance_hash_units_unbound: true,
+      note:
+        'Lean Q1AffirmativeUnderwrite: algebraic remainder=0 alone is not Eligible '
+        + 'and is not an empirical equivalence band (F09); null/underflow/uncomputed '
+        + '≠ measured residual=0. Eligible is a caller assertion ≠ lab evidence; '
+        + 'provenance/hash/typed-units attestation remains unbound (FORM-IMPORT). '
+        + 'Does not discharge.',
+    },
+  },
+  q_radiation: {
+    id: 'EQ-OPEN-RAD-01',
+    status: 'OPEN',
+    claim_tier: 'speculative_exploratory',
+    affirmative_underwrite: {
+      ir_id: 'EQ-OPEN-AFFIRM-01',
+      legacy_numeric_half_alone_not_eligible: true,
+      requires_still_missing_witnesses: true,
+      ratio_alone_not_eligible: true,
+      bare_ul_alone_not_eligible: true,
+      lenr_proved: false,
+      eligible_is_caller_assertion: true,
+      eligible_not_lab_evidence: true,
+      provenance_hash_units_unbound: true,
+      note: 'Lean Q2AffirmativeUnderwrite: ratio-alone / bare UL not Eligible. Eligible is a caller assertion ≠ lab evidence; provenance/hash/typed-units attestation remains unbound (FORM-IMPORT). Does not discharge.',
+    },
+  },
+  q_statistical: {
+    id: 'EQ-OPEN-RATE-01',
+    status: 'OPEN',
+    claim_tier: 'speculative_exploratory',
+    affirmative_underwrite: {
+      ir_id: 'EQ-OPEN-AFFIRM-01',
+      legacy_numeric_half_alone_not_eligible: true,
+      requires_still_missing_witnesses: true,
+      log_nonneg_alone_not_eligible: true,
+      lenr_proved: false,
+      eligible_is_caller_assertion: true,
+      eligible_not_lab_evidence: true,
+      provenance_hash_units_unbound: true,
+      note:
+        'Lean Q3AffirmativeUnderwrite: log≥0 alone is not Eligible (F05). '
+        + 'Nonzero prediction ≠ detectability ≠ power/energy ≠ empirical inference; '
+        + 'one expected event ≠ measurable rate (Poisson P(≥1)≈0.632 at mean 1). '
+        + 'Eligible is a caller assertion ≠ lab evidence; provenance/hash/typed-units '
+        + 'attestation remains unbound (FORM-IMPORT). Does not discharge.',
+    },
+  },
   q_electron_capture: {
     id: 'EQ-OPEN-EC-01',
     status: 'OPEN',
@@ -64,6 +123,17 @@ export const LOCAL_FALLBACK_OPEN_QUESTIONS = {
     dimmed: true,
     occurrence_claimed: false,
     unmet_reason: 'No backend electron-capture threshold calculation is available in local fallback.',
+    affirmative_underwrite: {
+      ir_id: 'EQ-OPEN-AFFIRM-01',
+      legacy_numeric_half_alone_not_eligible: true,
+      requires_still_missing_witnesses: true,
+      energy_alone_not_eligible: true,
+      lenr_proved: false,
+      eligible_is_caller_assertion: true,
+      eligible_not_lab_evidence: true,
+      provenance_hash_units_unbound: true,
+      note: 'Lean Q4AffirmativeUnderwrite: E≥threshold alone is not Eligible. Eligible is a caller assertion ≠ lab evidence; provenance/hash/typed-units attestation remains unbound (FORM-IMPORT). Does not discharge.',
+    },
   },
   q_integrated_yield: {
     id: 'EQ-OPEN-YIELD-01',
@@ -73,6 +143,22 @@ export const LOCAL_FALLBACK_OPEN_QUESTIONS = {
     occurrence_claimed: false,
     observed_integrated_he4_yield_atoms: null,
     observed_integrated_yield_note: 'No observed integrated yield was supplied.',
+    affirmative_underwrite: {
+      ir_id: 'EQ-OPEN-AFFIRM-01',
+      legacy_numeric_half_alone_not_eligible: true,
+      requires_still_missing_witnesses: true,
+      remainder_zero_alone_not_eligible: true,
+      lenr_proved: false,
+      eligible_is_caller_assertion: true,
+      eligible_not_lab_evidence: true,
+      provenance_hash_units_unbound: true,
+      note:
+        'Lean Q5AffirmativeUnderwrite: algebraic ΔN=0 alone is not Eligible (F09). '
+        + 'Exact bookkeeping zero ≠ empirical tolerance/equivalence band; '
+        + 'null/underflow/uncomputed ≠ measured residual=0. Eligible is a caller '
+        + 'assertion ≠ lab evidence; provenance/hash/typed-units attestation '
+        + 'remains unbound (FORM-IMPORT). Does not discharge.',
+    },
   },
   composition: { not_combinable: true, illegal_product: null },
   open_ids: [
@@ -145,6 +231,10 @@ function QuestionRow({ title, block, dimmed = false, children }) {
           <LeanId key={id} id={id} />
         ))}
       </Stack>
+      <AffirmativeUnderwriteHonesty
+        underwrite={block.affirmative_underwrite}
+        questionId={block.id}
+      />
       {children}
     </Box>
   );
@@ -202,6 +292,12 @@ function ElectronCaptureDetails({ block }) {
   );
 }
 
+const Q5_ZERO_TOLERANCE_NOTE = (
+  'Exact algebraic ΔN=0 is IR bookkeeping only — empirical acceptance needs a '
+  + 'predeclared equivalence band with uncertainty (F09). Null, underflow, and '
+  + 'uncomputed yield fields are not a measured residual of 0.'
+);
+
 function IntegratedYieldDetails({ block }) {
   if (!block) return null;
   const discrepancy = block.reported_integrated_yield_discrepancy;
@@ -236,6 +332,32 @@ function IntegratedYieldDetails({ block }) {
       {block.observed_integrated_he4_yield_atoms == null && block.observed_integrated_yield_note && (
         <Typography variant="caption" color="text.secondary" display="block">
           {block.observed_integrated_yield_note}
+        </Typography>
+      )}
+      <Typography
+        variant="caption"
+        color="text.secondary"
+        display="block"
+        data-testid="q5-exact-zero-tolerance-note"
+      >
+        {block.exact_zero_tolerance_note || Q5_ZERO_TOLERANCE_NOTE}
+      </Typography>
+    </Box>
+  );
+}
+
+function RateGateHonesty({ underwrite }) {
+  return (
+    <Box sx={{ mt: 0.75, pl: 1 }} data-testid="q3-rate-gate-split">
+      <Typography variant="caption" color="text.secondary" display="block">
+        Rate gates stay split (F05 / MATH-06): nonzero prediction ≠ detectability ≠
+        power/energy ≠ empirical inference. log₁₀(N)≥0 / one expected event is
+        nonzero-expectation bookkeeping only — at mean N=1, Poisson P(≥1)≈0.632
+        before instrument losses; prefer residual / log-gap over pass/fail cosmetics.
+      </Typography>
+      {underwrite?.note && (
+        <Typography variant="caption" color="text.secondary" display="block" sx={{ mt: 0.25 }}>
+          EQ-OPEN-RATE-01 remains OPEN; lenr_proved stays false.
         </Typography>
       )}
     </Box>
@@ -378,7 +500,7 @@ export default function OpenQuestionsVirtualLab({ simulationData, openQuestions 
       <Typography variant="body2" color="text.secondary" sx={{ mb: 1 }}>
         When and how under named conditions and data. Not a nature theorem. Not LENR_PROVED.
         Model when/how exploration is distinct from corpus NEXT_LAB MoE asks — Lab Ask met ≠
-        EQ-OPEN discharge.
+        EQ-OPEN discharge. {AFFIRM_ELIGIBLE_BANNER}
       </Typography>
       <ResearchCrossLinks current="open-questions" testId="open-questions-research-crosslinks" />
       <Stack
@@ -439,6 +561,8 @@ export default function OpenQuestionsVirtualLab({ simulationData, openQuestions 
           <Typography variant="body2">
             Two-body rate budget does not close under f ≤ 10^5
             (log10 N_events = −40). Occurrence EMP is separate from this reference.
+            Even a hypothetical log₁₀(N)≥0 / one expected event would not by itself
+            establish detectability, watt-level energy, or empirical inference (F05).
           </Typography>
         )}
         {status === 'OCCURRENCE_ANCHORED_EMP' && (
@@ -499,7 +623,9 @@ export default function OpenQuestionsVirtualLab({ simulationData, openQuestions 
       <Divider sx={{ mb: 2 }} />
       <QuestionRow title="Q1 MeV energy gap" block={oq.q_mev_gap} />
       <QuestionRow title="Q2 Radiation suppression" block={oq.q_radiation} />
-      <QuestionRow title="Q3 Statistical feasibility" block={oq.q_statistical} />
+      <QuestionRow title="Q3 Statistical feasibility" block={oq.q_statistical}>
+        <RateGateHonesty underwrite={oq.q_statistical?.affirmative_underwrite} />
+      </QuestionRow>
       <QuestionRow title="Q4 Electron capture" block={oq.q_electron_capture} dimmed>
         <ElectronCaptureDetails block={oq.q_electron_capture} />
       </QuestionRow>

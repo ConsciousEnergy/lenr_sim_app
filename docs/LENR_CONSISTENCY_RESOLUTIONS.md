@@ -22,7 +22,7 @@
 - A/d⁴ = 10⁻¹² / 10⁻³⁶ = 10²⁴
 - F = -3.13×10⁻²⁵ × 10²⁴ / 240 ≈ -1.3×10⁻³ N
 
-**For LaTeX section:** Replace "10⁻⁷ N" with "~1 mN" or state that for 10⁻⁷ N one would need d ≈ 3.2 nm or A ≈ 7.7×10⁻¹⁶ m².
+**For LaTeX section:** Replace "10⁻⁷ N" with "~1 mN" or state that for 10⁻⁷ N one would need d ≈ 10.68 nm or A ≈ 7.69×10⁻¹⁷ m² (F04; prior 3.16 nm / 7.7×10⁻¹⁶ m² inverses were incorrect).
 
 ---
 

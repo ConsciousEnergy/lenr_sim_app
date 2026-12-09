@@ -26,13 +26,17 @@ describe('ScreeningProvenancePanel', () => {
     expect(screen.getByText(/SATURATED AT CEILING/)).toBeInTheDocument();
   });
 
-  it('surfaces Assenbaum domain not-claimed separately from adiabatic floor', () => {
+  it('surfaces Assenbaum out-of-domain separately from adiabatic floor', () => {
     render(<ScreeningProvenancePanel screening={SAMPLE_SCREENING} />);
+    expect(screen.getByTestId('assenbaum-domain-chip')).toHaveTextContent(/out-of-domain/i);
     expect(screen.getByTestId('assenbaum-domain-alert')).toHaveTextContent(
       /formula not claimed/i,
     );
     expect(screen.getByTestId('assenbaum-domain-alert')).toHaveTextContent(
       /EQ-ASSEN-DOM-01/,
+    );
+    expect(screen.getByTestId('assenbaum-domain-alert')).toHaveTextContent(
+      /Uₑ\/E ≪ 1|ALR accuracy/i,
     );
     expect(screen.getByTestId('adiabatic-limit-alert')).toHaveTextContent(
       /adiabatic gas-target floor/i,
@@ -44,7 +48,7 @@ describe('ScreeningProvenancePanel', () => {
     expect(screen.queryByText(/Salpeter/i)).not.toBeInTheDocument();
   });
 
-  it('marks applicable Assenbaum domain when U_e < E', () => {
+  it('marks algebraic U_e < E without claiming ALR accuracy domain', () => {
     render(
       <ScreeningProvenancePanel
         screening={{
@@ -58,8 +62,11 @@ describe('ScreeningProvenancePanel', () => {
         }}
       />,
     );
-    expect(screen.getByTestId('assenbaum-domain-chip')).toHaveTextContent(/applicable/i);
+    expect(screen.getByTestId('assenbaum-domain-chip')).toHaveTextContent(/≠ accuracy/i);
     expect(screen.queryByTestId('assenbaum-domain-alert')).not.toBeInTheDocument();
+    expect(screen.getByTestId('assenbaum-accuracy-domain-alert')).toHaveTextContent(
+      /Uₑ\/E ≪ 1|small-perturbation accuracy/i,
+    );
     expect(screen.queryByTestId('adiabatic-limit-alert')).not.toBeInTheDocument();
   });
 

@@ -22,11 +22,14 @@ def test_list_committed_pack_summaries_honesty() -> None:
     assert payload["eq_open_status"] == "OPEN"
     assert set(payload["required_open_ids"]) == set(REQUIRED_OPEN_IDS)
     packs = payload["packs"]
-    assert len(packs) >= 5
+    assert len(packs) >= 7
     ids = {p["pack_id"] for p in packs}
     assert "smoke" in ids
     assert "q_campaign_demo" in ids
     assert "cavitation_collapse_campaign" in ids
+    assert "high_prob_association_v1" in ids
+    assert "driven_beam_metal_hydride_v1" in ids
+    assert "iccf27_hydration" in ids
     for pack in packs:
         assert pack["lenr_proved"] is False
         assert pack["schema"] == "lenr-reviewer-pack-v1"
@@ -35,6 +38,16 @@ def test_list_committed_pack_summaries_honesty() -> None:
         if pack["pack_id"] in FIXTURE_PACK_IDS:
             assert pack["fixture"] is True
             assert pack["role"] == "fixture"
+
+
+def test_high_prob_and_driven_beam_pack_roles() -> None:
+    payload = list_committed_pack_summaries()
+    by_id = {p["pack_id"]: p for p in payload["packs"]}
+    assert by_id["high_prob_association_v1"]["role"] == "campaign"
+    assert by_id["high_prob_association_v1"]["n_experiments"] >= 10
+    assert by_id["driven_beam_metal_hydride_v1"]["role"] == "campaign"
+    assert by_id["driven_beam_metal_hydride_v1"]["n_experiments"] == 3
+    assert by_id["driven_beam_metal_hydride_v1"]["fixture"] is False
 
 
 def test_string_lenr_proved_false_not_advertised(
@@ -107,10 +120,10 @@ def test_researcher_review_pack_doc_is_039_branded() -> None:
         resp = client.get("/api/docs/researcher-review-pack")
         assert resp.status_code == 200
         text = resp.text
-        assert "v0.4.2-beta" in text
+        assert "v0.4.3-beta" in text
         assert "Do not conflate surfaces" in text
         # Prefer bundled 0.3.9 copy over root stub / historical 0.3.6 title as H1.
-        assert text.lstrip().startswith("# Researcher review pack (v0.4.2-beta)")
+        assert text.lstrip().startswith("# Researcher review pack (v0.4.3-beta)")
 
 
 def test_reviewer_packets_doc_disambiguates_surfaces() -> None:
