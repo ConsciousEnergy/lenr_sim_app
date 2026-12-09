@@ -184,7 +184,7 @@ describe('TheoryPaperPage', () => {
       APP_VERSION,
     );
     expect(screen.getByTestId('app-manuscript-version-map')).toHaveTextContent(
-      `v${APP_VERSION} (revised 2026-12-06, Theme B liquid/AFFIRM honesty refresh)`,
+      `v${APP_VERSION} (revised 2026-12-09, Review 02 paper units/channels)`,
     );
     expect(screen.getByTestId('manuscript-liquid-phase-hold-chip')).toHaveTextContent(
       /Liquid-phase Phase B \(speculative\)/,

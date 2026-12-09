@@ -121,7 +121,7 @@ const TheoryPaperPage = () => {
                 variant="outlined"
               />
               <Chip
-                label={`Date: 2026-02-14 (revised 2026-12-06, v${APP_VERSION})`}
+                label={`Date: 2026-02-14 (revised 2026-12-09, Review 02 units/channels, v${APP_VERSION})`}
                 size="small"
                 variant="outlined"
                 data-testid="manuscript-revision-chip"
@@ -154,9 +154,9 @@ const TheoryPaperPage = () => {
             <AlertTitle><strong>App / manuscript version map</strong></AlertTitle>
             <Typography variant="body2">
               Hosted application build: <strong>{APP_VERSION}</strong>. This manuscript revision
-              label is <strong>v{APP_VERSION} (revised 2026-12-06, Theme B liquid/AFFIRM honesty refresh)</strong> —
+              label is <strong>v{APP_VERSION} (revised 2026-12-09, Review 02 paper units/channels)</strong> —
               cite the build and revision date when reporting results. Markers are{' '}
-              <strong>{APP_VERSION}</strong> (heading 0.4.2; not bumped here); no speculative→EMP upgrades; all{' '}
+              <strong>{APP_VERSION}</strong> (heading unchanged; not bumped here); no speculative→EMP upgrades; all{' '}
               <code>EQ-OPEN-*</code> remain OPEN; <code>lenr_proved</code> stays false; AFFIRM Eligible is bookkeeping only.
             </Typography>
           </Alert>
@@ -593,15 +593,17 @@ const TheoryPaperPage = () => {
                 </Typography>
 
                 <Alert severity="warning" sx={{ mt: 2 }}>
-                  <AlertTitle><strong>Corrected Overlap Probability</strong> <AutoFixHighIcon sx={{ fontSize: 14, verticalAlign: 'middle' }} /></AlertTitle>
+                  <AlertTitle><strong>Corrected Overlap Probability (R2-05)</strong> <AutoFixHighIcon sx={{ fontSize: 14, verticalAlign: 'middle' }} /></AlertTitle>
                   <Typography variant="body2" paragraph>
-                    For orbital extension a = 10a₀ = 0.529 nm and nuclear core radius rₙ = 5 fm:
+                    For orbital extension a = 10a₀ = 0.529 nm and nuclear core radius rₙ = 5 fm (hydrogenic 1s comparator):
                   </Typography>
                   <Box sx={{ p: 1.5, bgcolor: 'background.paper', borderRadius: 1, fontFamily: 'monospace', fontSize: '0.85rem', mb: 1 }}>
-                    P_overlap ≈ (rₙ/a)³ × exp(-2rₙ/a) ≈ 8.5 × 10⁻¹⁶
+                    P_1s = 1 − e⁻²ˣ(1+2x+2x²) ≈ 1.125 × 10⁻¹⁵
+                    <br />
+                    P_proxy ≈ (rₙ/a)³ × exp(-2rₙ/a) ≈ 8.435 × 10⁻¹⁶ (OOM only)
                   </Box>
                   <Typography variant="caption" color="text.secondary">
-                    <strong>Note:</strong> rₙ = 5 fm (nuclear scale); overlap probability is extremely small but non-zero.
+                    <strong>Note:</strong> Normalized comparator ≠ cubic proxy; nonzero overlap is necessary in-model but not sufficient for energetically forbidden EC.
                   </Typography>
                 </Alert>
               </Box>
@@ -726,7 +728,7 @@ const TheoryPaperPage = () => {
                     The Oppenheimer-Phillips (O-P) process is a deuteron stripping reaction where the neutron from an incident deuteron is captured by a target nucleus while the proton is repelled by the Coulomb barrier. Because only the neutron needs to penetrate the nuclear potential, the effective Coulomb barrier is significantly reduced compared to full deuteron absorption, enabling nuclear reactions at sub-Coulomb energies.
                   </Typography>
                   <Typography variant="body2" paragraph>
-                    In LENR systems, the O-P process provides a critical pathway for transmutation and energy release. The stripping cross section σ_OP depends on the deuteron breakup probability and the neutron capture cross section of the target nucleus. Combined with lattice screening effects (Section 2.1), the O-P mechanism can enhance transmutation rates by factors of 10²–10⁴ at energies below 1 keV, particularly relevant for Pd-D systems where Pd isotopes have favorable neutron capture cross sections.
+                    Entrance channel is deuteron stripping (d + X → Y + p): rate density n_d n_X ⟨σ_OP v_d⟩, or thin-target form Φ_d σ_OP N_X with deuteron flux Φ_d — not free-neutron flux Φ_n (R2-02 / F14). Combined with lattice screening effects (Section 2.1), the O-P mechanism is sometimes cited for sub-Coulomb transmutation pathways in Pd-D; any numeric enhancement remains claim-tiered and is not a new licensed rate from this honesty pass.
                   </Typography>
               </Box>
 
@@ -752,10 +754,11 @@ const TheoryPaperPage = () => {
                 </Typography>
 
                 <Alert severity="info" sx={{ mt: 2 }}>
-                  <AlertTitle><strong>Phonon-Nuclear Coupling</strong> <AutoFixHighIcon sx={{ fontSize: 14, verticalAlign: 'middle' }} /></AlertTitle>
+                  <AlertTitle><strong>Phonon-Nuclear Coupling (R2-01)</strong> <AutoFixHighIcon sx={{ fontSize: 14, verticalAlign: 'middle' }} /></AlertTitle>
                   <Typography variant="body2">
-                    The phonon-nuclear coupling strength g_ph-nuc ≈ 0.1-1 eV/Å enables energy transfer from lattice to 
-                    nuclear degrees of freedom, explaining how lattice energy contributes to nuclear reactions.
+                    Illustrative lattice-displacement coupling energy g_ph-nuc ≈ 0.397–3.97 eV at ω = 10¹³ rad/s
+                    (u_zpf ≈ 0.397 Å; ℏω ≈ 6.582 meV) — units of energy, not eV/Å. Schematic multiphonon power laws
+                    are not licensed probabilities; no new rates from these bookkeeping corrections.
                   </Typography>
                 </Alert>
               </Box>
@@ -1224,7 +1227,7 @@ const TheoryPaperPage = () => {
                 phonon degrees of freedom as one candidate MeV-gap path: the ~23.8 MeV of D+D → He-4
                 would couple into many soft phonons (order ~meV each) via a relativistic
                 phonon-nuclear coupling with published coupling-strength estimates around
-                g_ph-nuc ≈ 0.1–1 eV/Å. The simulator exposes this as an approximate module with free
+                g_ph-nuc ≈ 0.397–3.97 eV at stated ω (energy units; R2-01). The simulator exposes this as an approximate module with free
                 or fitted parameters. Radiation-suppression and MeV-gap <code>EQ-OPEN-*</code> items
                 remain OPEN — this module does not close them.
               </Typography>
@@ -1489,15 +1492,18 @@ const TheoryPaperPage = () => {
                 <strong>Original Error:</strong> Formula P_overlap ≈ 1/(πa³) × exp(-2r₀/a) was dimensionally incorrect
               </Typography>
               <Typography variant="body1" paragraph>
-                <strong>Corrected Formula:</strong> P_overlap ≈ (rₙ/a)³ × exp(-2rₙ/a) ≈ 8.5 × 10⁻¹⁶
+                <strong>Corrected Formula (R2-05):</strong> Normalized 1s comparator P_1s ≈ 1.125 × 10⁻¹⁵;
+                cubic proxy ≈ 8.435 × 10⁻¹⁶ (order-of-magnitude only).
               </Typography>
               <Paper sx={{ p: 2, bgcolor: 'background.default', borderRadius: 1, fontFamily: 'monospace', fontSize: '0.85rem', mb: 2 }}>
-                For a = 10a₀ = 0.529 nm, rₙ = 5 fm = 5 × 10⁻⁶ nm:
+                For a = 10a₀ = 0.529 nm, rₙ = 5 fm:
                 <br />
-                P_overlap = (5e-6/0.529)³ × exp(-2×5e-6/0.529) ≈ 8.5 × 10⁻¹⁶
+                P_1s = 1 − exp(-2x)(1+2x+2x²) ≈ 1.125 × 10⁻¹⁵ (x = rₙ/a)
+                <br />
+                P_proxy = (rₙ/a)³ × exp(-2rₙ/a) ≈ 8.435 × 10⁻¹⁶
               </Paper>
               <Typography variant="body2" color="text.secondary">
-                <strong>Impact:</strong> Provides physically sound basis for electron-nucleus overlap calculations.
+                <strong>Impact:</strong> Names comparator vs proxy; nonzero overlap ≠ EC energy closure.
               </Typography>
             </AccordionDetails>
           </Accordion>
@@ -1585,7 +1591,7 @@ const TheoryPaperPage = () => {
                   Phonon-Nuclear Coupling (Section 2.8.1)
                 </Typography>
                 <Typography variant="body2">
-                  Added quantitative coupling constant g_ph-nuc ≈ 0.1-1 eV/Å, explaining energy transfer mechanisms.
+                  Added illustrative coupling energy g_ph-nuc ≈ 0.397–3.97 eV at stated ω (R2-01); multiphonon schematic labelled non-probability.
                 </Typography>
               </Paper>
             </Grid>

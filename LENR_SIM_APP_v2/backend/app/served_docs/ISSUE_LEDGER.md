@@ -31,12 +31,12 @@
 |-------|-------|
 | **Location** | Section 2.2, lines 100-131 |
 | **Original Claim** | r_0 = 0.1 nm, P_overlap ≈ 4.6 × 10^-3 |
-| **Re-derivation** | r_0 ~ 5 fm = 5e-6 nm (nuclear radius). P_overlap = (5e-6/0.529)^3 × exp(-2×5e-6/0.529) ≈ 8.5 × 10^-16 |
+| **Re-derivation** | r_0 ~ 5 fm. Normalized 1s comparator P_1s ≈ **1.125×10^-15** (MATH-R2-03 / R2-05); cubic proxy ≈ 8.435×10^-16 is order-of-magnitude only (ratio → 4/3). Alternate 10^-10–10^-12 band needs separate contact density — not a smaller radius at fixed a. |
 | **Severity** | C — 13 orders of magnitude overestimate of overlap probability |
-| **Assumptions** | 0.1 nm is atomic scale, not nuclear |
+| **Assumptions** | 0.1 nm is atomic scale, not nuclear; hydrogenic 1s is a comparator only |
 | **Falsifiability** | Compare with known nuclear radii from electron scattering data |
 | **Simulation Impact** | Code already corrected: NUCLEAR_RADIUS_M = 5e-15 in constants.py |
-| **Status** | FIXED — Nuclear radius corrected to 5 fm; P_overlap recomputed |
+| **Status** | FIXED (2026-12-09) — Nuclear radius 5 fm; normalized comparator + proxy rename; nonzero overlap ≠ EC kinematic closure |
 
 ### C3 — Neutron Formation Cross-Section
 | Field | Value |
@@ -78,13 +78,13 @@
 | Field | Value |
 |-------|-------|
 | **Location** | Section 2.8.1, lines 403-420 |
-| **Original Claim** | N ~ 2×10^7 coherent phonons can bridge 1 MeV gap |
-| **Re-derivation** | P ~ (g/ℏω)^N = (0.99)^(2e7) = exp(-2e5) ~ 10^(-87,000) |
-| **Severity** | C — Probability indistinguishable from zero; mechanism self-disproves |
+| **Original Claim** | N ~ 2×10^7 coherent phonons can bridge 1 MeV gap; g ≈ 0.1–1 eV/Å |
+| **Re-derivation** | g has units **energy**: at ω=10^13 rad/s, u_zpf≈0.397 Å, g≈0.397–3.97 eV, ℏω≈6.582 meV (MATH-R2-01 / R2-01). 50 meV example is a different frequency. Schematic (g/ℏω)^N is not a licensed probability. |
+| **Severity** | C — Probability indistinguishable from zero; mechanism self-disproves; units were wrong |
 | **Assumptions** | Independent phonon coupling (may be bypassed by collective mechanisms) |
-| **Falsifiability** | Calculate coupling ratio g_ph-nuc/(ℏω_ph) from ab initio methods |
+| **Falsifiability** | Calculate coupling ratio g_ph-nuc/(ℏω_ph) from ab initio methods; reject Hz↔rad/s interchange |
 | **Simulation Impact** | Multi-phonon pathway not implemented in code (correctly) |
-| **Status** | FIXED — Critical assessment added; alternative mechanisms (stimulated cascades, Hagelstein model, phonon-polariton condensation) discussed |
+| **Status** | FIXED (2026-12-09) — Coupling energy units + ℏω corrected; schematic power law labelled non-probability; alternatives retained |
 
 ---
 
@@ -210,6 +210,18 @@
 | **Simulation Impact** | Code now uses _calculate_sfactor_cross_section() with S(E)/E × exp(-2πη) |
 | **Status** | FIXED — S-factor cross-section implemented in unified_lenr_model.py |
 
+### M11 — Thermal vs Trapped-State Rate Comparator (R2-06)
+| Field | Value |
+|-------|-------|
+| **Location** | Section 5A.3 |
+| **Original Claim** | 10^-40 expected-event bookkeeping from “thermal bare” D+D probability × enhancement |
+| **Re-derivation** | Named `rate_mode` must discriminate free-scattering (`two_body`), confined-pair (`trapped_state`), and unlicensed scenario. The 10^-40 figure is internally consistent arithmetic under chosen inputs only — not a universal physical reference. |
+| **Severity** | M — Mixing thermal Gamow with trapped-state separation silently mislabels the comparator |
+| **Assumptions** | Stated P_bare ~ 10^-85, f_total ~ 10^5, N_sites/f/t product as written |
+| **Falsifiability** | Reproduce N_events from named equations; refuse absolute rate for unlicensed mode |
+| **Simulation Impact** | Keep `two_body` default beside `trapped_state`; no new rates from this honesty pass |
+| **Status** | FIXED (2026-12-09) — Manuscript names rate_mode / energy definition; fixtures do not invent rates |
+
 ---
 
 ## Minor Issues
@@ -226,11 +238,11 @@
 ### m2 — Oppenheimer-Phillips Neutron Bootstrap
 | Field | Value |
 |-------|-------|
-| **Location** | Section 2.7, lines 334-347 |
-| **Original Claim** | OP process provides transmutation pathway |
-| **Re-derivation** | OP requires initial neutrons; where do they come from? |
-| **Severity** | m — Circularity: need neutrons to make neutrons |
-| **Status** | NOTED — D+D → ³He + n at 2.45 MeV as priming reaction; to be made explicit |
+| **Location** | Section 2.7 / §5.1.1 |
+| **Original Claim** | OP process provides transmutation pathway; §5.1.1 used neutron flux Φ_n with OP |
+| **Re-derivation** | OP is deuteron stripping (`entrance_channel=deuteron_stripping`); thin-target form uses Φ_d not Φ_n (R2-02 / F14). Priming neutrons for *other* channels remain a separate question. |
+| **Severity** | m — Channel/flux typing contradiction; bootstrap circularity still noted for neutron-catalyzed chains |
+| **Status** | FIXED (2026-12-09) for Φ_d / entrance-channel honesty; priming pathway still NOTED |
 
 ### m3 — Duplicate Document Structure
 | Field | Value |

@@ -1,7 +1,7 @@
 /**
  * TheoryDocumentationPanel.test.jsx
  * Phase 4.3: Component tests for updated formula displays.
- * Asserts: P_overlap 8.5×10⁻¹⁶ (not 5×10⁻³), "Delocalized Interface Electrons" (not "Halo Electrons"),
+ * Asserts: P_1s ≈ 1.125×10⁻¹⁵ + proxy OOM (not 5×10⁻³), "Delocalized Interface Electrons" (not "Halo Electrons"),
  * nuclear radius 5 fm.
  */
 
@@ -10,11 +10,11 @@ import { render, screen } from '../../tests/test-utils';
 import TheoryDocumentationPanel from './TheoryDocumentationPanel';
 
 describe('TheoryDocumentationPanel', () => {
-  test('renders P_overlap formula with corrected value 8.5×10⁻¹⁶', () => {
+  test('renders normalized 1s comparator and cubic proxy overlap values', () => {
     render(<TheoryDocumentationPanel />);
-    // Correct formula: P_overlap ≈ 8.5 × 10⁻¹⁶ (not the old 5×10⁻³)
-    expect(screen.getByText(/8\.5\s*×\s*10⁻¹⁶/)).toBeInTheDocument();
-    expect(screen.getByText(/P_overlap.*exp.*rₙ/)).toBeInTheDocument();
+    // Correct formula: P_1s ≈ 1.125 × 10⁻¹⁵ / proxy OOM (not the old 5×10⁻³)
+    expect(screen.getByText(/1\.125\s*×\s*10⁻¹⁵/)).toBeInTheDocument();
+    expect(screen.getByText(/8\.435\s*×\s*10⁻¹⁶/)).toBeInTheDocument();
   });
 
   test('does not display incorrect P_overlap value 5×10⁻³', () => {
