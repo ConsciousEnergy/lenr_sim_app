@@ -1,6 +1,7 @@
 import LenrFormal.Constants
 import LenrFormal.CollapseBounds
 import LenrFormal.RealShim
+import LenrFormal.TypedProxies
 import LenrFormal.Rydberg
 import LenrFormal.Field
 import LenrFormal.Casimir
@@ -29,6 +30,7 @@ import LenrFormal.YieldAccounting
 import LenrFormal.WorkingHypothesis
 import LenrFormal.WorkingHypothesisBounds
 import LenrFormal.MeVRemainderCaps
+import LenrFormal.AxiomManifest
 import LenrFormal.PaperCrosswalk
 
 /-!

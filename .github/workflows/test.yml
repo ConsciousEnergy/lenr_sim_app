@@ -379,6 +379,12 @@ jobs:
         working-directory: formalization/lean
         run: lake build
 
+      - name: Typed-proxy quarantine (F01 / Review 02)
+        # Ensures OrderingProxy/expZ stay un-coerced into Probability.
+        # Optional mathlib atten/pAny target under formalization/lean_mathlib
+        # is parked and must not be required here.
+        run: python formalization/scripts/check_typed_proxies.py
+
       - name: No sorry in LenrFormal
         # Matches `sorry` used as a proof term (`:= sorry`, `by sorry`, `exact sorry`,
         # or on its own tactic line); the word inside prose comments does not trip it.

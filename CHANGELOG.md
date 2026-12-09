@@ -14,6 +14,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   locks unchanged (`lenr_proved` false; all `EQ-OPEN-*` OPEN; RH/theta
   not into scoring).
 
+### Formalization
+- Review 02 F01 typed-proxy quarantine: `TypedProxies.OrderingProxy` /
+  Gamow `penetration : OrderingProxy`; no Coe into `Probability`;
+  `AxiomManifest` per-theorem custom-axiom rows; CI
+  `check_typed_proxies.py`; optional `atten`/`pAny` sketch parked under
+  `formalization/lean_mathlib/` (not core CI). No mathlib migration,
+  Path B, marker bump, `EQ-OPEN-*` close, or `lenr_proved` flip
+
 ### Docs
 - UMLENR Goal 1 hub docs Prefer-merge (pack-only): Swarm-live infra /
   charter honesty; `AGENTS.md` cross-links; SCOPE chips sync to tip-`dev`
