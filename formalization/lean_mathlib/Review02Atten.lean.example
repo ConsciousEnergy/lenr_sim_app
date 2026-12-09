@@ -1,0 +1,57 @@
+/-!
+Review 02 §5.2 candidate — NOT compiled by core CI.
+
+Optional mathlib target only. Pin a mathlib revision and add a separate
+lakefile under `formalization/lean_mathlib/` before attempting `lake build`.
+Do not import this into `LenrFormal` until Diadon arms the optional target.
+-/
+
+-- import Mathlib
+
+namespace Review02
+
+-- noncomputable def atten (a : ℝ) : ℝ := Real.exp (-a)
+--
+-- theorem atten_pos (a : ℝ) : 0 < atten a := by
+--   exact Real.exp_pos _
+--
+-- theorem atten_le_one {a : ℝ} (ha : 0 ≤ a) : atten a ≤ 1 := by
+--   unfold atten
+--   rw [← Real.exp_zero]
+--   exact Real.exp_le_exp.mpr (neg_nonpos.mpr ha)
+--
+-- theorem atten_antitone : Antitone atten := by
+--   intro a b hab
+--   unfold atten
+--   exact Real.exp_le_exp.mpr (neg_le_neg hab)
+--
+-- noncomputable def pAny (mu : ℝ) : ℝ := 1 - Real.exp (-mu)
+--
+-- theorem pAny_nonneg {mu : ℝ} (h : 0 ≤ mu) : 0 ≤ pAny mu := by
+--   unfold pAny
+--   exact sub_nonneg.mpr (atten_le_one h)
+--
+-- theorem pAny_lt_one (mu : ℝ) : pAny mu < 1 := by
+--   unfold pAny
+--   have h := Real.exp_pos (-mu)
+--   linarith
+--
+-- structure OrderingProxy where
+--   rank : Int
+--
+-- structure Probability where
+--   val : ℝ
+--   nonneg : 0 ≤ val
+--   leOne : val ≤ 1
+--
+-- noncomputable def attenuationProbability (a : ℝ) (ha : 0 ≤ a) : Probability :=
+--   ⟨atten a, le_of_lt (atten_pos a), atten_le_one ha⟩
+--
+-- -- Deliberately no Coe OrderingProxy Probability.
+--
+-- #print axioms atten_pos
+-- #print axioms atten_le_one
+-- #print axioms atten_antitone
+-- #print axioms pAny_lt_one
+
+end Review02

@@ -1,16 +1,23 @@
 /-!
 RealShim — bridge axioms for analysis facts used without mathlib.
 
-**Honesty (F01/F02, 0.4.3 scoped — Diadon default; mathlib not armed):**
+**Honesty (F01/F02 + Review 02 typed quarantine):**
 There are **exactly two** labelled custom axioms in this module
 (`expZ_strict_mono`, `expZ_zero`). Paper / inventory must say **two**, not one.
 `opaque expZ : Int → Int` is an integer ordering proxy, **not** `Real.exp`.
 Under this Int codomain, strict mono + `expZ 0 = 1` force
 `¬ (0 < expZ (-1))` (see `expZ_negative_argument_not_positive`). Therefore
-`expZ` / Gamow `penetration` must **not** be read as a positive probability
-in \([0,1]\). Prefer log-domain magnitudes in the numerical engine.
-Full RealShim→mathlib migration remains parked unless Diadon arms it.
-Inventory: `docs/FORMALIZATION/AXIOM_INVENTORY.md`.
+`expZ` must **not** be read as a positive probability in \([0,1]\).
+
+Prefer `LenrFormal.TypedProxies.OrderingProxy.ofExpZ` (and Gamow
+`penetration : OrderingProxy`) over raw Int consumption where a caller might
+confuse ranks with `TypedProxies.Probability` or a certified physical bound.
+`expZ_neg_le_one` is an **Int proxy bound** only — see `IntProxyBound`.
+
+Prefer log-domain magnitudes in the numerical engine.
+Full RealShim→mathlib migration remains parked; optional `atten`/`pAny`
+candidates live under `formalization/lean_mathlib/` (not core CI) unless
+Diadon arms them. Inventory: `docs/FORMALIZATION/AXIOM_INVENTORY.md`.
 -/
 
 namespace LenrFormal.RealShim

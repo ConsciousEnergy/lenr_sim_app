@@ -10,10 +10,13 @@ and deterministic. Algebra uses `Nat`/`Int` with explicit unit scales; Gamow
 monotonicity and the FC \(e^{-S}\le1\) bridge use **exactly two** labelled
 `RealShim` axioms (`expZ_strict_mono`, `expZ_zero`). `expZ : Int → Int` is an
 ordering proxy — **not** a positive probability (see
-`expZ_negative_argument_not_positive`); Gamow `penetration` is likewise a
-non-probability / non-log-domain Int proxy. Inventory:
+`expZ_negative_argument_not_positive`). Gamow `penetration` returns
+`TypedProxies.OrderingProxy` (non-probability / non-log-domain); there is **no**
+coercion into `TypedProxies.Probability`. Per-theorem axiom rows:
+`LenrFormal.AxiomManifest` + 
 [`docs/FORMALIZATION/AXIOM_INVENTORY.md`](../../docs/FORMALIZATION/AXIOM_INVENTORY.md).
-Full RealShim→mathlib migration stays parked unless Diadon arms it.
+Full RealShim→mathlib migration stays parked; optional `atten`/`pAny` sketch
+lives under [`../lean_mathlib/`](../lean_mathlib/) (not core CI) unless Diadon arms it.
 
 ## Build
 
@@ -31,7 +34,9 @@ lake build
 | `Rydberg` | EQ-RYD-01 | \(E_{10}=-136\,\mathrm{meV}\) |
 | `Field` | EQ-FIELD-01 | \(E=\Delta V/d\) example |
 | `Casimir` | EQ-CAS-01/02 | Check geometry + 1.3 mN band |
-| `Gamow` | EQ-GAMOW-01 | Penetration anti-monotone in η |
+| `TypedProxies` | F01 Review 02 | `OrderingProxy` ⇏ `Probability` / `IntProxyBound`; absent Coe API |
+| `Gamow` | EQ-GAMOW-01 | `penetration : OrderingProxy` anti-monotone in η |
+| `AxiomManifest` | — | Per-theorem custom-axiom honesty rows (RealShim family) |
 | `Assenbaum` | EQ-ASSEN-* | Domain predicate |
 | `Composition` | EQ-COMP-*, EQ-BBL-COMP-01, EQ-PRED-* | Cap ≤ 1e5; intra-group max; bubble prediction envelope |
 | `Miles` | EQ-QDD/MILES-CONV | Conversion identity band |
@@ -58,7 +63,7 @@ lake build
 | `WorkingHypothesisBounds` | EQ-WH-FC-01, EQ-WH-PART-02, EQ-WH-DICKE-N-01, EQ-WH-CAP-01, EQ-WH-NONCLOSE-02 | WH-ENP-01 v2 bounds: Poisson multi-phonon tail, general partition, Dicke count, engine-cap product; v2 non-closure |
 | `MeVRemainderCaps` | EQ-WH-MEV-CAP-01 | Q1 remainder floor \(R_{\min}\) under engine channel caps; collapse/ENC hydro allocate none of the MeV remainder; does **not** close `EQ-OPEN-MEV-01` |
 | `PaperCrosswalk` | — | Paper § → Lean module map (documentation strings only) |
-| `RealShim` | — | **Two** axioms (`expZ_strict_mono`, `expZ_zero`); `expZ_neg_le_one`; F01 `expZ_negative_argument_not_positive` (Int proxy ≠ positive probability) |
+| `RealShim` | — | **Two** axioms (`expZ_strict_mono`, `expZ_zero`); `expZ_neg_le_one`; F01 `expZ_negative_argument_not_positive` (Int proxy ≠ positive probability); prefer `TypedProxies` for consumers |
 
 ## Hygiene
 

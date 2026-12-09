@@ -15,5 +15,7 @@ citation_keys:
 lean_target: LenrFormal.Gamow
 lean_decls:
   - "LenrFormal.Gamow.penetration"
+  - "LenrFormal.Gamow.penetrationRank"
   - "LenrFormal.Gamow.penetration_strict_anti_mono"
-notes: "Monotonicity in eta is the Lean THM; full WKB integral is out of pilot."
+  - "LenrFormal.Gamow.penetrationRank_strict_anti_mono"
+notes: "penetration returns TypedProxies.OrderingProxy (F01 quarantine); monotonicity in eta is the Lean THM; not a Probability; full WKB integral is out of pilot."
