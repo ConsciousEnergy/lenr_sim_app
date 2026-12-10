@@ -258,11 +258,12 @@ const TheoryPaperPage = () => {
                     f = exp(πη·Uₑ/E)
                   </Box>
                   <Typography variant="caption" color="text.secondary" display="block" sx={{ mb: 1 }}>
-                    Assenbaum–Rolfs form. Algebraic claim gate Uₑ &lt; E (EQ-ASSEN-DOM-01)
-                    is weaker than the ALR small-perturbation accuracy domain Uₑ/E ≪ 1 (F07);
-                    outside either, report capped sensitivity bookkeeping — not a physical
-                    Assenbaum enhancement. Material Uₑ ranges are RR-007 cited priors
-                    (distinct from algebraic and accuracy domains).
+                    Assenbaum–Rolfs form. Algebraic gate Uₑ &lt; E (EQ-ASSEN-DOM-01) is
+                    weaker than the F07 accuracy license Uₑ/E ≤ ε (EQ-ASSEN-ACC-01;
+                    ε=0.1 model assumption). Outside the accuracy regime the companion
+                    returns approximation-not-licensed and emits no physical Assenbaum
+                    enhancement (sensitivity bookkeeping only). Material Uₑ ranges are
+                    RR-007 cited priors (distinct from algebraic and accuracy domains).
                   </Typography>
                   <Button 
                     size="small" 
@@ -574,12 +575,13 @@ const TheoryPaperPage = () => {
                   <Typography variant="body2">
                     Companion software uses the Assenbaum–Rolfs form f = exp(πη·Uₑ/E) with
                     cited material Uₑ ranges (RR-007). Algebraic applicability is Uₑ &lt; E
-                    (EQ-ASSEN-DOM-01 / Lean Assenbaum) — a stand-in weaker than the ALR
-                    small-perturbation accuracy domain Uₑ/E ≪ 1 (F07). Thermal metal hosts
-                    usually sit outside that accuracy regime; reported factors are capped
-                    sensitivity bookkeeping / out-of-domain labels (full error quantification
-                    deferred). The adiabatic gas-target floor (~25 eV) is a separate
-                    RR-007 anomalous-screening flag, not the Assenbaum predicate.
+                    (EQ-ASSEN-DOM-01 / Lean Assenbaum). Physical Assenbaum output requires
+                    the F07 accuracy license Uₑ/E ≤ ε (EQ-ASSEN-ACC-01; ε=0.1 model
+                    assumption) with declared relative approximation error Uₑ/E; outside
+                    that regime the kernel returns approximation-not-licensed and
+                    physical_enhancement is null. Thermal metal hosts usually sit outside
+                    the accuracy regime. The adiabatic gas-target floor (~25 eV) is a
+                    separate RR-007 anomalous-screening flag, not the Assenbaum predicate.
                   </Typography>
                 </Alert>
               </Box>

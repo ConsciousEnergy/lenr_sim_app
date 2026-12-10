@@ -80,8 +80,8 @@ describe('TheoryPaperPage', () => {
   test('screening equation card states Assenbaum algebraic vs ALR accuracy domain', () => {
     render(<TheoryPaperPage />);
     expect(screen.getByText('Screening Enhancement')).toBeInTheDocument();
-    expect(screen.getByText(/Algebraic claim gate Uₑ < E \(EQ-ASSEN-DOM-01\)/i)).toBeInTheDocument();
-    expect(screen.getAllByText(/Uₑ\/E ≪ 1 \(F07\)/i).length).toBeGreaterThan(0);
+    expect(screen.getByText(/Algebraic gate Uₑ < E \(EQ-ASSEN-DOM-01\)/i)).toBeInTheDocument();
+    expect(screen.getAllByText(/EQ-ASSEN-ACC-01|approximation-not-licensed/i).length).toBeGreaterThan(0);
     expect(screen.getByText(/Material Uₑ ranges are RR-007/i)).toBeInTheDocument();
   });
 
@@ -90,7 +90,7 @@ describe('TheoryPaperPage', () => {
     fireEvent.click(screen.getByText('2. Theoretical Framework'));
     const alert = screen.getByTestId('screening-domain-honesty-alert');
     expect(alert).toHaveTextContent(/EQ-ASSEN-DOM-01/);
-    expect(alert).toHaveTextContent(/Uₑ\/E ≪ 1|small-perturbation accuracy/i);
+    expect(alert).toHaveTextContent(/EQ-ASSEN-ACC-01|approximation-not-licensed|accuracy license/i);
     expect(alert).toHaveTextContent(/adiabatic gas-target floor/);
     expect(alert).toHaveTextContent(/not the Assenbaum predicate/);
   });

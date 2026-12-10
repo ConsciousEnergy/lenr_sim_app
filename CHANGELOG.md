@@ -15,6 +15,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   not into scoring).
 
 ### Science
+- Review 02 F07 accuracy-aware Assenbaum approximation
+  (`science/review02-accuracy-approx`): `EQ-ASSEN-ACC-01` licenses physical
+  Assenbaum output only when \(U_e/E \le \varepsilon\) (ε=0.1 model
+  assumption); declares relative approx error \(U_e/E\); outside regime
+  returns `approximation_not_licensed` with `physical_enhancement=null`
+  (sensitivity bookkeeping only). Algebraic `EQ-ASSEN-DOM-01` unchanged.
+  No Path B / marker bump / `EQ-OPEN-*` close / `lenr_proved` flip / RH scoring.
 - Review 02 stats package (`stats/review02-uncertainty-likelihood`,
   R2-04 / F06 / F11): covariance-aware `Var(ln r)` (common 10% density →
   20% first-order), exact Poisson sparse-count significance, structural
