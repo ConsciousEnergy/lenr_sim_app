@@ -156,3 +156,18 @@ class TestHonestyLocksUntouched:
         text = path.read_text(encoding="utf-8")
         assert "EQ-ASSEN-ACC-01" in text
         assert "approximation_not_licensed" in text
+        assert "LenrFormal.Assenbaum.accuracyLicensed" in text
+
+    def test_claim_taxonomy_lists_accuracy_id(self) -> None:
+        tax = (
+            _repo_root() / "docs/FORMALIZATION/CLAIM_TAXONOMY.md"
+        ).read_text(encoding="utf-8")
+        assert "EQ-ASSEN-ACC-01" in tax
+
+    def test_lean_accuracy_defs_present(self) -> None:
+        lean = (
+            _repo_root() / "formalization/lean/LenrFormal/Assenbaum.lean"
+        ).read_text(encoding="utf-8")
+        assert "def accuracyLicensed (U_e E_kin : Nat) : Prop := 10 * U_e ≤ E_kin" in lean
+        assert "theorem not_accuracy_implies_no_physical_output" in lean
+        assert "theorem algebraic_ok_accuracy_fails_example" in lean

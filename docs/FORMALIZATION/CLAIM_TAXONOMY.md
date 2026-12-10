@@ -70,6 +70,7 @@ Overloaded paper symbols map to distinct IR / Lean names:
 | EQ-SFACT-01 | \(\sigma(E)=S(E)e^{-2\pi\eta}/E\) | §5.1.1 | `mhd/nuclear_force_coupling.py` | nacreii | `DEF` | — |
 | EQ-ASSEN-01 | Assenbaum \(f=\exp(\pi\eta U_e/E)\) | §2.8, kernel | `screening_kernel.py` | Assenbaum 1987 | `DEF` | `Assenbaum.lean` |
 | EQ-ASSEN-DOM-01 | Applicability requires \(U_e \ll E\) (Lean/code: \(U_e < E_{\mathrm{kin}}\); outside ⇒ `formula_claimed=false`) | §5A.3 | `screening_kernel.py`, `unified_lenr_model/screening.py` | Assenbaum domain | `THM` | `Assenbaum.lean` |
+| EQ-ASSEN-ACC-01 | F07 accuracy license \(U_e/E\le\varepsilon\) (ε=0.1; Lean: \(10 U_e\le E_{\mathrm{kin}}\)); else `approximation_not_licensed` / no physical Assenbaum | §5A.3 | `screening_kernel.py` | Assenbaum accuracy | `DEF` | `Assenbaum.lean` |
 | EQ-SCR-UE-01 | Material-dependent \(U_e\) ranges (not single 800 eV) | §2.1/2.8 | `screening_data.py` | raiola2002, … | `EMP`/`AX` | data |
 | EQ-COMP-01 | `grouped_max_confidence_product` then cap at \(10^5\) | software | `theory_pipeline.py` | RR composition | `THM` | `Composition.lean` |
 | EQ-COMP-02 | Intra-group mechanisms: max only (no product) | software | `THEORY_COMPOSITION_GROUPS` | RR | `THM` | `Composition.lean` |

@@ -1,10 +1,10 @@
 id: EQ-ASSEN-ACC-01
-latex: "assenbaumAccuracyLicensed := (U_e / E_kin) \\le \\varepsilon_{\\mathrm{ALR}}"
+latex: "assenbaumAccuracyLicensed := (10 \\cdot U_e) \\le E_kin"
 symbols:
-  U_e: "screening energy"
+  U_e: "screening energy (milli-eV in Lean; eV in Python)"
   E_kin: "projectile / thermal energy"
-  epsilon_ALR: "declared accuracy ceiling (model assumption; default 0.1)"
-units: eV (ratio dimensionless)
+  epsilon_ALR: "declared accuracy ceiling 0.1 (model assumption for ≪)"
+units: eV (ratio dimensionless; Lean Nat meV with 10*U_e ≤ E)
 tag: DEF
 paper_ref: "§5A.3"
 code_refs:
@@ -13,12 +13,17 @@ code_refs:
   - LENR_SIM_APP_v2/backend/app/physics_engine/bubble_lattice_interaction.py
 citation_keys:
   - Assenbaum1987
-lean_target: null
-lean_decls: []
+lean_target: LenrFormal.Assenbaum
+lean_decls:
+  - "LenrFormal.Assenbaum.accuracyLicensed"
+  - "LenrFormal.Assenbaum.physicalOutputLicensed"
+  - "LenrFormal.Assenbaum.not_accuracy_implies_no_physical_output"
+  - "LenrFormal.Assenbaum.algebraic_ok_accuracy_fails_example"
+  - "LenrFormal.Assenbaum.accuracy_boundary_licensed"
 notes: >
   Review 02 F07 accuracy-aware approximation. Stronger than EQ-ASSEN-DOM-01
-  (U_e < E algebraic). When licensed, declared relative approximation error is
-  U_e/E (first-order truncation scale). Outside the ceiling the runtime returns
-  approximation_not_licensed and physical_enhancement = null (no physical
-  Assenbaum output; sensitivity bookkeeping only). Does not close EQ-OPEN-*.
-  ε_ALR = 0.1 is a declared model assumption for ≪, not a lab calibration.
+  (U_e < E algebraic). Lean encodes ε=0.1 as 10*U_e ≤ E_kin. When licensed,
+  Python declares relative approximation error U_e/E; outside the ceiling
+  returns approximation_not_licensed and physical_enhancement = null.
+  Does not close EQ-OPEN-*. ε_ALR = 0.1 is a declared model assumption for ≪,
+  not a lab calibration.
