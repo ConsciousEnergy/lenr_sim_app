@@ -1,0 +1,206 @@
+{
+  "schema_version": "joint-observation-mvp-v1",
+  "title": "Review 02 joint observation MVP — shared synthetic event ledger",
+  "description": "Synthetic only. One latent event population linked to heat / He / radiation instrument rows. Missing and not_measured stay typed nulls (never numeric 0). Exact algebraic predicates are separate from empirical equivalence. H0/H1/H2 is a discrimination design, not a LENR posterior. Does not close EQ-OPEN-* or flip lenr_proved.",
+  "origin": "synthetic",
+  "usable_for_empirical_likelihood": false,
+  "lenr_proved": false,
+  "closes_eq_open": false,
+  "eq_open_stay_open": true,
+  "rh_theta_scoring": false,
+  "review_findings": ["F05", "F09", "F10", "F15", "R2-11"],
+  "hypothesis_design": {
+    "H0": {
+      "id": "H0_conventional",
+      "label": "conventional thermal / chemical / instrument model",
+      "role": "null / confounder baseline",
+      "predicts_nuclear_channel": false
+    },
+    "H1": {
+      "id": "H1_named_candidate",
+      "label": "H0 plus named constrained candidate with predicted observations",
+      "role": "named hypothesis under shared event ledger",
+      "predicts_nuclear_channel": true,
+      "channel_wording": "hypothesized heat–helium accounting channel — not the dominant conventional free-space D+D branching"
+    },
+    "H2": {
+      "id": "H2_unexplained_discrepancy",
+      "label": "unexplained discrepancy / model inadequacy",
+      "role": "prevents forced attribution to H1 when residuals remain",
+      "predicts_nuclear_channel": false
+    },
+    "scoring_note": "Scenario ranking ≠ posterior over mechanisms; no numerical P(LENR).",
+    "lenr_proved": false,
+    "closes_eq_open": false
+  },
+  "predicates": {
+    "identity_consistent": {
+      "meaning": "exact algebraic residual / bookkeeping identity (F09)",
+      "not": "empirical acceptance or EQ-OPEN discharge"
+    },
+    "empirically_equivalent": {
+      "meaning": "Equivalent := -δ ≤ L ∧ U ≤ δ for a calibrated interval [L,U] and predeclared δ>0",
+      "not": "failure to reject zero; wide CI containing zero; algebraic ΔN=0 alone"
+    }
+  },
+  "events": [
+    {
+      "event_id": "synth-event-dd-he4-001",
+      "channel": "hypothesized_heat_he_accounting_dd_he4",
+      "channel_wording": "hypothesized heat–helium accounting channel (R2-11)",
+      "expected_count": 1.0,
+      "control_volume_m3": 1.0e-6,
+      "window_s": 100000.0,
+      "energy_mev_per_event": 23.8,
+      "product_ledger": {
+        "he4_atoms_expected": 1.0,
+        "prompt_gamma_expected": null,
+        "note": "product expectation is model-side; radiation left null pending instrument"
+      },
+      "model_class": "H1_named_candidate",
+      "provenance": {
+        "origin": "synthetic",
+        "usable_for_empirical_likelihood": false,
+        "citation": "Review 02 §6.1 / R2-11 accounting comparator"
+      }
+    },
+    {
+      "event_id": "synth-event-conventional-null-002",
+      "channel": "conventional_instrument_null",
+      "expected_count": 0.0,
+      "control_volume_m3": 1.0e-6,
+      "window_s": 100000.0,
+      "energy_mev_per_event": 0.0,
+      "product_ledger": {
+        "he4_atoms_expected": 0.0,
+        "prompt_gamma_expected": 0.0,
+        "note": "H0 structural-zero expectation — distinct from not_measured"
+      },
+      "model_class": "H0_conventional",
+      "provenance": {
+        "origin": "synthetic",
+        "usable_for_empirical_likelihood": false,
+        "citation": "Review 02 §6.1 H0 baseline"
+      }
+    }
+  ],
+  "observations": [
+    {
+      "observation_id": "obs-heat-001",
+      "event_id": "synth-event-dd-he4-001",
+      "instrument": "calorimetry",
+      "observable": "excess_heat",
+      "status": "not_measured",
+      "value": null,
+      "uncertainty": null,
+      "units": "W",
+      "efficiency": null,
+      "usable_for_empirical_likelihood": false,
+      "provenance": {"origin": "synthetic", "note": "typed null — missing ≠ 0"}
+    },
+    {
+      "observation_id": "obs-he-001",
+      "event_id": "synth-event-dd-he4-001",
+      "instrument": "he_assay",
+      "observable": "he4_atoms",
+      "status": "missing",
+      "value": null,
+      "uncertainty": null,
+      "units": "atoms",
+      "efficiency": null,
+      "usable_for_empirical_likelihood": false,
+      "provenance": {"origin": "synthetic", "note": "typed null — missing ≠ 0"}
+    },
+    {
+      "observation_id": "obs-rad-001",
+      "event_id": "synth-event-dd-he4-001",
+      "instrument": "radiation",
+      "observable": "gamma_counts",
+      "status": "not_measured",
+      "value": null,
+      "uncertainty": null,
+      "units": "counts",
+      "efficiency": null,
+      "usable_for_empirical_likelihood": false,
+      "provenance": {
+        "origin": "synthetic",
+        "note": "F10: detector null alone ≠ mechanism identification; joint inference required"
+      }
+    },
+    {
+      "observation_id": "obs-heat-h0-002",
+      "event_id": "synth-event-conventional-null-002",
+      "instrument": "calorimetry",
+      "observable": "excess_heat",
+      "status": "structural_zero",
+      "value": 0.0,
+      "uncertainty": null,
+      "units": "W",
+      "efficiency": 1.0,
+      "usable_for_empirical_likelihood": false,
+      "provenance": {
+        "origin": "synthetic",
+        "note": "model structural zero under H0 — not a measured calorimetric zero"
+      }
+    },
+    {
+      "observation_id": "obs-he-h0-002",
+      "event_id": "synth-event-conventional-null-002",
+      "instrument": "he_assay",
+      "observable": "he4_atoms",
+      "status": "not_measured",
+      "value": null,
+      "uncertainty": null,
+      "units": "atoms",
+      "efficiency": null,
+      "usable_for_empirical_likelihood": false,
+      "provenance": {"origin": "synthetic", "note": "typed null on H0 event"}
+    },
+    {
+      "observation_id": "obs-rad-h0-002",
+      "event_id": "synth-event-conventional-null-002",
+      "instrument": "radiation",
+      "observable": "gamma_counts",
+      "status": "censored_below_lod",
+      "value": null,
+      "uncertainty": null,
+      "units": "counts",
+      "efficiency": null,
+      "usable_for_empirical_likelihood": false,
+      "provenance": {
+        "origin": "synthetic",
+        "note": "censored below LOD — distinct from measured_zero and from missing"
+      }
+    }
+  ],
+  "examples": {
+    "identity_consistent_residual_zero": {
+      "residual": 0.0,
+      "identity_consistent": true,
+      "empirically_equivalent_without_interval": false,
+      "note": "exact algebraic zero ≠ empirical equivalence"
+    },
+    "wide_interval_contains_zero": {
+      "interval_lo": -10.0,
+      "interval_hi": 10.0,
+      "delta": 1.0,
+      "empirically_equivalent": false,
+      "note": "FORM-R2-03: wide CI containing zero fails equivalence margin"
+    },
+    "tight_interval_within_margin": {
+      "interval_lo": -0.2,
+      "interval_hi": 0.2,
+      "delta": 0.5,
+      "empirically_equivalent": true,
+      "note": "passes only under predeclared δ and supplied calibrated interval"
+    },
+    "energy_accounting_one_expected_event": {
+      "expected_count": 1.0,
+      "window_s": 100000.0,
+      "fully_deposited_power_w": 3.813e-17,
+      "p_at_least_one_poisson": 0.6321205588285577,
+      "detectability": false,
+      "note": "R2-11 / MATH-R2-06 accounting check — not detectability"
+    }
+  }
+}

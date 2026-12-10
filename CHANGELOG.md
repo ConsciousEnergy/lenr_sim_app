@@ -21,6 +21,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   zero vs censor typing, synthetic UL coverage tests; no fabricated σ.
   Manuscript §5.1.1 + Theory Paper honesty sync. No Path B / marker bump /
   `EQ-OPEN-*` close / `lenr_proved` flip / RH scoring.
+- Review 02 joint observation MVP (F05/F09/F10/F15, R2-11): shared
+  synthetic event ledger (`joint_observation_mvp.v1.json` +
+  `joint_observation_ledger.py`); instrument nulls (missing ≠ 0);
+  exact vs empirical predicates; H0/H1/H2 design. Unparks a **synthetic
+  MVP only** — not calibrated lab likelihood, not real DAQ ingest, not
+  mechanism identification. No Path B / marker bump / `EQ-OPEN-*` close /
+  `lenr_proved` flip / RH scoring
 
 ### Formalization
 - Review 02 F01 typed-proxy quarantine: `TypedProxies.OrderingProxy` /
@@ -55,7 +62,9 @@ tip-`dev` → `main` is Diadon Approve only; Path B only after Approve. No
 - All `EQ-OPEN-*` remain **OPEN**
 - RH / theta-lift stay appendix-only — **never** into discovery scoring
 - No Path B / `CONFIRM_SWARM_*` from this bump alone
-- Full mathlib / Athena++·PyMHD / joint ledger remain parked
+- Full mathlib / Athena++·PyMHD remain parked; joint ledger **synthetic
+  MVP** Prefer-merged on tip-`dev` (full joint inference / real DAQ still
+  deferred)
 
 ### Included from tip-`dev` (already Prefer-merged; promote carries)
 - **P0 yellow-line (#574):** remove UBLV center gold/yellow line artifact
