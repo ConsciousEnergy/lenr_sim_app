@@ -1,0 +1,24 @@
+id: EQ-ASSEN-ACC-01
+latex: "assenbaumAccuracyLicensed := (U_e / E_kin) \\le \\varepsilon_{\\mathrm{ALR}}"
+symbols:
+  U_e: "screening energy"
+  E_kin: "projectile / thermal energy"
+  epsilon_ALR: "declared accuracy ceiling (model assumption; default 0.1)"
+units: eV (ratio dimensionless)
+tag: DEF
+paper_ref: "§5A.3"
+code_refs:
+  - LENR_SIM_APP_v2/backend/app/physics_engine/screening_kernel.py
+  - LENR_SIM_APP_v2/backend/app/physics_engine/unified_lenr_model/screening.py
+  - LENR_SIM_APP_v2/backend/app/physics_engine/bubble_lattice_interaction.py
+citation_keys:
+  - Assenbaum1987
+lean_target: null
+lean_decls: []
+notes: >
+  Review 02 F07 accuracy-aware approximation. Stronger than EQ-ASSEN-DOM-01
+  (U_e < E algebraic). When licensed, declared relative approximation error is
+  U_e/E (first-order truncation scale). Outside the ceiling the runtime returns
+  approximation_not_licensed and physical_enhancement = null (no physical
+  Assenbaum output; sensitivity bookkeeping only). Does not close EQ-OPEN-*.
+  ε_ALR = 0.1 is a declared model assumption for ≪, not a lab calibration.

@@ -40,6 +40,7 @@ class TestAssenbaumDomainPredicate:
         assert assenbaum_formula_claimed(LEAN_THERMAL_U_E_EV, LEAN_THERMAL_E_KIN_EV) is False
 
     def test_applicable_when_u_e_strictly_below_e_kin(self) -> None:
+        # Algebraic EQ-ASSEN-DOM-01 only; U_e/E=0.2 fails F07 accuracy license.
         assert assenbaum_applicable(20.0, 100.0) is True
         assert assenbaum_formula_claimed(20.0, 100.0) is True
 
@@ -57,9 +58,12 @@ class TestScreeningKernelDomainHonesty:
         assert report["formula_claimed"] is False
         assert report["domain_equation_id"] == "EQ-ASSEN-DOM-01"
         assert report["screening_potential_ev"] > report["thermal_energy_ev"]
+        assert report["accuracy_licensed"] is False
+        assert report["physical_enhancement"] is None
+        assert report["approximation_license"] == "approximation_not_licensed"
 
     def test_high_energy_keeps_formula_claimable(self) -> None:
-        # E_kin large enough that typical Pd U_e sits inside U_e < E.
+        # E_kin large enough that typical Pd U_e sits inside U_e < E and accuracy.
         report = compute_screening_enhancement(
             temperature_k=1.0e10,  # ~1.3 MeV thermal scale
             material="palladium",
@@ -68,6 +72,9 @@ class TestScreeningKernelDomainHonesty:
         assert report["screening_potential_ev"] < report["thermal_energy_ev"]
         assert report["assenbaum_applicable"] is True
         assert report["formula_claimed"] is True
+        assert report["accuracy_licensed"] is True
+        assert report["physical_enhancement"] is not None
+        assert report["approximation_license"] == "licensed"
 
     def test_adiabatic_flag_is_independent_of_assenbaum_domain(self) -> None:
         # Gas-target-scale U_e below adiabatic floor, still U_e >> thermal E.
@@ -98,6 +105,9 @@ class TestScreeningKernelDomainHonesty:
         assert params["formula_claimed"] is False
         assert params["domain_equation_id"] == "EQ-ASSEN-DOM-01"
         assert params["exceeds_adiabatic_limit"] is True
+        assert params["approximation_license"] == "approximation_not_licensed"
+        assert params["physical_enhancement"] is None
+        assert result.value == pytest.approx(1.0)
 
 
 class TestLeanAssenbaumCrosswalk:

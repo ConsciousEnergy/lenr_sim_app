@@ -93,9 +93,9 @@ Predicates align with Equation IR + Lean `OpenQuestionBounds` / `OpenObligations
 | **Does not count** | Instantaneous Miles EMP band membership alone; paper section existence (`ISSUE_LEDGER` “FIXED”); treating null/underflow/uncomputed as measured zero residual; exact algebraic zero as a general empirical acceptance test. |
 | **Status now** | **OPEN** |
 
-### ALR / Assenbaum domain honesty (F07; light)
+### ALR / Assenbaum accuracy-aware approximation (F07)
 
-The Assenbaum–Rolfs expansion used for screening enhancement is derived under a **small-perturbation** accuracy domain (\(U_e/E \ll 1\)). The machine-checkable Lean/IR predicate `EQ-ASSEN-DOM-01` uses the weaker algebraic stand-in \(U_e < E\) (`Assenbaum.applicable`). **\(U_e < E\) ≠ small-perturbation accuracy domain.** Outside the calibrated accuracy regime, label results **out-of-domain** (capped sensitivity bookkeeping only); full approximation-error quantification is deferred. This note does **not** close any `EQ-OPEN-*`.
+The Assenbaum–Rolfs expansion used for screening enhancement is derived under a **small-perturbation** accuracy domain (\(U_e/E \ll 1\)). The machine-checkable Lean/IR predicate `EQ-ASSEN-DOM-01` uses the weaker algebraic stand-in \(U_e < E\) (`Assenbaum.applicable`). **\(U_e < E\) ≠ accuracy license.** Runtime F07 guard `EQ-ASSEN-ACC-01` licenses physical Assenbaum output only when \(U_e/E \le \varepsilon_{\mathrm{ALR}}\) (default \(\varepsilon=0.1\), model assumption for ≪) and declares relative approximation error \(U_e/E\). Outside that regime the kernel returns **`approximation_not_licensed`** with `physical_enhancement = null` (capped sensitivity bookkeeping only — no physical Assenbaum factor). This note does **not** close any `EQ-OPEN-*`.
 
 ### Global bit
 

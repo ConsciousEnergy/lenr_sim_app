@@ -2,7 +2,7 @@
  * Renders electron-screening provenance from mechanism_provenance.screening.
  *
  * Distinguishes Assenbaum algebraic domain (EQ-ASSEN-DOM-01: Uₑ < E) from the
- * ALR small-perturbation accuracy domain (Uₑ/E ≪ 1; F07) and from the RR-007
+ * ALR accuracy license (EQ-ASSEN-ACC-01: Uₑ/E ≤ ε; F07) and from the RR-007
  * adiabatic metal/gas-target floor — those must not be conflated in UI copy.
  */
 import React from 'react';
@@ -39,6 +39,13 @@ export default function ScreeningProvenancePanel({ screening, title = 'Electron 
     assenbaum_applicable: assenbaumApplicable,
     formula_claimed: formulaClaimed,
     domain_equation_id: domainEquationId,
+    ue_over_e: ueOverE,
+    accuracy_licensed: accuracyLicensed,
+    accuracy_max_ue_over_e: accuracyMaxUeOverE,
+    approximation_license: approximationLicense,
+    declared_approximation_relative_error: declaredApproxError,
+    physical_enhancement: physicalEnhancement,
+    accuracy_equation_id: accuracyEquationId,
     exceeds_adiabatic_limit: exceedsAdiabatic,
     model,
     citations,
@@ -46,6 +53,11 @@ export default function ScreeningProvenancePanel({ screening, title = 'Electron 
 
   const isFormulaClaimed = formulaClaimed ?? assenbaumApplicable;
   const outsideAssenbaumDomain = isFormulaClaimed === false;
+  const isAccuracyLicensed = accuracyLicensed === true
+    || approximationLicense === 'licensed';
+  const isApproxNotLicensed = approximationLicense === 'approximation_not_licensed'
+    || (accuracyLicensed === false)
+    || (!isAccuracyLicensed && physicalEnhancement == null && !outsideAssenbaumDomain);
 
   return (
     <Paper variant="outlined" sx={{ p: 2 }} data-testid="screening-provenance-panel">
@@ -53,10 +65,13 @@ export default function ScreeningProvenancePanel({ screening, title = 'Electron 
       <Typography variant="body2" color="text.secondary" sx={{ mb: 1 }}>
         Canonical Assenbaum–Rolfs kernel with cited material potential (RR-007).
         The claim-tier display ceiling (10⁵) may hide the true magnitude — read
-        log₁₀(raw) below. Algebraic claim gate is Uₑ &lt; E
-        ({domainEquationId || 'EQ-ASSEN-DOM-01'}); that stand-in is weaker than
-        the ALR small-perturbation accuracy domain Uₑ/E ≪ 1 (F07) — out-of-domain
-        results stay labelled sensitivity bookkeeping only.
+        log₁₀(raw) below. Algebraic gate is Uₑ &lt; E
+        ({domainEquationId || 'EQ-ASSEN-DOM-01'}); physical Assenbaum output
+        requires the F07 accuracy license Uₑ/E ≤ ε
+        ({accuracyEquationId || 'EQ-ASSEN-ACC-01'}, ε=
+        {accuracyMaxUeOverE != null ? formatNumber(accuracyMaxUeOverE, 2) : '0.1'}).
+        Outside that regime the kernel returns approximation-not-licensed and
+        emits no physical enhancement.
       </Typography>
       <Divider sx={{ mb: 2 }} />
       <Stack spacing={1}>
@@ -79,12 +94,19 @@ export default function ScreeningProvenancePanel({ screening, title = 'Electron 
               label="Assenbaum: out-of-domain"
               data-testid="assenbaum-domain-chip"
             />
-          ) : isFormulaClaimed === true ? (
+          ) : isAccuracyLicensed ? (
             <Chip
               size="small"
               color="success"
               variant="outlined"
-              label="Assenbaum: Uₑ < E (≠ accuracy)"
+              label="Assenbaum: accuracy-licensed"
+              data-testid="assenbaum-domain-chip"
+            />
+          ) : isFormulaClaimed === true || isApproxNotLicensed ? (
+            <Chip
+              size="small"
+              color="warning"
+              label="Assenbaum: approx not licensed"
               data-testid="assenbaum-domain-chip"
             />
           ) : null}
@@ -94,35 +116,50 @@ export default function ScreeningProvenancePanel({ screening, title = 'Electron 
           {eta != null && (
             <> · Sommerfeld η: <strong>{formatNumber(eta, 2)}</strong></>
           )}
+          {ueOverE != null && (
+            <> · U<sub>e</sub>/E: <strong>{formatNumber(ueOverE, 3)}</strong></>
+          )}
         </Typography>
         <Typography variant="body2">
           log₁₀(enhancement raw): <strong>{formatNumber(log10Raw, 2)}</strong>
           {isSaturated && (
-            <Chip label="SATURATED AT CEILING" size="small" color="warning" sx={{ ml: 1 }} />
+            <Chip label="SATURATED DISPLAY CEILING" size="small" color="warning" sx={{ ml: 1 }} />
           )}
         </Typography>
         {outsideAssenbaumDomain && (
           <Alert severity="warning" sx={{ py: 0 }} data-testid="assenbaum-domain-alert">
-            Assenbaum out-of-domain ({domainEquationId || 'EQ-ASSEN-DOM-01'}): formula
-            not claimed when U<sub>e</sub> ≥ E. Reported factor is capped sensitivity
-            bookkeeping, not a physical Assenbaum enhancement. Even U<sub>e</sub> &lt; E
-            is only an algebraic stand-in — ALR accuracy needs U<sub>e</sub>/E ≪ 1 (F07);
-            full error quantification is deferred.
+            Assenbaum out-of-domain ({domainEquationId || 'EQ-ASSEN-DOM-01'}): algebraic
+            gate U<sub>e</sub> ≥ E fails. No physical Assenbaum enhancement
+            (approximation-not-licensed). Reported factor is capped sensitivity
+            bookkeeping only.
           </Alert>
         )}
-        {!outsideAssenbaumDomain && isFormulaClaimed === true && (
-          <Alert severity="info" sx={{ py: 0 }} data-testid="assenbaum-accuracy-domain-alert">
-            U<sub>e</sub> &lt; E holds (algebraic EQ-ASSEN-DOM-01), but that is
-            weaker than the ALR small-perturbation accuracy domain
-            U<sub>e</sub>/E ≪ 1 (F07). Do not treat algebraic applicability as
-            calibrated accuracy; out-of-accuracy cases stay labelled accordingly.
+        {!outsideAssenbaumDomain && isApproxNotLicensed && (
+          <Alert severity="warning" sx={{ py: 0 }} data-testid="assenbaum-accuracy-domain-alert">
+            U<sub>e</sub> &lt; E holds (algebraic EQ-ASSEN-DOM-01), but accuracy
+            license fails ({accuracyEquationId || 'EQ-ASSEN-ACC-01'}): U<sub>e</sub>/E
+            {ueOverE != null ? ` = ${formatNumber(ueOverE, 3)}` : ''} exceeds ε
+            {accuracyMaxUeOverE != null ? ` = ${formatNumber(accuracyMaxUeOverE, 2)}` : ''}.
+            Status: approximation-not-licensed — no physical Assenbaum output.
+          </Alert>
+        )}
+        {isAccuracyLicensed && (
+          <Alert severity="info" sx={{ py: 0 }} data-testid="assenbaum-accuracy-licensed-alert">
+            Accuracy-licensed ({accuracyEquationId || 'EQ-ASSEN-ACC-01'}): declared
+            relative approximation error U<sub>e</sub>/E
+            {declaredApproxError != null
+              ? ` = ${formatNumber(declaredApproxError, 3)}`
+              : ''}
+            (first-order truncation scale). Physical Assenbaum factor may be used
+            under this declared error bound.
           </Alert>
         )}
         {exceedsAdiabatic && (
           <Alert severity="info" sx={{ py: 0 }} data-testid="adiabatic-limit-alert">
             Metal-host U<sub>e</sub> exceeds the ~25 eV adiabatic gas-target floor
             (RR-007 anomalous screening). This is separate from Assenbaum algebraic
-            domain validity (U<sub>e</sub> &lt; E) and from ALR accuracy (U<sub>e</sub>/E ≪ 1).
+            domain validity (U<sub>e</sub> &lt; E) and from ALR accuracy license
+            (U<sub>e</sub>/E ≤ ε).
           </Alert>
         )}
         {Array.isArray(citations) && citations.length > 0 && (

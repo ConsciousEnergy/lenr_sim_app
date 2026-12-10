@@ -1059,7 +1059,13 @@ class BubbleLatticeInteraction:
             material=self.lattice.host_material,
             screening_potential_ev=self.lattice.screening_potential,
         )
-        screening_factor = screening_report["enhancement"]
+        # F07: physical Assenbaum factor only when accuracy-licensed; otherwise
+        # identity (no physical screening output). Sensitivity bookkeeping stays
+        # on screening_report["enhancement"] / provenance.
+        physical = screening_report.get("physical_enhancement")
+        screening_factor = (
+            float(physical) if physical is not None else 1.0
+        )
 
         # Phonon-nuclear coupling (temperature-dependent)
         phonon_factor = self._calculate_debye_phonon_coupling(temperature)
