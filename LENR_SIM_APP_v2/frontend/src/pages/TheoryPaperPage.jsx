@@ -1050,9 +1050,10 @@ const TheoryPaperPage = () => {
                 5.1 Statistical Mechanics of Reaction Rates <AutoFixHighIcon sx={{ fontSize: 18, color: 'info.main', verticalAlign: 'middle', ml: 1 }} />
               </Typography>
               <Typography variant="body1" paragraph>
-                Complete reaction rate formula with thermal averaging, error propagation analysis, and statistical 
-                significance criteria (5σ standard) enable rigorous comparison between theoretical predictions and 
-                experimental data.
+                Complete reaction rate formula with thermal averaging and covariance-aware error propagation
+                (shared density latents; independent RSS only when uncorrelated). Sparse-count significance uses
+                exact Poisson tails — the large-count (n−b)/√b score is an approximation only and can overstate
+                significance. A 5σ analytics bar is not universal proof of mechanism; σ_Q is never fabricated.
               </Typography>
 
               <Typography variant="h6" gutterBottom sx={{ fontWeight: 'bold', mt: 3 }}>

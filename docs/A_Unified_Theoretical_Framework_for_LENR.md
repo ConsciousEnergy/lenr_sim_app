@@ -857,29 +857,39 @@ f_{\text{enhancement}} = f_{\text{screening}} \times f_{\text{field}} \times f_{
 
 Each factor has associated uncertainties that propagate through the calculation.
 
-**Error Propagation:**
+**Error Propagation (covariance-aware):**
 
-The uncertainty in the reaction rate is:
+For strictly positive factors write \( z = (\ln n_1, \ln n_2, \ln K, \ln f, \ln P_{\text{threshold}}) \) with \( K=\langle\sigma v\rangle_{\text{thermal}} \). The first-order law is
+
+\[
+\mathrm{Var}(\ln R) \approx \mathbf{1}^{\mathsf{T}}\,\mathrm{Cov}(z)\,\mathbf{1}
+\qquad\Rightarrow\qquad
+\frac{\delta R}{R} \approx \sqrt{\mathrm{Var}(\ln R)}.
+\]
+
+When \( n_1=n_2=n \) share one density latent, the density coefficient is 2: a 10% common density uncertainty contributes **20%** first-order relative uncertainty, not the independent RSS \( \sqrt{2}\times 10\%\approx 14.14\% \). Distinct densities with correlation \( \rho \) include the cross term \( 2\rho\,s_1 s_2 \). The older independent formula
 
 \[
 \frac{\delta R}{R} = \sqrt{\left(\frac{\delta n_1}{n_1}\right)^2 + \left(\frac{\delta n_2}{n_2}\right)^2 + \left(\frac{\delta \langle \sigma v \rangle}{\langle \sigma v \rangle}\right)^2 + \left(\frac{\delta f}{f}\right)^2}
 \]
 
-**Statistical Significance Criteria:**
+is valid only for uncorrelated small errors with known, constant threshold probability. Log transformation is undefined for exact structural zeros — report those explicitly rather than inventing a finite \( \delta R/R \). Volume/exposure, model discrepancy and detector response must enter when reporting total counts or heat. Executable helpers: `uncertainty_likelihood` / `rate_uncertainty` (Review 02 R2-04 / F06).
 
-For experimental validation, statistical significance is assessed using Poisson statistics:
+**Statistical Significance Criteria (exact sparse-count):**
+
+The large-count score
 
 \[
-S = \frac{n_{\text{observed}} - n_{\text{background}}}{\sqrt{n_{\text{background}}}}
+S_{\text{Gauss}} = \frac{n_{\text{observed}} - n_{\text{background}}}{\sqrt{n_{\text{background}}}}
 \]
 
-A significance of \( S \geq 5 \) (5σ) is typically required for claiming positive detection. For excess heat measurements:
+is an asymptotic approximation only. For sparse counts with **known** background, use the exact one-sided Poisson tail \( P(N\ge n_{\text{obs}}\mid\mathrm{Poisson}(b)) \) and (optionally) its Gaussian-equivalent \( \sigma \). Illustrative check (Review 02 MATH-R2-05): \( n=6 \), \( b=1 \) gives \( S_{\text{Gauss}}=5 \) but exact \( p\approx 5.94\times 10^{-4} \) (~3.24σ) — not a 5σ detection. For \( n=0 \), \( b=0 \), the one-sided 95% upper limit on expected signal is \( -\ln 0.05\approx 2.996 \) expected counts (not zero). One expected event yields \( P(N\ge 1)=1-e^{-1}\approx 0.632 \), not guaranteed detection. Structural zeros, censored (below-threshold) observations, measured zeros and not-measured states are distinct. A five-sigma threshold is neither universal nor proof of mechanism. For excess heat:
 
 \[
 S_{\text{heat}} = \frac{Q_{\text{excess}}}{\sigma_Q}
 \]
 
-where \( \sigma_Q \) includes both statistical and systematic uncertainties.
+where \( \sigma_Q \) includes both statistical and systematic uncertainties when both are known — never fabricate \( \sigma_Q \). Executable helpers: `poisson_sparse_count` (Review 02 F11).
 
 **Monte Carlo Validation:**
 
