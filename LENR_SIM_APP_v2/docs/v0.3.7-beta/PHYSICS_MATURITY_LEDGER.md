@@ -62,7 +62,7 @@ Lean now *computably* densifies would-close-if and stub honesty without discharg
 
 | Surface | What Lean proves more accurately | Still OPEN / locked |
 |---------|----------------------------------|---------------------|
-| `EQ-OPEN-AFFIRM-01` (`OpenQuestionBounds`) | Constructive Eligible constructors Q1–Q5; Eligible ⇒ `still_missing` witnesses; `Decidable` Eligible + `decide` smoke; legacy numeric halves alone ⇏ Eligible; Eligible = caller assertion ≠ lab evidence; provenance/hash/units unbound (F13) | All five `EQ-OPEN-*` stay **OPEN**; `affirmativeUnderwriteLenrProved = false` |
+| `EQ-OPEN-AFFIRM-01` (`OpenQuestionBounds`) | Constructive Eligible constructors Q1–Q5; Eligible ⇒ `still_missing` witnesses; `Decidable` Eligible + `decide` smoke; legacy numeric halves alone ⇏ Eligible; Eligible = caller assertion ≠ lab evidence; Eligible provenance/hash/units unbound on AFFIRM; FORM-IMPORT attest path + `ImportSource` sum type (Synthetic excluded by construction; auth ≠ physical correctness) (F13) | All five `EQ-OPEN-*` stay **OPEN**; `affirmativeUnderwriteLenrProved = false` |
 | `TheoryStubHonesty` | Santilli milli-MeV `10339`; `IsHonestPhenomenologicalStub`; ARA P0 registry; Holmlid ≠ `kim_bec` | Stubs stay phenomenological; ⇏ discovery MoE / EQ-OPEN |
 | `LiquidPhaseHonesty` (#549) | Pd/Ni helpers 0 W; solid \(Z^*\) model assumption; hosts never blend | Liquid \(Z^*\) GAP; ⇏ EQ-OPEN / `lenr_proved` |
 
