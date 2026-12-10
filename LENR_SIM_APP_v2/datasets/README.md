@@ -12,7 +12,8 @@ simulations do not raise `claim_tier` or close `EQ-OPEN-*`.
 | `literature_baselines.v1.json` | 19 | `app.data.baseline_experiments` |
 | `literature_iccf27.v1.json` | 6 | `app.campaign.iccf27` (extension; does not replace the 19) |
 | `literature_exploratory_moe.v1.json` | exploratory MoE | Celani companions (never discovery) |
-| `literature_driven_beam_mh.v1.json` | 3 | F08 Nature 2025 / Nat Commun 2026 + no-drive typed null (R2-03 `not_measured`) |
+| `literature_driven_beam_mh.v1.json` | 3 | F08 Nature 2025 / Nat Commun 2026 + no-drive typed null (R2-03 `not_measured`); external-drive ≠ ambient-heat |
+| `driven_beam_mh_benchmark_provenance.v1.json` | 2 benches | F08 synthetic primary arrays + source hashes + held-out residuals (not digitized publisher tables) |
 | `screening_priors.v1.json` | 9 hosts | `unified_lenr_model.screening_data` |
 | `parkhomov_curated.v1.json` | curated subset | `parkhomov_validation.py` |
 | `open_question_register.v1.json` | Q1–Q5 | campaigns / docs / Lean IR |

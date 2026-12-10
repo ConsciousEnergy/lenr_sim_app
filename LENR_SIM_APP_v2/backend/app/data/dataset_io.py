@@ -86,6 +86,12 @@ def literature_driven_beam_mh() -> Dict[str, Any]:
     return load_dataset("literature_driven_beam_mh.v1.json")
 
 
+@lru_cache(maxsize=8)
+def driven_beam_mh_benchmark_provenance() -> Dict[str, Any]:
+    """F08 numerical benchmark provenance (synthetic primary arrays + hashes)."""
+    return load_dataset("driven_beam_mh_benchmark_provenance.v1.json")
+
+
 def iccf27_literature_records() -> List[Dict[str, Any]]:
     records = literature_iccf27().get("records") or []
     if not isinstance(records, list):
@@ -113,7 +119,8 @@ def curated_literature_corpus_records() -> List[Dict[str, Any]]:
     """Locked baselines + ICCF-27 + exploratory MoE companions (governed corpus).
 
     Driven-beam MH (F08) stays on ``driven_beam_mh_literature_records`` — it is
-    a separate cite-gated benchmark track, not calorimetry MoE discovery corpus.
+    a separate cite-gated benchmark track, not calorimetry MoE discovery corpus
+    and must not enter ambient-heat likelihood.
     """
     return (
         list(literature_records())
