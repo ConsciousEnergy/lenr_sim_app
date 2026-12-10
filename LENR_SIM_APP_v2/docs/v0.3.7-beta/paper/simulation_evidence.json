@@ -1,12 +1,12 @@
 {
   "schema": "lenr-paper-simulation-evidence-v1",
   "train": "v0.3.7-beta",
-  "paper_revision": "2026-12-09-r2-paper-units-channels",
-  "prior_paper_revision": "2026-12-09-typed-proxy-quarantine",
+  "paper_revision": "2026-12-10-r2-paper-ux-appendix",
+  "prior_paper_revision": "2026-12-09-r2-paper-units-channels",
   "canonical_paper": "docs/A_Unified_Theoretical_Framework_for_LENR.md",
   "paper_pack": "LENR_SIM_APP_v2/docs/v0.3.7-beta/paper/",
   "companion_software_train": "0.4.3-beta",
-  "disclaimer": "Model output and framework manuscript only. Not a laboratory experiment. Pack sync does not raise empirical claim tiers or close EQ-OPEN-*. Cavitation-collapse labelled modelled enhancement / contested hydro. Pyyhtiä et al. 2026 (pyyhtia2026) cited as electrolytic CR-39 cavitation / detector-confounder peer beside Taleyarkhan/Mulnix/SPAWAR; does not prove LENR. Review 02 paper units/channels 2026-12-09: R2-01 phonon energy units, R2-02/F14 OP Φ_d channel, R2-05 normalized overlap, R2-06 rate_mode naming; MATH-R2-01/02/03 fixtures; keeps RealShim F01/F02 + F03/F04 arithmetic; companion train 0.4.3-beta markers unchanged — no new rates; no speculative→EMP upgrades.",
+  "disclaimer": "Model output and framework manuscript only. Not a laboratory experiment. Pack sync does not raise empirical claim tiers or close EQ-OPEN-*. Cavitation-collapse labelled modelled enhancement / contested hydro. Review 02 paper/UX 2026-12-10: core scientific argument separated from release/governance chronology in SUPPLEMENTARY_METHODS_AND_VERIFICATION.md; readable no-result posture documented; keeps 2026-12-09 units/channels scientific tip; companion train 0.4.3-beta markers unchanged — no new rates; no speculative→EMP upgrades.",
   "lenr_proved": false,
   "empirical_claim_tiers_raised": false,
   "liquid_phase_status": "PHASE_B_ADR",
@@ -140,14 +140,14 @@
   ],
   "ws_pack_pending": [],
   "manuscript_refresh": {
+    "id": "theory_paper_r2_paper_ux_appendix",
+    "date": "2026-12-10",
+    "note": "Review 02 P2 paper/UX: release/governance chronology moved to SUPPLEMENTARY_METHODS_AND_VERIFICATION.md; readable no-result posture; PaperCrosswalk paperRevision=v0.3.7-beta-2026-12-10-r2-paper-ux-appendix; no new rates; EQ-OPEN-* OPEN; lenr_proved false; markers stay 0.4.3-beta"
+  },
+  "prior_manuscript_refresh": {
     "id": "theory_paper_r2_units_channels",
     "date": "2026-12-09",
     "note": "Review 02 R2-01/02/05/06 manuscript + MATH-R2-01/02/03 fixtures: phonon g energy / ℏω≈6.582 meV; OP Φ_d entrance channel; normalized 1s overlap; named rate_mode; PaperCrosswalk paperRevision=v0.3.7-beta-2026-12-09-r2-paper-units-channels; no new rates; EQ-OPEN-* OPEN; lenr_proved false; markers stay 0.4.3-beta"
-  },
-  "prior_manuscript_refresh": {
-    "id": "theory_paper_typed_proxy_quarantine",
-    "date": "2026-12-09",
-    "note": "Review 02 F01 typed-proxy quarantine Prefer-merge #584: OrderingProxy ⇏ Probability; PaperCrosswalk paperRevision=v0.3.7-beta-2026-12-09-typed-proxy-quarantine; EQ-OPEN-* OPEN; lenr_proved false; markers stay 0.4.3-beta"
   },
   "engine_sync_notes": [
     "ENG-RP-KM-01: Rayleigh-Plesset domain-limited; Keller-Miksis auto when Mach >= 0.3; Lean EQ-BBL-RP-DOM-01 (#328)",
@@ -178,13 +178,15 @@
     "Theme B (2026-12-06): paper multi-format refresh — Phase B helpers + VIZ-12…16 speculative overlays in §3.9; AFFIRM Eligible bookkeeping in §5A.6; companion train 0.4.1-beta heading 0.4.2; PaperCrosswalk paperRevision=v0.3.7-beta-2026-12-06-041-liquid-affirm-refresh; markers stay 0.4.1-beta; EQ-OPEN-* OPEN; lenr_proved false; no Path B from paper alone",
     "F03/F04 (2026-12-08): ideal BEC comparator Tc≈3.70 K; Casimir inverse geometries corrected; primary Casimir -1.3 mN unchanged; MATH-03/04 independent SciPy fixtures; no condensate claim; markers stay 0.4.2-beta; EQ-OPEN-* OPEN; lenr_proved false",
     "RealShim F01/F02 (2026-12-08): axiom inventory + paper axiom-count sync (two bridge axioms); Int expZ negative-arg non-positivity theorem; Gamow penetration non-probability/non-log-domain; no mathlib migration; markers stay 0.4.2-beta; EQ-OPEN-* OPEN; lenr_proved false",
-    "Review 02 paper units/channels (2026-12-09): R2-01 phonon coupling energy + ℏω; R2-02/F14 OP deuteron flux; R2-05 normalized overlap; R2-06 rate_mode naming; MATH-R2-01/02/03; no new rates; markers stay 0.4.3-beta; EQ-OPEN-* OPEN; lenr_proved false"
+    "Review 02 paper units/channels (2026-12-09): R2-01 phonon coupling energy + ℏω; R2-02/F14 OP deuteron flux; R2-05 normalized overlap; R2-06 rate_mode naming; MATH-R2-01/02/03; no new rates; markers stay 0.4.3-beta; EQ-OPEN-* OPEN; lenr_proved false",
+    "Review 02 paper/UX appendix (2026-12-10): core scientific argument separated from Prefer-merge/release chronology (SUPPLEMENTARY_METHODS_AND_VERIFICATION.md); readable no-result posture; markers stay 0.4.3-beta; EQ-OPEN-* OPEN; lenr_proved false"
   ],
   "formats": [
     ".md",
     ".txt",
     ".tex",
     ".pdf",
-    ".lean"
+    ".lean",
+    "SUPPLEMENTARY_METHODS_AND_VERIFICATION.md"
   ]
 }

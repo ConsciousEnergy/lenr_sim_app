@@ -2,6 +2,8 @@
 
 **Purpose.** Academic archival pack for *A Unified Theoretical and Mathematical Framework for Low-Energy Nuclear Reactions (LENR)* in five formats, aligned with companion-software simulation evidence and Lean/IR mathematical modeling.
 
+**2026-12-10 Review 02 paper/UX supplementary-methods split.** Canonical MD + pack twins: release/Prefer-merge governance chronology moved from core front matter into versioned `SUPPLEMENTARY_METHODS_AND_VERIFICATION.md` (docs/ + pack). Core keeps scientific argument + slim Date/pointer; readable no-result posture documented in the supplementary. Lean `PaperCrosswalk` `paperRevision=v0.3.7-beta-2026-12-10-r2-paper-ux-appendix`. **No** new rates; **no** OPEN closures; `lenr_proved` false; markers stay **0.4.3-beta**; RH/theta not into scoring; no Path B / promote from paper alone.
+
 **2026-12-09 Review 02 joint observation MVP (R2-11 wording).** Canonical MD + pack MD: §5.2.2 labels D+D→⁴He as the *hypothesized heat–helium accounting channel* (not dominant conventional free-space branching; named energy/momentum sink required before heat-fraction assignment). Executable synthetic ledger lives under `datasets/joint_observation_mvp.v1.json` (not a paper multi-format rebuild). **No** OPEN closures; `lenr_proved` false; markers stay **0.4.3-beta**; no Path B / promote from wording alone.
 
 **2026-12-09 Review 02 paper units/channels.** Canonical MD + pack twins: R2-01 phonon coupling units (`g` energy; \(u_{\mathrm{zpf}}\approx0.397\,\mathrm{Å}\); \(\hbar\omega\approx6.582\,\mathrm{meV}\) at stated \(\omega\)); R2-02/F14 OP `entrance_channel` / \(\Phi_d\) (not \(\Phi_n\)); R2-05 normalized 1s overlap \(P\approx1.125\times10^{-15}\) vs cubic proxy; R2-06 named `rate_mode` / energy definition for \(10^{-40}\) bookkeeping. Independent SciPy fixtures MATH-R2-01/02/03. Lean `PaperCrosswalk` `paperRevision=v0.3.7-beta-2026-12-09-r2-paper-units-channels`. **No** new rates; **no** OPEN closures; `lenr_proved` false; markers stay **0.4.3-beta**; RH/theta not into scoring; no Path B / promote from paper alone.
@@ -17,6 +19,7 @@
 | Format | Path |
 |--------|------|
 | Markdown | [`A_Unified_Theoretical_Framework_for_LENR.md`](./A_Unified_Theoretical_Framework_for_LENR.md) (synced from [`docs/A_Unified_Theoretical_Framework_for_LENR.md`](../../../../docs/A_Unified_Theoretical_Framework_for_LENR.md)) |
+| Supplementary methods | [`SUPPLEMENTARY_METHODS_AND_VERIFICATION.md`](./SUPPLEMENTARY_METHODS_AND_VERIFICATION.md) (synced from [`docs/SUPPLEMENTARY_METHODS_AND_VERIFICATION.md`](../../../../docs/SUPPLEMENTARY_METHODS_AND_VERIFICATION.md)) |
 | Plain text | [`A_Unified_Theoretical_Framework_for_LENR.txt`](./A_Unified_Theoretical_Framework_for_LENR.txt) (byte twin of the Markdown) |
 | HTML | [`A_Unified_Theoretical_Framework_for_LENR.html`](./A_Unified_Theoretical_Framework_for_LENR.html) — Conscious Energies branded, KaTeX pre-rendered (`build_branded.py`) |
 | LaTeX | [`A_Unified_Theoretical_Framework_for_LENR.tex`](./A_Unified_Theoretical_Framework_for_LENR.tex) — **unified manuscript** (pandoc + [`academic.latex`](./academic.latex); rebuild via [`build_pdf.sh`](./build_pdf.sh)); OPEN/ENG stubs remain under [`../latex/`](../latex/) |

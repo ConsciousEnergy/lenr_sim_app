@@ -121,7 +121,7 @@ const TheoryPaperPage = () => {
                 variant="outlined"
               />
               <Chip
-                label={`Date: 2026-02-14 (revised 2026-12-09, Review 02 units/channels, v${APP_VERSION})`}
+                label={`Date: 2026-02-14 (revised 2026-12-10, Review 02 paper/UX appendix, v${APP_VERSION})`}
                 size="small"
                 variant="outlined"
                 data-testid="manuscript-revision-chip"
@@ -154,10 +154,14 @@ const TheoryPaperPage = () => {
             <AlertTitle><strong>App / manuscript version map</strong></AlertTitle>
             <Typography variant="body2">
               Hosted application build: <strong>{APP_VERSION}</strong>. This manuscript revision
-              label is <strong>v{APP_VERSION} (revised 2026-12-09, Review 02 paper units/channels)</strong> —
+              label is <strong>v{APP_VERSION} (revised 2026-12-10, Review 02 paper/UX appendix)</strong> —
               cite the build and revision date when reporting results. Markers are{' '}
               <strong>{APP_VERSION}</strong> (heading unchanged; not bumped here); no speculative→EMP upgrades; all{' '}
               <code>EQ-OPEN-*</code> remain OPEN; <code>lenr_proved</code> stays false; AFFIRM Eligible is bookkeeping only.
+              Release / Prefer-merge chronology lives in the versioned Supplementary Methods companion, not in the
+              core scientific front matter. A negative rate-budget determination (for example{' '}
+              <code>BUDGET_DOES_NOT_CLOSE</code>) is a readable scientific no-result under stated caps — not a blank
+              failure and not empirical proof against every mechanism class.
             </Typography>
           </Alert>
 
