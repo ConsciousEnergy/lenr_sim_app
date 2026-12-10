@@ -13,15 +13,15 @@
 </p>
 
 <p align="center">
-  <a href="https://lenr-sim-beta.conscious.energy"><img src="https://img.shields.io/badge/live%20beta-0.3.9--beta-005490?style=flat-square" alt="Live beta 0.3.9-beta" /></a>
-  <a href="CHANGELOG.md"><img src="https://img.shields.io/badge/markers-0.3.9--beta-185f97?style=flat-square" alt="Version markers 0.3.9-beta" /></a>
+  <a href="https://lenr-sim-beta.conscious.energy"><img src="https://img.shields.io/badge/live%20beta-0.4.3--beta-005490?style=flat-square" alt="Live beta 0.4.3-beta" /></a>
+  <a href="CHANGELOG.md"><img src="https://img.shields.io/badge/markers-0.4.3--beta-185f97?style=flat-square" alt="Version markers 0.4.3-beta" /></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/License-GPLv3-002454?style=flat-square" alt="License GPL v3" /></a>
   <a href="https://lenr-sim-beta.conscious.energy"><img src="https://img.shields.io/badge/status-public%20beta-e87722?style=flat-square" alt="Public beta" /></a>
 </p>
 
 > **Epistemic honesty.** Every number in this app is **model output**, not a laboratory measurement. Lean formalization checks *mathematical consistency* only — it does **not** prove that LENR occurs. `lenr_proved` stays `false`; the five `EQ-OPEN-*` obligations remain **OPEN**. Do not treat UI results as experimental proof.
 
-**At a glance:** claim-tiered engines · interactive 3D · in-app Theory Paper · public beta at [lenr-sim-beta.conscious.energy](https://lenr-sim-beta.conscious.energy) (**0.3.9-beta**)
+**At a glance:** claim-tiered engines · interactive 3D · in-app Theory Paper · public beta at [lenr-sim-beta.conscious.energy](https://lenr-sim-beta.conscious.energy) (**0.4.3-beta**)
 
 ---
 
@@ -29,7 +29,7 @@
 
 - [Purpose](#purpose)
 - [How the models work](#how-the-models-work)
-- [What’s in 0.3.9-beta](#whats-in-039-beta)
+- [What’s in 0.4.3-beta](#whats-in-043-beta)
 - [Try the live beta](#try-the-live-beta)
 - [Demo gallery](#demo-gallery)
 - [Demo videos](#demo-videos)
@@ -77,13 +77,14 @@ Deep theory: [`docs/A_Unified_Theoretical_Framework_for_LENR.md`](docs/A_Unified
 
 ---
 
-## What’s in 0.3.9-beta
+## What’s in 0.4.3-beta
 
 - **Public Swarm share** — same-origin SPA + API at [lenr-sim-beta.conscious.energy](https://lenr-sim-beta.conscious.energy); split-origin mirror at [app.conscious.energy](https://app.conscious.energy) (API at [api.conscious.energy](https://api.conscious.energy)).
 - Unified bubble–lattice API, bubble dynamics (RP / KM auto-select), quantum tunneling reference path, Bubble Fusion calculator.
 - Engine maturity badges, open-questions surfaces, `lenr-run-export-v1` export envelope.
 - Lean 4 consistency checks under [`formalization/`](formalization/) — **not** a nature proof.
 - Honesty invariants unchanged: `lenr_proved` **false**, all `EQ-OPEN-*` **OPEN**, no FEM on the public beta.
+- Public `GET /api/version` runtime manifest (git SHA, schema, paper/dataset hashes); SPA warns on FE↔BE mismatch. See [`LENR_SIM_APP_v2/docs/v0.4.3-beta/RUNTIME_MANIFEST.md`](LENR_SIM_APP_v2/docs/v0.4.3-beta/RUNTIME_MANIFEST.md).
 
 Adopted sensitivity bands (do not reintroduce superseded values): tunneling enhancement \(10^{3}\)–\(10^{5}\); Casimir check geometry \(\approx -1.3\,\mathrm{mN}\); Miles He-4/heat band \(24\pm4\,\mathrm{MeV}\).
 
@@ -95,7 +96,7 @@ Adopted sensitivity bands (do not reintroduce superseded values): tunneling enha
 
 Open [https://lenr-sim-beta.conscious.energy](https://lenr-sim-beta.conscious.energy) in a modern browser (no account required for the public preview).
 
-1. **Home** — confirm the research-preview banner and version chip (**0.3.9-beta**).
+1. **Home** — confirm the research-preview banner and version chip (**0.4.3-beta**).
 2. **Unified Theory** — open Unified Theory, leave defaults, press **Run**. When complete, open **3D Visualization** and confirm the canvas mounts.
 3. **Theory Paper** — skim in-app **Theory Paper** and **Theory Methods** for limitations language; open questions stay open.
 4. **Optional** — run **Bubble Fusion** or **Quantum Tunneling**; export JSON/CSV once for a review pack.
@@ -163,7 +164,7 @@ Interactive OpenAPI: `https://lenr-sim-beta.conscious.energy/api/docs` (same ori
 
 </details>
 
-Screenshots captured from **0.3.9-beta** live beta UI (app chrome only, no browser frame). See [`docs/assets/readme/videos/README.md`](docs/assets/readme/videos/README.md) for video naming.
+Screenshots captured from **0.4.3-beta** live beta UI (app chrome only, no browser frame). See [`docs/assets/readme/videos/README.md`](docs/assets/readme/videos/README.md) for video naming.
 
 ---
 
@@ -235,14 +236,14 @@ GitHub README markdown **strips** HTML `<video>` tags, so clips are shown as cli
 
 If you use the software or framework in academic writing, please cite the theory paper and name the software version.
 
-**Software (0.3.9-beta):** Conscious Energy. *LENR Simulation Application.* Research-preview release 0.3.9-beta. Repository: this GitHub project (root of the checkout you cloned).
+**Software (0.4.3-beta):** Conscious Energy. *LENR Simulation Application.* Research-preview release 0.4.3-beta. Repository: this GitHub project (root of the checkout you cloned).
 
 ```bibtex
 @software{lenr_sim_app_039,
   author       = {{Conscious Energy}},
   title        = {LENR Simulation Application},
   year         = {2026},
-  version      = {0.3.9-beta},
+  version      = {0.4.3-beta},
   howpublished = {GitHub repository — \texttt{lenr\_sim\_app}},
   note         = {Research preview; model output is not laboratory data.}
 }
@@ -251,7 +252,7 @@ If you use the software or framework in academic writing, please cite the theory
   title        = {A Unified Theoretical Framework for Low-Energy Nuclear Reactions},
   year         = {2026},
   howpublished = {In-repo path \texttt{docs/A\_Unified\_Theoretical\_Framework\_for\_LENR.md}},
-  note         = {Companion to LENR Simulation Application 0.3.9-beta.}
+  note         = {Companion to LENR Simulation Application 0.4.3-beta.}
 }
 ```
 
@@ -329,6 +330,6 @@ Live share, Swarm topology, marker policy, and agent maps live in **[`AGENTS.md`
 | Release quality gate | [`.cursor/skills/release-quality-gate/SKILL.md`](.cursor/skills/release-quality-gate/SKILL.md) |
 
 **Maintainers:** see [CODEOWNERS](.github/CODEOWNERS).  
-**Last updated:** 2026-11-12 (README educational refresh; screenshots 0.3.9-beta).
+**Last updated:** 2026-12-09 (America/Los_Angeles) — README version badges synced to marker train 0.4.3-beta; runtime manifest R2-12.
 
 </details>

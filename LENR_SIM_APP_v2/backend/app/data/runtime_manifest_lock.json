@@ -1,0 +1,13 @@
+{
+  "schema": "lenr-runtime-manifest-lock-v1",
+  "app_version": "0.4.3-beta",
+  "equation_ir_hash": "89d0136c2f163e74ac174bdce6196bcd4a2be1f6dd2082b4214887754ecae853",
+  "paper_hash": "4360a1f1963f932adbce193a967452fd51bf2051707761db00bfdc3b72defe79",
+  "dataset_manifest_hash": "ee9acc638573a0bd2566ad22be1d0a2df542d4bc2fbf4cc722d674a17c9175ab",
+  "frontend_artifact_id": "0.4.3-beta",
+  "engine_schema": "lenr-engine-schema-v1",
+  "run_export_schema": "lenr-run-export-v1",
+  "lenr_proved": false,
+  "eq_open_status": "all_five_OPEN",
+  "note": "Committed lock for Docker images that omit formalization/ and docs/. Prefer live tree hashes when present; env LENR_*_HASH overrides both. Marker bump is a separate Path B action — do not edit markers from R2-12."
+}
