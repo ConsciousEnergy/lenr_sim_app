@@ -26,11 +26,15 @@ INTEGRATED_YIELD_DISCREPANCY_LO = 100
 INTEGRATED_YIELD_DISCREPANCY_HI = 10_000
 # Companion DEF densification (constructive + Decidable Eligible; does not discharge).
 AFFIRMATIVE_UNDERWRITE_IR_ID = "EQ-OPEN-AFFIRM-01"
-# F13 residual (independent review 2026-12-08): Eligible Bool flags are caller
-# assertions ≠ lab evidence; provenance/hash/typed-units attestation unbound.
+# F13 (Review 02): Eligible Bool flags are caller assertions ≠ lab evidence.
+# FORM-IMPORT evidence attest path (digest/unit/calibration + trusted signer)
+# authenticates assertion/provenance for artifacts only — it does not bind
+# Eligible flags and never implies physical correctness or EQ-OPEN discharge.
 ELIGIBLE_ATTESTATION_HONESTY = (
     "Eligible is a caller assertion ≠ lab evidence; "
-    "provenance/hash/typed-units attestation remains unbound (FORM-IMPORT)."
+    "Eligible provenance/hash/typed-units remain unbound on AFFIRM; "
+    "FORM-IMPORT attest path (ImportSource + signed digest) is separate "
+    "and authenticates assertion/provenance only (≠ physical correctness)."
 )
 
 

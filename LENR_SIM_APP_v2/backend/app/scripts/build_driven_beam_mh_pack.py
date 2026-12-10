@@ -112,6 +112,8 @@ def build_experiments() -> List[Dict[str, Any]]:
         typed = stamp_typed_null_fields(record)
         if typed.get("record_kind"):
             results["record_kind"] = typed["record_kind"]
+        if typed.get("import_source"):
+            results["import_source"] = typed["import_source"]
         if "usable_for_empirical_likelihood" in typed:
             results["usable_for_empirical_likelihood"] = typed[
                 "usable_for_empirical_likelihood"

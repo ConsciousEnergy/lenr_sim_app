@@ -29,6 +29,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   mechanism identification. No Path B / marker bump / `EQ-OPEN-*` close /
   `lenr_proved` flip / RH scoring
 
+### Data
+- Review 02 F13 authenticated evidence path: `ImportSource` sum type
+  (`Measured` | `LiteratureSummary` | `Synthetic` | `Simulated` |
+  `Unknown`); Synthetic/Simulated/Unknown excluded from empirical
+  likelihood by construction; signed digest / unit / calibration
+  attestation gate (`lenr-evidence-attest-v1`) verifies raw bytes +
+  trusted signer (auth ≠ physical correctness; never SHA-string alone;
+  `lenr_proved` false). Driven-beam no-drive null stamped
+  `import_source=Synthetic`. No Path B / marker bump / EQ-OPEN close
+
 ### Formalization
 - Review 02 F01 typed-proxy quarantine: `TypedProxies.OrderingProxy` /
   Gamow `penetration : OrderingProxy`; no Coe into `Probability`;

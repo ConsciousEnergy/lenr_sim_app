@@ -2,11 +2,20 @@
 
 R2-03: synthetic no-drive placeholders must not enter measured aggregates.
 A numeric ``0.0`` is information; ``not_measured`` / typed null is different.
+
+F13: ``ImportSource.Synthetic`` (and Simulated/Unknown) are excluded from
+empirical likelihood by construction via ``authenticated_evidence``.
 """
 
 from __future__ import annotations
 
 from typing import Any, Dict, Iterable, List, Mapping, Optional
+
+from app.data.import_source import (
+    ImportSource,
+    excludes_from_empirical_likelihood_by_construction,
+    import_source_of,
+)
 
 RECORD_KIND_SYNTHETIC_NULL = "synthetic_null_contract"
 OBSERVATION_STATUS_NOT_MEASURED = "not_measured"
@@ -63,13 +72,24 @@ def _explicit_usable_flag(record: Mapping[str, Any]) -> Optional[bool]:
 
 
 def usable_for_empirical_likelihood(record: Mapping[str, Any]) -> bool:
-    """False when the row is explicitly barred from empirical likelihood / measured Q."""
+    """False when the row is explicitly barred from empirical likelihood / measured Q.
+
+    F13: ``ImportSource.Synthetic`` / ``Simulated`` / ``Unknown`` are excluded
+    **by construction** — an explicit ``usable_for_empirical_likelihood: true``
+    cannot override the sum type.
+    """
+    source = import_source_of(record)
+    if excludes_from_empirical_likelihood_by_construction(source):
+        return False
+    # Synthetic null contract without an import_source stamp still bars use.
+    if record_kind(record) == RECORD_KIND_SYNTHETIC_NULL:
+        return False
+    if source is None and record_kind(record) is None:
+        # Legacy rows: honour explicit flag, else default usable unless typed null.
+        pass
     explicit = _explicit_usable_flag(record)
     if explicit is not None:
         return explicit
-    # Default: usable unless typed as synthetic null / not_measured heat.
-    if record_kind(record) == RECORD_KIND_SYNTHETIC_NULL:
-        return False
     obs = observation_block(record)
     if (
         obs.get("observable") == OBSERVABLE_EXCESS_HEAT
@@ -181,7 +201,16 @@ def stamp_typed_null_fields(record: Mapping[str, Any]) -> Dict[str, Any]:
     kind = record_kind(record)
     if kind:
         out["record_kind"] = kind
-    if "usable_for_empirical_likelihood" in record or kind == RECORD_KIND_SYNTHETIC_NULL:
+    source = import_source_of(record)
+    if source is not None:
+        out["import_source"] = source.value
+    elif kind == RECORD_KIND_SYNTHETIC_NULL:
+        out["import_source"] = ImportSource.SYNTHETIC.value
+    if (
+        "usable_for_empirical_likelihood" in record
+        or kind == RECORD_KIND_SYNTHETIC_NULL
+        or source is not None
+    ):
         out["usable_for_empirical_likelihood"] = usable_for_empirical_likelihood(record)
     obs = observation_block(record)
     if obs:

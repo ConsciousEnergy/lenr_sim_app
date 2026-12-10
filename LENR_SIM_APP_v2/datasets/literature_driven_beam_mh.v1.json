@@ -44,6 +44,7 @@
         "raw_yield_series_status": "synthetic_forward_fixture_with_source_hash",
         "license_note": "Publisher numeric yield tables are not imported. Paired synthetic forward fixture in driven_beam_mh_benchmark_provenance.v1.json carries primary arrays + source hash for held-out residual tests (domain-context DOI only)."
       },
+      "import_source": "LiteratureSummary",
       "moe_provenance": null,
       "moe_notes": "No calorimetric σ_Q invented. Driven-beam EMP cite-gate only. Do not treat relative rate changes as thermal-lattice enhancement factors or discovery-grade MoE.",
       "results": {
@@ -51,7 +52,8 @@
         "drive_regime": "external",
         "spontaneous_ambient_claim": false,
         "usable_for_ambient_heat_likelihood": false,
-        "lenr_proved": false
+        "lenr_proved": false,
+        "import_source": "LiteratureSummary"
       }
     },
     {
@@ -88,6 +90,7 @@
         "raw_yield_series_status": "synthetic_forward_fixture_with_source_hash",
         "license_note": "Publisher yield tables are not digitized. Paired synthetic forward fixture supplies primary arrays + source hash + held-out residuals inside the reported E_cm domain window (context only)."
       },
+      "import_source": "LiteratureSummary",
       "moe_provenance": null,
       "moe_notes": "Author-reported relative enhancement vs unscreened reference is a driven-beam EMP claim — never copy into MAX_ENHANCEMENT_FACTOR or thermal screening multipliers. No calorimetric σ_Q.",
       "results": {
@@ -95,7 +98,8 @@
         "drive_regime": "external",
         "spontaneous_ambient_claim": false,
         "usable_for_ambient_heat_likelihood": false,
-        "lenr_proved": false
+        "lenr_proved": false,
+        "import_source": "LiteratureSummary"
       }
     },
     {
@@ -130,6 +134,7 @@
         "usable_for_ambient_heat_likelihood": false
       },
       "record_kind": "synthetic_null_contract",
+      "import_source": "Synthetic",
       "usable_for_empirical_likelihood": false,
       "usable_for_ambient_heat_likelihood": false,
       "observation": {
@@ -144,13 +149,14 @@
       },
       "excess_heat_watts": null,
       "moe_provenance": null,
-      "moe_notes": "Null control only. Excess heat is typed not_measured (value_W null), not a measured calorimetric zero. Model expectation 0 W lives only under model_expectation.value_W.",
+      "moe_notes": "Null control only. Excess heat is typed not_measured (value_W null), not a measured calorimetric zero. Model expectation 0 W lives only under model_expectation.value_W. F13: import_source=Synthetic excludes empirical likelihood by construction.",
       "results": {
         "observable": "no_drive_null",
         "drive_regime": "no_drive",
         "spontaneous_ambient_claim": false,
         "lenr_proved": false,
         "record_kind": "synthetic_null_contract",
+        "import_source": "Synthetic",
         "usable_for_empirical_likelihood": false,
         "observation": {
           "observable": "excess_heat",
