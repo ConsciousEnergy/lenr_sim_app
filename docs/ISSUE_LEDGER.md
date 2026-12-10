@@ -222,6 +222,18 @@
 | **Simulation Impact** | Keep `two_body` default beside `trapped_state`; no new rates from this honesty pass |
 | **Status** | FIXED (2026-12-09) — Manuscript names rate_mode / energy definition; fixtures do not invent rates |
 
+### M12 — Covariance / Sparse-Count Likelihood (R2-04 / F06 / F11)
+| Field | Value |
+|-------|-------|
+| **Location** | Section 5.1.1 error propagation + statistical significance |
+| **Original Claim** | Independent RSS δR/R; Gaussian score (n−b)/√b as general Poisson criterion |
+| **Re-derivation** | Var(ln R)≈1ᵀCov(z)1; common 10% density → 20% first-order (not √2×10%). Exact Poisson p(n=6,b=1)≈5.94e-4 (~3.24σ). Structural zero ≠ censor ≠ measured zero. No fabricated σ. |
+| **Severity** | M — Independent RSS and Gaussian sparse-count overstate / mis-state uncertainty |
+| **Assumptions** | Small-error log-linearization for positive factors; known-background Poisson for sparse counts |
+| **Falsifiability** | MATH-R2-04/05/06 fixtures + synthetic UL coverage; refuse missing provenance σ |
+| **Simulation Impact** | `rate_uncertainty.py`, `poisson_sparse_count.py`, `uncertainty_likelihood` facade; `error_propagation(..., identical_densities=)` |
+| **Status** | FIXED (2026-12-09) — tip-`dev` Prefer-merge stats package; EQ-OPEN remain OPEN |
+
 ---
 
 ## Minor Issues

@@ -268,38 +268,73 @@ def error_propagation(
     density1_uncertainty: float,
     density2_uncertainty: float,
     sigma_v_uncertainty: float,
-    enhancement_uncertainty: float
+    enhancement_uncertainty: float,
+    *,
+    identical_densities: bool = False,
+    density_correlation: float = 0.0,
 ) -> UncertaintyBudget:
+    """Propagate relative uncertainties for the §5.1.1 rate product.
+
+    Default remains independent-error RSS for backward compatibility. Prefer
+    ``identical_densities=True`` when n1=n2 share one latent (common 10% → 20%
+    first-order; Review 02 R2-04 / F06). For the full covariance API see
+    ``app.physics_engine.uncertainty_likelihood.covariance_aware_rate_uncertainty``.
     """
-    Calculate uncertainty propagation for reaction rate.
-    
-    δR/R = √[(δn₁/n₁)² + (δn₂/n₂)² + (δ<σv>/<σv>)² + (δf/f)²]
-    
-    Args:
-        density1_uncertainty: Relative uncertainty in n₁
-        density2_uncertainty: Relative uncertainty in n₂
-        sigma_v_uncertainty: Relative uncertainty in <σv>
-        enhancement_uncertainty: Relative uncertainty in enhancement
-        
-    Returns:
-        UncertaintyBudget object
-    """
-    # Combined density uncertainty
-    density_unc = np.sqrt(density1_uncertainty**2 + density2_uncertainty**2)
-    
-    # Total relative uncertainty
-    total = np.sqrt(
-        density_unc**2 +
-        sigma_v_uncertainty**2 +
-        enhancement_uncertainty**2
+    from app.physics_engine.uncertainty_likelihood import (
+        covariance_aware_rate_uncertainty,
     )
-    
+
+    factors = {
+        "n1": float(density1_uncertainty),
+        "n2": float(density2_uncertainty),
+        "K": float(sigma_v_uncertainty),
+        "f": float(enhancement_uncertainty),
+    }
+    correlations = None
+    identical_keys = None
+    if identical_densities:
+        identical_keys = ("n1", "n2")
+    elif density_correlation != 0.0:
+        correlations = {("n1", "n2"): float(density_correlation)}
+
+    result = covariance_aware_rate_uncertainty(
+        relative_uncertainties=factors,
+        correlations=correlations,
+        identical_density_keys=identical_keys,
+    )
+    if result.relative_uncertainty is None:
+        # Fall back to legacy independent RSS only when covariance path refuses.
+        density_unc = float(
+            np.sqrt(density1_uncertainty**2 + density2_uncertainty**2)
+        )
+        total = float(
+            np.sqrt(
+                density_unc**2
+                + sigma_v_uncertainty**2
+                + enhancement_uncertainty**2
+            )
+        )
+    elif identical_densities:
+        density_unc = float(result.density_contribution or 0.0)
+        total = float(result.relative_uncertainty)
+    else:
+        # Report the density-pair contribution separately for the budget.
+        dens = covariance_aware_rate_uncertainty(
+            relative_uncertainties={
+                "n1": float(density1_uncertainty),
+                "n2": float(density2_uncertainty),
+            },
+            correlations=correlations,
+        )
+        density_unc = float(dens.relative_uncertainty or 0.0)
+        total = float(result.relative_uncertainty)
+
     return UncertaintyBudget(
         density_uncertainty=density_unc,
         cross_section_uncertainty=sigma_v_uncertainty,
         enhancement_uncertainty=enhancement_uncertainty,
-        temperature_uncertainty=0.0,  # Can be added
-        total_relative_uncertainty=total
+        temperature_uncertainty=0.0,
+        total_relative_uncertainty=total,
     )
 
 
@@ -308,30 +343,20 @@ def statistical_significance(
     background: float,
     background_uncertainty: float
 ) -> float:
-    """
-    Calculate statistical significance using Poisson statistics.
-    
-    S = (n_observed - n_background) / √(n_background)
-    
-    For continuous measurements:
-    S = excess / σ_total
-    
-    Args:
-        observed: Observed signal
-        background: Expected background
-        background_uncertainty: Uncertainty in background
-        
-    Returns:
-        Statistical significance in σ
+    """Legacy large-count / continuous significance score.
+
+    For sparse integer counts with known background, prefer
+    ``poisson_significance_known_background`` (exact Poisson; Review 02 F11).
+    The (n−b)/√b form retained here is a large-count approximation only.
     """
     if background_uncertainty <= 0:
         if background > 0:
             return (observed - background) / np.sqrt(background)
         return 0.0
-    
+
     excess = observed - background
     sigma_total = np.sqrt(background + background_uncertainty**2)
-    
+
     if sigma_total > 0:
         return excess / sigma_total
     return 0.0
