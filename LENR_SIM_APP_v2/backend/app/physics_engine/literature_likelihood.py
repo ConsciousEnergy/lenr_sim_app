@@ -8,6 +8,7 @@ from __future__ import annotations
 from typing import Any, Dict, List
 
 from app.data.dataset_io import literature_records
+from app.data.driven_beam_benchmark import usable_for_ambient_heat_likelihood
 from app.data.observation_typing import (
     measured_excess_heat_watts,
     usable_for_empirical_likelihood,
@@ -41,15 +42,25 @@ def _radiation_ok(contrib: TheoryContribution) -> bool:
         return False
 
 
+def _ambient_heat_eligible(row: Dict[str, Any]) -> bool:
+    """Ambient-heat likelihood only — external-drive / F08 rows are excluded."""
+    return usable_for_empirical_likelihood(row) and usable_for_ambient_heat_likelihood(
+        row
+    )
+
+
 def literature_likelihood_score(contrib: TheoryContribution) -> float:
-    """Compare one contribution to tagged EMP/null literature rows."""
+    """Compare one contribution to tagged EMP/null literature rows.
+
+    F08 external-drive / driven-beam rows never enter this ambient-heat path.
+    """
     score = 0.5
     records: List[Dict[str, Any]] = literature_records()
     emp_heat = []
     for row in records:
         if row.get("claim_tag") != "EMP":
             continue
-        if not usable_for_empirical_likelihood(row):
+        if not _ambient_heat_eligible(row):
             continue
         heat = measured_excess_heat_watts(row)
         if heat is not None and heat > 0:
@@ -57,13 +68,13 @@ def literature_likelihood_score(contrib: TheoryContribution) -> float:
     null_rows = [
         row
         for row in records
-        if row.get("claim_tag") == "null" and usable_for_empirical_likelihood(row)
+        if row.get("claim_tag") == "null" and _ambient_heat_eligible(row)
     ]
     radiation_rows = [
         row for row in records
         if "EQ-OPEN-RAD-01" in (row.get("open_question_ids") or [])
         and row.get("claim_tag") == "EMP"
-        and usable_for_empirical_likelihood(row)
+        and _ambient_heat_eligible(row)
     ]
 
     if emp_heat and _he4_fraction(contrib) > 0.5:
