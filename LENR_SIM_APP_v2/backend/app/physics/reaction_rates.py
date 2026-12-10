@@ -16,7 +16,8 @@ import numpy as np
 import scipy.constants as const
 from scipy.integrate import quad
 from typing import Dict, Any, Optional, List, Tuple
-from dataclasses import dataclass, field
+from dataclasses import dataclass
+from dataclasses import field as dataclass_field
 import logging
 
 from app.physics.models import FusionEnhancementFactors
@@ -39,16 +40,38 @@ AMU = const.u
 
 @dataclass
 class EnhancementFactors:
-    """Decomposed enhancement factors for reaction rate."""
+    """Decomposed enhancement factors for reaction rate.
+
+    ``total`` is the **claim-bearing** DAG-governed product (shared-latent
+    max-within-group, scenario-policy clamp). ``naive_product`` retains the
+    phenomenological four-factor multiply for disclosure only (R2-08 / F12).
+    """
     screening: float = 1.0
     coherence: float = 1.0
     field: float = 1.0
     phonon: float = 1.0
-    
+    # Alias dataclasses.field — attribute name ``field`` would shadow it.
+    dag_provenance: Dict[str, Any] = dataclass_field(default_factory=dict)
+
+    @property
+    def naive_product(self) -> float:
+        """Phenomenological product — may double-count shared causes."""
+        return self.screening * self.coherence * self.field * self.phonon
+
     @property
     def total(self) -> float:
-        """Total enhancement factor."""
-        return self.screening * self.coherence * self.field * self.phonon
+        """Claim-bearing total via rate-factor DAG (scenario-policy capped)."""
+        from app.physics_engine.rate_factor_dag import compose_rate_factors
+
+        composed = compose_rate_factors(
+            {
+                "screening": self.screening,
+                "coherence": self.coherence,
+                "field": self.field,
+                "phonon": self.phonon,
+            }
+        )
+        return float(composed.dag_product_policy)
 
 
 @dataclass
@@ -73,7 +96,7 @@ class StatisticalReactionRateResult:
     gamow_peak_keV: float
     statistical_significance: float
     monte_carlo_results: Optional[Dict[str, Any]] = None
-    metadata: Dict[str, Any] = field(default_factory=dict)
+    metadata: Dict[str, Any] = dataclass_field(default_factory=dict)
 
 
 def calculate_gamow_energy(
@@ -256,12 +279,24 @@ def calculate_enhancement_factors(
     # Based on phonon coupling strength
     f_phonon = 1.0 + phonon_coupling
     
-    return EnhancementFactors(
+    from app.physics_engine.rate_factor_dag import compose_rate_factors
+
+    factors = EnhancementFactors(
         screening=f_screening,
         coherence=f_coherence,
         field=f_field,
-        phonon=f_phonon
+        phonon=f_phonon,
     )
+    composed = compose_rate_factors(
+        {
+            "screening": f_screening,
+            "coherence": f_coherence,
+            "field": f_field,
+            "phonon": f_phonon,
+        }
+    )
+    factors.dag_provenance = composed.as_dict()
+    return factors
 
 
 def error_propagation(

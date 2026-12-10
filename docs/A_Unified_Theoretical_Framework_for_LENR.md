@@ -4,11 +4,11 @@
 
 **Authors:** Diadon Acs (lead, Conscious Energies); contributing Autonomous Intelligences: LENR-ARA/GPT-4, GPT-5.2, Sonnet 4.5, Sonnet 4.6, Opus 4.5, Opus 4.6, Opus 4.8, Gemini 2.5, Gemini 3.0, Grok 4.6, Composer (Cursor)
 
-Date: 2026-02-14 (revised 2026-12-10, Review 02 paper/UX supplementary-methods split / companion software 0.4.3-beta heading unchanged; scientific tip 2026-12-09 units/channels — full release/governance chronology in Supplementary Methods)
+Date: 2026-02-14 (revised 2026-12-10, Review 02 R2-08/F12 rate-factor DAG + paper/UX supplementary-methods split / companion software 0.4.3-beta heading unchanged; scientific tip 2026-12-09 units/channels — full release/governance chronology in Supplementary Methods)
 Organization: Conscious Energies | www.conscious.energy
 
 
-**Supplementary methods and verification.** Release changelog, Prefer-merge / Path B governance chronology, and multi-format rebuild notes live in the versioned companion [`SUPPLEMENTARY_METHODS_AND_VERIFICATION.md`](./SUPPLEMENTARY_METHODS_AND_VERIFICATION.md) (paper-pack twin: `LENR_SIM_APP_v2/docs/v0.3.7-beta/paper/SUPPLEMENTARY_METHODS_AND_VERIFICATION.md`). The core manuscript below keeps the scientific argument (scope → reference physics → candidate couplings → numerical methods → conditional predictions → observation/inference → falsification gaps → limitations). Latest scientific tip retained in the body: Review 02 paper units/channels (2026-12-09). All five `EQ-OPEN-*` remain **OPEN**; `lenr_proved` remains false; no Path B / marker bump from this split.
+**Supplementary methods and verification.** Release changelog, Prefer-merge / Path B governance chronology, and multi-format rebuild notes live in the versioned companion [`SUPPLEMENTARY_METHODS_AND_VERIFICATION.md`](./SUPPLEMENTARY_METHODS_AND_VERIFICATION.md) (paper-pack twin: `LENR_SIM_APP_v2/docs/v0.3.7-beta/paper/SUPPLEMENTARY_METHODS_AND_VERIFICATION.md`). The core manuscript below keeps the scientific argument (scope → reference physics → candidate couplings → numerical methods → conditional predictions → observation/inference → falsification gaps → limitations). Latest scientific tips retained in the body: Review 02 paper units/channels (2026-12-09) and R2-08/F12 rate-factor DAG / scenario-policy band (2026-12-10). All five `EQ-OPEN-*` remain **OPEN**; `lenr_proved` remains false; no Path B / marker bump from this split.
 
 **Keywords:** LENR; electron–neutron–proton coupling; Rydberg Matter; quantum tunneling; Casimir; claim tiers; condensed-matter nuclear hypotheses
 
@@ -388,9 +388,9 @@ P_{\text{tunnel}} = \exp\left(-\frac{2}{\hbar}\int_{a}^{b}\sqrt{2m\bigl(V(x)-E\b
 * **Enhanced Particle Energy:** Localized heating and lattice phonon interactions can further increase effective particle energies.
 
 **Overall Enhancement**  
- The reported \(10^{3}\)–\(10^{5}\) range is a **bounded phenomenological sensitivity band** implemented in the current LENR_SIM software (independent mechanism multipliers with a hard composition cap), **not** a first-principles prediction of a coupled electron–lattice–nuclear Hamiltonian. Factorization into electron screening (\( f_{\text{screening}} \sim 10^{1-2} \)), interface electric fields (\( f_{\text{field}} \sim 10^{0.5-1} \)), lattice coherence (\( f_{\text{coherence}} \sim 10^{1-2} \)), and phonon coupling (\( f_{\text{phonon}} \sim 10^{0-0.5} \)) is a bookkeeping device: \( f_{\text{total}} = f_{\text{screening}} \times f_{\text{field}} \times f_{\text{coherence}} \times f_{\text{phonon}} \sim 10^{3} \text{ to } 10^{5} \), subject to software caps and claim-tier labels.[^comp-eq] Monte Carlo / Sobol runs in the companion app explore this band; they do not by themselves validate microscopic mechanisms.
+ The reported \(10^{3}\)–\(10^{5}\) range is a **bounded phenomenological sensitivity band** implemented in the current LENR_SIM software as deliberate **scenario policy** (governance floor/cap), **not** a first-principles prediction of a coupled electron–lattice–nuclear Hamiltonian, **not** a measured confidence interval, and **not** a physics upper bound (Review 02 R2-08). Factorization into electron screening (\( f_{\text{screening}} \sim 10^{1-2} \)), interface electric fields (\( f_{\text{field}} \sim 10^{0.5-1} \)), lattice coherence (\( f_{\text{coherence}} \sim 10^{1-2} \)), and phonon coupling (\( f_{\text{phonon}} \sim 10^{0-0.5} \)) is a bookkeeping device. The unconstrained endpoint products of those component ranges are \(\sim 10^{2.5}\)–\(10^{5.5}\) (\(\approx 316\)–\(3.16\times 10^{5}\)), which is **not** identical to the adopted \(10^{3}\)–\(10^{5}\) band — the latter is a chosen scenario floor/cap, not a mathematical consequence of the factor ranges.[^comp-eq] Field, screening, lattice order, and phonon occupation may share underlying material-state latents; a silent four-factor product would double-count those causes. Companion software therefore builds a **rate-factor DAG** (controlled inputs → measured material state → model-specific interaction → named reaction kernel → shared observation operators) and composes with shared-latent grouped-max before the policy cap (`rate_factor_dag`; F12). Monte Carlo / Sobol runs explore the policy band and may report the fraction of draws below floor / above cap; cap-hit samples are scenario bookkeeping, not independent evidence of a real maximum.
 
-[^comp-eq]: Software composition is **not** this four-factor product. The theory pipeline uses grouped-max then a \(10^{5}\) cap (`EQ-COMP-01`, `EQ-COMP-02`); multiplying that total by the bubble-lattice peak (or the legacy geometric-mean path) is an illegal product (`EQ-COMP-03`). See `LENR_SIM_APP_v2/docs/v0.3.6-beta/THEORY_COMPOSITION_CONTRACT.md`.
+[^comp-eq]: Software composition is **not** an unconstrained four-factor product. Claim-bearing totals use the rate-factor DAG (shared-latent max-within-group) then a \(10^{5}\) governance cap (`EQ-COMP-01`, `EQ-COMP-02`, `EQ-TUN-BAND-01`); the theory pipeline likewise uses grouped-max. Multiplying a pipeline total by the bubble-lattice peak (or the legacy geometric-mean path) is an illegal product (`EQ-COMP-03`). See `LENR_SIM_APP_v2/docs/v0.3.6-beta/THEORY_COMPOSITION_CONTRACT.md` and `backend/app/physics_engine/rate_factor_dag.py`.
 
 #### **2.8.1 Phonon-Nuclear Coupling Strength**
 
@@ -830,13 +830,13 @@ where \( E_G = 2\mu c^2 (\pi \alpha Z_1 Z_2)^2 \) is the Gamow energy (in SI, \(
 
 **Enhancement Factor Decomposition:**
 
-The total enhancement factor combines multiple mechanisms:
+A phenomenological bookkeeping product is sometimes written:
 
 \[
-f_{\text{enhancement}} = f_{\text{screening}} \times f_{\text{field}} \times f_{\text{coherence}} \times f_{\text{phonon}}
+f_{\text{enhancement}}^{\text{(naive)}} = f_{\text{screening}} \times f_{\text{field}} \times f_{\text{coherence}} \times f_{\text{phonon}}
 \]
 
-Each factor has associated uncertainties that propagate through the calculation.
+That naive product is **disclosure-only** when factors share material-state latents (R2-08 / F12). Claim-bearing composition follows the rate-factor DAG: max within a shared-cause group (electronic interface vs lattice collective), multiply across groups, then apply the scenario-policy cap \(10^{5}\) — without lifting small mechanism products to the sensitivity floor \(10^{3}\) (floor apply would invent enhancement). Each factor has associated uncertainties that propagate through the calculation.
 
 **Error Propagation (covariance-aware):**
 
@@ -1218,7 +1218,7 @@ Below is a reference list defining the primary symbols and terms used in this pa
 * **rate_mode**: Named software/paper comparator — `two_body` (free-scattering thermal reference), `trapped_state` (confined-pair), or unlicensed scenario (§5A.3).
 * \( \boldsymbol{P_{\text{tunnel}}} \): Quantum tunneling (Gamow) probability, dimensionless.
 * \( \boldsymbol{P_{\text{threshold}}} \): Probability of exceeding reaction threshold conditions, dimensionless (§5.1.1).
-* \( \boldsymbol{f_{\text{enhancement}}} \): Cumulative tunneling-enhancement factor, dimensionless; \( f_{\text{enhancement}} = f_{\text{screening}} \times f_{\text{field}} \times f_{\text{coherence}} \times f_{\text{phonon}} \) (§2.8, §5.1.1).
+* \( \boldsymbol{f_{\text{enhancement}}} \): Cumulative tunneling-enhancement factor, dimensionless; naive four-factor product is disclosure-only when latents are shared — claim-bearing total uses the rate-factor DAG then scenario-policy cap (§2.8, §5.1.1; R2-08/F12).
 * \( \boldsymbol{Q_{\text{nuclear}}, Q_{\text{input}}, Q_{\text{excess}}} \): Energy quantities in calorimetry \([\text{J}]\).
 * \( \boldsymbol{\zeta} \): Generic variable for partition functions or the Riemann zeta function, as context requires.
 

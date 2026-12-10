@@ -51,8 +51,8 @@ Overloaded paper symbols map to distinct IR / Lean names:
 | EQ-BEC-01 | \(T_c = \frac{2\pi\hbar^2}{m k_B}\big(n/\zeta(3/2)\big)^{2/3}\) | §2.6 | `theories/kim_bec.py` | kim2009 | `DEF` | future |
 | EQ-BEC-02 | Polaron mass reduction 3–5× raising \(T_c\) | §2.6 | kim_bec | **model assumption** | `AX` | — |
 | EQ-OP-01 | Oppenheimer–Phillips transfer cross-section sketch | §2.7 | OP / parkhomov paths | steinetz2020exp, pines2020theory | `DEF` | — |
-| EQ-TUN-BAND-01 | Phenomenological enhancement band \(f\in[10^3,10^5]\) | §2.8, §5.1 | `MAX_ENHANCEMENT_FACTOR=1e5` | **model assumption** (RR-001) | `AX` | `Composition.lean` |
-| EQ-TUN-FACTOR-01 | Bookkeeping \(f=f_{\mathrm{scr}}f_{\mathrm{field}}f_{\mathrm{coh}}f_{\mathrm{ph}}\) | §2.8 | pipeline groups | bookkeeping | `DEF` | composition |
+| EQ-TUN-BAND-01 | Phenomenological enhancement band \(f\in[10^3,10^5]\) | §2.8, §5.1 | `MAX_ENHANCEMENT_FACTOR=1e5` + `rate_factor_dag` | **scenario policy** (RR-001 / R2-08) — not physics bound; component endpoints ≈10^{2.5}–10^{5.5} | `AX` | `Composition.lean` |
+| EQ-TUN-FACTOR-01 | Bookkeeping \(f=f_{\mathrm{scr}}f_{\mathrm{field}}f_{\mathrm{coh}}f_{\mathrm{ph}}\) with shared-latent DAG (max within group) | §2.8 | `rate_factor_dag.py` / pipeline groups | bookkeeping; F12 de-dup | `DEF` | composition |
 | EQ-PHONON-N-01 | Naive \(N\sim\Delta E/\hbar\omega_{\mathrm{ph}}\sim 2\times 10^7\) for 1 MeV / 50 meV | §2.8.1 | — | kinematics | `THM` | arithmetic |
 | EQ-PHONON-NAIVE-01 | Independent multi-phonon pathway probability ~0 for \(g<\hbar\omega\) | §2.8.1 | — | analysis | `THM` | note / OPEN link |
 | EQ-HAG-01 | Relativistic phonon–nuclear matrix / lossy spin-boson | §2.8.1, §5A.1 | `hagelstein_phonon.py` | hagelstein2025 | `SPEC` | axiom stub |

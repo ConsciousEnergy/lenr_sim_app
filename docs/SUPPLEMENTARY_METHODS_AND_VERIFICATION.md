@@ -60,3 +60,7 @@ Moved from the core manuscript front matter (Review 02 P2 paper/UX). Newest firs
 ## Pack rebuild
 
 Rebuild multi-format twins from the canonical MD via `LENR_SIM_APP_v2/docs/v0.3.7-beta/paper/build_all.sh`. Keep this supplementary file byte-synced between `docs/` and the paper pack directory.
+
+## 2026-12-10 — Review 02 R2-08 / F12 rate-factor DAG
+
+Science Prefer-merge (not Path B): §2.8 / §5.1.1 disclose component-range endpoint products ≈10^2.5–10^5.5 vs adopted 10^3–10^5 **scenario policy** band; shared-latent `rate_factor_dag` prevents silent multiplicative double-counting; claim totals cap at 1e5 without floor inflation. `lenr_proved` false; EQ-OPEN remain OPEN; markers stay 0.4.3-beta.

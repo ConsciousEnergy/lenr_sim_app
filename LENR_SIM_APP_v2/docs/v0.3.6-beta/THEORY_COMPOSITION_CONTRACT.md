@@ -112,10 +112,30 @@ tier, the rubric classification, the resolved value, and the policy.
   `log10(combined_enhancement)/8`, which reads a bigger number as more
   trustworthy and pins to a constant once the value saturates at 1e5.
 
+## Paper §2.8 rate-factor DAG (R2-08 / F12)
+
+The manuscript four-factor stack
+(`f_screening × f_field × f_coherence × f_phonon`) is a **bookkeeping device**,
+not an independent-causes generative model. Executable honesty lives in
+[`rate_factor_dag.py`](../../backend/app/physics_engine/rate_factor_dag.py):
+
+1. **Shared latents** — `interface_field` is claimed by screening+field;
+   `phonon_occupation` by coherence+phonon. Within a shared-cause group take
+   **max**, across groups **multiply** (`shared_latent_grouped_max_product`).
+2. **Endpoint ≠ adopted band** — component-range corners multiply to
+   ≈10^2.5–10^5.5 (~316 … ~3.16×10^5). The adopted 10^3–10^5 interval is
+   deliberate **scenario policy** / governance floor+cap, not a derived
+   physical bound or confidence interval.
+3. **Claim totals** — DAG product is **capped** at `MAX_ENHANCEMENT_FACTOR`
+   (1e5). The sensitivity **floor** is for band / prior bookkeeping only; it
+   must not lift computed mechanism products (that would invent enhancement).
+4. **Surfaces** — `open_questions.composition.rate_factor_dag` and
+   `EnhancementFactors.total` (claim-bearing) vs `.naive_product` (disclosure).
+
 ## Known gaps
 
-- The paper's four-factor formula and `THEORY_OVERVIEW.md` still describe a plain
-  multiplicative combination and predate the group rule.
+- `THEORY_OVERVIEW.md` may still paraphrase a plain multiplicative combination;
+  prefer this contract + `rate_factor_dag` for executable semantics.
 - `unified_lenr_model.model._combine_enhancements` keeps its geometric-mean
   hybrid; it is reachable only through `/api/unified/simulate` with
   `use_theory_pipeline=false`.
