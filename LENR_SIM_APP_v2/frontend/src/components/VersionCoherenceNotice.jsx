@@ -1,4 +1,4 @@
-import { Alert, AlertTitle, Box, Typography } from '@mui/material';
+import { Alert, AlertTitle, Typography } from '@mui/material';
 import SyncProblemIcon from '@mui/icons-material/SyncProblem';
 import { useRuntimeManifest } from '../hooks/useRuntimeManifest';
 import { APP_VERSION, FRONTEND_BUILD_ID } from '../config/version';
@@ -6,8 +6,13 @@ import { APP_VERSION, FRONTEND_BUILD_ID } from '../config/version';
 /**
  * R2-12: show FE build id + backend version from GET /api/version.
  * Mixed markers produce a visible warning (never a silent fallback).
+ *
+ * @param {'banner' | 'footer' | 'all'} placement
+ *   - banner: mismatch Alert only (top of main)
+ *   - footer: coherent Runtime caption only (shared site footer)
+ *   - all: both (component unit tests / standalone)
  */
-export default function VersionCoherenceNotice() {
+export default function VersionCoherenceNotice({ placement = 'all' }) {
   const {
     manifest,
     mismatched,
@@ -19,8 +24,13 @@ export default function VersionCoherenceNotice() {
   } = useRuntimeManifest();
 
   const shortSha = backendGitSha ? String(backendGitSha).slice(0, 7) : null;
+  const showBanner = placement === 'banner' || placement === 'all';
+  const showFooter = placement === 'footer' || placement === 'all';
 
   if (mismatched) {
+    if (!showBanner) {
+      return null;
+    }
     return (
       <Alert
         severity="warning"
@@ -42,6 +52,10 @@ export default function VersionCoherenceNotice() {
     );
   }
 
+  if (!showFooter) {
+    return null;
+  }
+
   if (loading && !manifest) {
     return null;
   }
@@ -52,28 +66,20 @@ export default function VersionCoherenceNotice() {
   }
 
   return (
-    <Box
+    <Typography
+      variant="caption"
+      color="text.secondary"
+      component="div"
       data-testid="version-coherence-ok"
-      sx={{
-        mb: 1,
-        px: 1.5,
-        py: 0.75,
-        borderRadius: 1,
-        bgcolor: (theme) =>
-          theme.palette.mode === 'light'
-            ? theme.palette.grey[100]
-            : theme.palette.grey[900],
-      }}
+      sx={{ textAlign: { xs: 'center', md: 'inherit' } }}
     >
-      <Typography variant="caption" color="text.secondary" component="div">
-        Runtime: FE <strong>{APP_VERSION}</strong> / artifact{' '}
-        <code>{frontendBuildId || FRONTEND_BUILD_ID}</code>
-        {' · '}
-        BE <strong>{backendVersion}</strong>
-        {shortSha ? <> @ <code>{shortSha}</code></> : null}
-        {' · '}
-        schema <code>{manifest.engine_schema}</code>
-      </Typography>
-    </Box>
+      Runtime: FE <strong>{APP_VERSION}</strong> / artifact{' '}
+      <code>{frontendBuildId || FRONTEND_BUILD_ID}</code>
+      {' · '}
+      BE <strong>{backendVersion}</strong>
+      {shortSha ? <> @ <code>{shortSha}</code></> : null}
+      {' · '}
+      schema <code>{manifest.engine_schema}</code>
+    </Typography>
   );
 }

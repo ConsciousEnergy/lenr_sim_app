@@ -1,9 +1,10 @@
 import React from 'react';
-import { screen, fireEvent, waitFor, act } from '@testing-library/react';
+import { screen, fireEvent, waitFor, act, within } from '@testing-library/react';
 import { MemoryRouter, Routes, Route, Link } from 'react-router-dom';
 import { ThemeProvider, createTheme } from '@mui/material/styles';
 import { render } from '@testing-library/react';
 import AppLayoutFixed from './AppLayoutFixed';
+import { APP_VERSION } from '../config/version';
 
 jest.mock('./BetaNotice', () => () => <div data-testid="beta-notice-stub" />);
 jest.mock('./research/ResearchOnboarding', () => () => (
@@ -64,6 +65,47 @@ function mockMainScrollMetrics(main, { scrollTop = 0, clientHeight = 400 } = {})
     },
   };
 }
+
+describe('AppLayoutFixed runtime strip placement (BDS-604)', () => {
+  const originalFetch = global.fetch;
+
+  afterEach(() => {
+    global.fetch = originalFetch;
+    jest.restoreAllMocks();
+  });
+
+  it('mounts the Runtime strip in the shared footer, not above page content', async () => {
+    global.fetch = jest.fn().mockResolvedValue({
+      ok: true,
+      json: async () => ({
+        schema: 'lenr-runtime-manifest-v1',
+        app_version: APP_VERSION,
+        git_sha: 'c8d018d0123456789abcdef',
+        engine_schema: 'lenr-engine-schema-v1',
+        lenr_proved: false,
+      }),
+    });
+
+    renderLayout('/');
+
+    const footerSlot = screen.getByTestId('layout-footer-slot');
+    expect(footerSlot).toBeInTheDocument();
+    expect(within(footerSlot).getByTestId('site-footer')).toBeInTheDocument();
+
+    await waitFor(() => {
+      expect(within(footerSlot).getByTestId('version-coherence-ok')).toBeInTheDocument();
+    });
+
+    const main = document.querySelector('main');
+    expect(main).toBeTruthy();
+    // Coherent strip must not sit as a near-top sibling under Main outside the footer slot
+    const topLevelOk = Array.from(main.children).filter(
+      (el) => el.getAttribute('data-testid') === 'version-coherence-ok',
+    );
+    expect(topLevelOk).toHaveLength(0);
+    expect(screen.queryByTestId('version-mismatch-alert')).not.toBeInTheDocument();
+  });
+});
 
 describe('AppLayoutFixed documentation nav', () => {
   it('exposes Overview under Documentation pointing at /documentation', async () => {
