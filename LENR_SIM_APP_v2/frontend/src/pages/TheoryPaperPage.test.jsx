@@ -184,7 +184,10 @@ describe('TheoryPaperPage', () => {
       APP_VERSION,
     );
     expect(screen.getByTestId('app-manuscript-version-map')).toHaveTextContent(
-      `v${APP_VERSION} (revised 2026-12-09, Review 02 paper units/channels)`,
+      `v${APP_VERSION} (revised 2026-12-10, Review 02 paper/UX appendix)`,
+    );
+    expect(screen.getByTestId('app-manuscript-version-map')).toHaveTextContent(
+      /Supplementary Methods|BUDGET_DOES_NOT_CLOSE|readable scientific no-result/i,
     );
     expect(screen.getByTestId('manuscript-liquid-phase-hold-chip')).toHaveTextContent(
       /Liquid-phase Phase B \(speculative\)/,
