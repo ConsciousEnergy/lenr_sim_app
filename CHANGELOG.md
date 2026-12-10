@@ -8,11 +8,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 ### Notes
-- Tip-`dev` markers are **`0.4.3-beta`** after this bump. Tip-`main` /
-  live Path B remain **`0.4.2-beta`** (`0d49b66` / #567) until Diadon
-  Approve promote + Path B. Revert path = Swarm **v0.3.9-beta**. Honesty
-  locks unchanged (`lenr_proved` false; all `EQ-OPEN-*` OPEN; RH/theta
-  not into scoring).
+- Tip-`main` / tip-`dev` markers stay **`0.4.3-beta`** after this Review 02
+  promote (Prefer-merges **#583–#596**; **no** 0.4.4 marker bump). Live Path B
+  remains **`0.4.3-beta`** (`c8d018d` / #582) until authorized separate Path B.
+  Revert path = Swarm **v0.3.9-beta**. Honesty locks unchanged
+  (`lenr_proved` false; all `EQ-OPEN-*` OPEN; RH/theta not into scoring;
+  Athena++/PyMHD parks hold).
 
 ### Science
 - Review 02 F07 accuracy-aware Assenbaum approximation
@@ -65,8 +66,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 Controlled four-marker bump on tip-`dev`: **`0.4.2-beta` → `0.4.3-beta`**
 after the Prefer-merge honesty / hydration / viz train (#571–#580). Promote
-tip-`dev` → `main` is Diadon Approve only; Path B only after Approve. No
-`CONFIRM_SWARM_*` from this bump alone.
+tip-`dev` → `main` lands via this controlled promote PR (Diadon go); Path B
+ships 0.4.3 after CI green. No `CONFIRM_SWARM_*` from promote alone.
 
 ### Changed
 - Four version markers (`config.py`, `package.json`, `version.js`,
@@ -105,8 +106,8 @@ tip-`dev` → `main` is Diadon Approve only; Path B only after Approve. No
 
 Controlled four-marker bump on tip-`dev`: **`0.4.1-beta` → `0.4.2-beta`**
 after P0 orientation sync + P1 Themes A–C Prefer-merges. Promote tip-`dev`
-→ `main` is Diadon Approve only; Path B only after Approve. No
-`CONFIRM_SWARM_*` from this bump alone.
+→ `main` lands via this controlled promote PR (Diadon go); Path B ships
+0.4.2 after CI green. No `CONFIRM_SWARM_*` from promote alone.
 
 ### Changed
 - Four version markers (`config.py`, `package.json`, `version.js`,
