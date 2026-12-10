@@ -14,6 +14,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   locks unchanged (`lenr_proved` false; all `EQ-OPEN-*` OPEN; RH/theta
   not into scoring).
 
+### Science
+- Review 02 stats package (`stats/review02-uncertainty-likelihood`,
+  R2-04 / F06 / F11): covariance-aware `Var(ln r)` (common 10% density →
+  20% first-order), exact Poisson sparse-count significance, structural
+  zero vs censor typing, synthetic UL coverage tests; no fabricated σ.
+  Manuscript §5.1.1 + Theory Paper honesty sync. No Path B / marker bump /
+  `EQ-OPEN-*` close / `lenr_proved` flip / RH scoring.
+
 ### Formalization
 - Review 02 F01 typed-proxy quarantine: `TypedProxies.OrderingProxy` /
   Gamow `penetration : OrderingProxy`; no Coe into `Probability`;
