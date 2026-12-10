@@ -16,7 +16,8 @@ import numpy as np
 import scipy.constants as const
 from scipy.integrate import quad
 from typing import Dict, Any, Optional, List, Tuple
-from dataclasses import dataclass, field
+from dataclasses import dataclass
+from dataclasses import field as dataclass_field
 import logging
 
 from app.physics.models import FusionEnhancementFactors
@@ -49,7 +50,8 @@ class EnhancementFactors:
     coherence: float = 1.0
     field: float = 1.0
     phonon: float = 1.0
-    dag_provenance: Dict[str, Any] = field(default_factory=dict)
+    # Alias dataclasses.field — attribute name ``field`` would shadow it.
+    dag_provenance: Dict[str, Any] = dataclass_field(default_factory=dict)
 
     @property
     def naive_product(self) -> float:
@@ -94,7 +96,7 @@ class StatisticalReactionRateResult:
     gamow_peak_keV: float
     statistical_significance: float
     monte_carlo_results: Optional[Dict[str, Any]] = None
-    metadata: Dict[str, Any] = field(default_factory=dict)
+    metadata: Dict[str, Any] = dataclass_field(default_factory=dict)
 
 
 def calculate_gamow_energy(
