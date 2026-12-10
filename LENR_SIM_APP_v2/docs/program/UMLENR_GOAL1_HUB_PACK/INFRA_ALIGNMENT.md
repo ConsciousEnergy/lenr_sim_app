@@ -28,11 +28,12 @@ Do not fork conflicting inventories or confirm strings into UMLENR.
 
 | Role | VM | IP |
 |------|----|----|
-| Compose share / future single-node Swarm manager | `1280333` | `185.211.4.66` |
+| Public Swarm share manager (Traefik SPA + API; Compose retired) | `1280333` | `185.211.4.66` |
 | Dedicated CI (`lenr-ci-1`) — never Swarm | `2012566` | `45.93.100.251` |
 
-Hub docs should repeat this table only as a **pointer**; inventory audits stay
-in `lenr_sim_app` ops PRs.
+Hub docs should repeat this table only as a **pointer**; inventory audits and
+live tip truth stay in `lenr_sim_app` (`AGENTS.md` + ops PRs). Do **not**
+re-arm `CONFIRM_SWARM_*` from the hub pack.
 
 ## Alignment rule for future children
 

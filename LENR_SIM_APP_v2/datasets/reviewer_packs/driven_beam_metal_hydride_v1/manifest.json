@@ -3,7 +3,7 @@
   "disclaimer": "Model output only. Not a laboratory experiment. Additional runs do not raise empirical claim tiers or close EQ-OPEN-*.",
   "lenr_proved": false,
   "empirical_claim_tiers_raised": false,
-  "git_sha": "351fb01f7bc8541a4a3b902e6ff086735fb87bb7",
+  "git_sha": "cf689969df12058c9b23ba23d3925759afb66e6e",
   "preset": "driven_beam_metal_hydride_v1",
   "n_experiments": 3,
   "n_theory_runs": 0,
@@ -109,6 +109,16 @@
   ],
   "review_finding": "F08",
   "enhancement_cap_inflation_forbidden": true,
+  "usable_for_ambient_heat_likelihood": false,
+  "benchmark_provenance_dataset": "driven_beam_mh_benchmark_provenance.v1.json",
+  "benchmark_ids": [
+    "f08-subkev-yield-synthetic-forward-v1",
+    "f08-loading-rate-synthetic-forward-v1"
+  ],
+  "benchmark_source_hashes": {
+    "f08-subkev-yield-synthetic-forward-v1": "386b9e6d9ab5a573460761db337fafca385f5d9f23b0c78c7d62daafd14e230d",
+    "f08-loading-rate-synthetic-forward-v1": "d5363408b67020b90ddf514b5a117e80b7e48e9e79a4446f0f99b87c076a29c0"
+  },
   "thermal_governance_ceiling": 100000.0,
-  "note": "F08 driven-beam MH track: Nature 2025 electrochemical loading (doi:10.1038/s41586-025-09042-7), Nat Commun July 2026 sub-keV yield plateau (doi:10.1038/s41467-026-74421-1), plus explicit no-drive null. Cite-gated metadata only \u2014 no fabricated \u03c3_Q; beam relative enhancements must not lift MAX_ENHANCEMENT_FACTOR. Does not prove LENR."
+  "note": "F08 driven-beam MH track: Nature 2025 electrochemical loading (doi:10.1038/s41586-025-09042-7), Nat Commun July 2026 sub-keV yield plateau (doi:10.1038/s41467-026-74421-1), plus explicit no-drive null. Numerical provenance via driven_beam_mh_benchmark_provenance.v1.json (synthetic forward fixtures + source hashes + held-out residuals). No fabricated \u03c3_Q; beam relative enhancements must not lift MAX_ENHANCEMENT_FACTOR; external-drive \u2260 ambient-heat likelihood. Does not prove LENR."
 }

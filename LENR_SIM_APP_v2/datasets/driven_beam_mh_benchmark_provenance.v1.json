@@ -1,0 +1,189 @@
+{
+  "schema": "lenr-driven-beam-benchmark-provenance-v1",
+  "id": "driven_beam_mh_benchmark_provenance.v1",
+  "review_finding": "F08",
+  "anchor_date": "2026-12-09",
+  "companion_of": "literature_driven_beam_mh.v1",
+  "disclaimer": "F08 driven-beam MH numerical benchmark provenance. Primary arrays are synthetic forward fixtures for held-out residual tests \u2014 not digitized publisher yield tables. Literature DOIs provide domain context only. External-drive data must not enter ambient-heat likelihood or inflate MAX_ENHANCEMENT_FACTOR. No fabricated calorimetric \u03c3_Q. lenr_proved false; EQ-OPEN-* stay OPEN.",
+  "lenr_proved": false,
+  "usable_for_ambient_heat_likelihood": false,
+  "enhancement_cap_inflation_forbidden": true,
+  "thermal_governance_ceiling": 100000.0,
+  "note": "Upgrade cite-gated F08 pack to numerical benchmark provenance: primary arrays + source hash + domain + uncertainties + held-out residuals. Synthetic fixtures only until licensed publisher tables are ingested under F13 attestation.",
+  "benchmarks": [
+    {
+      "benchmark_id": "f08-subkev-yield-synthetic-forward-v1",
+      "paired_literature_id": "natcommun-2026-subkev-mh-yield-plateau",
+      "origin": "synthetic_forward_fixture",
+      "not_digitized_from_doi": true,
+      "domain_context_doi": "10.1038/s41467-026-74421-1",
+      "extraction_method": "synthetic_generative_model_v1",
+      "license": "project_fixture_cc0_equivalent",
+      "observable": "normalized_yield_vs_e_cm",
+      "drive_regime": "external_beam_sub_keV",
+      "usable_for_ambient_heat_likelihood": false,
+      "usable_for_empirical_likelihood": false,
+      "enhancement_cap_inflation_forbidden": true,
+      "validity_domain": {
+        "e_cm_keV": {
+          "min": 0.25,
+          "max": 6.5
+        },
+        "note": "Domain window matches the Nat Commun 2026 reported center-of-mass study range used as context only; numeric arrays are synthetic, not publisher tables."
+      },
+      "acquisition_conditions": {
+        "regime": "external_beam",
+        "material_context": "palladium_metal_hydride",
+        "temperature_K_nominal": 300.0
+      },
+      "frozen_model": {
+        "id": "unscreened_constant_s_gamow_v1",
+        "description": "Constant-S Gamow-like unscreened DD yield proxy, normalized so Y(6.5 keV)=1.",
+        "parameters": {
+          "S0_keV_b": 55.0,
+          "b_Gamow_sqrt_keV": 31.4,
+          "normalize_at_keV": 6.5
+        },
+        "label": "model_assumption_fixture"
+      },
+      "source_hash_sha256": "386b9e6d9ab5a573460761db337fafca385f5d9f23b0c78c7d62daafd14e230d",
+      "primary_arrays": {
+        "e_cm_keV": [
+          0.25,
+          0.5,
+          0.75,
+          1.0,
+          1.5,
+          2.0,
+          3.0,
+          4.0,
+          5.0,
+          6.5
+        ],
+        "relative_yield": [
+          3.0909447161802847e-21,
+          1.5043230472939984e-13,
+          3.4688792561871015e-10,
+          3.348713383813156e-08,
+          7.0989598428298e-06,
+          0.00016519158338004297,
+          0.006476887049479236,
+          0.05511138843384574,
+          0.23129777078563982,
+          1.0
+        ],
+        "relative_uncertainty": [
+          0.15,
+          0.15,
+          0.15,
+          0.08,
+          0.08,
+          0.08,
+          0.05,
+          0.05,
+          0.05,
+          0.05
+        ],
+        "split": [
+          "held_out",
+          "train",
+          "train",
+          "held_out",
+          "train",
+          "train",
+          "held_out",
+          "train",
+          "train",
+          "train"
+        ],
+        "units": {
+          "e_cm": "keV",
+          "relative_yield": "normalized_to_Y(6.5keV)=1",
+          "relative_uncertainty": "relative_1sigma_synthetic"
+        }
+      },
+      "acceptance": {
+        "held_out_max_abs_log10_residual": 1e-09,
+        "criterion": "frozen generative model must reproduce synthetic held-out points within machine tolerance; wrong model must fail"
+      }
+    },
+    {
+      "benchmark_id": "f08-loading-rate-synthetic-forward-v1",
+      "paired_literature_id": "nature-2025-electrochemical-loading-dd",
+      "origin": "synthetic_forward_fixture",
+      "not_digitized_from_doi": true,
+      "domain_context_doi": "10.1038/s41586-025-09042-7",
+      "extraction_method": "synthetic_generative_model_v1",
+      "license": "project_fixture_cc0_equivalent",
+      "observable": "relative_rate_vs_loading",
+      "drive_regime": "external_drive_with_electrochemical_loading",
+      "usable_for_ambient_heat_likelihood": false,
+      "usable_for_empirical_likelihood": false,
+      "enhancement_cap_inflation_forbidden": true,
+      "validity_domain": {
+        "loading_ratio": {
+          "min": 0.5,
+          "max": 0.9
+        },
+        "note": "Loading domain is a synthetic fixture span inspired by driven electrochemical-loading context; not a publisher digitization."
+      },
+      "acquisition_conditions": {
+        "regime": "external_drive_with_electrochemical_loading",
+        "material_context": "palladium",
+        "temperature_K_nominal": 300.0
+      },
+      "frozen_model": {
+        "id": "loading_quadratic_v1",
+        "description": "Synthetic quadratic relative-rate vs loading.",
+        "parameters": {
+          "form": "1 + 2.5*(x-0.5)^2"
+        },
+        "label": "model_assumption_fixture"
+      },
+      "source_hash_sha256": "d5363408b67020b90ddf514b5a117e80b7e48e9e79a4446f0f99b87c076a29c0",
+      "primary_arrays": {
+        "loading_ratio": [
+          0.5,
+          0.6,
+          0.7,
+          0.8,
+          0.85,
+          0.9
+        ],
+        "relative_rate": [
+          1.0,
+          1.025,
+          1.0999999999999999,
+          1.225,
+          1.30625,
+          1.4000000000000001
+        ],
+        "relative_uncertainty": [
+          0.1,
+          0.09,
+          0.08,
+          0.08,
+          0.07,
+          0.07
+        ],
+        "split": [
+          "train",
+          "train",
+          "held_out",
+          "train",
+          "held_out",
+          "train"
+        ],
+        "units": {
+          "loading_ratio": "atomic_D_per_metal",
+          "relative_rate": "normalized_to_loading_0.5",
+          "relative_uncertainty": "relative_1sigma_synthetic"
+        }
+      },
+      "acceptance": {
+        "held_out_max_abs_log10_residual": 1e-09,
+        "criterion": "frozen generative model must reproduce synthetic held-out points within machine tolerance; wrong model must fail"
+      }
+    }
+  ]
+}

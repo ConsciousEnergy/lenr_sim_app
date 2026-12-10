@@ -20,6 +20,16 @@ from app.data.dataset_io import (
     driven_beam_mh_literature_records,
     stable_baseline_id,
 )
+from app.data.driven_beam_benchmark import (
+    DATASET_NAME as BENCHMARK_PROVENANCE_DATASET,
+    get_benchmark,
+    list_benchmarks,
+    verify_source_hash,
+)
+from app.data.observation_typing import (
+    excess_heat_for_persistence,
+    stamp_typed_null_fields,
+)
 from app.services.reviewer_pack import PACK_SCHEMA, _git_sha, _load_invariants
 from app.services.simulation_persistence import DISCLAIMER
 
@@ -74,6 +84,7 @@ def build_experiments() -> List[Dict[str, Any]]:
             "corpus_source": "literature_driven_beam_mh.v1",
             "review_finding": "F08",
             "spontaneous_ambient_claim": False,
+            "usable_for_ambient_heat_likelihood": False,
             "enhancement_cap_policy": {
                 "thermal_governance_ceiling": float(THERMAL_GOVERNANCE_CEILING),
                 "inflate_from_driven_beam": False,
@@ -84,34 +95,64 @@ def build_experiments() -> List[Dict[str, Any]]:
         results["drive_regime"] = drive
         results["lenr_proved"] = False
         results["spontaneous_ambient_claim"] = False
-        experiments.append(
-            {
-                "id": f"driven-beam-mh-{slot:02d}-{stable_baseline_id(lit_id)[:8]}",
-                "name": record.get("name") or lit_id,
-                "description": record.get("description"),
-                "type": record.get("experiment_type") or "accelerator_driven",
-                "status": "completed",
-                "is_baseline": False,
-                "source": record.get("source") or "literature_driven_beam_mh",
-                "source_url": record.get("source_url"),
-                "sourceClass": "Campaign",
-                "material": record.get("material") or "palladium",
-                "temperature_k": float(record.get("temperature_k") or 300.0),
-                "pressure_bar": float(record.get("pressure_bar") or 1.0),
-                "loading_ratio": record.get("loading_ratio"),
-                "excess_heat_watts": float(record.get("excess_heat_watts") or 0.0),
-                "duration_seconds": record.get("duration_seconds"),
-                "literature_id": lit_id,
-                "claim_tag": record.get("claim_tag"),
-                "citation_key": record.get("citation_key"),
-                "doi": record.get("doi"),
-                "open_question_ids": list(record.get("open_question_ids") or []),
-                # Honesty: no fabricated σ_Q on this track.
-                "discovery_grade_eligible": False,
-                "parameters": params,
-                "results": results,
+        results["usable_for_ambient_heat_likelihood"] = False
+        benchmark_id = params.get("benchmark_id")
+        if benchmark_id:
+            bench = get_benchmark(str(benchmark_id))
+            digest = verify_source_hash(bench)
+            results["benchmark_provenance"] = {
+                "benchmark_id": str(benchmark_id),
+                "dataset": BENCHMARK_PROVENANCE_DATASET,
+                "source_hash_sha256": digest,
+                "origin": bench.get("origin"),
+                "not_digitized_from_doi": True,
+                "usable_for_ambient_heat_likelihood": False,
             }
-        )
+            params["benchmark_provenance"] = dict(results["benchmark_provenance"])
+        typed = stamp_typed_null_fields(record)
+        if typed.get("record_kind"):
+            results["record_kind"] = typed["record_kind"]
+        if typed.get("import_source"):
+            results["import_source"] = typed["import_source"]
+        if "usable_for_empirical_likelihood" in typed:
+            results["usable_for_empirical_likelihood"] = typed[
+                "usable_for_empirical_likelihood"
+            ]
+        if typed.get("observation"):
+            results["observation"] = typed["observation"]
+        if typed.get("model_expectation"):
+            results["model_expectation"] = typed["model_expectation"]
+        # R2-03: never coerce missing/not_measured heat to placeholder 0.0.
+        heat = excess_heat_for_persistence(record)
+        row: Dict[str, Any] = {
+            "id": f"driven-beam-mh-{slot:02d}-{stable_baseline_id(lit_id)[:8]}",
+            "name": record.get("name") or lit_id,
+            "description": record.get("description"),
+            "type": record.get("experiment_type") or "accelerator_driven",
+            "status": "completed",
+            "is_baseline": False,
+            "source": record.get("source") or "literature_driven_beam_mh",
+            "source_url": record.get("source_url"),
+            "sourceClass": "Campaign",
+            "material": record.get("material") or "palladium",
+            "temperature_k": float(record.get("temperature_k") or 300.0),
+            "pressure_bar": float(record.get("pressure_bar") or 1.0),
+            "loading_ratio": record.get("loading_ratio"),
+            "excess_heat_watts": heat,
+            "duration_seconds": record.get("duration_seconds"),
+            "literature_id": lit_id,
+            "claim_tag": record.get("claim_tag"),
+            "citation_key": record.get("citation_key"),
+            "doi": record.get("doi"),
+            "open_question_ids": list(record.get("open_question_ids") or []),
+            # Honesty: no fabricated σ_Q on this track.
+            "discovery_grade_eligible": False,
+            "usable_for_ambient_heat_likelihood": False,
+            "parameters": params,
+            "results": results,
+        }
+        row.update(typed)
+        experiments.append(row)
     return experiments
 
 
@@ -123,6 +164,9 @@ def _write(experiments: List[Dict[str, Any]]) -> Path:
         encoding="utf-8",
     )
     (out / "theory_runs.jsonl").write_text("", encoding="utf-8")
+    benches = list_benchmarks()
+    for bench in benches:
+        verify_source_hash(bench)
     (out / "README.md").write_text(
         (
             "# Driven-beam metal-hydride pack (F08)\n\n"
@@ -133,6 +177,13 @@ def _write(experiments: List[Dict[str, Any]]) -> Path:
             "- Do **not** invent calorimetric σ_Q\n"
             "- Do **not** inflate `MAX_ENHANCEMENT_FACTOR` (1e5) from beam "
             "relative enhancements\n"
+            "- No-drive synthetic uses typed `not_measured` / `value_W: null` "
+            "(R2-03); model expectation 0 W is not a measured zero\n"
+            "- Numerical benchmark provenance: "
+            f"`{BENCHMARK_PROVENANCE_DATASET}` (synthetic primary arrays + "
+            "source hashes + held-out residuals; not digitized publisher "
+            "tables)\n"
+            "- External-drive ≠ ambient-heat likelihood\n"
             "- Not unassisted cold-fusion proof\n"
         ),
         encoding="utf-8",
@@ -155,14 +206,22 @@ def _write(experiments: List[Dict[str, Any]]) -> Path:
         "literature_ids": [row["literature_id"] for row in experiments],
         "review_finding": "F08",
         "enhancement_cap_inflation_forbidden": True,
+        "usable_for_ambient_heat_likelihood": False,
+        "benchmark_provenance_dataset": BENCHMARK_PROVENANCE_DATASET,
+        "benchmark_ids": [b["benchmark_id"] for b in benches],
+        "benchmark_source_hashes": {
+            b["benchmark_id"]: b["source_hash_sha256"] for b in benches
+        },
         "thermal_governance_ceiling": float(THERMAL_GOVERNANCE_CEILING),
         "note": (
             "F08 driven-beam MH track: Nature 2025 electrochemical loading "
             "(doi:10.1038/s41586-025-09042-7), Nat Commun July 2026 sub-keV "
             "yield plateau (doi:10.1038/s41467-026-74421-1), plus explicit "
-            "no-drive null. Cite-gated metadata only — no fabricated σ_Q; "
-            "beam relative enhancements must not lift MAX_ENHANCEMENT_FACTOR. "
-            "Does not prove LENR."
+            "no-drive null. Numerical provenance via "
+            f"{BENCHMARK_PROVENANCE_DATASET} (synthetic forward fixtures + "
+            "source hashes + held-out residuals). No fabricated σ_Q; beam "
+            "relative enhancements must not lift MAX_ENHANCEMENT_FACTOR; "
+            "external-drive ≠ ambient-heat likelihood. Does not prove LENR."
         ),
     }
     (out / "manifest.json").write_text(

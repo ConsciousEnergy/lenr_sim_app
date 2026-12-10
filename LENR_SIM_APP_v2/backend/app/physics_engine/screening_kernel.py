@@ -74,24 +74,80 @@ _MIN_THERMAL_ENERGY_EV = 1e-6
 LEAN_THERMAL_U_E_EV = 300.0
 LEAN_THERMAL_E_KIN_EV = 0.1
 
+#: Assenbaum–Rolfs small-perturbation accuracy license (Review 02 F07).
+#: Model assumption for ``U_e/E ≪ 1``: first-order truncation relative error
+#: is bounded by ``U_e/E`` itself when ``U_e/E ≤`` this ceiling. Outside the
+#: ceiling the kernel returns ``approximation_not_licensed`` and emits **no**
+#: physical Assenbaum enhancement (sensitivity bookkeeping only).
+ALR_ACCURACY_MAX_UE_OVER_E = 0.1
+
+APPROXIMATION_LICENSED = "licensed"
+APPROXIMATION_NOT_LICENSED = "approximation_not_licensed"
+
+
+def ue_over_e(u_e_ev: float, e_kin_ev: float) -> Optional[float]:
+    """Ratio ``U_e / E_kin`` when energy is positive and finite; else ``None``."""
+    energy = float(e_kin_ev)
+    if not math.isfinite(energy) or energy <= 0.0:
+        return None
+    ratio = float(u_e_ev) / energy
+    if not math.isfinite(ratio):
+        return None
+    return ratio
+
 
 def assenbaum_applicable(u_e_ev: float, e_kin_ev: float) -> bool:
     """EQ-ASSEN-DOM-01 / Lean ``Assenbaum.applicable``: ``U_e < E_kin``.
 
     Strict ``<`` is a machine-checkable *algebraic* stand-in. It is **weaker**
     than the Assenbaum–Rolfs (ALR) small-perturbation accuracy domain
-    ``U_e/E ≪ 1`` (independent review F07). Outside the algebraic predicate
-    the formula is computed for sensitivity bookkeeping but is **not claimed**
-    as a physical Assenbaum enhancement (see ``formula_claimed``). Passing
-    ``U_e < E`` alone does **not** certify calibrated approximation accuracy;
-    out-of-accuracy cases should stay labelled (full error quantification later).
+    ``U_e/E ≪ 1`` (independent review F07). Physical Assenbaum output requires
+    :func:`assenbaum_accuracy_licensed`, not this algebraic predicate alone.
     """
     return float(u_e_ev) < float(e_kin_ev)
 
 
 def assenbaum_formula_claimed(u_e_ev: float, e_kin_ev: float) -> bool:
-    """Lean ``Assenbaum.formulaClaimed`` — identical to ``assenbaum_applicable``."""
+    """Lean ``Assenbaum.formulaClaimed`` — identical to ``assenbaum_applicable``.
+
+    Algebraic Lean parity only. Runtime physical claim uses
+    :func:`assenbaum_accuracy_licensed` / ``approximation_license``.
+    """
     return assenbaum_applicable(u_e_ev, e_kin_ev)
+
+
+def assenbaum_accuracy_licensed(
+    u_e_ev: float,
+    e_kin_ev: float,
+    *,
+    max_ue_over_e: float = ALR_ACCURACY_MAX_UE_OVER_E,
+) -> bool:
+    """F07 accuracy criterion: ``U_e/E ≤ max_ue_over_e`` (and finite, ``E > 0``).
+
+    Declared relative approximation-error bound when licensed is ``U_e/E``
+    (first-order truncation scale). Outside the ceiling → not licensed.
+    """
+    ratio = ue_over_e(u_e_ev, e_kin_ev)
+    if ratio is None:
+        return False
+    ceiling = float(max_ue_over_e)
+    if not math.isfinite(ceiling) or ceiling < 0.0:
+        return False
+    return ratio <= ceiling
+
+
+def declared_approximation_relative_error(
+    u_e_ev: float,
+    e_kin_ev: float,
+    *,
+    max_ue_over_e: float = ALR_ACCURACY_MAX_UE_OVER_E,
+) -> Optional[float]:
+    """Declared relative approx error ``U_e/E`` when accuracy-licensed; else None."""
+    if not assenbaum_accuracy_licensed(
+        u_e_ev, e_kin_ev, max_ue_over_e=max_ue_over_e
+    ):
+        return None
+    return ue_over_e(u_e_ev, e_kin_ev)
 
 
 def thermal_energy_ev(temperature_k: float) -> float:
@@ -148,13 +204,21 @@ def compute_screening_enhancement(
         ceiling: Reporting ceiling; the exponent is capped at ``ln(ceiling)``.
 
     Returns:
-        Dict with the enhancement plus every input and diagnostic needed to
-        reproduce it: ``screening_potential_ev``, ``thermal_energy_ev``,
+        Dict with sensitivity bookkeeping enhancement plus diagnostics:
+        ``screening_potential_ev``, ``thermal_energy_ev``,
         ``sommerfeld_parameter``, ``exponent_raw``, ``exponent_applied``,
         ``is_saturated``, ``assenbaum_applicable`` / ``formula_claimed``
-        (EQ-ASSEN-DOM-01), ``exceeds_adiabatic_limit`` (RR-007 anomalous
-        metal vs gas-target adiabatic floor — distinct from Assenbaum domain),
-        ``model`` and ``citations``.
+        (EQ-ASSEN-DOM-01 algebraic), F07 accuracy fields
+        (``ue_over_e``, ``accuracy_licensed``, ``approximation_license``,
+        ``declared_approximation_relative_error``, ``physical_enhancement``),
+        ``exceeds_adiabatic_limit`` (RR-007 anomalous metal vs gas-target
+        adiabatic floor — distinct from Assenbaum domain), ``model`` and
+        ``citations``.
+
+        ``enhancement`` is capped sensitivity bookkeeping and must not be
+        treated as a physical Assenbaum factor unless
+        ``approximation_license == "licensed"``. Outside the accuracy regime
+        ``physical_enhancement`` is ``None`` (approximation-not-licensed).
     """
     potential_range = get_screening_potential_range(material)
     u_screen_ev = (
@@ -185,9 +249,20 @@ def compute_screening_enhancement(
     # Lean Assenbaum domain (EQ-ASSEN-DOM-01). Independent of the adiabatic
     # metal/gas floor (RR-007 / screening_data.ADIABATIC_LIMIT_EV).
     is_assenbaum_applicable = assenbaum_applicable(u_screen_ev, energy_ev)
+    ratio = ue_over_e(u_screen_ev, energy_ev)
+    is_accuracy_licensed = assenbaum_accuracy_licensed(u_screen_ev, energy_ev)
+    approx_error = declared_approximation_relative_error(u_screen_ev, energy_ev)
+    approximation_license = (
+        APPROXIMATION_LICENSED
+        if is_accuracy_licensed
+        else APPROXIMATION_NOT_LICENSED
+    )
+    # No physical Assenbaum output outside the licensed accuracy regime (F07).
+    physical_enhancement = float(enhancement) if is_accuracy_licensed else None
 
     return {
         "enhancement": float(enhancement),
+        "physical_enhancement": physical_enhancement,
         "log10_enhancement_raw": float(log10_enhancement_raw),
         "screening_potential_ev": u_screen_ev,
         "screening_potential_range_ev": potential_range.as_uq_prior(),
@@ -200,6 +275,14 @@ def compute_screening_enhancement(
         "assenbaum_applicable": bool(is_assenbaum_applicable),
         "formula_claimed": bool(is_assenbaum_applicable),
         "domain_equation_id": "EQ-ASSEN-DOM-01",
+        "ue_over_e": None if ratio is None else float(ratio),
+        "accuracy_licensed": bool(is_accuracy_licensed),
+        "accuracy_max_ue_over_e": float(ALR_ACCURACY_MAX_UE_OVER_E),
+        "approximation_license": approximation_license,
+        "declared_approximation_relative_error": (
+            None if approx_error is None else float(approx_error)
+        ),
+        "accuracy_equation_id": "EQ-ASSEN-ACC-01",
         # Gas-target screening sits at the adiabatic limit; a metal-host value far
         # above it is the "anomalous screening" regime, which static Thomas-Fermi
         # theory does not explain. Flagged rather than silently assumed — and

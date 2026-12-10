@@ -54,7 +54,7 @@ Private or unfinished product trees are **not** merged here until each passes a 
 
 | Pillar | Role in the program | Status |
 |--------|---------------------|--------|
-| **LENR Simulation Application** | Comparative CMNS/LENR modeling workbench (claim-tiered engines, exports, theory companion) | Public research preview **v0.4.2-beta** → tip heading toward **0.4.3-beta** — one product under this program, not the whole program |
+| **LENR Simulation Application** | Comparative CMNS/LENR modeling workbench (claim-tiered engines, exports, theory companion) | Public research preview live **v0.4.2-beta**; tip-`dev` markers **0.4.3-beta** — one product under this program, not the whole program |
 | **LENR-ARA** | Agentic lab / research assistant lineage (next-gen product) | **Coming soon** (private until ready) |
 | **LENR-ARA DAQ** | Laboratory data acquisition software and sanitized sample contracts | **Coming soon** — separate trust plane (CI ≠ deploy ≠ runtime ≠ DAQ) |
 | **Operator tooling** | Day-2 ops for program hosts (SSH / containers / Swarm) | Near-term optional D-Force (`d4s`); **later** [Purple](https://github.com/erickochen/purple) TUI — **not** a cutover gate |
@@ -63,7 +63,7 @@ Private or unfinished product trees are **not** merged here until each passes a 
                     UMLENR (this hub)
                    /       |        \
           LENR Sim App   LENR-ARA    DAQ software
-         (public beta)  (Coming soon) (Coming soon)
+     (research preview) (Coming soon) (Coming soon)
                    \       |        /
               later: Purple operator TUI
 ```
@@ -74,7 +74,7 @@ Private or unfinished product trees are **not** merged here until each passes a 
 
 The simulation application is the most mature **child** today. It is **not** synonymous with UMLENR.
 
-- **Version:** live Path B / tip-`main` **`0.4.2-beta`**; tip-`dev` heading toward **`0.4.3-beta`** (markers still **`0.4.2-beta`** until Diadon bump; four surfaces match within each tip)
+- **Version:** live Path B / tip-`main` **`0.4.2-beta`**; tip-`dev` markers **`0.4.3-beta`** (Promote / Path B pending Diadon Approve; four surfaces match within each tip)
 - **Public repo:** `{{GITHUB_OWNER}}/lenr_sim_app`
 - **Live research preview:** `lenr-sim-beta` on the program domain
 - **Deep product README / demos / local quick start:** see that repository’s root README — do not duplicate a full sim onboarding wall here

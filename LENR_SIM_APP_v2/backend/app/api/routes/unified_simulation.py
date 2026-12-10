@@ -1750,6 +1750,16 @@ def _compute_bubble_lattice_simulation(request: BubbleLatticeRequest) -> BubbleL
                 "assenbaum_applicable": peak_screening["assenbaum_applicable"],
                 "formula_claimed": peak_screening["formula_claimed"],
                 "domain_equation_id": peak_screening["domain_equation_id"],
+                # F07 accuracy license: U_e/E ≤ ε; no physical Assenbaum outside.
+                "ue_over_e": peak_screening["ue_over_e"],
+                "accuracy_licensed": peak_screening["accuracy_licensed"],
+                "accuracy_max_ue_over_e": peak_screening["accuracy_max_ue_over_e"],
+                "approximation_license": peak_screening["approximation_license"],
+                "declared_approximation_relative_error": peak_screening[
+                    "declared_approximation_relative_error"
+                ],
+                "physical_enhancement": peak_screening["physical_enhancement"],
+                "accuracy_equation_id": peak_screening["accuracy_equation_id"],
                 "exceeds_adiabatic_limit": peak_screening["exceeds_adiabatic_limit"],
                 "citations": peak_screening["citations"],
             },

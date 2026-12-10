@@ -48,8 +48,9 @@ import ExpandLess from '@mui/icons-material/ExpandLess';
 import ExpandMore from '@mui/icons-material/ExpandMore';
 import Brightness4Icon from '@mui/icons-material/Brightness4';
 import Brightness7Icon from '@mui/icons-material/Brightness7';
-import { APP_VERSION } from '../config/version';
+import { APP_VERSION, FRONTEND_BUILD_ID } from '../config/version';
 import BetaNotice from './BetaNotice';
+import VersionCoherenceNotice from './VersionCoherenceNotice';
 import ResearchOnboarding from './research/ResearchOnboarding';
 import { CLOSURE_SURFACE_LINKS } from '../config/unifiedTheoryScienceEvidence';
 
@@ -502,6 +503,9 @@ function AppLayoutFixed({ children, darkMode = false, toggleDarkMode = null }) {
             Version {APP_VERSION}
           </Typography>
           <Typography variant="caption" color="text.secondary" display="block">
+            FE build {FRONTEND_BUILD_ID}
+          </Typography>
+          <Typography variant="caption" color="text.secondary" display="block">
             © 2025-2026 LENR Simulation App
           </Typography>
           <Typography variant="caption" color="text.secondary">
@@ -521,6 +525,7 @@ function AppLayoutFixed({ children, darkMode = false, toggleDarkMode = null }) {
       <Main ref={mainRef} open={open}>
         <DrawerHeader />
         <BetaNotice />
+        <VersionCoherenceNotice />
         <ResearchOnboarding />
         {children}
       </Main>

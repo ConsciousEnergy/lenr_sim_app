@@ -9,7 +9,9 @@ import { Box, Chip, Stack, Tooltip, Typography } from '@mui/material';
 export const AFFIRM_ELIGIBLE_BANNER =
   'AFFIRM Eligible is Lean/IR bookkeeping only — Eligible ≠ OPEN closed; '
   + 'Eligible = caller assertion ≠ lab evidence; '
-  + 'provenance/hash/typed-units attestation remains unbound (FORM-IMPORT); '
+  + 'Eligible provenance/hash/typed-units remain unbound; '
+  + 'FORM-IMPORT attest path (ImportSource + signed digest) is separate '
+  + 'and authenticates assertion/provenance only (≠ physical correctness); '
   + 'still_missing witnesses required; lenr_proved stays false.';
 
 export const AFFIRM_ELIGIBLE_CALLER_ASSERTION_TOOLTIP =
@@ -17,8 +19,9 @@ export const AFFIRM_ELIGIBLE_CALLER_ASSERTION_TOOLTIP =
   + 'not verified laboratory evidence, calibration, or signed review.';
 
 export const AFFIRM_ELIGIBLE_PROVENANCE_TOOLTIP =
-  'Source hashes, typed SI units, and calibration provenance are not bound '
-  + 'by Eligible; FORM-IMPORT attestation stays external until governed lab review.';
+  'Eligible does not bind source hashes, typed SI units, or calibration. '
+  + 'FORM-IMPORT may verify artifact digest + trusted signer for provenance '
+  + 'only — never physical correctness, never EQ-OPEN discharge.';
 
 /**
  * @param {object} props

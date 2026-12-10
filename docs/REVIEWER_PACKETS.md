@@ -41,7 +41,7 @@ Honesty: `lenr_proved` stays **false**; all five `EQ-OPEN-*` stay **OPEN**. Comp
 
 1. [ ] Verify Thomas-Fermi screening: k_TF formula (SI, with ε_0), numerical value ~10^10 m^-1
 2. [ ] Verify strong screening discussion: U_s ~ 14.4 eV, Salpeter breakdown at U_s/E >> 1
-3. [ ] Confirm overlap probability: P ~ 8.5 × 10^-16 with r_0 = 5 fm, a = 0.529 nm
+3. [ ] Confirm normalized 1s comparator overlap P_1s ≈ 1.125 × 10^-15 (cubic proxy ≈ 8.435 × 10^-16 OOM only) at r_0 = 5 fm, a = 10 a_0 (MATH-R2-03 / R2-05)
 4. [ ] Verify weak interaction cross-section: σ ~ 10^-47 m^2 from G_F formula
 5. [ ] Check Gamow energy formula for unit consistency (Gaussian vs SI: e² → e²/(4πε_0))
 6. [ ] Verify ideal-gas BEC comparator T_c ≈ 3.70 K (not 7.9 K) at n=10²⁸ m⁻³ / bare m_d; label as ideal-gas comparator only (MATH-03 / F03)
@@ -49,8 +49,8 @@ Honesty: `lenr_proved` stays **false**; all five `EQ-OPEN-*` stay **OPEN**. Comp
 8. [ ] Check all enhancement factor arithmetic: f_screen × f_field × f_coherence × f_phonon → 10^3-10^5
 9. [ ] Verify energy-product accounting: 3600 J / 3.81e-12 J = 9.4e14 reactions per W·hr
 10. [ ] Scan entire document for Gaussian/SI unit mixing (e² vs e²/(4πε_0))
-11. [ ] Verify phonon coupling constant: g ≈ 0.1-1 eV/Å from given parameters
-12. [ ] Check multi-phonon estimate: N ~ 2×10^7 and P ~ 10^(-87,000)
+11. [ ] Verify phonon coupling: g ≈ 0.397–3.97 eV (energy) at ω=10^13 rad/s; ℏω ≈ 6.582 meV; u_zpf ≈ 0.397 Å (MATH-R2-01 / R2-01); reject Hz↔rad/s interchange
+12. [ ] Check multi-phonon schematic: N ~ 1.5×10^8 at stated ω (or ~2×10^7 at separate 50 meV example); power law not a licensed probability
 13. [ ] List all uses of E, σ, R with proposed disambiguation
 
 **Output format:** Return list of {formula_id, issue, corrected_formula_or_value, severity}.

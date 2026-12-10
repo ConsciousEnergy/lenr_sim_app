@@ -54,6 +54,13 @@ def test_illegal_product_is_pedagogy_only() -> None:
     assert block["composition"]["not_combinable"] is True
     assert block["composition"]["illegal_product"] == MAX_ENHANCEMENT_FACTOR ** 2
     assert "not physical" in block["composition"]["illegal_product_label"]
+    assert block["composition"]["cap_kind"] == "scenario_policy"
+    assert block["composition"]["cap_is_physics_bound"] is False
+    dag = block["composition"]["rate_factor_dag"]
+    assert dag["schema"] == "rate-factor-dag-v1"
+    assert dag["policy"]["is_physics_bound"] is False
+    assert dag["endpoint_products"]["endpoint_equals_adopted_band"] is False
+    assert dag["honesty"]["lenr_proved"] is False
 
 
 def test_energy_partition_leaves_open_remainder() -> None:

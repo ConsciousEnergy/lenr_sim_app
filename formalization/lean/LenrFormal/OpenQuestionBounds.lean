@@ -25,8 +25,11 @@ detector paths) so concrete underwrites are `decide`-checkable.
 Pass 5 (F13 residual densify): Eligible Bool fields are **caller assertions**
 shaped like IR `still_missing`, **not** verified laboratory evidence. Source
 hashes, typed SI units, calibration provenance, and signed review remain
-**unbound** here (FORM-IMPORT); even Eligible ⇏ lab attestation and still
-does **not** discharge any EQ-OPEN-*.
+**unbound** on these Eligible structures (FORM-IMPORT). A separate Python
+evidence attest path (`ImportSource` + digest/signer gate) may authenticate
+artifact assertion/provenance — it does **not** bind Eligible here, does
+**not** prove physical correctness, and still does **not** discharge any
+EQ-OPEN-*.
 -/
 
 namespace LenrFormal.OpenQuestionBounds
@@ -407,8 +410,10 @@ partial numeric closure alone is **not** affirmative Eligible; even an
 Eligible underwrite does **not** flip `lenr_proved` or discharge EQ-OPEN-*.
 
 Honesty (F13): the Bool conjuncts on these structures are **caller
-assertions**, not verified IR / lab evidence. Provenance, content-hash,
-typed units, and calibration attestation stay external (FORM-IMPORT).
+assertions**, not verified IR / lab evidence. Eligible provenance /
+content-hash / typed units stay unbound here. FORM-IMPORT artifact
+attestation (when present) authenticates assertion/provenance only —
+never physical correctness, never EQ-OPEN discharge.
 -/
 
 /-- Module-local nature-proof token on affirmative underwrite surfaces. -/

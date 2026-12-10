@@ -5,7 +5,7 @@
 **Hard line:** every row below stays **OPEN**; ledger twin `lenr_proved` stays **`false`**  
 **North star:** prove or disprove the Unified Theory / electro-nuclear collapse account against applied experimental data under UMLENR governance — never by aspiration or simulation-only Lean identities.
 
-This note drafts **what would later count** as affirmative discharge or negative discharge (falsification) for each open obligation. Closing a row requires a **separate** academic-review PR series with IR/Lean predicate updates, linked governed evidence, ledger + proof-matrix edits, and explicit human sign-off. See Lean `OpenQuestionBounds` / IR YAML (`EQ-OPEN-AFFIRM-01`): would-close-if lemmas and constructive/Decidable Eligible underwrites are bookkeeping, not nature proof — legacy numeric halves alone are **not** Eligible; `Eligible` records caller-asserted flags shaped like IR `still_missing` (**≠ lab evidence**), and provenance / content-hash / typed-units / calibration attestation remains **unbound** here (FORM-IMPORT). Even Eligible keeps `affirmativeUnderwriteLenrProved` / `lenr_proved` false and does **not** discharge any `EQ-OPEN-*`.
+This note drafts **what would later count** as affirmative discharge or negative discharge (falsification) for each open obligation. Closing a row requires a **separate** academic-review PR series with IR/Lean predicate updates, linked governed evidence, ledger + proof-matrix edits, and explicit human sign-off. See Lean `OpenQuestionBounds` / IR YAML (`EQ-OPEN-AFFIRM-01`): would-close-if lemmas and constructive/Decidable Eligible underwrites are bookkeeping, not nature proof — legacy numeric halves alone are **not** Eligible; `Eligible` records caller-asserted flags shaped like IR `still_missing` (**≠ lab evidence**), and Eligible provenance / content-hash / typed-units remain **unbound** on AFFIRM. FORM-IMPORT evidence path (`ImportSource` + signed digest/unit/calibration gate) authenticates artifact assertion/provenance only (**≠** physical correctness; Synthetic excluded from empirical likelihood by construction) and does **not** bind Eligible or discharge `EQ-OPEN-*`. Even Eligible keeps `affirmativeUnderwriteLenrProved` / `lenr_proved` false.
 
 | Pointer | Artifact |
 |---------|----------|
@@ -93,9 +93,9 @@ Predicates align with Equation IR + Lean `OpenQuestionBounds` / `OpenObligations
 | **Does not count** | Instantaneous Miles EMP band membership alone; paper section existence (`ISSUE_LEDGER` “FIXED”); treating null/underflow/uncomputed as measured zero residual; exact algebraic zero as a general empirical acceptance test. |
 | **Status now** | **OPEN** |
 
-### ALR / Assenbaum domain honesty (F07; light)
+### ALR / Assenbaum accuracy-aware approximation (F07)
 
-The Assenbaum–Rolfs expansion used for screening enhancement is derived under a **small-perturbation** accuracy domain (\(U_e/E \ll 1\)). The machine-checkable Lean/IR predicate `EQ-ASSEN-DOM-01` uses the weaker algebraic stand-in \(U_e < E\) (`Assenbaum.applicable`). **\(U_e < E\) ≠ small-perturbation accuracy domain.** Outside the calibrated accuracy regime, label results **out-of-domain** (capped sensitivity bookkeeping only); full approximation-error quantification is deferred. This note does **not** close any `EQ-OPEN-*`.
+The Assenbaum–Rolfs expansion used for screening enhancement is derived under a **small-perturbation** accuracy domain (\(U_e/E \ll 1\)). The machine-checkable Lean/IR predicate `EQ-ASSEN-DOM-01` uses the weaker algebraic stand-in \(U_e < E\) (`Assenbaum.applicable`). **\(U_e < E\) ≠ accuracy license.** Runtime F07 guard `EQ-ASSEN-ACC-01` licenses physical Assenbaum output only when \(U_e/E \le \varepsilon_{\mathrm{ALR}}\) (default \(\varepsilon=0.1\), model assumption for ≪) and declares relative approximation error \(U_e/E\). Outside that regime the kernel returns **`approximation_not_licensed`** with `physical_enhancement = null` (capped sensitivity bookkeeping only — no physical Assenbaum factor). This note does **not** close any `EQ-OPEN-*`.
 
 ### Global bit
 
@@ -300,6 +300,27 @@ Reviewer surfaces that **point at** this runway without changing status:
 | `discovery_grade_gap.py` / `sigma_distance.py` | Cite-gated σ_Q / pairing gap + quantitative shortfall bookkeeping (analytics only) |
 
 Cross-links never discharge an obligation. Prefer ≥5σ cite-gated heat MoE where YIELD heat claims underwrite closure (`EQ-OPEN-YIELD-01`); RAD/RATE/EC paths stay orthogonal to the calorimetry ≥5σ bar.
+
+## Joint observation MVP (Review 02 F05/F09/F10/F15 + R2-11; synthetic only)
+
+Unparks a **synthetic** shared event ledger before real measurement ingestion.
+Code: `backend/app/physics_engine/joint_observation_ledger.py` +
+`datasets/joint_observation_mvp.v1.json`. Tests:
+`tests/test_physics/test_joint_observation_mvp.py`.
+
+| Contract | Rule |
+|----------|------|
+| Shared latent event | Heat / He / radiation observations link via `event_id` |
+| Instrument nulls | `not_measured` / `missing` / `censored_below_lod` / `invalid` → typed null (**≠** 0) |
+| Exact vs empirical | Algebraic `identity_consistent` ≠ `empirically_equivalent(δ, [L,U])` |
+| H0 / H1 / H2 | Conventional null; named constrained candidate; unexplained discrepancy |
+| R2-11 wording | Hypothesized heat–helium accounting channel; one expected event ≠ detectability |
+| RAD (F10) | Detector null / lattice OR eligibility alone ≠ mechanism identification |
+
+**Does not count as closure:** synthetic fixture presence; exact residual=0;
+missing coerced to 0; RAD OR eligibility alone; scenario ranking labelled as a
+posterior. **Status:** all `EQ-OPEN-*` stay **OPEN**; `lenr_proved` **false**.
+Full joint inference / calibrated likelihood / real DAQ remain deferred.
 
 ## Out of scope for this note
 

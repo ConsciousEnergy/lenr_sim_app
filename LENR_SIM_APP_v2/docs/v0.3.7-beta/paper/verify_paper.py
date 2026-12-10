@@ -332,14 +332,14 @@ def check_honesty() -> None:
     for band, label in [
         (r"10\^\{?3\}?.*?10\^\{?5\}?", "tunneling 10^3–10^5"),
         (r"1\.3", "Casimir 1.3 mN"),
-        (r"24\s*\\pm\s*4|24±4|24 \\pm 4", "Miles 24±4 MeV"),
+        (r"24\s*(?:\\pm|±)\s*4", "Miles 24±4 MeV"),
     ]:
         if not re.search(band, text):
             fail(f"band missing: {label}")
         else:
             ok(f"band present: {label}")
 
-    miles_pat = r"24\s*\\pm\s*4|24±4|24 \\pm 4"
+    miles_pat = r"24\s*(?:\\pm|±)\s*4"
     if PACK_TEX.exists():
         tex = PACK_TEX.read_text(encoding="utf-8")
         if not re.search(miles_pat, tex):
@@ -364,8 +364,8 @@ def check_honesty() -> None:
             ok("pack PaperCrosswalk.lean mirrors formalization")
     else:
         fail("PaperCrosswalk.lean missing from pack or formalization")
-    expected_rev = "v0.3.7-beta-2026-12-08-realshim-axiom-honesty"
-    expected_json_rev = "2026-12-08-realshim-axiom-honesty"
+    expected_rev = "v0.3.7-beta-2026-12-10-r2-paper-ux-appendix"
+    expected_json_rev = "2026-12-10-r2-paper-ux-appendix"
     lean_text = pack_lean.read_text(encoding="utf-8") if pack_lean.exists() else ""
     if expected_rev not in lean_text:
         fail(f"PaperCrosswalk paperRevision missing {expected_rev}")

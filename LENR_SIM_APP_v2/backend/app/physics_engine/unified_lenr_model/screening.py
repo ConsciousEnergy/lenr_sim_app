@@ -37,12 +37,19 @@ def calculate_electron_screening(config: "SimulationConfig") -> EnhancementResul
         temperature_k=T,
         material=str(material).lower(),
     )
-    enhancement = float(result["enhancement"])
-    if enhancement != enhancement or enhancement in (float("inf"), float("-inf")):
-        logger.warning(
-            "Non-finite screening enhancement; capping to MAX_ENHANCEMENT_FACTOR"
-        )
-        enhancement = float(MAX_ENHANCEMENT_FACTOR)
+    # F07: EnhancementResult.value is physical Assenbaum only when licensed.
+    # Outside the accuracy regime emit identity (1.0); keep sensitivity
+    # bookkeeping in parameters (not a physical claim).
+    physical = result.get("physical_enhancement")
+    if physical is None:
+        enhancement = 1.0
+    else:
+        enhancement = float(physical)
+        if enhancement != enhancement or enhancement in (float("inf"), float("-inf")):
+            logger.warning(
+                "Non-finite screening enhancement; capping to MAX_ENHANCEMENT_FACTOR"
+            )
+            enhancement = float(MAX_ENHANCEMENT_FACTOR)
     U_screen_ev = float(result.get("screening_potential_ev") or 0.0)
     threshold_met = U_screen_ev > 10
     return EnhancementResult(
@@ -54,10 +61,20 @@ def calculate_electron_screening(config: "SimulationConfig") -> EnhancementResul
             "U_screen_eV": U_screen_ev,
             "screening_model": SCREENING_MODEL_ID,
             "log10_enhancement_raw": result.get("log10_enhancement_raw"),
-            # EQ-ASSEN-DOM-01 / Lean Assenbaum: formula not claimed when U_e ≥ E.
+            "sensitivity_enhancement": result.get("enhancement"),
+            # EQ-ASSEN-DOM-01 / Lean Assenbaum algebraic gate.
             "assenbaum_applicable": result.get("assenbaum_applicable"),
             "formula_claimed": result.get("formula_claimed"),
             "domain_equation_id": result.get("domain_equation_id"),
+            # F07 accuracy license (stronger than algebraic U_e < E).
+            "accuracy_licensed": result.get("accuracy_licensed"),
+            "approximation_license": result.get("approximation_license"),
+            "ue_over_e": result.get("ue_over_e"),
+            "declared_approximation_relative_error": result.get(
+                "declared_approximation_relative_error"
+            ),
+            "physical_enhancement": result.get("physical_enhancement"),
+            "accuracy_equation_id": result.get("accuracy_equation_id"),
             "exceeds_adiabatic_limit": result.get("exceeds_adiabatic_limit"),
             "thermal_energy_ev": result.get("thermal_energy_ev"),
         },

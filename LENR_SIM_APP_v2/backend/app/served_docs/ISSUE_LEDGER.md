@@ -31,12 +31,12 @@
 |-------|-------|
 | **Location** | Section 2.2, lines 100-131 |
 | **Original Claim** | r_0 = 0.1 nm, P_overlap ≈ 4.6 × 10^-3 |
-| **Re-derivation** | r_0 ~ 5 fm = 5e-6 nm (nuclear radius). P_overlap = (5e-6/0.529)^3 × exp(-2×5e-6/0.529) ≈ 8.5 × 10^-16 |
+| **Re-derivation** | r_0 ~ 5 fm. Normalized 1s comparator P_1s ≈ **1.125×10^-15** (MATH-R2-03 / R2-05); cubic proxy ≈ 8.435×10^-16 is order-of-magnitude only (ratio → 4/3). Alternate 10^-10–10^-12 band needs separate contact density — not a smaller radius at fixed a. |
 | **Severity** | C — 13 orders of magnitude overestimate of overlap probability |
-| **Assumptions** | 0.1 nm is atomic scale, not nuclear |
+| **Assumptions** | 0.1 nm is atomic scale, not nuclear; hydrogenic 1s is a comparator only |
 | **Falsifiability** | Compare with known nuclear radii from electron scattering data |
 | **Simulation Impact** | Code already corrected: NUCLEAR_RADIUS_M = 5e-15 in constants.py |
-| **Status** | FIXED — Nuclear radius corrected to 5 fm; P_overlap recomputed |
+| **Status** | FIXED (2026-12-09) — Nuclear radius 5 fm; normalized comparator + proxy rename; nonzero overlap ≠ EC kinematic closure |
 
 ### C3 — Neutron Formation Cross-Section
 | Field | Value |
@@ -78,13 +78,13 @@
 | Field | Value |
 |-------|-------|
 | **Location** | Section 2.8.1, lines 403-420 |
-| **Original Claim** | N ~ 2×10^7 coherent phonons can bridge 1 MeV gap |
-| **Re-derivation** | P ~ (g/ℏω)^N = (0.99)^(2e7) = exp(-2e5) ~ 10^(-87,000) |
-| **Severity** | C — Probability indistinguishable from zero; mechanism self-disproves |
+| **Original Claim** | N ~ 2×10^7 coherent phonons can bridge 1 MeV gap; g ≈ 0.1–1 eV/Å |
+| **Re-derivation** | g has units **energy**: at ω=10^13 rad/s, u_zpf≈0.397 Å, g≈0.397–3.97 eV, ℏω≈6.582 meV (MATH-R2-01 / R2-01). 50 meV example is a different frequency. Schematic (g/ℏω)^N is not a licensed probability. |
+| **Severity** | C — Probability indistinguishable from zero; mechanism self-disproves; units were wrong |
 | **Assumptions** | Independent phonon coupling (may be bypassed by collective mechanisms) |
-| **Falsifiability** | Calculate coupling ratio g_ph-nuc/(ℏω_ph) from ab initio methods |
+| **Falsifiability** | Calculate coupling ratio g_ph-nuc/(ℏω_ph) from ab initio methods; reject Hz↔rad/s interchange |
 | **Simulation Impact** | Multi-phonon pathway not implemented in code (correctly) |
-| **Status** | FIXED — Critical assessment added; alternative mechanisms (stimulated cascades, Hagelstein model, phonon-polariton condensation) discussed |
+| **Status** | FIXED (2026-12-09) — Coupling energy units + ℏω corrected; schematic power law labelled non-probability; alternatives retained |
 
 ---
 
@@ -210,6 +210,42 @@
 | **Simulation Impact** | Code now uses _calculate_sfactor_cross_section() with S(E)/E × exp(-2πη) |
 | **Status** | FIXED — S-factor cross-section implemented in unified_lenr_model.py |
 
+### M11 — Thermal vs Trapped-State Rate Comparator (R2-06)
+| Field | Value |
+|-------|-------|
+| **Location** | Section 5A.3 |
+| **Original Claim** | 10^-40 expected-event bookkeeping from “thermal bare” D+D probability × enhancement |
+| **Re-derivation** | Named `rate_mode` must discriminate free-scattering (`two_body`), confined-pair (`trapped_state`), and unlicensed scenario. The 10^-40 figure is internally consistent arithmetic under chosen inputs only — not a universal physical reference. |
+| **Severity** | M — Mixing thermal Gamow with trapped-state separation silently mislabels the comparator |
+| **Assumptions** | Stated P_bare ~ 10^-85, f_total ~ 10^5, N_sites/f/t product as written |
+| **Falsifiability** | Reproduce N_events from named equations; refuse absolute rate for unlicensed mode |
+| **Simulation Impact** | Keep `two_body` default beside `trapped_state`; no new rates from this honesty pass |
+| **Status** | FIXED (2026-12-09) — Manuscript names rate_mode / energy definition; fixtures do not invent rates |
+
+### M12 — Covariance / Sparse-Count Likelihood (R2-04 / F06 / F11)
+| Field | Value |
+|-------|-------|
+| **Location** | Section 5.1.1 error propagation + statistical significance |
+| **Original Claim** | Independent RSS δR/R; Gaussian score (n−b)/√b as general Poisson criterion |
+| **Re-derivation** | Var(ln R)≈1ᵀCov(z)1; common 10% density → 20% first-order (not √2×10%). Exact Poisson p(n=6,b=1)≈5.94e-4 (~3.24σ). Structural zero ≠ censor ≠ measured zero. No fabricated σ. |
+| **Severity** | M — Independent RSS and Gaussian sparse-count overstate / mis-state uncertainty |
+| **Assumptions** | Small-error log-linearization for positive factors; known-background Poisson for sparse counts |
+| **Falsifiability** | MATH-R2-04/05/06 fixtures + synthetic UL coverage; refuse missing provenance σ |
+| **Simulation Impact** | `rate_uncertainty.py`, `poisson_sparse_count.py`, `uncertainty_likelihood` facade; `error_propagation(..., identical_densities=)` |
+| **Status** | FIXED (2026-12-09) — tip-`dev` Prefer-merge stats package; EQ-OPEN remain OPEN |
+
+### M13 — Rate-Factor DAG / Sensitivity Band Policy (R2-08 / F12)
+| Field | Value |
+|-------|-------|
+| **Location** | Section 2.8 overall enhancement; §5.1.1 enhancement decomposition |
+| **Original Claim** | Four-factor product yields 10^3–10^5 band; factors treated as independent multipliers |
+| **Re-derivation** | Component-range endpoints ≈10^2.5–10^5.5 (~316–3.16e5), not identical to adopted 10^3–10^5. Adopted band is **scenario policy** (governance floor/cap), not a physics bound or CI. Shared latents (interface_field, phonon_occupation, …) require a DAG: max within shared-cause groups, multiply across; naive product is disclosure-only. Cap claim totals at 1e5; do not floor-inflate small products. |
+| **Severity** | M — Silent multiplicative stack double-counts correlated causes; band misread as physics |
+| **Assumptions** | Paper log10 ranges as stated; grouped shared-cause partition for electronic vs lattice |
+| **Falsifiability** | MATH-R2-08 endpoint arithmetic; DAG product < naive when overlaps; policy metadata flags |
+| **Simulation Impact** | `rate_factor_dag.py`; `EnhancementFactors.total` DAG-capped; `open_questions.composition.rate_factor_dag` |
+| **Status** | FIXED (2026-12-10) — tip-`dev` Prefer-merge science package; EQ-OPEN remain OPEN; `lenr_proved` false |
+
 ---
 
 ## Minor Issues
@@ -226,11 +262,11 @@
 ### m2 — Oppenheimer-Phillips Neutron Bootstrap
 | Field | Value |
 |-------|-------|
-| **Location** | Section 2.7, lines 334-347 |
-| **Original Claim** | OP process provides transmutation pathway |
-| **Re-derivation** | OP requires initial neutrons; where do they come from? |
-| **Severity** | m — Circularity: need neutrons to make neutrons |
-| **Status** | NOTED — D+D → ³He + n at 2.45 MeV as priming reaction; to be made explicit |
+| **Location** | Section 2.7 / §5.1.1 |
+| **Original Claim** | OP process provides transmutation pathway; §5.1.1 used neutron flux Φ_n with OP |
+| **Re-derivation** | OP is deuteron stripping (`entrance_channel=deuteron_stripping`); thin-target form uses Φ_d not Φ_n (R2-02 / F14). Priming neutrons for *other* channels remain a separate question. |
+| **Severity** | m — Channel/flux typing contradiction; bootstrap circularity still noted for neutron-catalyzed chains |
+| **Status** | FIXED (2026-12-09) for Φ_d / entrance-channel honesty; priming pathway still NOTED |
 
 ### m3 — Duplicate Document Structure
 | Field | Value |

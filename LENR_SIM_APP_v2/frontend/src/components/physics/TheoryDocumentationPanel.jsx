@@ -189,7 +189,7 @@ function TheoryDocumentationPanel() {
             <Paper sx={{ p: 2, bgcolor: 'grey.100', mb: 2 }}>
               <Typography variant="caption" color="text.secondary">Overlap Probability:</Typography>
               <Box sx={{ p: 1, bgcolor: 'background.paper', borderRadius: 1, fontFamily: 'monospace', fontSize: '0.85rem', mt: 1 }}>
-                P_overlap = (rₙ/a)³ × exp(-2rₙ/a) ≈ 8.5 × 10⁻¹⁶
+                P_1s ≈ 1.125 × 10⁻¹⁵ (1s comparator); P_proxy ≈ 8.435 × 10⁻¹⁶ (OOM)
               </Box>
               <Typography variant="caption" display="block" sx={{ mt: 1 }}>
                 Where a = 10a₀ (orbital extension), rₙ = 5 fm (nuclear core radius)

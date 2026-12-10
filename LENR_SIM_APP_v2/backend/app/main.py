@@ -52,6 +52,13 @@ except ImportError as e:
     print(f"Warning: Could not import benchmark_packs_router: {e}")
     benchmark_packs_router = None
 
+# Public runtime / version manifest (Review 02 R2-12)
+try:
+    from .api.routes.version_routes import router as version_router
+except ImportError as e:
+    print(f"Warning: Could not import version_router: {e}")
+    version_router = None
+
 # Import database manager (v0.2.3-beta)
 from .core.database import db_manager, get_database_url
 
@@ -457,6 +464,14 @@ if unified_simulation_router:
 else:
     app_logger.warning("Unified simulation router not available - router import failed")
 
+# Public runtime manifest (R2-12) — also mounted at /version for LB probes
+if version_router:
+    try:
+        app.include_router(version_router)
+        app_logger.info("Version / runtime-manifest router included successfully")
+    except Exception as e:
+        app_logger.error(f"Failed to include version_router: {e}")
+
 # ── Dev/Debug Routers (disabled in production) ─────────────────────
 if settings.ENVIRONMENT != EnvironmentType.PRODUCTION:
     app.include_router(fitting_router, prefix="/api/fitting", tags=["Fitting (Dev)"])
@@ -469,6 +484,7 @@ async def root():
     """Root endpoint that returns API information"""
     endpoints = {
         "health": "/api/health",
+        "version": "/api/version",
         "physics": "/api/physics",
         "unified": "/api/unified",
         "visualization": "/api/visualization",

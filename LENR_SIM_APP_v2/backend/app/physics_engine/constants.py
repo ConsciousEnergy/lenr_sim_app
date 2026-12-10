@@ -47,9 +47,12 @@ PHYSICAL_CONSTANTS = {
 # ---------------------------------------------------------------------------
 # Theory-level constants (v0.3.0-beta)
 # ---------------------------------------------------------------------------
-# Conservative upper bound for total tunneling enhancement factor.
-# Part 2 of the unified framework derives 10^3 - 10^5 (90% confidence).
-# Set to 10^5 as the default ceiling; configurable per simulation run.
+# Scenario-policy / governance ceiling for total tunneling enhancement.
+# Paper §2.8 adopts a 10^3–10^5 phenomenological sensitivity band as
+# deliberate scenario policy (R2-08 / EQ-TUN-BAND-01 / EQ-COMP-01) — not a
+# physics upper bound, not a measured confidence interval, and not the
+# arithmetic consequence of the four component-range endpoints (~10^2.5–
+# 10^5.5). See app.physics_engine.rate_factor_dag.
 MAX_ENHANCEMENT_FACTOR: float = 1e5
 
 # Schwinger critical field E_cr = m_e^2 c^3 / (e hbar) ≈ 1.323285e18 V/m.

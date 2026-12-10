@@ -8,11 +8,59 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 ### Notes
-- Tip-`main` / tip-`dev` markers are **`0.4.3-beta`** after this promote
-  (tip-`dev` through #571–#580 + marker bump). Live Path B remains
-  **`0.4.2-beta`** (`0d49b66` / #567) until authorized Path B ship of
-  0.4.3. Revert path = Swarm **v0.3.9-beta**. Honesty locks unchanged
-  (`lenr_proved` false; all `EQ-OPEN-*` OPEN; RH/theta not into scoring).
+- Tip-`main` / tip-`dev` markers stay **`0.4.3-beta`** after this Review 02
+  promote (Prefer-merges **#583–#596**; **no** 0.4.4 marker bump). Live Path B
+  remains **`0.4.3-beta`** (`c8d018d` / #582) until authorized separate Path B.
+  Revert path = Swarm **v0.3.9-beta**. Honesty locks unchanged
+  (`lenr_proved` false; all `EQ-OPEN-*` OPEN; RH/theta not into scoring;
+  Athena++/PyMHD parks hold).
+
+### Science
+- Review 02 F07 accuracy-aware Assenbaum approximation
+  (`science/review02-accuracy-approx`): `EQ-ASSEN-ACC-01` licenses physical
+  Assenbaum output only when \(U_e/E \le \varepsilon\) (ε=0.1 model
+  assumption); declares relative approx error \(U_e/E\); outside regime
+  returns `approximation_not_licensed` with `physical_enhancement=null`
+  (sensitivity bookkeeping only). Algebraic `EQ-ASSEN-DOM-01` unchanged.
+  No Path B / marker bump / `EQ-OPEN-*` close / `lenr_proved` flip / RH scoring.
+- Review 02 stats package (`stats/review02-uncertainty-likelihood`,
+  R2-04 / F06 / F11): covariance-aware `Var(ln r)` (common 10% density →
+  20% first-order), exact Poisson sparse-count significance, structural
+  zero vs censor typing, synthetic UL coverage tests; no fabricated σ.
+  Manuscript §5.1.1 + Theory Paper honesty sync. No Path B / marker bump /
+  `EQ-OPEN-*` close / `lenr_proved` flip / RH scoring.
+- Review 02 joint observation MVP (F05/F09/F10/F15, R2-11): shared
+  synthetic event ledger (`joint_observation_mvp.v1.json` +
+  `joint_observation_ledger.py`); instrument nulls (missing ≠ 0);
+  exact vs empirical predicates; H0/H1/H2 design. Unparks a **synthetic
+  MVP only** — not calibrated lab likelihood, not real DAQ ingest, not
+  mechanism identification. No Path B / marker bump / `EQ-OPEN-*` close /
+  `lenr_proved` flip / RH scoring
+
+### Data
+- Review 02 F13 authenticated evidence path: `ImportSource` sum type
+  (`Measured` | `LiteratureSummary` | `Synthetic` | `Simulated` |
+  `Unknown`); Synthetic/Simulated/Unknown excluded from empirical
+  likelihood by construction; signed digest / unit / calibration
+  attestation gate (`lenr-evidence-attest-v1`) verifies raw bytes +
+  trusted signer (auth ≠ physical correctness; never SHA-string alone;
+  `lenr_proved` false). Driven-beam no-drive null stamped
+  `import_source=Synthetic`. No Path B / marker bump / EQ-OPEN close
+
+### Formalization
+- Review 02 F01 typed-proxy quarantine: `TypedProxies.OrderingProxy` /
+  Gamow `penetration : OrderingProxy`; no Coe into `Probability`;
+  `AxiomManifest` per-theorem custom-axiom rows; CI
+  `check_typed_proxies.py`; optional `atten`/`pAny` sketch parked under
+  `formalization/lean_mathlib/` (not core CI). No mathlib migration,
+  Path B, marker bump, `EQ-OPEN-*` close, or `lenr_proved` flip
+
+### Docs
+- UMLENR Goal 1 hub docs Prefer-merge (pack-only): Swarm-live infra /
+  charter honesty; `AGENTS.md` cross-links; SCOPE chips sync to tip-`dev`
+  **0.4.3-beta** markers with live Path B / tip-`main` still **0.4.2-beta**
+  until Approve + Path B. No Path B / `EQ-OPEN-*` / `lenr_proved` flip;
+  external UMLENR hub PR stays human-owned
 
 ## [v0.4.3-beta] - 2026-12-08
 
@@ -32,7 +80,9 @@ ships 0.4.3 after CI green. No `CONFIRM_SWARM_*` from promote alone.
 - All `EQ-OPEN-*` remain **OPEN**
 - RH / theta-lift stay appendix-only — **never** into discovery scoring
 - No Path B / `CONFIRM_SWARM_*` from this bump alone
-- Full mathlib / Athena++·PyMHD / joint ledger remain parked
+- Full mathlib / Athena++·PyMHD remain parked; joint ledger **synthetic
+  MVP** Prefer-merged on tip-`dev` (full joint inference / real DAQ still
+  deferred)
 
 ### Included from tip-`dev` (already Prefer-merged; promote carries)
 - **P0 yellow-line (#574):** remove UBLV center gold/yellow line artifact

@@ -1,10 +1,12 @@
 {
   "schema": "lenr-app-dataset-v1",
   "id": "literature_driven_beam_mh.v1",
-  "disclaimer": "Cite-gated driven-beam metal-hydride benchmark track (independent review F08). Externally driven D+D observations — not spontaneous room-temperature net-energy fusion, not unassisted cold-fusion proof. Do not invent calorimetric σ_Q. Do not raise MAX_ENHANCEMENT_FACTOR (1e5 thermal/governance ceiling) from published relative beam enhancements. EQ-OPEN-* stay OPEN; lenr_proved stays false.",
+  "disclaimer": "Cite-gated driven-beam metal-hydride benchmark track (independent review F08). Externally driven D+D observations — not spontaneous room-temperature net-energy fusion, not unassisted cold-fusion proof. Do not invent calorimetric σ_Q. Do not raise MAX_ENHANCEMENT_FACTOR (1e5 thermal/governance ceiling) from published relative beam enhancements. External-drive ≠ ambient-heat likelihood. Numerical primary arrays live in driven_beam_mh_benchmark_provenance.v1.json (synthetic forward fixtures + source hashes; not digitized publisher tables). EQ-OPEN-* stay OPEN; lenr_proved stays false.",
   "anchor_date": "2026-12-08",
   "companion_of": "literature_baselines.v1",
+  "benchmark_provenance_dataset": "driven_beam_mh_benchmark_provenance.v1.json",
   "review_finding": "F08",
+  "usable_for_ambient_heat_likelihood": false,
   "enhancement_cap_policy": {
     "thermal_governance_ceiling": 1e5,
     "inflate_from_driven_beam": false,
@@ -37,16 +39,21 @@
         "observable_class": "driven_fusion_rate_vs_loading",
         "no_drive_null_required": true,
         "enhancement_cap_inflation_forbidden": true,
-        "raw_yield_series_status": "cite_only_no_imported_numeric_table",
-        "license_note": "Import published numeric yield tables only when source license allows; this corpus row is metadata + DOI cite-gate only."
+        "usable_for_ambient_heat_likelihood": false,
+        "benchmark_id": "f08-loading-rate-synthetic-forward-v1",
+        "raw_yield_series_status": "synthetic_forward_fixture_with_source_hash",
+        "license_note": "Publisher numeric yield tables are not imported. Paired synthetic forward fixture in driven_beam_mh_benchmark_provenance.v1.json carries primary arrays + source hash for held-out residual tests (domain-context DOI only)."
       },
+      "import_source": "LiteratureSummary",
       "moe_provenance": null,
       "moe_notes": "No calorimetric σ_Q invented. Driven-beam EMP cite-gate only. Do not treat relative rate changes as thermal-lattice enhancement factors or discovery-grade MoE.",
       "results": {
         "observable": "driven_dd_rate_vs_loading",
         "drive_regime": "external",
         "spontaneous_ambient_claim": false,
-        "lenr_proved": false
+        "usable_for_ambient_heat_likelihood": false,
+        "lenr_proved": false,
+        "import_source": "LiteratureSummary"
       }
     },
     {
@@ -78,16 +85,21 @@
         "observable_class": "normalized_yield_vs_energy",
         "no_drive_null_required": true,
         "enhancement_cap_inflation_forbidden": true,
-        "raw_yield_series_status": "cite_only_no_imported_numeric_table",
-        "license_note": "Numeric yield series not fabricated here; cite DOI and evaluate models on the measured domain when licensed data are available."
+        "usable_for_ambient_heat_likelihood": false,
+        "benchmark_id": "f08-subkev-yield-synthetic-forward-v1",
+        "raw_yield_series_status": "synthetic_forward_fixture_with_source_hash",
+        "license_note": "Publisher yield tables are not digitized. Paired synthetic forward fixture supplies primary arrays + source hash + held-out residuals inside the reported E_cm domain window (context only)."
       },
+      "import_source": "LiteratureSummary",
       "moe_provenance": null,
       "moe_notes": "Author-reported relative enhancement vs unscreened reference is a driven-beam EMP claim — never copy into MAX_ENHANCEMENT_FACTOR or thermal screening multipliers. No calorimetric σ_Q.",
       "results": {
         "observable": "sub_keV_yield_plateau",
         "drive_regime": "external",
         "spontaneous_ambient_claim": false,
-        "lenr_proved": false
+        "usable_for_ambient_heat_likelihood": false,
+        "lenr_proved": false,
+        "import_source": "LiteratureSummary"
       }
     },
     {
@@ -118,16 +130,44 @@
           "natcommun-2026-subkev-mh-yield-plateau"
         ],
         "expected_ambient_rate_claim": "not_inferred_from_driven_enhancement",
-        "enhancement_cap_inflation_forbidden": true
+        "enhancement_cap_inflation_forbidden": true,
+        "usable_for_ambient_heat_likelihood": false
       },
-      "excess_heat_watts": 0.0,
+      "record_kind": "synthetic_null_contract",
+      "import_source": "Synthetic",
+      "usable_for_empirical_likelihood": false,
+      "usable_for_ambient_heat_likelihood": false,
+      "observation": {
+        "observable": "excess_heat",
+        "value_W": null,
+        "status": "not_measured",
+        "uncertainty_W": null
+      },
+      "model_expectation": {
+        "hypothesis": "no_drive_reference",
+        "value_W": 0.0
+      },
+      "excess_heat_watts": null,
       "moe_provenance": null,
-      "moe_notes": "Null control only. Zero excess heat is an honesty placeholder for no-drive, not a measured calorimetric closure.",
+      "moe_notes": "Null control only. Excess heat is typed not_measured (value_W null), not a measured calorimetric zero. Model expectation 0 W lives only under model_expectation.value_W. F13: import_source=Synthetic excludes empirical likelihood by construction.",
       "results": {
         "observable": "no_drive_null",
         "drive_regime": "no_drive",
         "spontaneous_ambient_claim": false,
-        "lenr_proved": false
+        "lenr_proved": false,
+        "record_kind": "synthetic_null_contract",
+        "import_source": "Synthetic",
+        "usable_for_empirical_likelihood": false,
+        "observation": {
+          "observable": "excess_heat",
+          "value_W": null,
+          "status": "not_measured",
+          "uncertainty_W": null
+        },
+        "model_expectation": {
+          "hypothesis": "no_drive_reference",
+          "value_W": 0.0
+        }
       }
     }
   ]

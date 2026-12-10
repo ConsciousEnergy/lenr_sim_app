@@ -41,7 +41,7 @@ There is no `theorem lenr_occurs`. Hydro enhancement ≠ nuclear-rate proof (`EQ
 namespace LenrFormal.PaperCrosswalk
 
 /-- Paper revision tag for this crosswalk. -/
-def paperRevision : String := "v0.3.7-beta-2026-12-08-realshim-axiom-honesty"
+def paperRevision : String := "v0.3.7-beta-2026-12-10-r2-08-rate-factor-dag"
 
 /-- Companion manuscript path (repo-relative). -/
 def canonicalPaperPath : String :=
@@ -66,10 +66,13 @@ def sectionModuleMap : List (String × String) :=
   , ("§2.3 Field / double-layer QED (speculative)", "LenrFormal.Field")
   , ("§2.4 weak / Fermi G_F / σ / Boltzmann EC bounds", "LenrFormal.WeakInteraction")
   , ("§2.5 Casimir", "LenrFormal.Casimir")
-  , ("§2.8 / Gamow tunneling (Int ordering proxy; non-probability / non-log-domain)", "LenrFormal.Gamow")
-  , ("§6.1 / RealShim two bridge axioms + F01 neg-arg honesty (AXIOM_INVENTORY)", "LenrFormal.RealShim")
+  , ("§2.8 / Gamow tunneling (OrderingProxy; non-probability / non-log-domain)", "LenrFormal.Gamow")
+  , ("§6.1 / RealShim two bridge axioms + F01 typed-proxy quarantine (AXIOM_INVENTORY)", "LenrFormal.RealShim")
+  , ("§6.1 / TypedProxies OrderingProxy ⇏ Probability (Review 02 F01)", "LenrFormal.TypedProxies")
+  , ("§6.1 / AxiomManifest per-theorem custom-axiom rows", "LenrFormal.AxiomManifest")
   , ("§2.8 Assenbaum domain", "LenrFormal.Assenbaum")
   , ("§2.8 Composition cap 1e5", "LenrFormal.Composition")
+  , ("§2.8 / R2-08 rate-factor DAG + scenario-policy band", "LenrFormal.Composition")
   , ("§3.1 / ENG-ASPIRATIONAL-FEM-01 continuum PS DEF (EQ-PS-01)", "LenrFormal.PoissonSchrodinger")
   , ("§3.1 / ENG-ASPIRATIONAL-FEM-01 Poisson–Schrödinger residuals", "LenrFormal.PoissonSchrodinger")
   , ("§3.1 tolerance axiom EQ-PS-TOL-01", "LenrFormal.PoissonSchrodinger")

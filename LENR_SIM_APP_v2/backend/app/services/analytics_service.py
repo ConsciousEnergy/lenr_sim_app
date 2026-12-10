@@ -90,6 +90,8 @@ def _empty_stats() -> Dict[str, Any]:
         "avgEnhancement": 0.0,
         "totalEnergy": 0.0,
         "maxEnhancement": 0.0,
+        "measuredExcessHeatCount": 0,
+        "avgMeasuredExcessHeatWatts": None,
         "completedCount": 0,
         "failedCount": 0,
         "outcomeCounts": {
@@ -173,7 +175,37 @@ class AnalyticsService:
         avg_enhancement = sum(enhancement_values) / len(enhancement_values) if enhancement_values else 0.0
         max_enhancement = max(enhancement_values) if enhancement_values else 0.0
         total_energy = sum(energy_values) if energy_values else 0.0
-        
+
+        # R2-03: measured heat aggregates exclude typed not_measured / synthetic nulls.
+        from app.data.observation_typing import measured_excess_heat_values
+
+        measured_heat_bags = []
+        for e in experiments:
+            results = e.results_json or {}
+            bag = {
+                "excess_heat_watts": e.excess_heat_watts,
+                "results": results,
+                "parameters": e.parameters_json or {},
+            }
+            # Only stamp optional honesty keys when present (None must not coerce to False).
+            if results.get("record_kind") is not None:
+                bag["record_kind"] = results.get("record_kind")
+            if "usable_for_empirical_likelihood" in results:
+                bag["usable_for_empirical_likelihood"] = results[
+                    "usable_for_empirical_likelihood"
+                ]
+            if results.get("observation") is not None:
+                bag["observation"] = results.get("observation")
+            if results.get("model_expectation") is not None:
+                bag["model_expectation"] = results.get("model_expectation")
+            measured_heat_bags.append(bag)
+        measured_heat_values = measured_excess_heat_values(measured_heat_bags)
+        avg_measured_heat = (
+            sum(measured_heat_values) / len(measured_heat_values)
+            if measured_heat_values
+            else None
+        )
+
         completion_rate = (completed / total * 100) if total > 0 else 0.0
 
         outcome_counts = {
@@ -214,6 +246,10 @@ class AnalyticsService:
             "avgEnhancement": round(avg_enhancement, 2),
             "totalEnergy": round(total_energy, 2),
             "maxEnhancement": round(max_enhancement, 2),
+            "measuredExcessHeatCount": len(measured_heat_values),
+            "avgMeasuredExcessHeatWatts": (
+                round(avg_measured_heat, 6) if avg_measured_heat is not None else None
+            ),
             "completedCount": completed,
             "failedCount": failed,
             "outcomeCounts": outcome_counts,
@@ -804,11 +840,13 @@ class AnalyticsService:
         if not experiments:
             return "No data to export"
         
-        # Define CSV columns
+        # Define CSV columns (R2-03: excess_heat + observation status for typed nulls)
         columns = [
             'id', 'name', 'type', 'status', 'material',
             'temperature_k', 'pressure_bar', 'loading_ratio',
-            'enhancement_factor', 'energy_output_kev', 'duration_seconds',
+            'enhancement_factor', 'energy_output_kev', 'excess_heat_watts',
+            'observation_status', 'usable_for_empirical_likelihood',
+            'duration_seconds',
             'source', 'is_baseline', 'created_at'
         ]
         
@@ -816,6 +854,15 @@ class AnalyticsService:
         lines = [','.join(columns)]
         
         for exp in experiments:
+            results = exp.get('results') or {}
+            observation = results.get('observation') or exp.get('observation') or {}
+            heat = exp.get('excess_heat_watts')
+            heat_cell = '' if heat is None else str(heat)
+            obs_status = observation.get('status') or ''
+            usable = results.get('usable_for_empirical_likelihood')
+            if usable is None:
+                usable = exp.get('usable_for_empirical_likelihood')
+            usable_cell = '' if usable is None else str(bool(usable)).lower()
             row = [
                 str(exp.get('id', '')),
                 f'"{exp.get("name", "")}"',
@@ -827,6 +874,9 @@ class AnalyticsService:
                 str(exp.get('loading_ratio', '') or ''),
                 str(exp.get('enhancement_factor', '') or ''),
                 str(exp.get('energy_output_kev', '') or ''),
+                heat_cell,
+                str(obs_status),
+                usable_cell,
                 str(exp.get('duration_seconds', '') or ''),
                 f'"{exp.get("source", "")}"',
                 str(exp.get('is_baseline', False)),

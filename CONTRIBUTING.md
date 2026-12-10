@@ -55,12 +55,14 @@ See `LENR_SIM_APP_v2/docs/v0.3.6-beta/RUBRIC_GOVERNANCE.md` and
 ## Development workflow
 
 The repository has two long-lived branches: `main` (v0.4.3-beta Swarm release
-line after this promote) and `dev` (v0.4.3-beta integration tip; Prefer-merged
-#571–#580 + marker bump; never auto-deployed). Live Path B remains
-**0.4.2-beta** at `0d49b66` (#567) until authorized 0.4.3 Path B. Revert = Swarm
-**v0.3.9-beta**. Releases are `v*` tags. See [`.github/BRANCHING.md`](.github/BRANCHING.md)
-for the full model, naming rules, and the hotfix flow. Prefer root
-[`AGENTS.md`](AGENTS.md) over stale live wording elsewhere.
+line after this promote — carries Review 02 Prefer-merges **#583–#596**) and
+`dev` (v0.4.3-beta Prefer-merge integration tip; Review 02 **#583–#596**; never
+auto-deployed). Live Path B remains **0.4.3-beta** at `c8d018d` (#582) until
+separate Review 02 Path B. Markers stay **0.4.3** (no 0.4.4 bump unless Diadon
+arms). Revert = Swarm **v0.3.9-beta**. Releases are `v*` tags. See
+[`.github/BRANCHING.md`](.github/BRANCHING.md) for the full model, naming rules,
+and the hotfix flow. Prefer root [`AGENTS.md`](AGENTS.md) over stale live
+wording elsewhere.
 
 1. Create a short-lived branch from **`dev`** (default) or from `main` for
    0.4.3 hotfixes only: `feat/<topic>`, `fix/<topic>`, `chore/<topic>`, or
@@ -107,9 +109,10 @@ Use GitHub Discussions/Issues for product questions.
 ## Deployment (current truth)
 
 **Live today:** Swarm Traefik serves `lenr-sim-beta.conscious.energy` (SPA + API)
-and `api.conscious.energy` at **0.4.2-beta** (Path B tip `0d49b66` / #567).
-tip-`main` / tip-`dev` markers are **0.4.3-beta** after this promote; live
-Path B remains **0.4.2-beta** (`0d49b66` / #567) until Path B. Revert = Swarm
+and `api.conscious.energy` at **0.4.3-beta** (Path B tip `c8d018d` / #582).
+After this promote tip-`main` carries Review 02 Prefer-merges **#583–#596**;
+live Path B stays **`c8d018d`** until separate Path B. tip-`dev` / tip-`main`
+markers stay **0.4.3-beta** (no 0.4.4 bump unless Diadon arms). Revert = Swarm
 **v0.3.9-beta**. Compose share is retired.
 Dedicated `lenr-ci` is never part of Swarm. See root [`AGENTS.md`](AGENTS.md),
 [`FULL_STACK_BUILD_UNLOCK.md`](LENR_SIM_APP_v2/docs/v0.3.8-beta/FULL_STACK_BUILD_UNLOCK.md),
@@ -120,7 +123,7 @@ Merges need an explicit operator ask (Slack alone is not authorization).
 
 | Stage | Status | Notes |
 |-------|--------|-------|
-| Live public Swarm | **Live** at **0.4.2-beta** (Path B `0d49b66` / #567; cutover was 2026-10-31) | Current tip map: [`AGENTS.md`](AGENTS.md); archive probe tables: [`LIVE_SHARE_STATUS.md`](LENR_SIM_APP_v2/docs/v0.3.7-beta/LIVE_SHARE_STATUS.md); cutover: [`SWARM_PUBLIC_CUTOVER.md`](LENR_SIM_APP_v2/docs/v0.3.9-beta/SWARM_PUBLIC_CUTOVER.md) |
+| Live public Swarm | **Live** at **0.4.3-beta** (Path B `c8d018d` / #582; cutover was 2026-10-31) | Current tip map: [`AGENTS.md`](AGENTS.md); archive probe tables: [`LIVE_SHARE_STATUS.md`](LENR_SIM_APP_v2/docs/v0.3.7-beta/LIVE_SHARE_STATUS.md); cutover: [`SWARM_PUBLIC_CUTOVER.md`](LENR_SIM_APP_v2/docs/v0.3.9-beta/SWARM_PUBLIC_CUTOVER.md) |
 | Staging Swarm (KVM1) | Retired | KVM1 is now prod worker+obs — [`STAGING_SWARM_DRY_RUN.md`](LENR_SIM_APP_v2/docs/v0.3.8-beta/STAGING_SWARM_DRY_RUN.md) |
 | Compose share | Retired | Rollback images retained |
 
