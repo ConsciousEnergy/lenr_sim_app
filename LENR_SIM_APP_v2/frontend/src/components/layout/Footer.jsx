@@ -1,7 +1,7 @@
 import React from 'react';
 import { Box, Container, Typography, Link, Divider } from '@mui/material';
 import LanguageIcon from '@mui/icons-material/Language';
-import { APP_VERSION } from '../../config/version';
+import { APP_VERSION, FRONTEND_BUILD_ID } from '../../config/version';
 
 const Footer = () => {
   const currentYear = new Date().getFullYear();
@@ -42,7 +42,7 @@ const Footer = () => {
           </Box>
           
           <Typography variant="body2" color="text.secondary" align="center" sx={{ mt: { xs: 2, md: 0 } }}>
-            Version {APP_VERSION}
+            Version {APP_VERSION} · FE {FRONTEND_BUILD_ID}
           </Typography>
         </Box>
       </Container>

@@ -18,6 +18,7 @@ from typing import Any, Dict, List, Optional
 from app.core.config import settings
 from app.physics_engine.run_export import SCHEMA_VERSION as RUN_EXPORT_SCHEMA
 from app.physics_engine.run_export import build_run_export
+from app.services.runtime_manifest import runtime_provenance_block
 
 PACK_SCHEMA_ID = "umlenr-benchmark-pack-v1"
 PROVENANCE_SCHEMA_ID = "umlenr-benchmark-pack-provenance-v1"
@@ -154,12 +155,14 @@ def inventory_rows() -> List[Dict[str, Any]]:
 
 def build_provenance(*, pack_id: str = DEFAULT_PACK_ID) -> Dict[str, Any]:
     """Universal provenance block required in every pack."""
+    runtime = runtime_provenance_block()
     return {
         "schema_id": PROVENANCE_SCHEMA_ID,
         "pack_id": pack_id,
         "pack_schema_id": PACK_SCHEMA_ID,
         "app_version_live": settings.APP_VERSION,
-        "tip_dev_sha": _tip_dev_sha(),
+        "tip_dev_sha": _tip_dev_sha() or runtime.get("git_sha"),
+        "runtime_manifest": runtime,
         "live_api_base": "https://api.conscious.energy",
         "exported_at": _iso_now(),
         "lenr_proved": False,
@@ -264,6 +267,7 @@ def _default_export_envelope() -> Dict[str, Any]:
             "pack_id": DEFAULT_PACK_ID,
             "honesty_class": "model_output_not_laboratory",
             "lenr_proved": False,
+            **runtime_provenance_block(),
         },
     )
     assert envelope["schema_version"] == RUN_EXPORT_SCHEMA
