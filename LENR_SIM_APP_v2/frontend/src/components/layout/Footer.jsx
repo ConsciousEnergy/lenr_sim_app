@@ -1,5 +1,6 @@
 import React from 'react';
 import { Box, Container, Typography, Link, Divider } from '@mui/material';
+import { Link as RouterLink } from 'react-router-dom';
 import LanguageIcon from '@mui/icons-material/Language';
 import VersionCoherenceNotice from '../VersionCoherenceNotice';
 
@@ -58,7 +59,12 @@ const Footer = () => {
             >
               Email feedback
             </Link>
-            <Link href="#" color="text.secondary" underline="hover">
+            <Link
+              component={RouterLink}
+              to="/documentation"
+              color="text.secondary"
+              underline="hover"
+            >
               Documentation
             </Link>
           </Box>

@@ -1,5 +1,6 @@
 import React from 'react';
-import { render, screen, waitFor } from '@testing-library/react';
+import { act } from '@testing-library/react';
+import { render, screen, waitFor } from '../tests/test-utils';
 import VersionCoherenceNotice from './VersionCoherenceNotice';
 import { APP_VERSION } from '../config/version';
 
@@ -113,9 +114,12 @@ describe('VersionCoherenceNotice (R2-12)', () => {
 
     const { container } = render(<VersionCoherenceNotice placement="footer" />);
 
-    await waitFor(() => {
-      expect(global.fetch).toHaveBeenCalled();
+    // Wait for fetch → json → setManifest / setLoading(false) before absence asserts
+    await act(async () => {
+      await global.fetch.mock.results[0].value;
+      await Promise.resolve();
     });
+
     expect(screen.queryByTestId('version-mismatch-alert')).not.toBeInTheDocument();
     expect(screen.queryByTestId('version-coherence-ok')).not.toBeInTheDocument();
     expect(container).toBeEmptyDOMElement();

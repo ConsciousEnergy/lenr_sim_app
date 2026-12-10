@@ -1,10 +1,7 @@
 import React from 'react';
-import { render, screen, waitFor } from '@testing-library/react';
-import { ThemeProvider, createTheme } from '@mui/material/styles';
+import { render, screen, waitFor } from '../../tests/test-utils';
 import Footer from './Footer';
 import { APP_VERSION } from '../../config/version';
-
-const theme = createTheme({ palette: { mode: 'light' } });
 
 describe('Footer runtime strip (R2-12 / BDS-604)', () => {
   const originalFetch = global.fetch;
@@ -26,14 +23,14 @@ describe('Footer runtime strip (R2-12 / BDS-604)', () => {
       }),
     });
 
-    render(
-      <ThemeProvider theme={theme}>
-        <Footer />
-      </ThemeProvider>,
-    );
+    render(<Footer />);
 
     expect(screen.getByTestId('site-footer')).toBeInTheDocument();
     expect(screen.getByTestId('footer-runtime-strip')).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: /Documentation/i })).toHaveAttribute(
+      'href',
+      '/documentation',
+    );
 
     await waitFor(() => {
       expect(screen.getByTestId('version-coherence-ok')).toBeInTheDocument();
