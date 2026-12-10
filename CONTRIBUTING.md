@@ -55,12 +55,13 @@ See `LENR_SIM_APP_v2/docs/v0.3.6-beta/RUBRIC_GOVERNANCE.md` and
 ## Development workflow
 
 The repository has two long-lived branches: `main` (v0.4.3-beta Swarm release
-line; tip `c8d018d` / #582) and `dev` (v0.4.3-beta Prefer-merge integration tip;
-Review 02 Prefer-merges #587–#592 ahead of tip-`main`; never auto-deployed). Live
-Path B is **0.4.3-beta** at `c8d018d` (#582). Markers stay **0.4.3** (no 0.4.4
-bump unless Diadon arms). Revert = Swarm **v0.3.9-beta**. Releases are `v*` tags.
-See [`.github/BRANCHING.md`](.github/BRANCHING.md) for the full model, naming
-rules, and the hotfix flow. Prefer root [`AGENTS.md`](AGENTS.md) over stale live
+line after this promote — carries Review 02 Prefer-merges **#583–#596**) and
+`dev` (v0.4.3-beta Prefer-merge integration tip; Review 02 **#583–#596**; never
+auto-deployed). Live Path B remains **0.4.3-beta** at `c8d018d` (#582) until
+separate Review 02 Path B. Markers stay **0.4.3** (no 0.4.4 bump unless Diadon
+arms). Revert = Swarm **v0.3.9-beta**. Releases are `v*` tags. See
+[`.github/BRANCHING.md`](.github/BRANCHING.md) for the full model, naming rules,
+and the hotfix flow. Prefer root [`AGENTS.md`](AGENTS.md) over stale live
 wording elsewhere.
 
 1. Create a short-lived branch from **`dev`** (default) or from `main` for
@@ -109,10 +110,10 @@ Use GitHub Discussions/Issues for product questions.
 
 **Live today:** Swarm Traefik serves `lenr-sim-beta.conscious.energy` (SPA + API)
 and `api.conscious.energy` at **0.4.3-beta** (Path B tip `c8d018d` / #582).
-tip-`main` is `c8d018d` (#582 promote) and does **not** include tip-`dev` Review
-02 Prefer-merges #587–#592. tip-`dev` / tip-`main` markers stay **0.4.3-beta**
-(no 0.4.4 bump unless Diadon arms). Revert = Swarm **v0.3.9-beta**. Compose
-share is retired.
+After this promote tip-`main` carries Review 02 Prefer-merges **#583–#596**;
+live Path B stays **`c8d018d`** until separate Path B. tip-`dev` / tip-`main`
+markers stay **0.4.3-beta** (no 0.4.4 bump unless Diadon arms). Revert = Swarm
+**v0.3.9-beta**. Compose share is retired.
 Dedicated `lenr-ci` is never part of Swarm. See root [`AGENTS.md`](AGENTS.md),
 [`FULL_STACK_BUILD_UNLOCK.md`](LENR_SIM_APP_v2/docs/v0.3.8-beta/FULL_STACK_BUILD_UNLOCK.md),
 and the [v0.3.8 docs map](LENR_SIM_APP_v2/docs/v0.3.8-beta/README.md).

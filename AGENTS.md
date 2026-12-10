@@ -1,4 +1,4 @@
-# Agent and contributor current truth (tip-main / tip-dev / live Path B markers = v0.4.3-beta; tip-main / live Path B = `c8d018d` / #582; tip-dev Prefer-merge integration tip with Review 02 #587–#592 ahead; revert = Swarm v0.3.9-beta)
+# Agent and contributor current truth (tip-main / tip-dev markers = v0.4.3-beta after Review 02 promote #583–#596; live Path B still v0.4.3-beta @ `c8d018d` / #582 until separate Path B; revert = Swarm v0.3.9-beta)
 
 Short map for humans and Cursor agents. Prefer this over stale trackers.
 
@@ -6,8 +6,8 @@ Short map for humans and Cursor agents. Prefer this over stale trackers.
 
 | Branch | Markers must be | Role |
 |--------|-----------------|------|
-| `main` | **`0.4.3-beta`** | Public Swarm release line (Traefik SPA + API); ship / hotfix; tip **`c8d018d`** (#582 promote of tip-`dev` through 0.4.3 marker bump / #571–#580 Prefer-merge train); live Path B already on **`0.4.3-beta`** (`c8d018d` / #582); revert = Swarm v0.3.9-beta |
-| `dev` | **`0.4.3-beta`** | Integration tip; Prefer-merge base after Review 02 Prefer-merges **#587–#592** (and earlier Review 02 pack) ahead of tip-`main`; markers stay **0.4.3** (no 0.4.4 bump unless Diadon arms); **never** auto-deployed by `deploy.yml` |
+| `main` | **`0.4.3-beta`** | Public Swarm release line (Traefik SPA + API); ship / hotfix; tip after this promote carries Review 02 Prefer-merges **#583–#596** (markers stay **0.4.3-beta**; no 0.4.4 bump); live Path B still **`0.4.3-beta`** (`c8d018d` / #582) until separate Path B; revert = Swarm v0.3.9-beta |
+| `dev` | **`0.4.3-beta`** | Integration tip; Prefer-merged Review 02 train **#583–#596** @ `47f2082` (+ earlier 0.4.3 honesty / hydration / viz train); markers stay **0.4.3** (no 0.4.4 bump unless Diadon arms); **never** auto-deployed by `deploy.yml` |
 
 Four markers (must match within a branch):
 
@@ -23,11 +23,11 @@ Branching policy: [`.github/BRANCHING.md`](.github/BRANCHING.md).
 
 | Surface | Meaning |
 |---------|---------|
-| `https://api.conscious.energy` | Public Swarm API (Traefik on share manager `1280333` / `185.211.4.66`). Live **`0.4.3-beta`** (Path B tip-`main` @ **`c8d018d`** / #582); revert = **0.3.9-beta**. |
+| `https://api.conscious.energy` | Public Swarm API (Traefik on share manager `1280333` / `185.211.4.66`). Live **`0.4.3-beta`** (Path B tip-`main` @ **`c8d018d`** / #582) until Review 02 Path B; revert = **0.3.9-beta**. |
 | `https://lenr-sim-beta.conscious.energy` | Same-origin Traefik SPA + API on the Swarm share host (Compose stack retired; keep Compose rollback tag/images ≥1 release). See [`LIVE_SHARE_STATUS.md`](LENR_SIM_APP_v2/docs/v0.3.7-beta/LIVE_SHARE_STATUS.md). |
 | `https://app.conscious.energy` | Cloudflare Pages SPA → API at `api.conscious.energy` (split-origin; apex/`www` stay WordPress). |
-| `main` | Tip markers **0.4.3-beta** after #582 promote (`c8d018d`); **does not** include tip-`dev` Review 02 Prefer-merges #587–#592; ship via Ansible / SSH — **not** auto from bare push. |
-| `dev` | Integration tip (`0.4.3-beta` markers); Prefer-merged Review 02 pack including #587–#592 ahead of tip-`main` @ `c8d018d`; **never** auto-deployed by `deploy.yml`. |
+| `main` | Tip markers **0.4.3-beta** after this promote of tip-`dev` Review 02 (#583–#596); ship via Ansible / SSH — **not** auto from bare push. Live Path B stays **`c8d018d`** until separate Path B. |
+| `dev` | Integration tip (`0.4.3-beta` markers); Prefer-merged Review 02 pack **#583–#596**; **never** auto-deployed by `deploy.yml`. |
 
 Self-hosted CI **online:** dedicated Hostinger KVM2 `2012566` / `45.93.100.251`
 (runner `lenr-ci-1`, labels `self-hosted,linux,x64,lenr-ci`). Share must keep

@@ -4,8 +4,8 @@ This repository uses **two long-lived branches** aligned to version trains:
 
 | Branch | `APP_VERSION` | Purpose |
 |--------|---------------|---------|
-| `main` | `0.4.3-beta` | Public Swarm release line (Traefik SPA + API). Protected. Tip `c8d018d` (#582 promote of tip-`dev` through 0.4.3 marker bump / #571–#580). Live Path B already on `0.4.3-beta` (`c8d018d` / #582). Revert = Swarm `v0.3.9-beta`. |
-| `dev` | `0.4.3-beta` | Integration tip; Prefer-merge base after Review 02 Prefer-merges #587–#592 ahead of tip-`main` (markers stay 0.4.3; no 0.4.4 bump unless Diadon arms); **never** auto-deployed by `deploy.yml`. Default PR base. |
+| `main` | `0.4.3-beta` | Public Swarm release line (Traefik SPA + API). Protected. Tip after this promote carries Review 02 Prefer-merges **#583–#596** (markers stay `0.4.3-beta`; no 0.4.4 bump). Live Path B still `0.4.3-beta` (`c8d018d` / #582) until separate Path B. Revert = Swarm `v0.3.9-beta`. |
+| `dev` | `0.4.3-beta` | Integration tip; Prefer-merged Review 02 train **#583–#596** (markers stay 0.4.3; no 0.4.4 bump unless Diadon arms); **never** auto-deployed by `deploy.yml`. Default PR base. |
 
 Releases remain annotated `v*` tags (normally cut from `main` when a train
 ships). Short-lived topic branches are deleted on squash-merge.
@@ -13,11 +13,10 @@ ships). Short-lived topic branches are deleted on squash-merge.
 Adopted October 2026 for the v0.3.7 / v0.3.8 split; Compose promote of
 **v0.3.8-beta** landed on `main` without Swarm cutover. Public Swarm
 **v0.3.9-beta** cutover landed **2026-10-31**. Controlled **`0.4.3-beta`**
-promote (#582 of tip-`dev` through the 0.4.3 marker bump / #571–#580 Prefer-merge
-train) keeps markers/`main`/live aligned at **`c8d018d`**. tip-`dev` remains the
-Prefer-merge integration tip on the same **0.4.3-beta** markers (Review 02
-Prefer-merges #587–#592 ahead of tip-`main`; no 0.4.4 bump unless Diadon arms).
-Revert path remains Swarm **v0.3.9-beta**. Prior pure trunk-only
+promote (#582) shipped Path B at **`c8d018d`**. This Review 02 promote lands
+tip-`dev` Prefer-merges **#583–#596** onto tip-`main` without a marker bump;
+live Path B remains **`0.4.3-beta`** (`c8d018d` / #582) until a separate Path B
+ship. Revert path remains Swarm **v0.3.9-beta**. Prior pure trunk-only
 policy (September 2026 / PR #161) still applies to feature lifetime and squash
 merges; only the long-lived set grew to include `dev`. Old version-named
 release branches remain as `archive/*` tags only.
@@ -26,8 +25,8 @@ release branches remain as `archive/*` tags only.
 
 | Branch | Lifetime | Purpose |
 |--------|----------|---------|
-| `main` | permanent | v0.4.3-beta Swarm release / ship line (tip `c8d018d` / #582; live Path B `c8d018d` / #582; revert v0.3.9-beta) |
-| `dev` | permanent | v0.4.3-beta integration; default base for new work (Review 02 Prefer-merges #587–#592 ahead of tip-`main`) |
+| `main` | permanent | v0.4.3-beta Swarm release / ship line (Review 02 #583–#596 after this promote; live Path B still `c8d018d` / #582 until Path B; revert v0.3.9-beta) |
+| `dev` | permanent | v0.4.3-beta integration; default base for new work (Review 02 Prefer-merges #583–#596) |
 | `feat/<topic>`, `fix/<topic>`, `chore/<topic>`, `docs/<topic>` | days | One change each; PR against **`dev`** (or `main` for 0.4.3 hotfixes only); squash-merged; auto-deleted |
 | `consciousenergy/<topic>-<id>` | days | Same as above (Cursor agents) |
 | `dependabot/**` | days | Automated dependency PRs against **`dev`** |
@@ -37,7 +36,7 @@ Naming rules: lowercase, hyphen-separated, no version numbers in feature
 branch names (the version lives in the four `APP_VERSION` markers, not in git
 refs).
 
-## Day-to-day flow (`main` / live = `0.4.3-beta` @ `c8d018d` / #582; `dev` = Prefer-merge tip on same markers; Review 02 #587–#592 ahead)
+## Day-to-day flow (`main` / `dev` markers = `0.4.3-beta` after Review 02 promote; live Path B still `0.4.3-beta` @ `c8d018d` / #582 until Path B)
 
 ```mermaid
 gitGraph
@@ -59,9 +58,9 @@ gitGraph
 4. Review, then **Squash and merge**. The head branch is deleted automatically.
 
 **0.4.3 Swarm hotfixes:** branch from `main` (or `v0.4.3-beta`), PR into
-`main`, then cherry-pick / forward-port to `dev`. Live share already runs Path B
-tip **`0.4.3-beta`** (`c8d018d` / #582); tip-`main` is **`c8d018d`** (#582) and
-does **not** include tip-`dev` Review 02 Prefer-merges #587–#592; revert path
+`main`, then cherry-pick / forward-port to `dev`. Live share still runs Path B
+tip **`0.4.3-beta`** (`c8d018d` / #582) until Review 02 Path B; tip-`main`/`dev`
+markers stay **`0.4.3-beta`** after this promote (no 0.4.4 bump); revert path
 remains Swarm **v0.3.9-beta** images/tag.
 
 **Promote next train → public:** when ready, open a controlled PR `dev` → `main`
