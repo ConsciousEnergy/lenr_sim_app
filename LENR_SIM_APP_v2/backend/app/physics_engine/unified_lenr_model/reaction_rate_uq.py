@@ -48,8 +48,10 @@ from .reaction_rate_engine import (
 )
 from .screening_data import get_screening_potential_range
 
-# Paper-adopted tunneling enhancement prior band (RR-001). Upper edge is the
-# governance composition / display ceiling — honesty floor, not a lab 10^5.
+# Paper-adopted tunneling enhancement prior band (RR-001 / R2-08). This is
+# deliberate scenario policy for UQ draws — not a physics bound, not a
+# measured CI, and not the arithmetic consequence of §2.8 component-range
+# endpoints (~10^2.5–10^5.5). See app.physics_engine.rate_factor_dag.
 ENHANCEMENT_PRIOR_LO: float = 1e3
 ENHANCEMENT_PRIOR_HI: float = float(MAX_ENHANCEMENT_FACTOR)
 

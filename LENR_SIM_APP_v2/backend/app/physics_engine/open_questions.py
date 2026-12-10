@@ -13,6 +13,7 @@ from typing import Any, Dict, Mapping, Optional
 from scipy import constants as const
 
 from app.physics_engine.constants import MAX_ENHANCEMENT_FACTOR
+from app.physics_engine.rate_factor_dag import factor_dag_summary_for_open_questions
 from app.physics_engine.decision_oracle import (
     TWO_BODY_LOG10_N_EVENTS,
     evaluate_determination,
@@ -568,6 +569,8 @@ def build_open_questions(
             "illegal_product_label": "not physical — pedagogy only",
             "electrolyte_is_boundary_modifier": bool(electrolyte_is_boundary_modifier),
             "cap": MAX_ENHANCEMENT_FACTOR,
+            "cap_kind": "scenario_policy",
+            "cap_is_physics_bound": False,
             "tsc_enhancement_can_scale_two_body": tsc_leak,
             "tsc_leak_note": (
                 "takahashi_tsc enhancement is a coherence-group rival, not a "
@@ -575,6 +578,8 @@ def build_open_questions(
                 if tsc_leak else None
             ),
             "lean_theorems": ["EQ-COMP-01", "EQ-COMP-02", "EQ-COMP-03"],
+            # R2-08 / F12 — paper §2.8 shared-latent factor DAG (honesty).
+            "rate_factor_dag": factor_dag_summary_for_open_questions(),
         },
         "nbody": {
             "modes_replace_not_product": True,

@@ -234,6 +234,18 @@
 | **Simulation Impact** | `rate_uncertainty.py`, `poisson_sparse_count.py`, `uncertainty_likelihood` facade; `error_propagation(..., identical_densities=)` |
 | **Status** | FIXED (2026-12-09) — tip-`dev` Prefer-merge stats package; EQ-OPEN remain OPEN |
 
+### M13 — Rate-Factor DAG / Sensitivity Band Policy (R2-08 / F12)
+| Field | Value |
+|-------|-------|
+| **Location** | Section 2.8 overall enhancement; §5.1.1 enhancement decomposition |
+| **Original Claim** | Four-factor product yields 10^3–10^5 band; factors treated as independent multipliers |
+| **Re-derivation** | Component-range endpoints ≈10^2.5–10^5.5 (~316–3.16e5), not identical to adopted 10^3–10^5. Adopted band is **scenario policy** (governance floor/cap), not a physics bound or CI. Shared latents (interface_field, phonon_occupation, …) require a DAG: max within shared-cause groups, multiply across; naive product is disclosure-only. Cap claim totals at 1e5; do not floor-inflate small products. |
+| **Severity** | M — Silent multiplicative stack double-counts correlated causes; band misread as physics |
+| **Assumptions** | Paper log10 ranges as stated; grouped shared-cause partition for electronic vs lattice |
+| **Falsifiability** | MATH-R2-08 endpoint arithmetic; DAG product < naive when overlaps; policy metadata flags |
+| **Simulation Impact** | `rate_factor_dag.py`; `EnhancementFactors.total` DAG-capped; `open_questions.composition.rate_factor_dag` |
+| **Status** | FIXED (2026-12-10) — tip-`dev` Prefer-merge science package; EQ-OPEN remain OPEN; `lenr_proved` false |
+
 ---
 
 ## Minor Issues
