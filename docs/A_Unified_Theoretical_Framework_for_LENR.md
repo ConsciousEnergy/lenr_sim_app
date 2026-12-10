@@ -954,7 +954,7 @@ implying that, *if* a lattice-phonon channel dominated, most energy would be cha
 
 #### **5.2.2 Energy-Product Yield Reconciliation**
 
-A self-consistency check between excess heat and nuclear product yields is essential. For the primary channel D+D → ⁴He + 23.8 MeV:
+A self-consistency check between excess heat and nuclear product yields is essential. For the *hypothesized heat–helium accounting channel* D+D → ⁴He + 23.8 MeV (not the dominant conventional free-space D+D branching; a direct two-to-one final state still requires a named energy/momentum sink before assigning heat fraction):
 
 - Energy per reaction: \( Q = 23.8 \text{ MeV} = 3.81 \times 10^{-12} \text{ J} \)
 - Reactions required for 1 W·hr: \( N = 3600 \text{ J} / 3.81 \times 10^{-12} \text{ J} = 9.4 \times 10^{14} \text{ reactions} \)

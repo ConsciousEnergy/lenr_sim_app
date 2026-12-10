@@ -38,6 +38,16 @@ Crosswalk of claim status across **natural language**, **Markdown**, **JSON** /
 | Pipeline HIP-01 bridge | Non-zero model_output watts may appear — still **model Q ≠ literature Q** | No claim-tier raise; EQ-OPEN stay OPEN |
 | `letts_laser` | Off-protocol dominance gated on non-photonic regimes | Photonic arm only |
 
+## Joint observation MVP densify (Review 02 F15 + F05/F09/F10/R2-11; synthetic only)
+
+| Surface | Honest claim | Still locked |
+|---------|--------------|--------------|
+| Shared event ledger | Heat / He / radiation observations share one `event_id` latent population | Synthetic fixture only — not real DAQ |
+| Instrument nulls | `not_measured` / `missing` / `censored_below_lod` → value `null` (**≠** numeric 0) | Structural / measured zero stay distinct statuses |
+| Exact vs empirical | `identity_consistent` (algebraic) ≠ `empirically_equivalent` (calibrated [L,U] + δ) | Wide CI containing zero fails equivalence |
+| H0/H1/H2 | Conventional / named candidate / unexplained discrepancy design | Not a LENR posterior; no P(LENR) |
+| R2-11 channel wording | Hypothesized heat–helium accounting channel; one expected event ≠ detectability | EQ-OPEN OPEN; `lenr_proved` false |
+
 ## Lean computable densify (#549–#553 tip-`dev`; honesty only)
 
 | Surface | Artifact | Status |
