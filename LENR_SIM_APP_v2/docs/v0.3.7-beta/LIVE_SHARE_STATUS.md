@@ -1,12 +1,12 @@
 # Live share status
 
 > **Current train (operator truth):** markers / tip-`main` / live Path B =
-> **`0.4.2-beta`**. tip-`main` / live Path B = **`0d49b66`** (#567 promote of
-> tip-`dev` through #566). tip-`dev` Prefer-merges ahead (#568–#570 @ `351fb01`)
-> without claiming tip-`main` includes them. Revert = Swarm **v0.3.9-beta**.
-> Prefer root [`AGENTS.md`](../../../AGENTS.md) over the archive probe tables
-> below — do not treat the 2026-11-02 **0.3.9-beta** rows as sole current live
-> truth.
+> **`0.4.3-beta`**. tip-`main` / live Path B = **`c8d018d`** (#582 promote of
+> tip-`dev` through 0.4.3 marker bump). tip-`dev` Prefer-merges ahead (Review 02
+> #587–#592) without claiming tip-`main` includes them; markers stay **0.4.3**
+> (no 0.4.4 bump unless Diadon arms). Revert = Swarm **v0.3.9-beta**. Prefer root
+> [`AGENTS.md`](../../../AGENTS.md) over the archive probe tables below — do not
+> treat the 2026-11-02 **0.3.9-beta** rows as sole current live truth.
 
 ## Archive probe (v0.3.9-beta Swarm cutover era)
 
@@ -34,7 +34,7 @@ Operator probe (use the **current** train from [`AGENTS.md`](../../../AGENTS.md)
 do not invent probe numbers here):
 
 ```bash
-EXPECT_VERSION=0.4.2-beta \
+EXPECT_VERSION=0.4.3-beta \
   ./LENR_SIM_APP_v2/infrastructure/vps/scripts/verify-beta-share.sh
 # or:
 curl -fsS https://api.conscious.energy/api/health | jq .
@@ -45,9 +45,9 @@ curl -fsS https://lenr-sim-beta.conscious.energy/api/health | jq .
 
 | Surface | Ref | Notes |
 |---------|-----|-------|
-| Live Path B | **`0.4.2-beta`** @ `0d49b66` (#567) | Current; see [`AGENTS.md`](../../../AGENTS.md) |
-| `main` tip | **`0.4.2-beta`** @ `0d49b66` (#567) | Promote through #566; **missing** tip-`dev` #568–#570 |
-| `dev` tip | **`0.4.2-beta`** @ `351fb01` | Prefer-merged #568–#570 ahead of tip-`main` |
+| Live Path B | **`0.4.3-beta`** @ `c8d018d` (#582) | Current; see [`AGENTS.md`](../../../AGENTS.md) |
+| `main` tip | **`0.4.3-beta`** @ `c8d018d` (#582) | Promote through 0.4.3 bump; **missing** tip-`dev` Review 02 #587–#592 |
+| `dev` tip | **`0.4.3-beta`** Prefer-merge tip | Review 02 Prefer-merges #587–#592 ahead of tip-`main`; no 0.4.4 bump |
 | Revert | Swarm **v0.3.9-beta** | Unchanged |
 | Archive probe (2026-11-02) | `0.3.9-beta` tables above | Historical only |
 | Compose rollback | `/opt/lenr-sim/.rollback-image-tag` → prior train | Images retained on share for ≥1 release |
