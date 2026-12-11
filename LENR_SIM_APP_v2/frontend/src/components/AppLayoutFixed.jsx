@@ -51,6 +51,7 @@ import Brightness7Icon from '@mui/icons-material/Brightness7';
 import { APP_VERSION, FRONTEND_BUILD_ID } from '../config/version';
 import BetaNotice from './BetaNotice';
 import VersionCoherenceNotice from './VersionCoherenceNotice';
+import Footer from './layout/Footer';
 import ResearchOnboarding from './research/ResearchOnboarding';
 import { CLOSURE_SURFACE_LINKS } from '../config/unifiedTheoryScienceEvidence';
 
@@ -522,12 +523,28 @@ function AppLayoutFixed({ children, darkMode = false, toggleDarkMode = null }) {
         </Box>
       </Drawer>
       
-      <Main ref={mainRef} open={open}>
+      <Main
+        ref={mainRef}
+        open={open}
+        sx={{ display: 'flex', flexDirection: 'column' }}
+      >
         <DrawerHeader />
         <BetaNotice />
-        <VersionCoherenceNotice />
+        {/* R2-12 mismatch Alert only — coherent Runtime strip lives in Footer */}
+        <VersionCoherenceNotice placement="banner" />
         <ResearchOnboarding />
-        {children}
+        <Box sx={{ flexGrow: 1 }}>{children}</Box>
+        <Box
+          data-testid="layout-footer-slot"
+          sx={{
+            // Bleed to Main edges so shared Footer is full-width in the scroll pane
+            mx: -3,
+            mb: -3,
+            mt: 3,
+          }}
+        >
+          <Footer />
+        </Box>
       </Main>
 
       <Zoom in={showBackToTop} unmountOnExit>

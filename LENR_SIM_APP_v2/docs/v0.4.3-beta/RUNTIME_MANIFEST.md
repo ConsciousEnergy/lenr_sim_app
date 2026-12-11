@@ -13,7 +13,7 @@ Never put passwords, tokens, private keys, or internal hostnames in this payload
 
 ## Frontend coherence
 
-The SPA (`VersionCoherenceNotice`) shows its own `APP_VERSION` / `FRONTEND_BUILD_ID` beside the backend values from `/api/version`. A mixed pair renders a **visible warning** — never a silent fallback. Connectivity failures remain under `BetaNotice`.
+The SPA (`VersionCoherenceNotice`) shows its own `APP_VERSION` / `FRONTEND_BUILD_ID` beside the backend values from `/api/version`. The coherent **Runtime** caption lives in the shared site footer (`layout/Footer.jsx`); a mixed pair still renders a **visible warning** near the top of main content — never a silent fallback. Connectivity failures remain under `BetaNotice`.
 
 ## Lock file + env
 
