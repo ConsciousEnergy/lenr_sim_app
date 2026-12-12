@@ -36,6 +36,25 @@ describe('VersionCoherenceNotice (R2-12)', () => {
     expect(screen.queryByTestId('version-mismatch-alert')).not.toBeInTheDocument();
   });
 
+  test('shows "unknown" when git_sha is null', async () => {
+    global.fetch = jest.fn().mockResolvedValue({
+      ok: true,
+      json: async () => ({
+        schema: 'lenr-runtime-manifest-v1',
+        app_version: APP_VERSION,
+        git_sha: null,
+        engine_schema: 'lenr-engine-schema-v1',
+        lenr_proved: false,
+      }),
+    });
+
+    render(<VersionCoherenceNotice />);
+
+    await waitFor(() => {
+      expect(screen.getByTestId('runtime-git-sha')).toHaveTextContent('unknown');
+    });
+  });
+
   test('footer placement shows Runtime strip without a mismatch alert shell', async () => {
     global.fetch = jest.fn().mockResolvedValue({
       ok: true,

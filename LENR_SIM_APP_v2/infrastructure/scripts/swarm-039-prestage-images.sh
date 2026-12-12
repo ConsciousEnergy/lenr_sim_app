@@ -90,7 +90,7 @@ EOF
   else
     yel "Building :${IMAGE_TAG} on KVM1 (staging-only; share untouched)"
     ssh_kvm1 "cd /opt/lenr-sim/src/LENR_SIM_APP_v2 && docker build -f infrastructure/docker/Dockerfile.backend \
-      -t ${BACKEND_IMG} --build-arg BUILD_VERSION=${IMAGE_TAG} ."
+      -t ${BACKEND_IMG} --build-arg BUILD_VERSION=${IMAGE_TAG} \$(python3 infrastructure/scripts/runtime_manifest_hashes.py build-args | sed 's/^/--build-arg /') ."
     ssh_kvm1 "cd /opt/lenr-sim/src/LENR_SIM_APP_v2 && docker build -f infrastructure/docker/Dockerfile.frontend \
       -t ${FRONTEND_IMG} \
       --build-arg VITE_API_URL=same-origin --build-arg REACT_APP_API_URL=same-origin ."
@@ -145,7 +145,7 @@ else
   yel "Step 2: docker build on share"
   if [[ "$have_backend" -ne 1 || "${SKIP_IMAGE_BUILD:-0}" != "1" ]]; then
     ssh_share "cd /opt/lenr-sim/src/LENR_SIM_APP_v2 && docker build -f infrastructure/docker/Dockerfile.backend \
-      -t ${BACKEND_IMG} --build-arg BUILD_VERSION=${IMAGE_TAG} ."
+      -t ${BACKEND_IMG} --build-arg BUILD_VERSION=${IMAGE_TAG} \$(python3 infrastructure/scripts/runtime_manifest_hashes.py build-args | sed 's/^/--build-arg /') ."
   else
     grn "reusing backend :${IMAGE_TAG}"
   fi
