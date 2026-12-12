@@ -48,6 +48,15 @@ jobs:
           done
           exit $FAIL
 
+  runtime-manifest-lock:
+    # Committed runtime_manifest_lock.json must match the tree (live /api/version
+    # manifest truth). No secrets; stdlib python only.
+    runs-on: ${{ (github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name != github.repository) && fromJSON('["ubuntu-latest"]') || fromJSON(vars.LENR_CI_RUNS_ON || '["self-hosted","linux","x64","lenr-ci"]') }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Check manifest lock matches tree
+        run: python3 LENR_SIM_APP_v2/infrastructure/scripts/runtime_manifest_hashes.py check
+
   detect-changes:
     # Path filters: docs/academic-only PRs skip heavy jobs so parallel academic
     # review stays cheap. Push/main and workflow_dispatch always run all.

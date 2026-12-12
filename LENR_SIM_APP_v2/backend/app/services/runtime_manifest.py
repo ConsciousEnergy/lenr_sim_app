@@ -7,16 +7,16 @@ Never exposes secrets, hostnames, or internal addresses. Does not flip
 
 from __future__ import annotations
 
-import hashlib
 import json
 import os
 import subprocess
 from datetime import datetime, timezone
 from functools import lru_cache
 from pathlib import Path
-from typing import Any, Dict, Iterable, List, Optional
+from typing import Any, Dict, Optional
 
 from app.core.config import settings
+from app.services import runtime_manifest_hashes as hashes
 from app.physics_engine.run_export import SCHEMA_VERSION as RUN_EXPORT_SCHEMA
 
 MANIFEST_SCHEMA = "lenr-runtime-manifest-v1"
@@ -58,20 +58,6 @@ def _backend_root() -> Path:
         if (parent / "app" / "core" / "config.py").is_file():
             return parent
     return Path("/app")
-
-
-def _sha256_files(paths: Iterable[Path]) -> Optional[str]:
-    files: List[Path] = [p for p in paths if p.is_file()]
-    if not files:
-        return None
-    digest = hashlib.sha256()
-    for path in sorted(files, key=lambda p: str(p).replace("\\", "/")):
-        rel = str(path).replace("\\", "/")
-        digest.update(rel.encode("utf-8"))
-        digest.update(b"\0")
-        digest.update(path.read_bytes())
-        digest.update(b"\0")
-    return digest.hexdigest()
 
 
 def _git_sha() -> Optional[str]:
@@ -132,33 +118,15 @@ def _load_lock() -> Dict[str, Any]:
 
 
 def compute_equation_ir_hash() -> Optional[str]:
-    root = _repo_root()
-    paths = list((root / "formalization" / "ir" / "equations").glob("*.yaml"))
-    return _sha256_files(paths)
+    return hashes.equation_ir_hash(_repo_root())
 
 
 def compute_paper_hash() -> Optional[str]:
-    root = _repo_root()
-    candidates = [
-        root / "docs" / "A_Unified_Theoretical_Framework_for_LENR.md",
-        root / "LENR_SIM_APP_v2" / "docs" / "A_Unified_Theoretical_Framework_for_LENR.md",
-    ]
-    for path in candidates:
-        if path.is_file():
-            return _sha256_files([path])
-    return None
+    return hashes.paper_hash(_repo_root())
 
 
 def compute_dataset_manifest_hash() -> Optional[str]:
-    root = _repo_root()
-    candidates = [
-        root / "LENR_SIM_APP_v2" / "datasets" / "reviewer_packs",
-        root / "datasets" / "reviewer_packs",
-    ]
-    for base in candidates:
-        if base.is_dir():
-            return _sha256_files(base.glob("*/manifest.json"))
-    return None
+    return hashes.dataset_manifest_hash(_repo_root())
 
 
 def _resolve_hash(*, env_key: str, lock_key: str, live: Optional[str]) -> Optional[str]:

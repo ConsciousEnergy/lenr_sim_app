@@ -182,7 +182,7 @@ if [[ "$LOCAL_IMAGES" == "1" ]]; then
     if [[ "$have_backend" -ne 1 ]]; then
       ssh -i "$SHARE_KEY" -o BatchMode=yes -o IdentitiesOnly=yes "root@${SHARE_IP}" \
         "cd /opt/lenr-sim/src/LENR_SIM_APP_v2 && docker build -f infrastructure/docker/Dockerfile.backend \
-          -t ${BACKEND_IMG} --build-arg BUILD_VERSION=${IMAGE_TAG} ."
+          -t ${BACKEND_IMG} --build-arg BUILD_VERSION=${IMAGE_TAG} \$(python3 infrastructure/scripts/runtime_manifest_hashes.py build-args | sed 's/^/--build-arg /') ."
     else
       grn "reusing existing backend :${IMAGE_TAG}"
     fi
