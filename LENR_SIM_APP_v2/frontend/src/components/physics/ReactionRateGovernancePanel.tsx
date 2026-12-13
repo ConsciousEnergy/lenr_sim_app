@@ -47,6 +47,12 @@ export interface KGRPDiagnostics {
   compression_invariant: number;
   mach_invariant: number;
   claim_tier?: ClaimTier;
+  inputs?: {
+    drive_frequency_hz: number;
+    simulated_duration_s: number;
+    sound_speed_m_s: number;
+    sample_count: number;
+  };
 }
 
 export interface ReactionRateEngineBlock {
@@ -163,7 +169,7 @@ const ReactionRateGovernancePanel: React.FC<Props> = ({ block, kgrp, onOpenGloss
           <Divider sx={{ my: 1 }} />
           <Stack direction="row" alignItems="center" spacing={1} sx={{ mb: 0.5 }}>
             <Typography variant="caption" color="text.secondary" sx={{ flex: 1 }}>
-              KG-RP harmonic locking
+              KG-RP harmonic locking (separate scenario)
             </Typography>
             <ClaimTierChip tier={diagnostics.claim_tier ?? 'speculative_exploratory'} />
           </Stack>
@@ -172,9 +178,17 @@ const ReactionRateGovernancePanel: React.FC<Props> = ({ block, kgrp, onOpenGloss
               ? `Locked ${diagnostics.nearest_integer_harmonic}:1 (detuning ${diagnostics.detuning.toFixed(3)})`
               : `Unlocked (detuning ${diagnostics.detuning.toFixed(3)})`}
           </Typography>
-          <Typography variant="caption" color="text.secondary">
-            Compression ×{fmt(diagnostics.compression_invariant)}, Mach {diagnostics.mach_invariant.toFixed(2)}
+          <Typography variant="caption" color="text.secondary" sx={{ display: 'block' }}>
+            Compression ×{fmt(diagnostics.compression_invariant)}, Mach {diagnostics.mach_invariant.toFixed(2)}{' '}
+            (from {diagnostics.inputs?.sample_count ?? 'decimated'} timeline samples; not the main solver&apos;s extrema)
           </Typography>
+          {diagnostics.inputs && (
+            <Typography variant="caption" color="text.secondary" sx={{ display: 'block' }}>
+              Inputs: drive {(diagnostics.inputs.drive_frequency_hz / 1e3).toFixed(1)} kHz over{' '}
+              {(diagnostics.inputs.simulated_duration_s * 1e6).toFixed(1)} µs simulated, c ={' '}
+              {diagnostics.inputs.sound_speed_m_s.toFixed(0)} m/s
+            </Typography>
+          )}
         </>
       )}
 
