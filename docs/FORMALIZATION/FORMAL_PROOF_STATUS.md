@@ -23,6 +23,7 @@
 | EQ-CAS-01/02 | Check geometry exponent \(10^{24}\); \|F\| band around 1.3 mN | `Casimir` | **PROVED** |
 | EQ-GAMOW-01 | `OrderingProxy` penetration strictly anti-monotone in η (ordering only; **not** a `Probability`) | `Gamow` (+ `RealShim` / `TypedProxies`) | **PROVED** |
 | EQ-ASSEN-DOM-01 | Outside \(U_e < E_{\mathrm{kin}}\) formula not claimed | `Assenbaum` | **PROVED** |
+| EQ-ASSEN-ACC-01 | Accuracy license needs \(E_{\mathrm{kin}}>0\) and \(10U_e\le E_{\mathrm{kin}}\) (meV; \(U_e\) ceil, \(E_{\mathrm{kin}}\) floor); `physicalOutputLicensed 0 0` rejected; licensed ⇒ applicable with no external premise; shared boundary table rows (`AssenbaumBoundary`, generated) | `Assenbaum`, `AssenbaumBoundary` | **PROVED** (DEF consistency, Review 03 L01; does **not** close any `EQ-OPEN-*`) |
 | EQ-COMP-01 | Composed enhancement ≤ \(10^5\) | `Composition` | **PROVED** |
 | EQ-COMP-02 | Intra-group selection is max, not product of rivals | `Composition` | **PROVED** |
 | EQ-QDD-01 | Adopted Q = 23.8 MeV (keV scale lock) | `Miles` | **PROVED** |
