@@ -53,7 +53,7 @@ HBAR = const.hbar
 
 # Hard cap on the coherent many-body enhancement (model assumption, RR-006).
 # Defined in many_body.fgr_model; re-exported for backward compatibility.
-DEFAULT_TRAP_SEPARATION_M: float = 25e-12   # ~25 pm minimum approach in TSC
+DEFAULT_TRAP_SEPARATION_M: float = 25e-12   # simulator assumption RR-006 (25 pm); not Takahashi's TSC minimum (~25 fm)
 DEFAULT_CLUSTER_LIFETIME_S: float = 1e-20   # collapse timescale
 DEFAULT_TRAP_NUCLEAR_RADIUS_M: float = 5e-15
 # Calorimetry-scale ceiling for volumetric power (≈1 kW/cm³); governance falsifier.
