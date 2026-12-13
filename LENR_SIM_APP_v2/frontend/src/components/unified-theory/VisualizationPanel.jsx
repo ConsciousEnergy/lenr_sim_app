@@ -1,4 +1,4 @@
-import React, { Suspense, lazy, useMemo } from 'react';
+import React, { Suspense, lazy, useMemo, useState } from 'react';
 import {
   Accordion,
   AccordionDetails,
@@ -18,6 +18,12 @@ import {
   isCompactVisualViewport,
   MOBILE_VISUAL_MAX_WIDTH_PX,
 } from '../controls/TouchControls';
+
+import BubbleLatticeTimelineControls from '../visualizations/BubbleLatticeTimelineControls';
+import {
+  detectWebGL,
+  SynchronizedCollapse2DPlots,
+} from '../physics/TscClusterSceneFallback';
 
 const UnifiedBubbleLatticeVisualization = lazy(() =>
   import('../visualizations/UnifiedBubbleLatticeVisualization')
@@ -53,6 +59,11 @@ export default function VisualizationPanel({
   const isCompact =
     useMediaQuery(`(max-width:${MOBILE_VISUAL_MAX_WIDTH_PX}px)`) || isCompactVisualViewport();
   const canvasHeight = useMemo(() => resolveCanvasHeight(isCompact), [isCompact]);
+  const [webglAvailable] = useState(() => detectWebGL());
+  const [cycleProgress, setCycleProgress] = useState(0);
+  const [isPlaying, setIsPlaying] = useState(false);
+  const [animationSpeed, setAnimationSpeed] = useState(1);
+  const frequencyKhz = parameters?.frequency ?? 20;
 
   const liveChips =
     streamStatus === 'streaming' && streamLatest ? (
@@ -153,30 +164,68 @@ export default function VisualizationPanel({
             position: 'relative',
           }}
         >
-          <Suspense
-            fallback={
-              <Box
-                sx={{
-                  display: 'flex',
-                  alignItems: 'center',
-                  justifyContent: 'center',
-                  minHeight: canvasHeight,
+          {!webglAvailable ? (
+            <>
+              <SynchronizedCollapse2DPlots
+                simulationData={simulationData}
+                parameters={parameters}
+                cycleFraction={cycleProgress}
+                height={canvasHeight}
+                reason="WebGL is not available in this browser; the bubble–lattice 3D scene is replaced by synchronized 2-D plots of radius, temperature, pressure, wall speed, continuum-domain validity, and log₁₀ enhancement (rate proxy)."
+              />
+              <BubbleLatticeTimelineControls
+                isPlaying={isPlaying}
+                onPlayPause={() => setIsPlaying((prev) => !prev)}
+                onRestart={() => {
+                  setCycleProgress(0);
+                  setIsPlaying(false);
                 }}
-              >
-                <CircularProgress aria-label="Loading 3D visualization" />
-              </Box>
-            }
-          >
-            <UnifiedBubbleLatticeVisualization
-              parameters={parameters}
-              simulationData={simulationData}
-              streamLatest={streamLatest}
-              streamStatus={streamStatus}
-              onPhaseChange={onPhaseChange}
-              onCollapseEvent={onCollapseEvent}
-              height={canvasHeight}
-            />
-          </Suspense>
+                onStepBackward={() => {
+                  setCycleProgress((prev) => Math.max(0, prev - 0.02));
+                  setIsPlaying(false);
+                }}
+                onStepForward={() => {
+                  setCycleProgress((prev) => Math.min(1, prev + 0.02));
+                  setIsPlaying(false);
+                }}
+                cycleFraction={cycleProgress}
+                onScrub={(val) => {
+                  setCycleProgress(Math.min(1, Math.max(0, Number(val) || 0)));
+                  setIsPlaying(false);
+                }}
+                animationSpeed={animationSpeed}
+                onSpeedChange={setAnimationSpeed}
+                frequencyKhz={frequencyKhz}
+                streamLocked={streamStatus === 'streaming'}
+                bufferSampleCount={simulationData?.spacetime_sample_buffer?.sample_count || 0}
+              />
+            </>
+          ) : (
+            <Suspense
+              fallback={
+                <Box
+                  sx={{
+                    display: 'flex',
+                    alignItems: 'center',
+                    justifyContent: 'center',
+                    minHeight: canvasHeight,
+                  }}
+                >
+                  <CircularProgress aria-label="Loading 3D visualization" />
+                </Box>
+              }
+            >
+              <UnifiedBubbleLatticeVisualization
+                parameters={parameters}
+                simulationData={simulationData}
+                streamLatest={streamLatest}
+                streamStatus={streamStatus}
+                onPhaseChange={onPhaseChange}
+                onCollapseEvent={onCollapseEvent}
+                height={canvasHeight}
+              />
+            </Suspense>
+          )}
         </Box>
       </Box>
     </ErrorBoundary>
