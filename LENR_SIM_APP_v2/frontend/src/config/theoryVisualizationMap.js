@@ -175,8 +175,8 @@ export const THEORY_VISUALIZATION_MAP = {
     fidelity: 'schematic',
     displayName: 'Takahashi 4D Tetrahedral Symmetric Condensate',
     description:
-      '4D-tetrahedron symmetric condensate for multi-body fusion. Scalar enhancement only. 4H/TSC WS (protium Weak-Strong) is cited literature, not a separate theory_id.',
-    reference: 'Takahashi (2004, 2008, 2013, 2014, 2016, 2026 brief view)',
+      'Hypothesized 4D tetrahedral symmetric condensate (the author’s claim, not established). Simulator surrogate: scalar enhancement only, not the published EQPET/Langevin model. 4H/TSC WS (protium Weak-Strong) is cited literature, not implemented; its WS yield is the author’s estimate, conditional on an assumed end-state lifetime and an unresolved weak-capture threshold (272 keV in the decks vs 0.782 MeV free).',
+    reference: 'Takahashi (ICCF-10 EQPET 2003; JCMNS 1 2007; ACS 2008/2009; 2013; JCMNS 13 2014; JCF14; 2016; 2026 brief view)',
   },
   vysotskii_ccs: {
     vizLayer: null,

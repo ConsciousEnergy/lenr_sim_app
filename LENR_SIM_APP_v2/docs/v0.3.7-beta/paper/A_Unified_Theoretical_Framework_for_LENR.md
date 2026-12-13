@@ -1294,8 +1294,8 @@ Drawn from the project's evidence-base bibliography (`Unified_LENR_Theory_D.Acs.
 18. Hagelstein, P. L., & Chaudhary, I. U. (2015). Coherent energy exchange between lattice and nuclear degrees of freedom. *Journal of Condensed Matter Nuclear Science*, 15, 1–24.  
     **Link:** [http://www.iscmns.org/CMNS/JCMNS-Vol15.pdf](http://www.iscmns.org/CMNS/JCMNS-Vol15.pdf)
 
-19. Takahashi, A. (2004). Tetrahedral symmetric condensate fusion model and multi-body fusion in deuterated metal. *Journal of Condensed Matter Nuclear Science*, 1, 4–17.  
-    **Link:** [http://www.iscmns.org/CMNS/JCMNS-Vol1.pdf](http://www.iscmns.org/CMNS/JCMNS-Vol1.pdf)
+19. Takahashi, A. (2003). Mechanism of deuteron cluster fusion by EQPET model. *Proceedings of the 10th International Conference on Cold Fusion (ICCF-10)*, 809–818 (key `takahashi2004` retained). EQPET multi-body barrier model estimate, not a measurement.  
+    **Link:** [https://doi.org/10.1142/9789812701510_0074](https://doi.org/10.1142/9789812701510_0074)
 
 20. Takahashi, A. (2016). Fundamental of rate theory for CMNS. *Journal of Condensed Matter Nuclear Science*, 19, 298–315. (Basis for the software `trapped_state` rate mode.)
 
@@ -1353,6 +1353,12 @@ These `AuthorYear` keys resolve claims in the companion app and `docs/REVIEW_202
 - **[czerski2023]** → entry 12 above  
 - **[miles1993]** → entry 7 above  
 - **[takahashi2016]** → entry 20 above  
+- **[takahashi2007bosonized]** Takahashi, A. (2007). Fusion rates of bosonized condensates. *Journal of Condensed Matter Nuclear Science*, 1, 106–128. doi:10.70923/001c.72106. (JCMNS volume 1 is 2007.)
+- **[takahashi2008langevin]** Takahashi, A., & Yabuuchi, N. (2008). Study on 4D/TSC condensation motion by non-linear Langevin equation. *ACS Symposium Series 998* (Low-Energy Nuclear Reactions Sourcebook, vol. 1), ch. 4, 57–83. doi:10.1021/bk-2008-0998.ch004.
+- **[takahashi2009langevin]** Takahashi, A. (2009). The basics of deuteron-cluster dynamics as shown by a Langevin equation. *ACS Symposium Series 1029* (Low-Energy Nuclear Reactions Sourcebook, vol. 2), ch. 11, 193–217. doi:10.1021/bk-2009-1029.ch011.
+- **[takahashi2014]** Takahashi, A. (2014). Physics of cold fusion by TSC theory. *Journal of Condensed Matter Nuclear Science*, 13, 565–578. doi:10.70923/001c.72286.
+- **[takahashirocha2014]** Takahashi, A., & Rocha, D. (2014). D(H)-cluster Langevin code and some calculated results. *Proceedings of JCF-14*, 113–140.
+- **[takahashi2016jcf16]** Takahashi, A. (2016). Chaotic end-state oscillation of 4H/TSC and WS fusion. *Proceedings of JCF16* (Kyoto, 11–12 December 2015), 41–65.
 - **[hagelstein2010]** Hagelstein, P. L. (2010). Lattice-induced nuclear excitation and energy release. *Naturwissenschaften*, 97, 345–352.
 - **[hagelstein2012]** Hagelstein, P. L. (2012). Phonon-nuclear coupling. *Journal of Condensed Matter Nuclear Science*, 12, 18–40.
 - **[hagelstein2015]** Hagelstein, P. L., & Chaudhary, I. U. (2015). Phonon-nuclear coupling for anomalies in condensed matter nuclear science. *Journal of Condensed Matter Nuclear Science*, 16, 46–63.

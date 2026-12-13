@@ -14,6 +14,19 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   locks unchanged (`lenr_proved` false; all `EQ-OPEN-*` OPEN; RH/theta
   not into scoring).
 
+### Honesty
+- Takahashi TSC labels and citations (`p0-tsc-honesty-relabel`; labels only, no numeric
+  or tier change): the E_G/(4·coherence) barrier is now named a simulator surrogate (it
+  appears in none of the Takahashi papers read); the module reports the raw Gamow exponents
+  and whether the exp(−200) clamp set the result (it does at 300–2056 K); the 4-sites-per-cell
+  count (FCC has 8 tetrahedral + 4 octahedral), the 1 cm³ reference volume (not 1 mm³) and
+  the 0.85 maturity weight are labelled assumptions; the 25 pm trap separation is simulator
+  assumption RR-006, not Takahashi's TSC minimum (≈25 fm); the 2 He-4 + 47.6 MeV products
+  are stated as the hypothesis's claim, not fact; citations corrected (ICCF-10 EQPET paper,
+  JCMNS 1 = 2007, JCMNS 13 doi, ACS 998/1029, JCF14, JCF16); the 4H/TSC WS context stays
+  "not implemented" and now says the WS yield is the author's estimate, conditional on an
+  assumed end-state lifetime and an unresolved weak-capture threshold (272 keV vs 0.782 MeV).
+
 ### Science
 - Review 03 L02 Lean axiom manifest (`lean-axiom-manifest`): CI generates
   `#print axioms` for every public `LenrFormal` theorem into
