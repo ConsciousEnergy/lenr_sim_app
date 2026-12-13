@@ -185,11 +185,10 @@ def default_gamma_tun_by_geometry() -> Dict[str, float]:
 def default_n_sites_per_m3(loading_ratio: float) -> float:
     """Engine-convention site density: 0.5 * _reactant_number_density(config).
 
-    Mirrors ``compute_trapped_state_rate`` exactly (host density =
-    electron_density / Z, times loading) so the EQ-WH-CAP-01 ceiling bounds the
-    rate the engine can actually emit. This is ~46x below 0.5 * n_D with the
-    physical Pd atom density (6.8e28 m^-3) used by the Dicke count; the
-    difference is recorded in the closure_demand provenance, not hidden.
+    Mirrors ``compute_trapped_state_rate`` exactly (host-site density from the
+    crystal structure, 4/a³ for fcc Pd, times loading; Review 03 P0-03) so the
+    EQ-WH-CAP-01 ceiling bounds the rate the engine can actually emit. The
+    convention is recorded in the closure_demand provenance.
     """
     from app.physics_engine.unified_lenr_model.config import SimulationConfig
     from app.physics_engine.unified_lenr_model.reaction_rate_engine import (

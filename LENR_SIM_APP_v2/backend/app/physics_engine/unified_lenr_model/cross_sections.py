@@ -82,7 +82,8 @@ def calculate_reaction_rate(
     """Volumetric fusion rate R_V = n1 n2/(1+δ12) σ(E) v × f_enh [reactions m^{-3} s^{-1}].
 
     The channel, μ, Z1 Z2 and pair density come from the run's ``ReactionSpec``
-    (Review 03 P0-02). ``σ(E)`` from the astrophysical S-factor already includes
+    (Review 03 P0-02); the populations are occupied-interstitial densities from
+    ``config.host_densities()`` (P0-03), not electron density / Z. ``σ(E)`` from the astrophysical S-factor already includes
     **one** Gamow factor. ``tunneling_prob`` is interpreted as a Gamow-free
     enhancement (or legacy P_gamow×f — see ``_resolve_enhancement_factor``).
     No artificial σ floor.

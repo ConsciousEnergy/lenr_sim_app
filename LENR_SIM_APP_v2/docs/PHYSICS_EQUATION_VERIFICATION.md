@@ -1071,15 +1071,17 @@ n_D = 6.8e28 m^-3 (PdD x≈1) ⇒ n_D V_dicke ≈ 0.0332 < 1 ⇒ N_coh^max = flo
 ### 12.11 Q3 closure demand vs engine cap (EQ-WH-CAP-01)
 ```
 R_obs = P/(Q V) = 1 W / (23.8 MeV × 1.602e-13 J/MeV × 1e-6 m^3) ≈ 2.62e17 m^-3 s^-1
-n_sites = 0.5 × (n_e/Z) × loading = 0.5 × (6.8e28/46) × 0.9 ≈ 6.65e26 m^-3   (engine convention)
+n_sites = 0.5 × (4/a³) × loading = 0.5 × 6.795e28 × 0.9 ≈ 3.06e28 m^-3   (fcc Pd, Review 03 P0-03)
 Γ_tun(trap 25 pm) ≈ 6.8e-37;  Γ_tun(FCC tetrahedral 137.5 pm) ≈ 1.4e-85
-required P_occ f_nuc C_lin / τ = R_obs / (n_sites Γ_tun) ≈ 5.78e26 s^-1
-engine cap product = 1 × 1 × 1e6 / 1e-20 s = 1e26 s^-1  <  5.78e26 ⇒ demand unmet
-R_max(trap 25 pm) = n_sites Γ_tun × 1e26 ≈ 4.5e16 m^-3 s^-1  (factor ≈ 5.8 short, does not cross)
-R_max(fcc tetrahedral) ≈ 1e-32 m^-3 s^-1                     (≈ 49 decades short)
-scenario grid (θ, τ, f_nuc; C_lin = 1): max log10(R_mode/R_obs) = −7.4
+required P_occ f_nuc C_lin / τ = R_obs / (n_sites Γ_tun) ≈ 1.26e25 s^-1
+engine cap product = 1 × 1 × 1e6 / 1e-20 s = 1e26 s^-1  >  1.26e25 ⇒ caps alone do not exclude the demand
+R_max(trap 25 pm) = n_sites Γ_tun × 1e26 ≈ 2.1e18 m^-3 s^-1  (≈ 8× above R_obs, crosses)
+R_max(fcc tetrahedral) ≈ 4.4e-31 m^-3 s^-1                   (≈ 48 decades short)
+scenario grid (θ, τ, f_nuc; C_lin = 1): max log10(R_mode/R_obs) = −5.7
 ```
-**Status:** ✅ VERIFIED (R_obs, required product, cap comparison, R_max from CODATA constants); ⚠️ APPROXIMATION (25 pm trap, τ = 1e-20 s, f_nuc, P_occ are model assumptions; n_sites follows the engine's `_reactant_number_density` convention and is ≈ 46× below 0.5 n_D at the physical Pd atom density used in §12.10 — recorded in `closure_demand.n_sites_convention`, not hidden)
+Before P0-03 the engine used n_sites = 0.5 × (n_e/Z) × loading = 0.5 × (6.8e28/46) × 0.9 ≈ 6.65e26 m^-3, giving required product 5.78e26 s^-1 (above the cap), R_max(25 pm) ≈ 4.5e16 (≈ 5.8× short) and grid max −7.4. Old → new: `docs/v0.4.3-beta/REVIEW03_P0_03_DENSITIES_DIFF.md`.
+
+**Status:** ✅ VERIFIED (R_obs, required product, cap comparison, R_max from CODATA constants); ⚠️ APPROXIMATION (25 pm trap, τ = 1e-20 s, f_nuc, P_occ are model assumptions; a crossing ceiling sets every free factor at its cap and is not a prediction; n_sites follows `_reactant_number_density`, recorded in `closure_demand.n_sites_convention`)
 **Code:** `closure_demand()` (`many_body/wh_bounds_q3.py`); caps from `reaction_rate_engine` (`P_occ ≤ 1`, `f_nuc ≤ 1`, `C_lin ≤ 1e6`, `τ ≥ 1e-20 s`); Lean `engine_cap_bound`, `engine_cap_excludes_demand`, `would_close_if_within_cap`
 **Independent:** WolframAlpha MCP unavailable; verified with `scipy.constants` (e, m_p, ħ). The grid is a scenario table, not a posterior; `two_body` baseline (log10 N = −40, §12.2) untouched. Does not close EQ-OPEN-RATE-01.
 

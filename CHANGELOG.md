@@ -28,6 +28,17 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   assumed end-state lifetime and an unresolved weak-capture threshold (272 keV vs 0.782 MeV).
 
 ### Science
+- Review 03 P0-03 densities (`p0-r3-03-densities`): host-site, mobile-electron,
+  total-electron and occupied-interstitial densities are now separate
+  (`HostDensities`). Host sites come from each material's own crystal structure
+  (fcc / bcc / hcp / graphite 2H / zincblende), cross-checked against ρ·N_A/M,
+  instead of `electron_density / Z`. Pd loaded density ×45.97, two-body n² ×2113;
+  `trapped_state` `n_sites` and three-body `n_p`/`n_d` ×45.97 (other hosts ÷Z-dependent).
+  Lattice expansion, porosity and active fraction are identity-default inputs.
+  Constantan `atomic_mass` 63.5 → 61.22 g/mol. Q3 `closure_demand` 25 pm all-caps
+  ceiling now crosses R_obs (a removed false exclusion, not closure). Diff note:
+  `LENR_SIM_APP_v2/docs/v0.4.3-beta/REVIEW03_P0_03_DENSITIES_DIFF.md`. No marker
+  bump / claim-tier change / `EQ-OPEN-*` close / `lenr_proved` flip.
 - Review 03 L02 Lean axiom manifest (`lean-axiom-manifest`): CI generates
   `#print axioms` for every public `LenrFormal` theorem into
   `formalization/lean/axiom_manifest.json`, flagging custom axioms, `sorryAx`

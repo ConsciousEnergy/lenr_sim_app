@@ -72,7 +72,9 @@ def windowLog10 : Int := -1
 /-- `n_sites ≤ 10²⁹ m⁻³`, above the Pd atom density 6.8×10²⁸ m⁻³. -/
 def sitesLog10Cap : Int := 29
 
-/-- Engine-default `n_sites ≈ 6.65×10²⁶ m⁻³` (floor). -/
+/-- Floor on `n_sites`: the pre-Review 03 P0-03 engine default `≈ 6.65×10²⁶ m⁻³`
+    (electron density / Z). The P0-03 default `0.5·(4/a³)·0.9 ≈ 3.06×10²⁸ m⁻³`
+    lies inside `[floor, cap]`. -/
 def sitesLog10Floor : Int := 26
 
 /-- `−log10 τ` at the engine lifetime floor `τ ≥ 10⁻³⁰ s`. -/

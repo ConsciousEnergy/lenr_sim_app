@@ -53,7 +53,7 @@ def test_two_body_does_not_double_count_gamow() -> None:
     """σ(E) already includes e^{-2πη}; rate must multiply enhancement only once.
 
     The temperature ratio cancels the host density, so this guard does not
-    depend on the density convention gated below.
+    depend on the density convention checked below.
     """
     hot = SimulationConfig(temperature=2e7, loading_ratio=0.9)
     warm = SimulationConfig(temperature=1e7, loading_ratio=0.9)
@@ -64,11 +64,6 @@ def test_two_body_does_not_double_count_gamow() -> None:
     assert rate_enh2 == pytest.approx(2.0 * rate_enh1, rel=1e-6)
 
 
-@pytest.mark.xfail(
-    strict=True,
-    raises=AssertionError,
-    reason="p0-r3-03-densities: host density inferred as electron_density / Z (≈2,113× in n²)",
-)
 def test_two_body_rate_uses_independent_pair_density() -> None:
     """R = n_D² / (1 + δ_DD) · σ v̄ with n_D = (4 / a³) · loading (fcc Pd)."""
     cfg = SimulationConfig(temperature=1e7, loading_ratio=0.9)

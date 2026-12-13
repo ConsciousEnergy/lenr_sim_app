@@ -6,7 +6,7 @@ Reference values come from ``review03_reference_values`` (CODATA via scipy, no
 (XPASS) once the fix lands, so the fixing PR must remove the marker. Gates that
 already pass are parity guards the fixes must keep.
 
-Owning todos: p0-r3-03-densities, p0-r3-04-ulm-threshold-log-status,
+Owning todos: p0-r3-03-densities (gates now pass), p0-r3-04-ulm-threshold-log-status,
 p0-r3-05-screening-fields. No claim tier, EQ-OPEN status or ``lenr_proved``
 changes here.
 """
@@ -40,7 +40,6 @@ def _gate(todo: str, reason: str) -> pytest.MarkDecorator:
     return pytest.mark.xfail(strict=True, raises=AssertionError, reason=f"{todo}: {reason}")
 
 
-DENSITY_GATE = _gate("p0-r3-03-densities", "host density inferred as electron_density / Z")
 THRESHOLD_GATE = _gate(
     "p0-r3-04-ulm-threshold-log-status",
     "engine threshold is (m_n − m_p + m_e)/m_e ≈ 3.531, not (m_n − m_p)/m_e ≈ 2.531",
@@ -62,7 +61,6 @@ def _temperature_for_mean_energy(energy_ev: float) -> float:
 # --- Densities (Review 03 P0-03) -------------------------------------------
 
 
-@DENSITY_GATE
 def test_engine_host_site_density_matches_fcc_reference() -> None:
     cfg = _pd_config()
     n_host = _reactant_number_density(cfg) / cfg.loading_ratio
@@ -70,7 +68,6 @@ def test_engine_host_site_density_matches_fcc_reference() -> None:
     assert n_host == pytest.approx(ref.fcc_site_density(ref.PD_LATTICE_CONSTANT_M), rel=1e-3)
 
 
-@DENSITY_GATE
 def test_engine_host_site_density_matches_bulk_density_reference() -> None:
     cfg = _pd_config()
     n_host = _reactant_number_density(cfg) / cfg.loading_ratio
@@ -78,7 +75,6 @@ def test_engine_host_site_density_matches_bulk_density_reference() -> None:
     assert n_host == pytest.approx(n_bulk, rel=5e-3)
 
 
-@DENSITY_GATE
 def test_doubling_mobile_electrons_leaves_host_count_unchanged() -> None:
     base = _pd_config(temperature=1e7)
     doubled = _pd_config(temperature=1e7)

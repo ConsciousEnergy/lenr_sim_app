@@ -22,12 +22,16 @@ from .reaction_spec import (
     secondary_specs_for,
 )
 
+from .host_densities import HostDensities, compute_host_densities
+
 if TYPE_CHECKING:
     from .config import MaterialProperties, SimulationConfig
 
 POPULATION_DERIVED = "derived_from_loading"
 POPULATION_UNKNOWN = "unknown"
-LOADED_DENSITY_SOURCE = "host electron_density / Z x loading_ratio"
+LOADED_DENSITY_SOURCE = (
+    "occupied_interstitial_density_m3 = loading_ratio x active_fraction x host_site_density_m3"
+)
 PAIR_DENSITY_FORMULA = "n1*n2/(1+delta12)"
 
 @dataclass(frozen=True)
@@ -58,6 +62,7 @@ class ReactionIdentity:
     projectile_population: Population
     target_population: Population
     secondary_channels: Tuple[ReactionSpec, ...] = ()
+    densities: Optional[HostDensities] = None
 
     @property
     def pair_density_m3(self) -> Optional[float]:
@@ -96,13 +101,16 @@ class ReactionIdentity:
             "pair_density_m3": None if pair_density is None else float(pair_density),
             "pair_density_formula": PAIR_DENSITY_FORMULA,
             "secondary_channels": [spec.as_dict() for spec in self.secondary_channels],
+            "densities": None if self.densities is None else self.densities.as_dict(),
         }
 
 
-def loaded_number_density_m3(host: "MaterialProperties", loading_ratio: float) -> float:
-    """Loaded-isotope number density (m⁻³) from the host entry and loading ratio."""
-    n_host = host.electron_density / max(host.atomic_number, 1)
-    return n_host * loading_ratio
+def loaded_number_density_m3(host: "MaterialProperties", loading_ratio: float) -> Optional[float]:
+    """Occupied-interstitial density (m⁻³) of the ideal host crystal at ``loading_ratio``.
+
+    ``None`` when the host-site density is unknown (no structure, no mass density).
+    """
+    return compute_host_densities(host, loading_ratio=loading_ratio).occupied_interstitial_density_m3
 
 
 def _population(species: Optional[str], density_m3: Optional[float]) -> Population:
@@ -126,6 +134,7 @@ def build_reaction_identity(
     host_material: str,
     reactant: str,
     loaded_number_density_m3: Optional[float],
+    densities: Optional[HostDensities] = None,
 ) -> ReactionIdentity:
     """Resolve the run's channel from the loaded isotope only (RORO)."""
     loaded = resolve_loaded_isotope(reactant)
@@ -143,16 +152,17 @@ def build_reaction_identity(
         projectile_population=population,
         target_population=population,
         secondary_channels=secondary_specs_for(loaded),
+        densities=densities,
     )
 
 
 def resolve_reaction_identity(config: "SimulationConfig") -> ReactionIdentity:
+    densities = config.host_densities()
     return build_reaction_identity(
         host_material=config.host_material.name,
         reactant=config.reactant.name,
-        loaded_number_density_m3=loaded_number_density_m3(
-            config.host_material, config.loading_ratio
-        ),
+        loaded_number_density_m3=densities.occupied_interstitial_density_m3,
+        densities=densities,
     )
 
 
@@ -163,10 +173,12 @@ def reaction_identity_for_request(
     from .config import MaterialProperties
 
     host = MaterialProperties.from_name(host_material)
+    densities = compute_host_densities(host, loading_ratio=loading_ratio)
     return build_reaction_identity(
         host_material=host.name,
         reactant=reactant,
-        loaded_number_density_m3=loaded_number_density_m3(host, loading_ratio),
+        loaded_number_density_m3=densities.occupied_interstitial_density_m3,
+        densities=densities,
     )
 
 
