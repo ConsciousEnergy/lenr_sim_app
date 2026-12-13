@@ -36,38 +36,38 @@ def tierCrossRegimePct : Nat := 20
 
 theorem speculative_strictly_below_validated :
     tierSpeculativePct < tierValidatedPct := by
-  native_decide
+  decide
 
 theorem cross_regime_strictly_below_speculative :
     tierCrossRegimePct < tierSpeculativePct := by
-  native_decide
+  decide
 
 theorem empirical_below_or_eq_validated :
     tierEmpiricalPct ≤ tierValidatedPct := by
-  native_decide
+  decide
 
 theorem tier_validated_bounded : 0 < tierValidatedPct ∧ tierValidatedPct ≤ 100 := by
-  native_decide
+  decide
 
 theorem tier_established_bounded :
     0 < tierEstablishedPct ∧ tierEstablishedPct ≤ 100 := by
-  native_decide
+  decide
 
 theorem tier_empirical_bounded : 0 < tierEmpiricalPct ∧ tierEmpiricalPct ≤ 100 := by
-  native_decide
+  decide
 
 theorem tier_speculative_bounded :
     0 < tierSpeculativePct ∧ tierSpeculativePct ≤ 100 := by
-  native_decide
+  decide
 
 theorem tier_cross_regime_bounded :
     0 < tierCrossRegimePct ∧ tierCrossRegimePct ≤ 100 := by
-  native_decide
+  decide
 
 /-- Speculative multiplier is a strict down-weight vs the 100% validated tier. -/
 theorem speculative_downweights_vs_validated :
     tierSpeculativePct * 100 < tierValidatedPct * 100 := by
-  native_decide
+  decide
 
 /-- EQ-WT-TIER-01: five-factor geometric-mean weights ×100 (percent). -/
 def wPhysicalPct : Nat := 25
@@ -79,7 +79,7 @@ def wCompletenessPct : Nat := 20
 theorem five_factor_weights_sum_to_100 :
     wPhysicalPct + wExperimentalPct + wSensitivityPct +
       wCrossTheoryPct + wCompletenessPct = 100 := by
-  native_decide
+  decide
 
 /-- Score-gaming honesty: claim-tier multiply survives any raw score. -/
 def finalScoreMilli (rawScoreMilli claimTierPct : Nat) : Nat :=

@@ -24,8 +24,8 @@ theorem one_MeV_phonon_order : (1000000 * 20) = 20000000 := rfl
 /-- Nat floor of 1/2^n. For n ≥ 1 this is 0. -/
 def naiveHalfPowFloor (n : Nat) : Nat := 1 / (2 ^ n)
 
-theorem naive_gN_fails_n1 : naiveHalfPowFloor 1 = 0 := by native_decide
+theorem naive_gN_fails_n1 : naiveHalfPowFloor 1 = 0 := by decide
 
-theorem naive_gN_fails_n40 : naiveHalfPowFloor 40 = 0 := by native_decide
+theorem naive_gN_fails_n40 : naiveHalfPowFloor 40 = 0 := by decide
 
 end LenrFormal.Phonon

@@ -72,6 +72,26 @@ Crosswalk of claim status across **natural language**, **Markdown**, **JSON** /
 | Rate UQ floors | `Decision.lean` ExpHom identities | **on `dev`** (#334) — algebraic only |
 | Paper provenance twin | [`paper/PROVENANCE.md`](./paper/PROVENANCE.md), [`simulation_evidence.json`](./paper/simulation_evidence.json) | WS10 refresh — pack landed |
 
+## Lean result kinds (Review 03 L02)
+
+A Lean “PROVED” status means different things depending on what the theorem is
+about. Read every Lean cell above as one of these four kinds; none of them is a
+statement about nature.
+
+| Kind | What Lean checks | What Lean does **not** check | Examples |
+|------|------------------|------------------------------|----------|
+| **Definition** | The quantity is well-formed and identities about it reduce (`rfl` / `decide`) | That the definition is the physically right one | `RateBudget.log10NEvents` (+ `two_body_log10_value`), `Overlap` halo DEF, `PoissonSchrodinger` continuum DEF |
+| **Conditional inequality** | Conclusion follows from stated hypotheses (and, where listed, the two RealShim axioms) | That the hypotheses hold in a real system | RateBudget would-close-if (\(n\ge n_0 \wedge f\ge f_0 \Rightarrow nf\ge n_0f_0\)), `RealShim.expZ_neg_le_one` (\(S\ge0\)), `Gamow.penetration_strict_anti_mono` (ordering proxy only) |
+| **Numerical enclosure** | A bound on fixed integer-scaled constants, decided by the kernel | Real-number interval arithmetic, rounding of the scaled inputs, or model validity | `two_body_budget_does_not_close` (\(-40<0\)), `RadiationBounds` FC class bound over the licensed \(S\)/\(N\) domain, `Casimir` 1.3 mN band |
+| **Empirical input** | Arithmetic on a literature / measured value entered as a constant | The measurement itself, its uncertainty, or its provenance | `Constants` anchors, `Miles` conversion band, `CalorimetrySignificance` citation gates |
+
+Axiom dependencies for every public theorem are in the CI-generated
+[`formalization/lean/axiom_manifest.json`](../../../formalization/lean/axiom_manifest.json)
+(custom axioms, `sorryAx` and `native_decide` flagged separately; see
+[`AXIOM_INVENTORY.md`](../../../docs/FORMALIZATION/AXIOM_INVENTORY.md)).
+RealShim results remain ordering-proxy statements with no coercion into
+`Probability`; a real-valued `exp` module stays parked.
+
 ## Honesty rule
 
 If Lean status is “PROVED” for an identity or non-closure lemma, UI claim_tier

@@ -19,7 +19,7 @@ def gammaBranchingUpperBound (ulCps epsilonHundredths he4PerSec : Nat) : Nat :=
   if he4PerSec = 0 then 0 else ulCps * 100 / (epsilonHundredths * he4PerSec)
 
 theorem lattice_target_positive : 0 < latticeGammaTarget := by
-  native_decide
+  decide
 
 theorem tsc_kin_no_primary_gamma : requiresPrimaryGamma true = false :=
   tsc_channel_kin

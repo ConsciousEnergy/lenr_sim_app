@@ -15,6 +15,17 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   not into scoring).
 
 ### Science
+- Review 03 L02 Lean axiom manifest (`lean-axiom-manifest`): CI generates
+  `#print axioms` for every public `LenrFormal` theorem into
+  `formalization/lean/axiom_manifest.json`, flagging custom axioms, `sorryAx`
+  and `native_decide` (`Lean.ofReduceBool`) separately. Custom axioms are
+  limited to the two RealShim bridges and must match `AxiomManifest.lean`
+  rows; every module must be imported by the build root. All 70
+  `native_decide` proofs now close by kernel `decide` (0 compiler-trusted
+  theorems). PROOF_MATRIX distinguishes definition / conditional inequality /
+  numerical enclosure / empirical input. RealShim ordering-proxy quarantine
+  unchanged; no mathlib migration / marker bump / `EQ-OPEN-*` close /
+  `lenr_proved` flip.
 - Review 02 F07 accuracy-aware Assenbaum approximation
   (`science/review02-accuracy-approx`): `EQ-ASSEN-ACC-01` licenses physical
   Assenbaum output only when \(U_e/E \le \varepsilon\) (ε=0.1 model

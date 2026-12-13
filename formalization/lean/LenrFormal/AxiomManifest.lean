@@ -7,10 +7,16 @@ theorem (`RealShim.expZ_strict_mono` / `expZ_zero`). Foundational Lean
 kernel / stdlib dependencies from `#print axioms` are separate and must be
 quoted when claiming a full axiom printout.
 
+Generated companion (Review 03 L02): `formalization/lean/axiom_manifest.json`
+holds `#print axioms` for **every** public `LenrFormal.*` theorem, with custom
+axioms, `sorryAx` and `Lean.ofReduceBool` (`native_decide`) flagged separately.
+CI (`formalization/scripts/axiom_manifest.py --check`) fails if any theorem
+using a RealShim axiom lacks a matching row here, or a row here is stale.
+
 Refresh procedure:
 ```
 cd formalization/lean && lake build
-# then `#print axioms <Fully.Qualified.Name>` in a Lean session
+python ../scripts/axiom_manifest.py --write
 ```
 
 Does **not** close any `EQ-OPEN-*`. Does **not** flip `lenr_proved`.
@@ -35,6 +41,12 @@ def realShimFamily : List Entry :=
     , customAxioms := ["LenrFormal.RealShim.expZ_strict_mono"]
     , theoremClass := "ordering"
     , certifies := "non-strict mono of Int expZ proxy"
+    , doesNotCertify := "Probability; Real.exp; physical magnitude" }
+  , { theoremName := "LenrFormal.RealShim.expZ_neg_le_expZ_zero"
+    , moduleName := "RealShim"
+    , customAxioms := ["LenrFormal.RealShim.expZ_strict_mono"]
+    , theoremClass := "ordering"
+    , certifies := "Int proxy expZ(-S) ≤ expZ 0 for S ≥ 0"
     , doesNotCertify := "Probability; Real.exp; physical magnitude" }
   , { theoremName := "LenrFormal.RealShim.expZ_neg_le_one"
     , moduleName := "RealShim"
@@ -121,18 +133,18 @@ def applicationCustomAxioms : List String :=
 
 theorem application_custom_axiom_count_is_two :
     applicationCustomAxioms.length = 2 := by
-  native_decide
+  decide
 
 /-- Smoke: manifest nonempty and includes Gamow antitonicity. -/
 theorem manifest_includes_gamow :
     (realShimFamily.map (·.theoremName)).contains
       "LenrFormal.Gamow.penetration_strict_anti_mono" = true := by
-  native_decide
+  decide
 
 /-- Smoke: TypedProxies quarantine rows are inventoried. -/
 theorem manifest_includes_typed_proxies :
     (realShimFamily.map (·.moduleName)).contains "TypedProxies" = true := by
-  native_decide
+  decide
 
 /-- Hard lock reminder (documentation Bool, not a nature proof). -/
 def lenrProved : Bool := false

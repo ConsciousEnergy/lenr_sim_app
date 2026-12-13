@@ -24,7 +24,14 @@ lives under [`../lean_mathlib/`](../lean_mathlib/) (not core CI) unless Diadon a
 # requires elan + Lean 4.14 (see lean-toolchain)
 cd formalization/lean
 lake build
+python ../scripts/axiom_manifest.py --check   # CI gate; --write to refresh
 ```
+
+`axiom_manifest.json` is the CI-generated `#print axioms` record for every
+public theorem (from `scripts/AxiomReport.lean`). Custom axioms (RealShim pair
+only), `sorryAx` and `native_decide` (`Lean.ofReduceBool`) are flagged
+separately; the last two must stay empty. Prefer `decide` / `omega` over
+`native_decide` for small Nat/Int claims.
 
 ## Modules
 

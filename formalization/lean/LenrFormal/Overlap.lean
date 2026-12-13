@@ -59,7 +59,7 @@ theorem zero_radius_zero_overlap_num (a : Nat) :
 theorem nuclear_radius_is_five_fm : nuclearRadius_fm = 5 := rfl
 
 /-- Cited orbital-scale anchor is positive. -/
-theorem orbital_scale_pos : 0 < orbitalScale_pm := by native_decide
+theorem orbital_scale_pos : 0 < orbitalScale_pm := by decide
 
 /-! ### EQ-OVERLAP-02 — ensemble product is an upper-bound count, not a rate -/
 

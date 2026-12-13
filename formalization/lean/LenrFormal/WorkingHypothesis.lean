@@ -44,7 +44,7 @@ def openRemainderKeV : Nat := qDD_He4_keV - derivedKeV
 
 theorem partition_conserved : derivedKeV + openRemainderKeV = qDD_He4_keV := rfl
 
-theorem remainder_positive : 0 < openRemainderKeV := by native_decide
+theorem remainder_positive : 0 < openRemainderKeV := by decide
 
 theorem remainder_implies_q1_open :
     ¬ q1MeVEnergyGapClosed openRemainderKeV :=
@@ -74,7 +74,7 @@ def derivedRatio : Nat := 0
 
 theorem derived_ratio_below_target :
     derivedRatio < latticeGammaTarget := by
-  native_decide
+  decide
 
 theorem derived_ratio_does_not_close_q2 :
     ¬ q2WouldCloseIf derivedRatio := by
