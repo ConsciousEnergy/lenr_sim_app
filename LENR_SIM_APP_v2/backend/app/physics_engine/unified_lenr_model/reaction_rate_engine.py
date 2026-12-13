@@ -35,8 +35,8 @@ from scipy import constants as const
 
 from .config import SimulationConfig
 from .cross_sections import calculate_reaction_rate as _two_body_rate
-from .reaction_identity import loaded_number_density_m3, resolve_reaction_identity
-from .reaction_spec import RATE_COMPUTED
+from .reaction_identity import resolve_reaction_identity
+from .reaction_spec import CHANNEL_POPULATION_UNKNOWN, RATE_COMPUTED
 from app.physics_engine.many_body.fgr_model import (
     GeometryMode,
     MAX_COLLECTIVE_FACTOR,
@@ -110,9 +110,27 @@ class ReactionRateResult:
         }
 
 
-def _reactant_number_density(config: SimulationConfig) -> float:
-    """Reactant number density (m^-3) from host density and loading ratio."""
-    return loaded_number_density_m3(config.host_material, config.loading_ratio)
+def _reactant_number_density(config: SimulationConfig) -> Optional[float]:
+    """Occupied-interstitial (loaded-isotope) density in m^-3 (Review 03 P0-03).
+
+    ``loading_ratio`` x ``active_fraction`` x host-site density from the crystal
+    structure; independent of the mobile-electron density. ``None`` if unknown.
+    """
+    return config.host_densities().occupied_interstitial_density_m3
+
+
+def _population_unknown_result(
+    mode: RateMode, references: List[str], notes: str
+) -> ReactionRateResult:
+    return ReactionRateResult(
+        rate_per_m3_s=0.0,
+        mode=mode.value,
+        claim_tier="speculative_exploratory",
+        collective_factor=1.0,
+        references=references,
+        notes=f"{notes} Rate not computed: host-site density unknown.",
+        rate_status=CHANNEL_POPULATION_UNKNOWN,
+    )
 
 
 def _gamow_penetration(config: SimulationConfig, separation_m: float) -> float:
@@ -194,6 +212,10 @@ def compute_trapped_state_rate(
     legacy numerics; pass ``p4_occupation`` or ``geometry_mode`` to explore rivals.
     """
     n_reactant = _reactant_number_density(config)
+    if n_reactant is None:
+        return _population_unknown_result(
+            RateMode.TRAPPED_STATE, ["takahashi2016", "floquetwkb2026"], "Trapped-state FGR rate."
+        )
     n_sites = 0.5 * n_reactant
     sep = _resolve_trap_separation_m(trap_separation_m, geometry_mode)
     if p4_occupation is not None:
@@ -231,6 +253,7 @@ def compute_trapped_state_rate(
             "P_occ_model": 1.0 if p_occ_model == "unity_default" else 0.0,
             "p_occ_model_id": p_occ_model,
             "n_sites_m3": fgr["n_sites"],
+            "occupied_interstitial_density_m3": float(n_reactant),
             "n_coherent": float(n_coherent),
             "power_density_W_m3": power_density,
             "unphysical": unphysical,
@@ -283,7 +306,12 @@ def compute_three_body_rate(
     eta = float(np.clip(conversion_probability, 0.0, 1.0))
     mass_ratio = max(float(mass_renormalization), 0.0)
 
-    n_loaded = _reactant_number_density(config) * compress
+    n_interstitial = _reactant_number_density(config)
+    if n_interstitial is None:
+        return _population_unknown_result(
+            RateMode.THREE_BODY, ["widomlarsen2006", "tennfors2013"], "Three-body cavitation chain."
+        )
+    n_loaded = n_interstitial * compress
     n_d = n_loaded * (1.0 - f_p)
     n_p = n_loaded * f_p
     n_e = float(config.host_material.electron_density) * compress

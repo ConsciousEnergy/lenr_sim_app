@@ -127,8 +127,8 @@ def closure_demand(
         "kind": "scenario_table_not_posterior",
         "claim_tier": "speculative_exploratory",
         "n_sites_convention": (
-            "reaction_rate_engine: 0.5 * (electron_density / Z) * loading; "
-            "~46x below 0.5 * n_D at the physical Pd atom density used by the Dicke count"
+            "reaction_rate_engine: 0.5 * host_site_density * loading (host sites from "
+            "the crystal structure, Review 03 P0-03; was 0.5 * (electron_density / Z) * loading)"
         ),
         "provenance": (
             "model assumption (FGR scenario grid; n_sites follows the engine's "
