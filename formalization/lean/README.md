@@ -37,7 +37,8 @@ lake build
 | `TypedProxies` | F01 Review 02 | `OrderingProxy` ⇏ `Probability` / `IntProxyBound`; absent Coe API |
 | `Gamow` | EQ-GAMOW-01 | `penetration : OrderingProxy` anti-monotone in η |
 | `AxiomManifest` | — | Per-theorem custom-axiom honesty rows (RealShim family) |
-| `Assenbaum` | EQ-ASSEN-* | Domain predicate |
+| `Assenbaum` | EQ-ASSEN-* | Domain predicate; accuracy license needs \(E_{\mathrm{kin}}>0\) (L01); licensed ⇒ applicable |
+| `AssenbaumBoundary` | EQ-ASSEN-DOM/ACC-01 | **Generated** from `formalization/ir/boundary/assenbaum_accuracy.json` (`gen_assenbaum_boundary.py`); same rows as the backend pytest |
 | `Composition` | EQ-COMP-*, EQ-BBL-COMP-01, EQ-PRED-* | Cap ≤ 1e5; intra-group max; bubble prediction envelope |
 | `Miles` | EQ-QDD/MILES-CONV | Conversion identity band |
 | `Phonon` | EQ-PHONON-N-01, EQ-NAIVE-GN-01 | Phonon order identity; naive \(g^N\) fails |

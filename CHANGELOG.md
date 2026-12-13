@@ -22,6 +22,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   returns `approximation_not_licensed` with `physical_enhancement=null`
   (sensitivity bookkeeping only). Algebraic `EQ-ASSEN-DOM-01` unchanged.
   No Path B / marker bump / `EQ-OPEN-*` close / `lenr_proved` flip / RH scoring.
+- Review 03 L01 Lean Assenbaum positivity: `Assenbaum.accuracyLicensed` now
+  requires \(E_{\mathrm{kin}} > 0\), so `physicalOutputLicensed 0 0` is
+  rejected (matching Python). New `accuracy_licensed_implies_applicable`
+  needs no external premise. eV → meV rounds \(U_e\) up and
+  \(E_{\mathrm{kin}}\) down (sub-meV energies are rejected in Lean). One
+  boundary table (`formalization/ir/boundary/assenbaum_accuracy.json`)
+  generates `LenrFormal.AssenbaumBoundary` and drives the backend pytest;
+  `check_ir` fails if the generated module is stale. No Python behaviour
+  change; markers stay `0.4.3-beta`; no `EQ-OPEN-*` close.
 - Review 02 stats package (`stats/review02-uncertainty-likelihood`,
   R2-04 / F06 / F11): covariance-aware `Var(ln r)` (common 10% density →
   20% first-order), exact Poisson sparse-count significance, structural
