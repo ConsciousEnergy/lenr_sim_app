@@ -41,14 +41,14 @@ def exploratoryNullFalsifySnr : Nat := 3
 
 theorem exploratory_snr_strictly_below_discovery :
     exploratoryNullFalsifySnr < discoveryGradeSigma := by
-  native_decide
+  decide
 
 /--
 Integer milli-watt bookkeeping for S_heat comparison.
 `sHeatMilli = floor(1000 * Q / σ)` is supplied as a Nat input — Lean does not
 divide reals here; Python owns the float arithmetic.
 
-`abbrev` (not `def`) so `≤` Decidable instances reduce under `native_decide`.
+`abbrev` (not `def`) so `≤` Decidable instances reduce under kernel `decide`.
 -/
 abbrev meetsDiscoveryArithmetic (sHeatMilli thresholdMilli : Nat) : Prop :=
   thresholdMilli ≤ sHeatMilli
@@ -58,7 +58,7 @@ def discoveryThresholdMilli : Nat := 5000
 
 theorem discovery_threshold_milli_lock :
     discoveryThresholdMilli = 1000 * discoveryGradeSigma := by
-  native_decide
+  decide
 
 /-- Miles peak exploratory arithmetic example: 0.52 / 0.02 = 26σ → 26000 milli. -/
 def milesPeakExploratorySHeatMilli : Nat := 26000
@@ -66,7 +66,7 @@ def milesPeakExploratorySHeatMilli : Nat := 26000
 theorem miles_peak_arithmetic_meets_five_sigma :
     meetsDiscoveryArithmetic
       milesPeakExploratorySHeatMilli discoveryThresholdMilli := by
-  native_decide
+  decide
 
 /-- Celani JCMNS 29 exploratory arithmetic: 12 / 2 = 6σ → 6000 milli
     (instrument_precision companion; discovery inventory stays Kasagi 2/26). -/
@@ -75,21 +75,21 @@ def celaniPeakExploratorySHeatMilli : Nat := 6000
 theorem celani_peak_arithmetic_meets_five_sigma :
     meetsDiscoveryArithmetic
       celaniPeakExploratorySHeatMilli discoveryThresholdMilli := by
-  native_decide
+  decide
 
 /-- Kasagi NiCu verified-pairing example: 1.1 / 0.08 = 13.75σ → 13750 milli. -/
 def kasagiNiCuSHeatMilli : Nat := 13750
 
 theorem kasagi_nicu_arithmetic_meets_five_sigma :
     meetsDiscoveryArithmetic kasagiNiCuSHeatMilli discoveryThresholdMilli := by
-  native_decide
+  decide
 
 /-- Kasagi Ni control verified-pairing example (BDS-342): 0.9 / 0.08 = 11.25σ → 11250 milli. -/
 def kasagiNiSHeatMilli : Nat := 11250
 
 theorem kasagi_ni_arithmetic_meets_five_sigma :
     meetsDiscoveryArithmetic kasagiNiSHeatMilli discoveryThresholdMilli := by
-  native_decide
+  decide
 
 /-- Below-bar example: 0.08 / 0.02 = 4σ → 4000 milli. -/
 def belowBarSHeatMilli : Nat := 4000
@@ -97,7 +97,7 @@ def belowBarSHeatMilli : Nat := 4000
 theorem below_bar_does_not_meet_five_sigma :
     ¬ meetsDiscoveryArithmetic belowBarSHeatMilli discoveryThresholdMilli := by
   intro h
-  exact (Nat.not_le.mpr (by native_decide : belowBarSHeatMilli < discoveryThresholdMilli)) h
+  exact (Nat.not_le.mpr (by decide : belowBarSHeatMilli < discoveryThresholdMilli)) h
 
 /-- Arithmetic shortfall in milli-σ: max(0, threshold − S). -/
 def arithmeticShortfallMilli (sHeatMilli thresholdMilli : Nat) : Nat :=
@@ -105,7 +105,7 @@ def arithmeticShortfallMilli (sHeatMilli thresholdMilli : Nat) : Nat :=
 
 theorem below_bar_shortfall_is_one_sigma :
     arithmeticShortfallMilli belowBarSHeatMilli discoveryThresholdMilli = 1000 := by
-  native_decide
+  decide
 
 theorem at_or_above_bar_shortfall_zero
     {sHeatMilli : Nat}

@@ -112,7 +112,7 @@ theorem q3_would_close_if_occupancy_and_fusion
 
 theorem q3_collective_cap_matches_engine :
     collective occupancyInput ≤ collectiveFactorCap := by
-  native_decide
+  decide
 
 /-- Q2: lattice phonon/gamma ratio meets the 10^11 bookkeeping target. -/
 def q2WouldCloseIf (phononOverGamma : Nat) : Prop :=
@@ -132,15 +132,15 @@ def ecThreshold_meV : Nat := 782000000
 
 theorem q4_deficit_factor :
     ecThreshold_meV / doubleLayer_meV = 7820000 := by
-  native_decide
+  decide
 
 theorem q4_double_layer_deficit :
     1000000 * doubleLayer_meV < ecThreshold_meV := by
-  native_decide
+  decide
 
 theorem q4_stated_numbers_do_not_close :
     ¬ q4ElectronCaptureSourceClosed doubleLayer_meV ecThreshold_meV :=
-  energy_deficit_implies_q4_not_closed (by native_decide)
+  energy_deficit_implies_q4_not_closed (by decide)
 
 theorem ecThreshold_meV_matches_weak_interaction :
     ecThreshold_meV = WeakInteraction.threshold_meV := rfl
@@ -172,7 +172,7 @@ def q5WouldCloseIf (integratedRemainder : Nat) : Prop :=
 
 theorem q5_integrated_band_is_open_remainder :
     integratedYieldDiscrepancyLo ≤ integratedYieldDiscrepancyHi := by
-  native_decide
+  decide
 
 theorem q5_would_close_if_zero_remainder : q5WouldCloseIf 0 := rfl
 

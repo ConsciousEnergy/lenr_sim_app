@@ -17,11 +17,11 @@ def priorThreeBodyPct : Nat := 5
 
 theorem priors_sum_to_100 :
     priorNullPct + priorTwoBodyPct + priorTrapPct + priorThreeBodyPct = 100 := by
-  native_decide
+  decide
 
 /-- Two-body is the default reference, not a nature theorem. -/
 theorem two_body_is_largest_prior : priorTrapPct < priorTwoBodyPct := by
-  native_decide
+  decide
 
 /-- Log-evidence difference used by the EQ-UQ-BF-01 toy decision model. -/
 def logBayesFactor (logEvidenceI logEvidenceJ : Int) : Int :=

@@ -25,10 +25,10 @@ def trapSep_pm : Nat := 25
 
 /-- Identity lock: d_DD is the FCC tetrahedral nearest-neighbour scale. -/
 theorem fcc_dd_less_than_lattice : fcc_dDD_pm < pdLattice_pm := by
-  native_decide
+  decide
 
 theorem geom_neq_trap : fcc_dDD_pm ≠ trapSep_pm := by
-  native_decide
+  decide
 
 theorem q4d_is_two_qdd : (2 : Nat) * qDD_He4_keV = 47600 := rfl
 
@@ -129,7 +129,7 @@ theorem ulm_not_applicable_implies_not_claimed
 
 theorem default_four_is_applicable : ulmApplicable 400 := by
   unfold ulmApplicable
-  native_decide
+  decide
 
 /-- If the final state is two on-shell alphas, no primary γ is required.
     Does not prove the channel occurs. -/
