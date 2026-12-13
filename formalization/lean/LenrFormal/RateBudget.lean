@@ -37,10 +37,10 @@ open LenrFormal.CollapseBounds
 def log10NEvents : Int := (23 : Int) + 12 + 5 - 80
 
 theorem two_body_budget_does_not_close : log10NEvents < 0 := by
-  native_decide
+  decide
 
 theorem two_body_log10_value : log10NEvents = (-40 : Int) := by
-  native_decide
+  decide
 
 def rateProduct (nOcc fNuc : Nat) : Nat := nOcc * fNuc
 

@@ -128,10 +128,10 @@ theorem bubble_claim_tier_le_cap (groups : List (List MechanismScore)) :
 /-- Illegal product of two already-capped engine totals (EQ-COMP-03). Not physical. -/
 theorem illegal_engine_product_at_cap :
     maxEnhancementFactor * maxEnhancementFactor = 10000000000 := by
-  native_decide
+  decide
 
 theorem illegal_product_exceeds_single_cap :
     maxEnhancementFactor < maxEnhancementFactor * maxEnhancementFactor := by
-  native_decide
+  decide
 
 end LenrFormal.Composition

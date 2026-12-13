@@ -129,13 +129,13 @@ def sectionModuleMap : List (String × String) :=
 
 /-- Sanity: crosswalk records exactly five OPEN IDs. -/
 theorem open_obligation_count : openObligationIds.length = 5 := by
-  native_decide
+  decide
 
 /-- Sanity: nature-proof flag stays false in this archival module. -/
 theorem lenr_proved_false : lenrProved = false := rfl
 
 /-- Sanity: paper revision tag is non-empty. -/
 theorem paper_revision_nonempty : paperRevision.length > 0 := by
-  native_decide
+  decide
 
 end LenrFormal.PaperCrosswalk

@@ -33,6 +33,10 @@ import {
   getMechanismUncertaintyFanData,
   getUncertaintyFanData,
 } from '../../utils/unifiedTheoryCharts';
+import {
+  formatPhysicsGovernedLabel,
+  formatTransmutationValidationChip,
+} from '../../utils/review03BadgeLabels';
 
 const REGIME_MAX_TEMPERATURE_K = 2.0e6;
 
@@ -142,7 +146,11 @@ export default function ResultsPanel({
   )}
   <Grid size={{ xs: 12, md: 6 }}>
     <Paper sx={{ p: 2 }} variant="outlined">
-      <Typography variant="h6" gutterBottom>Peak Proton Phases</Typography><Typography variant="caption" color="text.secondary" display="block" sx={{ mb: 1 }}>Proton phases influenced by delocalized interface electrons at lattice-electrolyte boundaries.</Typography>
+      <Typography variant="h6" gutterBottom>Peak Proton Phases</Typography>
+      <Typography variant="caption" color="text.secondary" display="block" sx={{ mb: 1 }}>
+        Illustrative model states (interface-electron force regimes); shares sum to 100% of labelled
+        protons in this classifier — not measured nuclear fractions.
+      </Typography>
       <Divider sx={{ mb: 2 }} />
       <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 1 }}>
         {simulationData.proton_phases && Object.entries(simulationData.proton_phases).map(([phase, fraction]) => (
@@ -314,7 +322,7 @@ export default function ResultsPanel({
             <Box sx={{ mt: 2, display: 'flex', gap: 1, flexWrap: 'wrap' }}>
               {typeof governedTotal === 'number' && (
                 <Chip
-                  label={`Physics governed: ${governedTotal.toExponential(2)}`}
+                  label={formatPhysicsGovernedLabel(governedTotal, prediction?.physics_governed?.total_log10)}
                   color="primary"
                   size="small"
                 />
@@ -333,15 +341,13 @@ export default function ResultsPanel({
       <Paper sx={{ p: 2 }} variant="outlined">
         <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', mb: 1 }}>
           <Typography variant="h6" gutterBottom>
-            Transmutation Validation
+            Reaction database match
           </Typography>
           {(() => {
             const match = simulationData.transmutation_validation.parkhomov_match || 'none';
             const total = simulationData.transmutation_validation.total_candidates || 0;
             const color = match === 'exact' ? 'success' : match === 'partial' ? 'warning' : 'default';
-            const label = match === 'none'
-              ? 'Parkhomov: no match'
-              : `Parkhomov: ${total} ${match} match${total === 1 ? '' : 'es'}`;
+            const label = formatTransmutationValidationChip(match, total);
             return <Chip label={label} color={color} size="small" />;
           })()}
         </Box>
@@ -383,9 +389,9 @@ export default function ResultsPanel({
           </Box>
         ) : (
           <Typography variant="body2" color="text.secondary">
-            No Parkhomov reactions matched the inferred host/reactant pathway. This
-            does not invalidate the simulation — the curated table only covers
-            common Pd-D, Ni-H, Li-H, and Ti-D channels.
+            No curated reaction-database entries matched the inferred host/reactant pathway
+            (branch, source, and missing conservation products are not asserted). The table
+            covers common Pd-D, Ni-H, Li-H, and Ti-D channels only.
           </Typography>
         )}
         <Typography variant="caption" color="text.secondary" display="block" sx={{ mt: 1 }}>

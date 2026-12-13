@@ -59,6 +59,14 @@ export function SceneFallback({ numbers, reason }) {
   );
 }
 
+// M10 shared 2-D collapse plots (UBLV WebGL fallback) — same no-WebGL module boundary.
+export { default as SynchronizedCollapse2DPlots } from '../visualization/SynchronizedCollapse2DPlots';
+export {
+  buildSynchronizedCollapse2DData,
+  attachWallSpeedToTimeline,
+  nearestRowForFraction,
+} from '../../utils/synchronizedCollapse2DPlots';
+
 /** Drop-in replacement for TscClusterScene when its chunk cannot be loaded. */
 export default function TscClusterSceneUnavailable({ dicke, alphaStopping, channels }) {
   if (!dicke) return null;

@@ -67,7 +67,7 @@ def IsHonestPhenomenologicalStub (s : PhenomenologicalTheoryStub) : Prop :=
     s.contributionLenrProved = false ∧
     s.contributionEqOpenClosed = false
 
-/-- Bool mirror of `IsHonestPhenomenologicalStub` for list / native_decide locks. -/
+/-- Bool mirror of `IsHonestPhenomenologicalStub` for list / `decide` locks. -/
 def isHonestPhenomenologicalStub (s : PhenomenologicalTheoryStub) : Bool :=
   (!s.hasInventedRateLaw) &&
     (s.energyOutputMilliWatts == 0) &&
@@ -502,15 +502,15 @@ def araP0PhenomenologicalStubs : List PhenomenologicalTheoryStub :=
   [santilliIcnfStub, shouldersEvoStub, holmlidUdhStub, schwingerLatticeStub]
 
 theorem ara_p0_stub_count : araP0PhenomenologicalStubs.length = 4 := by
-  native_decide
+  decide
 
 theorem ara_p0_stubs_all_honest :
     (araP0PhenomenologicalStubs.map isHonestPhenomenologicalStub).all id = true := by
-  native_decide
+  decide
 
 theorem ara_p0_stubs_all_zero_watts :
     (araP0PhenomenologicalStubs.map (·.energyOutputMilliWatts)).all (· == 0) = true := by
-  native_decide
+  decide
 
 theorem ara_p0_stub_ids_distinct :
     santilliIcnfStub.theoryId ≠ shouldersEvoStub.theoryId ∧

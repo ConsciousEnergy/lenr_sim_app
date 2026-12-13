@@ -16,7 +16,7 @@ def absLevel_meV (n_prin : Nat) : Nat :=
   rydbergE0_meV / (n_prin * n_prin)
 
 theorem abs_at_10 : absLevel_meV 10 = 136 := by
-  native_decide
+  decide
 
 /-- Signed energy in milli-eV. -/
 def E_n_meV (n_prin : Nat) : Int :=

@@ -1,7 +1,7 @@
 id: EQ-TRAP-SEP-01
 latex: "r_trap = 25 pm"
 symbols:
-  r_trap: "assumed trap radius"
+  r_trap: "assumed trap radius (simulator assumption RR-006; not Takahashi's TSC minimum, which his papers put near 25 fm)"
 units: "m"
 tag: AX
 paper_ref: "§5A.3"
@@ -12,4 +12,4 @@ citation_keys:
 lean_target: "LenrFormal.NBody"
 lean_decls:
   - "LenrFormal.NBody.trapSep_pm"
-notes: "Input, not a derivation."
+notes: "Input, not a derivation. The 25 pm value is simulator assumption RR-006. It is not the TSC minimum in Takahashi's papers (about 25 fm for the collapsed 4D/TSC end state); the 22-34 pm values in those papers belong to the EQPET dde*(2,2) ground state."

@@ -1,0 +1,61 @@
+import { test, expect } from './fixtures.js';
+
+const RESPONSE_UNLICENSED_SCREENING = {
+  success: true,
+  collapse_results: {
+    min_radius_um: 6.0,
+    max_temperature_k: 380,
+    max_pressure_bar: 1200,
+    compression_ratio: 6.0,
+    peak_enhancement: 40.3,
+    mechanism_provenance: {
+      screening: {
+        screening_potential_ev: 800,
+        thermal_energy_ev: 0.049,
+        accuracy_licensed: false,
+        approximation_license: 'approximation_not_licensed',
+        physical_enhancement: null,
+        log10_enhancement_raw: 6.47,
+      },
+    },
+  },
+  proton_phases: { FREE: 0.5, SCREENED: 0.3, CAPTURE_READY: 0.15, NUCLEAR: 0.05 },
+  peak_conditions: {
+    enhancement_factor: 40.3,
+    enhancement_breakdown: { total: 40.3, screening: 40.3 },
+  },
+  enhancement_timeline: [],
+  electrolyte_diagnostics: { support_level: 'validated' },
+  regime_validity_flags: { electrolyte_molarity_validated_window: true },
+  validation: { route_mode: 'bubble_lattice_legacy' },
+};
+
+test.describe('Review 03 badge truth', () => {
+  test.beforeEach(async ({ page }) => {
+    await page.route('**/api/unified/bubble-lattice', async (route) => {
+      await route.fulfill({ json: RESPONSE_UNLICENSED_SCREENING });
+    });
+    await page.route('**/api/physics/theories', async (route) => {
+      await route.fulfill({ json: [] });
+    });
+  });
+
+  test('scenario reference gauge and honesty chips on unified theory', async ({ unifiedTheoryPage }) => {
+    await unifiedTheoryPage.goto();
+    await unifiedTheoryPage.runSimulationButton().click();
+    await expect(unifiedTheoryPage.page.getByTestId('enhancement-scenario-reference')).toBeVisible();
+    await expect(unifiedTheoryPage.page.getByText(/not fusion progress/i)).toBeVisible();
+    await expect(
+      unifiedTheoryPage.page
+        .getByTestId('enhancement-scenario-reference')
+        .getByText(/Screening approximation unavailable/i)
+        .first(),
+    ).toBeVisible();
+    await expect(unifiedTheoryPage.page.getByTestId('uncertainty-band-chip')).toHaveText(
+      /Uncertainty not run/i,
+    );
+    await expect(
+      unifiedTheoryPage.page.getByText(/Electrolyte concentration within configured range/i).first(),
+    ).toBeVisible();
+  });
+});

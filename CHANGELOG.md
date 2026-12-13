@@ -14,7 +14,31 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   locks unchanged (`lenr_proved` false; all `EQ-OPEN-*` OPEN; RH/theta
   not into scoring).
 
+### Honesty
+- Takahashi TSC labels and citations (`p0-tsc-honesty-relabel`; labels only, no numeric
+  or tier change): the E_G/(4·coherence) barrier is now named a simulator surrogate (it
+  appears in none of the Takahashi papers read); the module reports the raw Gamow exponents
+  and whether the exp(−200) clamp set the result (it does at 300–2056 K); the 4-sites-per-cell
+  count (FCC has 8 tetrahedral + 4 octahedral), the 1 cm³ reference volume (not 1 mm³) and
+  the 0.85 maturity weight are labelled assumptions; the 25 pm trap separation is simulator
+  assumption RR-006, not Takahashi's TSC minimum (≈25 fm); the 2 He-4 + 47.6 MeV products
+  are stated as the hypothesis's claim, not fact; citations corrected (ICCF-10 EQPET paper,
+  JCMNS 1 = 2007, JCMNS 13 doi, ACS 998/1029, JCF14, JCF16); the 4H/TSC WS context stays
+  "not implemented" and now says the WS yield is the author's estimate, conditional on an
+  assumed end-state lifetime and an unresolved weak-capture threshold (272 keV vs 0.782 MeV).
+
 ### Science
+- Review 03 L02 Lean axiom manifest (`lean-axiom-manifest`): CI generates
+  `#print axioms` for every public `LenrFormal` theorem into
+  `formalization/lean/axiom_manifest.json`, flagging custom axioms, `sorryAx`
+  and `native_decide` (`Lean.ofReduceBool`) separately. Custom axioms are
+  limited to the two RealShim bridges and must match `AxiomManifest.lean`
+  rows; every module must be imported by the build root. All 70
+  `native_decide` proofs now close by kernel `decide` (0 compiler-trusted
+  theorems). PROOF_MATRIX distinguishes definition / conditional inequality /
+  numerical enclosure / empirical input. RealShim ordering-proxy quarantine
+  unchanged; no mathlib migration / marker bump / `EQ-OPEN-*` close /
+  `lenr_proved` flip.
 - Review 02 F07 accuracy-aware Assenbaum approximation
   (`science/review02-accuracy-approx`): `EQ-ASSEN-ACC-01` licenses physical
   Assenbaum output only when \(U_e/E \le \varepsilon\) (ε=0.1 model
@@ -22,6 +46,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   returns `approximation_not_licensed` with `physical_enhancement=null`
   (sensitivity bookkeeping only). Algebraic `EQ-ASSEN-DOM-01` unchanged.
   No Path B / marker bump / `EQ-OPEN-*` close / `lenr_proved` flip / RH scoring.
+- Review 03 L01 Lean Assenbaum positivity: `Assenbaum.accuracyLicensed` now
+  requires \(E_{\mathrm{kin}} > 0\), so `physicalOutputLicensed 0 0` is
+  rejected (matching Python). New `accuracy_licensed_implies_applicable`
+  needs no external premise. eV → meV rounds \(U_e\) up and
+  \(E_{\mathrm{kin}}\) down (sub-meV energies are rejected in Lean). One
+  boundary table (`formalization/ir/boundary/assenbaum_accuracy.json`)
+  generates `LenrFormal.AssenbaumBoundary` and drives the backend pytest;
+  `check_ir` fails if the generated module is stale. No Python behaviour
+  change; markers stay `0.4.3-beta`; no `EQ-OPEN-*` close.
 - Review 02 stats package (`stats/review02-uncertainty-likelihood`,
   R2-04 / F06 / F11): covariance-aware `Var(ln r)` (common 10% density →
   20% first-order), exact Poisson sparse-count significance, structural

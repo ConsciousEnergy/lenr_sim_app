@@ -305,7 +305,7 @@ The simulation platform now includes **21 independently testable theory modules*
 
 | # | Module ID | Researcher(s) | Category | Key Physics | product_He4 | product_neutrons | product_gamma |
 |---|-----------|----------------|----------|-------------|------------|------------------|---------------|
-| 8 | `takahashi_tsc` | Akito Takahashi | mechanism | 4D simultaneous tunnelling at tetrahedral sites → 2He-4 + 47.6 MeV | 1.0 | 0.0 | 0.0 |
+| 8 | `takahashi_tsc` | Akito Takahashi | mechanism | Simulator surrogate for the TSC hypothesis (4D at tetrahedral sites; the author claims 2He-4 + 47.6 MeV, a hypothesis claim, not established); E_G/(4·coherence) barrier is a surrogate, not from Takahashi's papers | 1.0 | 0.0 | 0.0 |
 | 9 | `hagelstein_phonon` | Peter Hagelstein | mechanism | 24 MeV → 10^8 phonons via anharmonic coupling (no gamma) | 1.0 | 0.0 | 0.0 |
 | 10 | `vysotskii_ccs` | Vladimir Vysotskii | mechanism | Coherent Correlated States; claimed up to 10^40 tunnelling enhancement (speculative_exploratory tier; app output is capped at the 10^5 governance ceiling) | 1.0 | 0.0 | 0.0 |
 | 11 | `swartz_nanor` | Mitchell Swartz | engineering | Optimal Operating Point in loading-current space (NANOR device) | 1.0 | 0.0 | 0.0 |
@@ -379,7 +379,7 @@ For the full cross-examination framework, see [THEORY_CROSS_EXAMINATION.md](THEO
 
 12. **Preparata, G.** (1995). *QED Coherence in Matter*. World Scientific.
 
-13. **Takahashi, A.** (2008). "Tetrahedral Symmetric Condensate (TSC) model for cold fusion". *J. Condensed Matter Nucl. Sci.*, 1, 86.
+13. **Takahashi, A.** (2007; JCMNS vol. 1 is 2007, key retains legacy year; title/pages not re-verified). "Tetrahedral Symmetric Condensate (TSC) model for cold fusion". *J. Condensed Matter Nucl. Sci.*, 1, 86.
 
 14. **Raiola, F. et al.** (2004). "Enhanced electron screening in d(d,p)t for deuterated metals". *Eur. Phys. J. A*, 19, 283-287.
 

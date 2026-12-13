@@ -92,7 +92,7 @@ test.describe('Results prediction waterfall', () => {
     await expect(unifiedTheoryPage.predictionReadoutPanel()).toBeVisible();
     await expect(unifiedTheoryPage.enhancementWaterfall()).toBeVisible();
     await expect(
-      unifiedTheoryPage.enhancementWaterfall().getByText(/Physics governed/),
+      unifiedTheoryPage.enhancementWaterfall().getByText(/Constrained scenario estimate/),
     ).toBeVisible();
     await expect(page.getByTestId('screening-provenance-panel')).toBeVisible();
     await expect(page.getByText(/800/)).toBeVisible();
