@@ -1,7 +1,7 @@
 {
   "schema": "lenr-runtime-manifest-lock-v1",
   "app_version": "0.4.3-beta",
-  "equation_ir_hash": "8d64d98ae70dcc6709673253c3d6926113f9d33fff66b5963e0d0ffc55993d5c",
+  "equation_ir_hash": "a23ed6ad4bc9222722071cce503c6a0cfac108add20e01a56112c20620d25595",
   "paper_hash": "48b262faf9b7ed485179f27bd599388cc1c82f7c7d00154d170b9d30e09988db",
   "dataset_manifest_hash": "d30ec9b5ab42611f5b98b040ab1e63cda29f52636bc1342069226077c474ba51",
   "frontend_artifact_id": "0.4.3-beta",

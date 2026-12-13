@@ -50,8 +50,13 @@ from app.physics_engine.constants import MAX_ENHANCEMENT_FACTOR
 from app.physics_engine.workbench_enrichment import catalog_entry
 
 from app.physics.weak_interaction import (
+    ULM_MASS_THRESHOLD,
+    WEAK_CROSS_SECTION_ENERGY_BASIS,
+    WEAK_CROSS_SECTION_SCENARIO_ENERGY_EV,
+    boltzmann_ec_factor,
     calculate_weak_interaction_cross_section,
     calculate_neutron_formation_rate,
+    is_ulm_mass_sufficient,
     THRESHOLD_ELECTRON_MEV,
 )
 
@@ -71,8 +76,9 @@ Q_INVERSE_BETA_MEV = Q_INVERSE_BETA_J / (1e6 * E_CHARGE)
 
 # Widom & Larsen 2006 β₀: rest-mass renormalization threshold for
 # e⁻ + p⁺ → n + ν_e with heavy electrons at rest.
-# m*/m_e ≥ (m_n - m_p)/m_e ≈ 2.531 — widomlarsen2006.
-BETA_0_WL_2006 = (MN - MP) / ME
+# m*/m_e ≥ (m_n - m_p)/m_e ≈ 2.531 — widomlarsen2006. Shared with the
+# reaction-rate engine through weak_interaction.ulm_mass_threshold.
+BETA_0_WL_2006 = ULM_MASS_THRESHOLD.total_mass_ratio
 
 # Kinetic EC threshold for rest-mass electrons: (m_n - m_p - m_e)c² ≈ 0.782 MeV.
 # Distinct from β₀ rest-mass path; both stay labelled. Does not close EQ-OPEN-EC-01.
@@ -209,17 +215,13 @@ class WidomLarsenTheory:
         # Mass renormalization condition (Widom & Larsen 2006, β₀ ≈ 2.531):
         # energy conservation for e⁻ + p⁺ → n + ν_e requires
         # m* + m_p ≥ m_n, i.e. m* ≥ (m_n - m_p) ≈ 2.531 m_e.
-        m_star = mass_ratio * ME
-        m_threshold = MN - MP  # β₀ · m_e
-
-        mass_sufficient = m_star >= m_threshold
-        # Weak cross-section and Boltzmann suppression (for observables)
-        sigma_weak = calculate_weak_interaction_cross_section(1e6)
-        boltzmann_suppression = (
-            math.exp(-KINETIC_EC_THRESHOLD_MEV * 1e6 * E_CHARGE / (KB * T))
-            if T > 0
-            else 0.0
+        mass_sufficient = is_ulm_mass_sufficient(mass_ratio)
+        # Weak cross-section (fixed 1 MeV scenario point) and Boltzmann
+        # suppression kept in log space (for observables).
+        sigma_weak = calculate_weak_interaction_cross_section(
+            WEAK_CROSS_SECTION_SCENARIO_ENERGY_EV
         )
+        boltzmann = boltzmann_ec_factor(T)
 
         if not mass_sufficient:
             enhancement = 1.0
@@ -228,7 +230,7 @@ class WidomLarsenTheory:
         else:
             # Kinetic energy of produced neutron: E_n = (m* - (m_n - m_p)) c²
             # For ULM neutrons: E_n → 0 (ultra-low momentum)
-            excess_mass_energy = (m_star - m_threshold) * C**2
+            excess_mass_energy = (mass_ratio * ME - (MN - MP)) * C**2
             E_neutron = max(excess_mass_energy, 0.0)
 
             v_neutron = math.sqrt(2.0 * max(E_neutron, 1e-30) / MN)
@@ -285,7 +287,10 @@ class WidomLarsenTheory:
                 "Q_inverse_beta_MeV": Q_INVERSE_BETA_MEV,
                 "kinetic_ec_threshold_MeV": KINETIC_EC_THRESHOLD_MEV,
                 "weak_cross_section_m2": sigma_weak,
-                "boltzmann_suppression": boltzmann_suppression,
+                "weak_cross_section_energy_eV": WEAK_CROSS_SECTION_SCENARIO_ENERGY_EV,
+                "boltzmann_suppression": boltzmann.value,
+                "log10_boltzmann_suppression": boltzmann.log10_value,
+                "mass_threshold_added_ratio": ULM_MASS_THRESHOLD.added_mass_ratio,
                 "threshold_MeV": KINETIC_EC_THRESHOLD_MEV,
                 "neutron_production_rate": n_production_rate,
                 "ulm_capture_cross_section_m2": float(sigma_ulm) if mass_sufficient else 0.0,
@@ -316,6 +321,7 @@ class WidomLarsenTheory:
                 "kinetic_ec_threshold_MeV": "pdg_rest_mass_electron_path",
                 "ULM_CHAIN_RATE_TO_ENHANCEMENT": "simulator_approximation_free",
                 "capture_energy_MeV_model": "simulator_assumption",
+                "weak_cross_section_energy_eV": WEAK_CROSS_SECTION_ENERGY_BASIS,
                 "not_dd_tunneling": "author_claim",
             },
             free_or_fitted_parameters=[
@@ -335,6 +341,16 @@ class WidomLarsenTheory:
                     "source": "simulator",
                     "value": CAPTURE_ENERGY_MEV_MODEL,
                     "note": "Display bookkeeping only; not a cited WL rate law",
+                },
+                {
+                    "name": "weak_cross_section_energy_eV",
+                    "kind": "free",
+                    "source": "simulator_scenario_assumption",
+                    "value": WEAK_CROSS_SECTION_SCENARIO_ENERGY_EV,
+                    "note": (
+                        "σ_weak is evaluated at one fixed 1 MeV point; no electron "
+                        "or neutrino spectrum is modelled."
+                    ),
                 },
                 {
                     "name": "electron_mass_renormalization",
@@ -375,6 +391,8 @@ class WidomLarsenTheory:
                     "full_standard_model_rate_rebuild_from_widomlarsen2007",
                 ],
                 "electroweak_sequence": sequence,
+                "mass_threshold": ULM_MASS_THRESHOLD.as_dict(),
+                "boltzmann_suppression_status": boltzmann.status,
                 "eq_open_ec_01": "OPEN",
                 "lenr_proved": False,
             },
