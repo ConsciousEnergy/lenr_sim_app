@@ -28,14 +28,17 @@ def calculate_electron_screening(config: "SimulationConfig") -> EnhancementResul
         SCREENING_MODEL_ID,
         compute_screening_enhancement,
     )
+    from .reaction_identity import resolve_reaction_identity
 
     T = config.temperature
     material = getattr(config.host_material, "name", None) or getattr(
         config.host_material, "symbol", "palladium"
     )
+    reaction = resolve_reaction_identity(config).spec
     result = compute_screening_enhancement(
         temperature_k=T,
         material=str(material).lower(),
+        reaction=reaction if reaction.has_kinematics else None,
     )
     # F07: EnhancementResult.value is physical Assenbaum only when licensed.
     # Outside the accuracy regime emit identity (1.0); keep sensitivity
@@ -77,6 +80,8 @@ def calculate_electron_screening(config: "SimulationConfig") -> EnhancementResul
             "accuracy_equation_id": result.get("accuracy_equation_id"),
             "exceeds_adiabatic_limit": result.get("exceeds_adiabatic_limit"),
             "thermal_energy_ev": result.get("thermal_energy_ev"),
+            "reaction_id": result.get("reaction_id"),
+            "reaction_source": result.get("reaction_source"),
         },
         category="primary",
     )

@@ -35,6 +35,8 @@ from scipy import constants as const
 
 from .config import SimulationConfig
 from .cross_sections import calculate_reaction_rate as _two_body_rate
+from .reaction_identity import loaded_number_density_m3, resolve_reaction_identity
+from .reaction_spec import RATE_COMPUTED
 from app.physics_engine.many_body.fgr_model import (
     GeometryMode,
     MAX_COLLECTIVE_FACTOR,
@@ -89,6 +91,10 @@ class ReactionRateResult:
     references: List[str] = field(default_factory=list)
     provenance: Dict[str, float] = field(default_factory=dict)
     notes: str = ""
+    # "computed", or the ReactionSpec status explaining why rate_per_m3_s is a
+    # placeholder 0.0 rather than a computed zero (Review 03 P0-02).
+    rate_status: str = RATE_COMPUTED
+    reaction: Dict[str, object] = field(default_factory=dict)
 
     def as_dict(self) -> Dict[str, object]:
         return {
@@ -99,15 +105,14 @@ class ReactionRateResult:
             "references": list(self.references),
             "provenance": dict(self.provenance),
             "notes": self.notes,
+            "rate_status": self.rate_status,
+            "reaction": dict(self.reaction),
         }
 
 
 def _reactant_number_density(config: SimulationConfig) -> float:
     """Reactant number density (m^-3) from host density and loading ratio."""
-    n_host = config.host_material.electron_density / max(
-        config.host_material.atomic_number, 1
-    )
-    return n_host * config.loading_ratio
+    return loaded_number_density_m3(config.host_material, config.loading_ratio)
 
 
 def _gamow_penetration(config: SimulationConfig, separation_m: float) -> float:
@@ -152,7 +157,14 @@ def compute_two_body_rate(
     config: SimulationConfig, tunneling_prob: float
 ) -> ReactionRateResult:
     """Conservative baseline rate (textbook thermonuclear formalism)."""
+    identity = resolve_reaction_identity(config)
     rate = _two_body_rate(config, tunneling_prob)
+    notes = (
+        "Free-particle two-body reference rate (textbook thermonuclear formalism). "
+        "Not a validated lattice-LENR mechanism; see paper §5A.3."
+    )
+    if not identity.is_rate_computable:
+        notes += f" Rate not computed for {identity.spec.reaction_id}: {identity.spec.status_reason}"
     return ReactionRateResult(
         rate_per_m3_s=float(rate),
         mode=RateMode.TWO_BODY.value,
@@ -160,10 +172,9 @@ def compute_two_body_rate(
         collective_factor=1.0,
         references=["gamow1928", "standard thermonuclear <sigma v>"],
         provenance={"tunneling_probability": float(tunneling_prob)},
-        notes=(
-            "Free-particle two-body reference rate (textbook thermonuclear formalism). "
-            "Not a validated lattice-LENR mechanism; see paper §5A.3."
-        ),
+        notes=notes,
+        rate_status=identity.rate_status,
+        reaction=identity.as_dict(),
     )
 
 

@@ -169,6 +169,10 @@ class LatticeParameters:
     # strain for the Casimir term. Values from CRC Handbook of Chemistry and
     # Physics (elastic constants of the elements).
     bulk_modulus: float = 1.80e11  # Pd
+    # ReactionSpec of the loaded isotope (Review 03 P0-02). The host never
+    # selects the screened pair; None falls back to the kernel's labelled
+    # legacy D + D default.
+    reaction: Optional[Any] = None
     
     @classmethod
     def for_material(cls, material: str) -> "LatticeParameters":
@@ -1077,6 +1081,7 @@ class BubbleLatticeInteraction:
             temperature_k=temperature,
             material=self.lattice.host_material,
             screening_potential_ev=self.lattice.screening_potential,
+            reaction=self.lattice.reaction,
         )
         # F07: physical Assenbaum factor only when accuracy-licensed; otherwise
         # identity (no physical screening output). Sensitivity bookkeeping stays
@@ -1455,6 +1460,7 @@ class BubbleLatticeInteraction:
             temperature_k=conditions["temperature"],
             material=self.lattice.host_material,
             screening_potential_ev=self.lattice.screening_potential,
+            reaction=self.lattice.reaction,
         )
         _, saturation = build_saturation_report(
             breakdown,
