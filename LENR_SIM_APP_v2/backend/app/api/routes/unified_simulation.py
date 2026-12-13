@@ -878,13 +878,21 @@ def _build_rate_engine_block(
 
 
 def _kgrp_block_from_timeline(
-    timeline: List[Dict[str, Any]], drive_frequency_hz: float
+    timeline: List[Dict[str, Any]],
+    drive_frequency_hz: float,
+    *,
+    simulated_duration_s: Optional[float] = None,
+    sound_speed_m_s: float = 1481.0,
 ) -> Dict[str, Any]:
     """KG-RP harmonic-locking diagnostics (6a) from the collapse timeline (RORO).
 
-    The 50-point timeline spans one normalized acoustic cycle, so normalized_time
-    in [0, 1] is mapped onto a single drive period for the harmonic analysis.
-    Returns an empty dict if diagnostics cannot be computed.
+    The timeline's normalized_time in [0, 1] spans the whole simulated duration
+    (num_cycles drive periods), so it is mapped onto that duration; mapping it
+    onto one period multiplied the collapse frequency and wall speed by
+    num_cycles (Review 03 M06). The block is a separate scenario on a decimated
+    trace: its compression and Mach are not the main solver's extrema, so its
+    own inputs are returned with it. Returns an empty dict if diagnostics cannot
+    be computed.
     """
     try:
         import numpy as np
@@ -892,15 +900,28 @@ def _kgrp_block_from_timeline(
 
         if not timeline or len(timeline) < 4 or drive_frequency_hz <= 0:
             return {}
-        period_s = 1.0 / float(drive_frequency_hz)
+        duration_s = float(simulated_duration_s or 1.0 / float(drive_frequency_hz))
         times = np.array(
-            [float(p.get("normalized_time", 0.0)) * period_s for p in timeline]
+            [float(p.get("normalized_time", 0.0)) * duration_s for p in timeline]
         )
         radii_m = np.array(
             [float(p.get("radius_um", 0.0)) * 1e-6 for p in timeline]
         )
-        diagnostics = compute_kgrp_diagnostics(times, radii_m, float(drive_frequency_hz))
-        return diagnostics.as_dict()
+        diagnostics = compute_kgrp_diagnostics(
+            times, radii_m, float(drive_frequency_hz), sound_speed_m_s=float(sound_speed_m_s)
+        )
+        return {
+            **diagnostics.as_dict(),
+            "scenario": "kgrp_harmonic_locking_separate",
+            "inputs": {
+                "drive_frequency_hz": float(drive_frequency_hz),
+                "simulated_duration_s": duration_s,
+                "sound_speed_m_s": float(sound_speed_m_s),
+                "sample_count": int(times.size),
+                "trace_source": "enhancement_timeline (uniform normalized_time samples)",
+            },
+            "not_main_solver_extrema": True,
+        }
     except Exception as exc:  # pragma: no cover - defensive, must not break core
         logger.warning("KG-RP diagnostics skipped: %s", exc)
         return {}
@@ -994,7 +1015,13 @@ def build_bubble_rate_engine_block(
         }
 
         # KG-RP harmonic-locking diagnostics (speculative_exploratory tier).
-        kgrp = _kgrp_block_from_timeline(timeline, request.bubble.frequency_khz * 1e3)
+        drive_frequency_hz = request.bubble.frequency_khz * 1e3
+        kgrp = _kgrp_block_from_timeline(
+            timeline,
+            drive_frequency_hz,
+            simulated_duration_s=request.num_cycles / drive_frequency_hz,
+            sound_speed_m_s=request.bubble.sound_speed_m_s,
+        )
         if kgrp:
             block["kgrp"] = kgrp
 
@@ -1337,6 +1364,14 @@ class BubbleLatticeRequest(BaseModel):
         default=False,
         description="If true, run Sobol UQ on the reaction rate and return credible intervals.",
     )
+    include_dynamics_comparison: bool = Field(
+        default=False,
+        description=(
+            "If true, also run Rayleigh-Plesset and Keller-Miksis on these inputs "
+            "with a step/tolerance refinement table (Review 03 M06). Adds several "
+            "seconds; diagnostic only."
+        ),
+    )
     uncertainty_samples: int = Field(default=256, ge=16, le=MAX_UNCERTAINTY_SAMPLES)
     random_seed: Optional[int] = Field(default=None, description="Deterministic UQ seed.")
     experimental_band: Optional[List[float]] = Field(
@@ -1442,6 +1477,16 @@ class BubbleLatticeResponse(BaseModel):
             "observables and the mechanism breakdown. Populated only when "
             "include_uncertainty is true; previously only the reaction rate "
             "carried an interval while peak T/P/R_min were bare point estimates."
+        ),
+    )
+    dynamics_comparison: Dict[str, Any] = Field(
+        default_factory=dict,
+        description=(
+            "Additive, opt-in RP vs KM comparison on identical inputs "
+            "(rp-km-comparison-v1, Review 03 M06): resolved extrema with their own "
+            "times, refinement table, energy residual, solver-switch check and a "
+            "synchronized rate timeline. Populated only when "
+            "include_dynamics_comparison is true."
         ),
     )
     peak_conditions: Dict[str, Any]  # Changed from Dict[str, float] to allow enhancement_breakdown dict
@@ -1676,7 +1721,9 @@ def _compute_bubble_lattice_simulation(request: BubbleLatticeRequest) -> BubbleL
         # Rayleigh-Plesset mode and peak Mach exceeds the compressibility
         # threshold, re-run with Keller-Miksis so bounds and peak conditions
         # reflect acoustic radiation damping (EQ-BBL-LIM-01 / §9C.11).
-        _KM_AUTO_MACH_THRESHOLD = 0.3
+        from app.physics_engine.rp_km_comparison import (
+            KM_AUTO_MACH_THRESHOLD as _KM_AUTO_MACH_THRESHOLD,
+        )
         model = BubbleLatticeInteraction(bubble_params, lattice_params)
         collapse_result = model.simulate_collapse(num_cycles=request.num_cycles)
         bounds_solver_used = dynamics_mode
@@ -1988,6 +2035,33 @@ def _compute_bubble_lattice_simulation(request: BubbleLatticeRequest) -> BubbleL
             except Exception:
                 logger.exception("Collapse UQ failed; continuing without it")
 
+        dynamics_comparison: Dict[str, Any] = {}
+        if request.include_dynamics_comparison:
+            try:
+                from app.physics_engine.rp_km_comparison import compare_rp_km
+
+                dynamics_comparison = compare_rp_km(
+                    bubble_params, lattice_params, num_cycles=request.num_cycles
+                )
+            except Exception:
+                logger.exception("RP/KM comparison failed; continuing without it")
+
+        drive_period_s = 1.0 / bubble_params.frequency
+        time_basis = {
+            "simulated_duration_s": sanitize_float(request.num_cycles * drive_period_s, 0.0),
+            "drive_period_s": sanitize_float(drive_period_s, 0.0),
+            "num_cycles": int(request.num_cycles),
+            "collapse_event_time_s": sanitize_float(collapse_result.collapse_time, 0.0),
+            "peak_wall_speed_time_s": sanitize_float(
+                bubble_dynamics_report.get("peak_wall_speed_time_s", 0.0), 0.0
+            ),
+            "enhancement_timeline_basis": "normalized_time in [0, 1] spans simulated_duration_s",
+            "animation_time": (
+                "Client playback is slowed and normalized; animation seconds are "
+                "not physical seconds."
+            ),
+        }
+
         validated_window, soft_window, outside_supported_range = classify_molarity_window(molarity)
 
         # Parkhomov transmutation validation (v0.3.6-beta §3B)
@@ -2059,6 +2133,8 @@ def _compute_bubble_lattice_simulation(request: BubbleLatticeRequest) -> BubbleL
                 # Solver, dynamics model and peak wall Mach number, so a client can
                 # tell whether the incompressible model was admissible.
                 "bubble_dynamics": sanitize_dict(bubble_dynamics_report, 0.0),
+                # Simulated duration vs event times vs animation time (Review 03 M06).
+                "time_basis": time_basis,
             },
             proton_phases=corrected_proton_phases,
             enhancement_timeline=timeline,
@@ -2089,6 +2165,7 @@ def _compute_bubble_lattice_simulation(request: BubbleLatticeRequest) -> BubbleL
                 ),
                 0.0,
             ),
+            dynamics_comparison=dynamics_comparison,
             peak_conditions={
                 "temperature_k": sanitize_float(collapse_result.max_temperature, 300.0),
                 "pressure_gpa": sanitize_float(collapse_result.max_pressure / 1e9, 0.0001),

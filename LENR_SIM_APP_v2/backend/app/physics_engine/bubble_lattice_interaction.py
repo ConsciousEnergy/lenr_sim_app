@@ -405,6 +405,30 @@ class BubbleLatticeInteraction:
             dP_dt = 0.0
         return float(P_gas), float(dP_dt)
 
+    def pressure_terms(self, R: float, dRdt: float, t: float) -> Dict[str, float]:
+        """Wall and far-field pressure terms shared by both dynamics models (Pa).
+
+        Callers pass an already-guarded radius. Rayleigh-Plesset and Keller-Miksis
+        combine the same terms, and the RP/KM comparison uses them for the
+        mechanical energy balance, so all three see one pressure model.
+        """
+        # Driving pressure (sinusoidal acoustic field)
+        omega = 2 * np.pi * self.bubble.frequency
+        P_acoustic = self.bubble.driving_pressure * np.sin(omega * t)
+        # Bubble internal pressure (van der Waals hard-core polytropic law)
+        P_gas, dP_gas_dt = self._gas_pressure(R, dRdt)
+        # Electric field contribution (double-layer Maxwell stress)
+        # Field intensifies as bubble compresses
+        E_field = self.bubble.double_layer_field * (self.bubble.initial_radius / R) ** 2
+        return {
+            "P_infinity": self.bubble.ambient_pressure + P_acoustic,
+            "P_gas": P_gas,
+            "dP_gas_dt": dP_gas_dt,
+            "P_surface": 2 * self.bubble.surface_tension / R,
+            "P_viscous": 4 * self.bubble.dynamic_viscosity * dRdt / R,
+            "P_electric": self.EPS0 * E_field ** 2 / 2,
+        }
+
     def rayleigh_plesset_rhs(self, y: np.ndarray, t: float) -> np.ndarray:
         """
         Right-hand side of modified Rayleigh-Plesset equation.
@@ -419,28 +443,14 @@ class BubbleLatticeInteraction:
         R = self._guard_radius(R)
         if not np.isfinite(dRdt):
             dRdt = 0.0
-        
-        # Driving pressure (sinusoidal acoustic field)
-        omega = 2 * np.pi * self.bubble.frequency
-        P_acoustic = self.bubble.driving_pressure * np.sin(omega * t)
-        P_infinity = self.bubble.ambient_pressure + P_acoustic
-        
-        # Bubble internal pressure (van der Waals hard-core polytropic law)
-        R0 = self.bubble.initial_radius
-        gamma = self.bubble.polytropic_index
-        P_bubble, _ = self._gas_pressure(R, dRdt)
-        
-        # Surface tension term
-        P_surface = 2 * self.bubble.surface_tension / R
-        
-        # Viscous damping term
-        P_viscous = 4 * self.bubble.dynamic_viscosity * dRdt / R
-        
-        # Electric field contribution (double-layer Maxwell stress)
-        # Field intensifies as bubble compresses
-        E_field = self.bubble.double_layer_field * (R0 / R) ** 2
-        P_electric = self.EPS0 * E_field ** 2 / 2
-        
+
+        p = self.pressure_terms(R, dRdt, t)
+        P_bubble = p["P_gas"]
+        P_infinity = p["P_infinity"]
+        P_surface = p["P_surface"]
+        P_viscous = p["P_viscous"]
+        P_electric = p["P_electric"]
+
         # Total pressure balance
         delta_P = P_bubble - P_infinity - P_surface - P_viscous + P_electric
         
@@ -476,23 +486,12 @@ class BubbleLatticeInteraction:
         if not np.isfinite(dRdt):
             dRdt = 0.0
 
-        omega = 2 * np.pi * self.bubble.frequency
-        P_acoustic = self.bubble.driving_pressure * np.sin(omega * t)
-        P_infinity = self.bubble.ambient_pressure + P_acoustic
-
-        R0 = self.bubble.initial_radius
-        P_gas, dp_gas_dt = self._gas_pressure(R, dRdt)
-
-        E_field = self.bubble.double_layer_field * (R0 / R) ** 2
-        P_electric = self.EPS0 * E_field ** 2 / 2
+        p = self.pressure_terms(R, dRdt, t)
+        P_infinity = p["P_infinity"]
+        dp_gas_dt = p["dP_gas_dt"]
 
         # Liquid pressure at the wall.
-        p_L = (
-            P_gas
-            - 2 * self.bubble.surface_tension / R
-            - 4 * self.bubble.dynamic_viscosity * dRdt / R
-            + P_electric
-        )
+        p_L = p["P_gas"] - p["P_surface"] - p["P_viscous"] + p["P_electric"]
         # Only the gas term's derivative is retained, the standard simplification
         # for the acoustic radiation term.
         dp_L_dt = dp_gas_dt
@@ -527,11 +526,17 @@ class BubbleLatticeInteraction:
         *,
         t_span: Tuple[float, float],
         y0: np.ndarray,
-        t_eval: np.ndarray,
+        t_eval: Optional[np.ndarray],
         atol: np.ndarray,
         events=None,
+        rtol: float = 1e-8,
+        max_step: Optional[float] = None,
+        dense_output: bool = False,
     ):
         """Integrate the collapse ODE with a portable stiff solver.
+
+        ``rtol``, ``max_step`` and ``dense_output`` exist for the RP/KM
+        refinement study; the defaults are the production settings.
 
         Returns:
             ``(OdeResult, solver_label)``.
@@ -547,11 +552,13 @@ class BubbleLatticeInteraction:
             "t_span": t_span,
             "y0": y0,
             "t_eval": t_eval,
-            "rtol": 1e-8,
+            "rtol": rtol,
             "atol": atol,
             "events": events,
-            "dense_output": False,
+            "dense_output": dense_output,
         }
+        if max_step is not None:
+            common["max_step"] = max_step
         # Known-bad on Windows: do not even attempt the Fortran wrapper.
         methods = ("BDF",) if sys.platform.startswith("win") else ("LSODA", "BDF")
 
@@ -719,8 +726,14 @@ class BubbleLatticeInteraction:
         # admissible: Keller-Miksis corrections scale with Rdot/c and matter once
         # this approaches ~0.1.
         sound_speed = max(float(getattr(self.bubble, "sound_speed", 1481.0)), 1.0)
-        finite_velocities = dRdt[np.isfinite(dRdt)]
+        finite_mask = np.isfinite(dRdt)
+        finite_velocities = dRdt[finite_mask]
         peak_wall_speed = float(np.max(np.abs(finite_velocities))) if finite_velocities.size else 0.0
+        peak_wall_speed_time = (
+            float(t[finite_mask][int(np.argmax(np.abs(finite_velocities)))])
+            if finite_velocities.size
+            else 0.0
+        )
         peak_mach = peak_wall_speed / sound_speed
         dynamics_mode = str(
             getattr(self.bubble, "bubble_dynamics_mode", "rayleigh_plesset")
@@ -790,6 +803,12 @@ class BubbleLatticeInteraction:
             "sound_speed_m_s": float(sound_speed),
             "peak_wall_speed_m_s": float(peak_wall_speed),
             "peak_mach": float(peak_mach),
+            # Peak wall speed and minimum radius are separate instants (the wall is
+            # at rest at R_min), so each peak carries its own time. Both are taken
+            # over output-grid samples; see rp_km_comparison for resolved extrema.
+            "peak_wall_speed_time_s": peak_wall_speed_time,
+            "collapse_time_s": collapse_time,
+            "extrema_basis": "output_grid_samples",
             "compressibility_regime": compressibility_regime,
             "min_radius_event_count": hard_core_hits,
             "collapse_time_refinement": (
@@ -1359,13 +1378,24 @@ class BubbleLatticeInteraction:
                 radius_factor = 0.15 + 0.5 * t
             source = "analytic_envelope"
         
-        # Instantaneous thermo must match simulate_collapse: same gamma, same R
-        # floor, same T/P ceilings. The old path used max(0.1, radius_factor)
-        # (CR<=10), hardcoded γ-1=0.4, and no ceilings, so timeline charts
-        # disagreed with the reported peak conditions.
+        conditions = self.conditions_at_radius(self.bubble.initial_radius * float(radius_factor))
+        conditions["is_critical"] = phase in ["COLLAPSE", "MINIMUM"]
+        # Which collapse model produced this point, so a client can tell the
+        # integrated solution from the fallback envelope.
+        conditions["source"] = source
+        return phase, conditions
+
+    def conditions_at_radius(self, radius_m: float) -> Dict[str, Any]:
+        """Adiabatic collapse conditions at one wall radius.
+
+        Instantaneous thermo must match simulate_collapse: same gamma, same R
+        floor, same T/P ceilings. The old path used max(0.1, radius_factor)
+        (CR<=10), hardcoded γ-1=0.4, and no ceilings, so timeline charts
+        disagreed with the reported peak conditions.
+        """
         R0 = self.bubble.initial_radius
         R_min_floor = R0 / self.MAX_COMPRESSION_RATIO
-        R = max(R0 * float(radius_factor), R_min_floor)
+        R = max(float(radius_m), R_min_floor)
         compression = float(min(R0 / R, self.MAX_COMPRESSION_RATIO))
 
         gamma = float(self.bubble.polytropic_index)
@@ -1382,7 +1412,7 @@ class BubbleLatticeInteraction:
         P_raw = float(self.bubble.ambient_pressure * compression ** (3.0 * gamma))
         P = min(P_raw, P_CEILING_PA) if np.isfinite(P_raw) else P_CEILING_PA
 
-        conditions = {
+        return {
             "radius": R,
             "radius_factor": float(R / R0),
             "compression": compression,
@@ -1391,13 +1421,7 @@ class BubbleLatticeInteraction:
             "temperature_raw": T_raw,
             "pressure": P,
             "pressure_raw": P_raw,
-            "is_critical": phase in ["COLLAPSE", "MINIMUM"],
-            # Which collapse model produced this point, so a client can tell the
-            # integrated solution from the fallback envelope.
-            "source": source,
         }
-        
-        return phase, conditions
     
     def calculate_instantaneous_enhancement(self, normalized_time: float) -> Dict[str, Any]:
         """
