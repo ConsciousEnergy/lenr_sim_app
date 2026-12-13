@@ -1,0 +1,1662 @@
+
+----------------------------- live log collection ------------------------------
+2026-12-12 18:40:49 [    INFO] Initialized SimulationStore with in-memory storage only (simulation_store.py:37)
+
+tests/test_physics/test_absolute_numeric_gates.py::TestGamowEnergyGate::test_reference_value_is_986_kev PASSED [  0%]
+tests/test_physics/test_absolute_numeric_gates.py::TestGamowEnergyGate::test_core_constants_gamow_energy PASSED [  0%]
+tests/test_physics/test_absolute_numeric_gates.py::TestGamowEnergyGate::test_reaction_rates_gamow_energy PASSED [  0%]
+tests/test_physics/test_absolute_numeric_gates.py::TestGamowEnergyGate::test_mhd_compute_gamow_energy PASSED [  0%]
+tests/test_physics/test_absolute_numeric_gates.py::TestCoulombBarrierGate::test_core_constants_barrier_kev PASSED [  0%]
+tests/test_physics/test_absolute_numeric_gates.py::TestCoulombBarrierGate::test_phonon_barrier_is_ev_scale_of_mev 
+-------------------------------- live log call ---------------------------------
+2026-12-12 18:40:52 [    INFO] Calculated comprehensive phonon enhancement: 2.69e+05 (phonon_modes.py:778)
+PASSED                                                                   [  0%]
+tests/test_physics/test_absolute_numeric_gates.py::TestThermalSpeedGate::test_mean_thermal_speed_magnitude PASSED [  1%]
+tests/test_physics/test_absolute_numeric_gates.py::TestThermalSpeedGate::test_speed_scales_with_sqrt_temperature PASSED [  1%]
+tests/test_physics/test_absolute_numeric_gates.py::TestAssenbaumValidityGate::test_wkb_enhancement_matches_analytic_assenbaum PASSED [  1%]
+tests/test_physics/test_absolute_numeric_gates.py::TestAssenbaumValidityGate::test_screening_applied_exactly_once PASSED [  1%]
+tests/test_physics/test_absolute_numeric_gates.py::TestAssenbaumValidityGate::test_enhancement_capped_at_governance_ceiling PASSED [  1%]
+tests/test_physics/test_absolute_numeric_gates.py::TestQValueConsistencyGate::test_dd_and_pd_q_values PASSED [  1%]
+tests/test_physics/test_absolute_numeric_gates.py::TestQValueConsistencyGate::test_neutron_branch_q_is_not_neutron_kinetic_energy PASSED [  1%]
+tests/test_physics/test_absolute_numeric_gates.py::TestSigmaVReferenceGate::test_thermal_average_matches_bosch_hale_scale[2.0-3.11e-21] PASSED [  2%]
+tests/test_physics/test_absolute_numeric_gates.py::TestSigmaVReferenceGate::test_thermal_average_matches_bosch_hale_scale[5.0-9.13e-20] PASSED [  2%]
+tests/test_physics/test_absolute_numeric_gates.py::TestSigmaVReferenceGate::test_thermal_average_matches_bosch_hale_scale[10.0-6.02e-19] PASSED [  2%]
+tests/test_physics/test_absolute_numeric_gates.py::TestCasimirHighTemperatureGate::test_force_decreases_with_separation PASSED [  2%]
+tests/test_physics/test_absolute_numeric_gates.py::TestCasimirHighTemperatureGate::test_classical_limit_magnitude PASSED [  2%]
+tests/test_physics/test_absolute_numeric_gates.py::TestWidomLarsenThresholdGate::test_threshold_ratio PASSED [  2%]
+tests/test_physics/test_absolute_numeric_gates.py::TestWidomLarsenThresholdGate::test_module_uses_wl_threshold PASSED [  2%]
+tests/test_physics/test_application_datasets.py::test_literature_baselines_have_stable_ids_and_claim_tags PASSED [  3%]
+tests/test_physics/test_application_datasets.py::test_cite_gated_moe_fields_are_literature_reported_only PASSED [  3%]
+tests/test_physics/test_application_datasets.py::test_moe_fields_are_copied_into_seed_parameters PASSED [  3%]
+tests/test_physics/test_application_datasets.py::test_screening_priors_match_legacy_typical_values PASSED [  3%]
+tests/test_physics/test_application_datasets.py::test_parkhomov_curated_does_not_claim_full_database PASSED [  3%]
+tests/test_physics/test_application_datasets.py::test_open_questions_remain_open PASSED [  3%]
+tests/test_physics/test_application_datasets.py::test_testable_predictions_cover_seven_falsifiers PASSED [  4%]
+tests/test_physics/test_application_datasets.py::test_iccf27_extension_does_not_mutate_locked_baselines PASSED [  4%]
+tests/test_physics/test_application_datasets.py::test_celani_exploratory_moe_companion_stays_non_baseline PASSED [  4%]
+tests/test_physics/test_ara_p1_scaffolds.py::test_widom_p1_fidelity_partial_marker PASSED [  4%]
+tests/test_physics/test_ara_p1_scaffolds.py::test_hagelstein_p1_fidelity_partial_marker PASSED [  4%]
+tests/test_physics/test_ara_p1_scaffolds.py::test_storms_nae_p1_scaffold_marker PASSED [  4%]
+tests/test_physics/test_ara_p1_scaffolds.py::test_takahashi_p1_scaffold_marker PASSED [  4%]
+tests/test_physics/test_ara_p1_scaffolds.py::test_shoulders_p1_scaffold_marker PASSED [  5%]
+tests/test_physics/test_ara_p1_scaffolds.py::test_matsumoto_p1_scaffold_marker PASSED [  5%]
+tests/test_physics/test_assenbaum_accuracy_license.py::TestAccuracyCriterion::test_ceiling_is_declared_model_assumption PASSED [  5%]
+tests/test_physics/test_assenbaum_accuracy_license.py::TestAccuracyCriterion::test_licensed_when_ue_over_e_at_or_below_ceiling PASSED [  5%]
+tests/test_physics/test_assenbaum_accuracy_license.py::TestAccuracyCriterion::test_not_licensed_when_ue_over_e_exceeds_ceiling PASSED [  5%]
+tests/test_physics/test_assenbaum_accuracy_license.py::TestAccuracyCriterion::test_not_licensed_when_algebraic_domain_fails PASSED [  5%]
+tests/test_physics/test_assenbaum_accuracy_license.py::TestNoPhysicalOutputOutsideLicense::test_thermal_palladium_is_approximation_not_licensed PASSED [  5%]
+tests/test_physics/test_assenbaum_accuracy_license.py::TestNoPhysicalOutputOutsideLicense::test_algebraic_ok_but_accuracy_fails_yields_no_physical PASSED [  6%]
+tests/test_physics/test_assenbaum_accuracy_license.py::TestNoPhysicalOutputOutsideLicense::test_deep_validity_emits_physical_with_declared_error PASSED [  6%]
+tests/test_physics/test_assenbaum_accuracy_license.py::TestNoPhysicalOutputOutsideLicense::test_unified_wrapper_value_is_identity_when_unlicensed PASSED [  6%]
+tests/test_physics/test_assenbaum_accuracy_license.py::TestNoPhysicalOutputOutsideLicense::test_bubble_lattice_uses_identity_screening_when_unlicensed 
+-------------------------------- live log call ---------------------------------
+2026-12-12 18:40:52 [    INFO] BubbleLatticeInteraction initialized: (bubble_lattice_interaction.py:349)
+2026-12-12 18:40:52 [    INFO]   Bubble: R0=10.0μm, f=20kHz (bubble_lattice_interaction.py:350)
+2026-12-12 18:40:52 [    INFO]   Lattice: palladium, loading=0.9 (bubble_lattice_interaction.py:351)
+PASSED                                                                   [  6%]
+tests/test_physics/test_assenbaum_accuracy_license.py::TestHonestyLocksUntouched::test_open_obligations_and_lenr_proved_untouched PASSED [  6%]
+tests/test_physics/test_assenbaum_accuracy_license.py::TestHonestyLocksUntouched::test_accuracy_ir_yaml_exists PASSED [  6%]
+tests/test_physics/test_assenbaum_accuracy_license.py::TestHonestyLocksUntouched::test_claim_taxonomy_lists_accuracy_id PASSED [  7%]
+tests/test_physics/test_assenbaum_accuracy_license.py::TestHonestyLocksUntouched::test_lean_accuracy_defs_present PASSED [  7%]
+tests/test_physics/test_assenbaum_domain_honesty.py::TestAssenbaumDomainPredicate::test_matches_lean_thermal_not_applicable_anchor PASSED [  7%]
+tests/test_physics/test_assenbaum_domain_honesty.py::TestAssenbaumDomainPredicate::test_applicable_when_u_e_strictly_below_e_kin PASSED [  7%]
+tests/test_physics/test_assenbaum_domain_honesty.py::TestAssenbaumDomainPredicate::test_boundary_equality_is_not_claimed PASSED [  7%]
+tests/test_physics/test_assenbaum_domain_honesty.py::TestScreeningKernelDomainHonesty::test_thermal_palladium_is_outside_assenbaum_domain PASSED [  7%]
+tests/test_physics/test_assenbaum_domain_honesty.py::TestScreeningKernelDomainHonesty::test_high_energy_keeps_formula_claimable PASSED [  7%]
+tests/test_physics/test_assenbaum_domain_honesty.py::TestScreeningKernelDomainHonesty::test_adiabatic_flag_is_independent_of_assenbaum_domain PASSED [  8%]
+tests/test_physics/test_assenbaum_domain_honesty.py::TestScreeningKernelDomainHonesty::test_metal_host_can_exceed_adiabatic_and_still_fail_assenbaum PASSED [  8%]
+tests/test_physics/test_assenbaum_domain_honesty.py::TestScreeningKernelDomainHonesty::test_unified_screening_wrapper_exposes_domain_fields PASSED [  8%]
+tests/test_physics/test_assenbaum_domain_honesty.py::TestLeanAssenbaumCrosswalk::test_lean_applicable_def_is_strict_less_than PASSED [  8%]
+tests/test_physics/test_assenbaum_domain_honesty.py::TestLeanAssenbaumCrosswalk::test_open_obligations_and_lenr_proved_untouched PASSED [  8%]
+tests/test_physics/test_authenticated_evidence_f13.py::test_import_source_sum_type_tokens PASSED [  8%]
+tests/test_physics/test_authenticated_evidence_f13.py::test_synthetic_excluded_by_construction_overrides_flag PASSED [  8%]
+tests/test_physics/test_authenticated_evidence_f13.py::test_driven_beam_corpus_import_source_stamps PASSED [  9%]
+tests/test_physics/test_authenticated_evidence_f13.py::test_driven_beam_pack_carries_import_source PASSED [  9%]
+tests/test_physics/test_authenticated_evidence_f13.py::test_literature_likelihood_skips_synthetic_by_construction PASSED [  9%]
+tests/test_physics/test_authenticated_evidence_f13.py::test_attestation_path_signs_and_verifies PASSED [  9%]
+tests/test_physics/test_authenticated_evidence_f13.py::test_attestation_fails_tamper_missing_cal_untrusted_revoked_sha_alone PASSED [  9%]
+tests/test_physics/test_authenticated_evidence_f13.py::test_canonical_manifest_roundtrip_json PASSED [  9%]
+tests/test_physics/test_avenue_ranking.py::test_catalog_covers_open_ids_and_cavitation_slot PASSED [ 10%]
+tests/test_physics/test_avenue_ranking.py::test_rate_uq_layer_applies_experimental_band 
+-------------------------------- live log call ---------------------------------
+2026-12-12 18:40:52 [    INFO] BubbleLatticeInteraction initialized: (bubble_lattice_interaction.py:349)
+2026-12-12 18:40:52 [    INFO]   Bubble: R0=10.0μm, f=20kHz (bubble_lattice_interaction.py:350)
+2026-12-12 18:40:52 [    INFO]   Lattice: palladium, loading=0.9 (bubble_lattice_interaction.py:351)
+PASSED                                                                   [ 10%]
+tests/test_physics/test_avenue_ranking.py::test_collapse_uq_summary_is_predictive_scenario PASSED [ 10%]
+tests/test_physics/test_avenue_ranking.py::test_oracle_priors_are_surfaced 
+-------------------------------- live log call ---------------------------------
+2026-12-12 18:40:52 [    INFO] BubbleLatticeInteraction initialized: (bubble_lattice_interaction.py:349)
+2026-12-12 18:40:52 [    INFO]   Bubble: R0=10.0μm, f=20kHz (bubble_lattice_interaction.py:350)
+2026-12-12 18:40:52 [    INFO]   Lattice: palladium, loading=0.9 (bubble_lattice_interaction.py:351)
+PASSED                                                                   [ 10%]
+tests/test_physics/test_bubble_dynamics_gates.py::TestRayleighCollapseTime::test_matches_closed_form PASSED [ 10%]
+tests/test_physics/test_bubble_dynamics_gates.py::TestRayleighCollapseTime::test_scales_linearly_with_radius PASSED [ 10%]
+tests/test_physics/test_bubble_dynamics_gates.py::TestRayleighCollapseTime::test_scales_as_inverse_sqrt_pressure PASSED [ 10%]
+tests/test_physics/test_bubble_dynamics_gates.py::TestRayleighCollapseTime::test_order_of_magnitude_for_a_10um_bubble PASSED [ 11%]
+tests/test_physics/test_bubble_dynamics_gates.py::TestMinnaertFrequency::test_matches_closed_form PASSED [ 11%]
+tests/test_physics/test_bubble_dynamics_gates.py::TestMinnaertFrequency::test_inverse_of_resonant_radius PASSED [ 11%]
+tests/test_physics/test_bubble_dynamics_gates.py::TestMinnaertFrequency::test_known_scaling_constant PASSED [ 11%]
+tests/test_physics/test_bubble_dynamics_gates.py::TestMinnaertFrequency::test_frequency_falls_with_radius PASSED [ 11%]
+tests/test_physics/test_bubble_dynamics_gates.py::TestBlakeThreshold::test_critical_radius_is_the_stationary_point PASSED [ 11%]
+tests/test_physics/test_bubble_dynamics_gates.py::TestBlakeThreshold::test_critical_radius_exceeds_equilibrium_radius PASSED [ 11%]
+tests/test_physics/test_bubble_dynamics_gates.py::TestBlakeThreshold::test_threshold_positive_and_above_ambient_scale PASSED [ 12%]
+tests/test_physics/test_bubble_dynamics_gates.py::TestBlakeThreshold::test_smaller_bubbles_are_harder_to_cavitate PASSED [ 12%]
+tests/test_physics/test_bubble_dynamics_gates.py::TestBlakeThreshold::test_threshold_falls_towards_ambient_for_large_bubbles PASSED [ 12%]
+tests/test_physics/test_bubble_dynamics_gates.py::TestBlakeThreshold::test_zero_surface_tension_has_no_finite_threshold PASSED [ 12%]
+tests/test_physics/test_bubble_dynamics_gates.py::TestKellerMiksisReducesToRayleighPlesset::test_converges_to_rayleigh_plesset_at_large_sound_speed PASSED [ 12%]
+tests/test_physics/test_bubble_dynamics_gates.py::TestKellerMiksisReducesToRayleighPlesset::test_convergence_is_monotone_in_sound_speed PASSED [ 12%]
+tests/test_physics/test_bubble_dynamics_gates.py::TestKellerMiksisReducesToRayleighPlesset::test_physical_sound_speed_damps_the_collapse PASSED [ 12%]
+tests/test_physics/test_bubble_dynamics_gates.py::TestKellerMiksisReducesToRayleighPlesset::test_solution_stays_physical PASSED [ 13%]
+tests/test_physics/test_bubble_fusion_dynamics_mode.py::test_bubble_fusion_legacy_reports_peak_mach_without_auto_km 
+-------------------------------- live log call ---------------------------------
+2026-12-12 18:40:52 [    INFO] Initialized UnifiedEnhancementCalculator with 7 available mechanisms (unified_enhancement.py:479)
+2026-12-12 18:40:52 [    INFO] Reaction storage initialized with file: /agent/repos/lenr_sim_app/LENR_SIM_APP_v2/backend/data/custom_reactions.json (reaction_storage.py:43)
+2026-12-12 18:40:52 [    INFO] Initialized reaction storage at: /agent/repos/lenr_sim_app/LENR_SIM_APP_v2/backend/data/custom_reactions.json (physics_routes.py:99)
+2026-12-12 18:40:52 [    INFO] Storage file /agent/repos/lenr_sim_app/LENR_SIM_APP_v2/backend/data/custom_reactions.json does not exist. Returning empty list. (reaction_storage.py:82)
+2026-12-12 18:40:52 [    INFO] Loaded 0 custom reactions from storage (enhanced_fusion.py:106)
+2026-12-12 18:40:52 [    INFO] Initialized fusion calculator with storage integration (physics_routes.py:103)
+2026-12-12 18:40:53 [ WARNING] In /agent/repos/lenr_sim_app/LENR_SIM_APP_v2/backend/venv/lib/python3.12/site-packages/matplotlib/mpl-data/stylelib/classic.mplstyle: 'parseString' deprecated - use 'parse_string' (core.py:213)
+2026-12-12 18:40:53 [ WARNING] In /agent/repos/lenr_sim_app/LENR_SIM_APP_v2/backend/venv/lib/python3.12/site-packages/matplotlib/mpl-data/stylelib/classic.mplstyle: 'resetCache' deprecated - use 'reset_cache' (core.py:213)
+2026-12-12 18:40:53 [ WARNING] In /agent/repos/lenr_sim_app/LENR_SIM_APP_v2/backend/venv/lib/python3.12/site-packages/matplotlib/mpl-data/stylelib/classic.mplstyle: 'parseString' deprecated - use 'parse_string' (core.py:213)
+2026-12-12 18:40:53 [ WARNING] In /agent/repos/lenr_sim_app/LENR_SIM_APP_v2/backend/venv/lib/python3.12/site-packages/matplotlib/mpl-data/stylelib/classic.mplstyle: 'resetCache' deprecated - use 'reset_cache' (core.py:213)
+2026-12-12 18:40:53 [ WARNING] In /agent/repos/lenr_sim_app/LENR_SIM_APP_v2/backend/venv/lib/python3.12/site-packages/matplotlib/mpl-data/stylelib/classic.mplstyle: 'parseString' deprecated - use 'parse_string' (core.py:213)
+2026-12-12 18:40:53 [ WARNING] In /agent/repos/lenr_sim_app/LENR_SIM_APP_v2/backend/venv/lib/python3.12/site-packages/matplotlib/mpl-data/stylelib/classic.mplstyle: 'resetCache' deprecated - use 'reset_cache' (core.py:213)
+2026-12-12 18:40:53 [ WARNING] In /agent/repos/lenr_sim_app/LENR_SIM_APP_v2/backend/venv/lib/python3.12/site-packages/matplotlib/mpl-data/stylelib/classic.mplstyle: 'parseString' deprecated - use 'parse_string' (core.py:213)
+2026-12-12 18:40:53 [ WARNING] In /agent/repos/lenr_sim_app/LENR_SIM_APP_v2/backend/venv/lib/python3.12/site-packages/matplotlib/mpl-data/stylelib/classic.mplstyle: 'resetCache' deprecated - use 'reset_cache' (core.py:213)
+2026-12-12 18:40:53 [    INFO] Exception handlers registered with FastAPI application (handlers.py:214)
+2026-12-12 18:40:53 [    INFO] Custom exception handlers registered (middleware.py:146)
+2026-12-12 18:40:53 [    INFO] Request ID middleware enabled with header: X-Request-ID (middleware.py:151)
+2026-12-12 18:40:53 [    INFO] Logging middleware enabled (middleware.py:156)
+2026-12-12 18:40:53 [    INFO] Performance middleware enabled with slow request threshold: 500.0ms (middleware.py:161)
+2026-12-12 18:40:53 [    INFO] Secure headers middleware enabled (middleware.py:171)
+2026-12-12 18:40:53 [    INFO] Request size limit middleware enabled: 10485760 bytes max (middleware.py:196)
+2026-12-12 18:40:53 [    INFO] Content-Type validation middleware enabled (middleware.py:201)
+2026-12-12 18:40:53 [    INFO] CORS middleware enabled with origins: ['http://localhost:3000', 'http://localhost:3001', 'http://localhost:5173'] (middleware.py:213)
+2026-12-12 18:40:53 [    INFO] All middleware components have been set up for environment: EnvironmentType.TEST (middleware.py:215)
+2026-12-12 18:40:53 [    INFO] Theory testbed router included successfully (main.py:429)
+2026-12-12 18:40:53 [    INFO] Docs router included successfully (main.py:437)
+2026-12-12 18:40:53 [    INFO] Benchmark packs router included successfully (main.py:449)
+2026-12-12 18:40:53 [    INFO] Unified simulation router included successfully (main.py:461)
+2026-12-12 18:40:53 [    INFO] Version / runtime-manifest router included successfully (main.py:471)
+2026-12-12 18:40:53 [    INFO] Timeout middleware initialized with 30.0s default timeout (timeout.py:42)
+2026-12-12 18:40:53 [    INFO] Secure headers middleware initialized (secure_headers.py:56)
+2026-12-12 18:40:53 [    INFO] Content Type Validation middleware initialized (content_validation.py:50)
+2026-12-12 18:40:53 [    INFO] Allowed content types: {'application/json', 'application/x-www-form-urlencoded', 'multipart/form-data'} (content_validation.py:51)
+2026-12-12 18:40:53 [    INFO] Skip paths: {'/api/docs', '/static', '/api/openapi.json', '/health', '/api/redoc'} (content_validation.py:52)
+2026-12-12 18:40:53 [    INFO] Skip methods: {'HEAD', 'GET', 'OPTIONS'} (content_validation.py:53)
+2026-12-12 18:40:53 [    INFO] POST /api/physics/bubble-fusion | Status: 200 | Time: 13.63ms (middleware.py:95)
+2026-12-12 18:40:53 [    INFO] HTTP Request: POST http://testserver/api/physics/bubble-fusion "HTTP/1.1 200 OK" (_client.py:1025)
+PASSED                                                                   [ 13%]
+tests/test_physics/test_bubble_fusion_dynamics_mode.py::test_bubble_fusion_rayleigh_plesset_opt_in_uses_shared_ode 
+-------------------------------- live log call ---------------------------------
+2026-12-12 18:40:53 [    INFO] BubbleLatticeInteraction initialized: (bubble_lattice_interaction.py:349)
+2026-12-12 18:40:53 [    INFO]   Bubble: R0=10.0μm, f=20kHz (bubble_lattice_interaction.py:350)
+2026-12-12 18:40:53 [    INFO]   Lattice: palladium, loading=0.9 (bubble_lattice_interaction.py:351)
+2026-12-12 18:40:53 [    INFO] Collapse integrator selected: scipy.integrate.solve_ivp(LSODA) (bubble_lattice_interaction.py:567)
+2026-12-12 18:40:53 [    INFO] POST /api/physics/bubble-fusion | Status: 200 | Time: 161.06ms (middleware.py:95)
+2026-12-12 18:40:53 [    INFO] HTTP Request: POST http://testserver/api/physics/bubble-fusion "HTTP/1.1 200 OK" (_client.py:1025)
+PASSED                                                                   [ 13%]
+tests/test_physics/test_bubble_fusion_dynamics_mode.py::test_bubble_fusion_keller_miksis_explicit_not_auto 
+-------------------------------- live log call ---------------------------------
+2026-12-12 18:40:53 [    INFO] BubbleLatticeInteraction initialized: (bubble_lattice_interaction.py:349)
+2026-12-12 18:40:53 [    INFO]   Bubble: R0=10.0μm, f=20kHz (bubble_lattice_interaction.py:350)
+2026-12-12 18:40:53 [    INFO]   Lattice: palladium, loading=0.9 (bubble_lattice_interaction.py:351)
+2026-12-12 18:40:54 [    INFO] Collapse integrator selected: scipy.integrate.solve_ivp(LSODA) (bubble_lattice_interaction.py:567)
+2026-12-12 18:40:54 [    INFO] POST /api/physics/bubble-fusion | Status: 200 | Time: 142.18ms (middleware.py:95)
+2026-12-12 18:40:54 [    INFO] HTTP Request: POST http://testserver/api/physics/bubble-fusion "HTTP/1.1 200 OK" (_client.py:1025)
+PASSED                                                                   [ 13%]
+tests/test_physics/test_bubble_fusion_dynamics_mode.py::test_bubble_fusion_defaults_list_dynamics_modes 
+-------------------------------- live log call ---------------------------------
+2026-12-12 18:40:54 [    INFO] GET /api/physics/bubble-fusion/defaults | Status: 200 | Time: 1.41ms (middleware.py:95)
+2026-12-12 18:40:54 [    INFO] HTTP Request: GET http://testserver/api/physics/bubble-fusion/defaults "HTTP/1.1 200 OK" (_client.py:1025)
+PASSED                                                                   [ 13%]
+tests/test_physics/test_bubble_fusion_dynamics_mode.py::test_bubble_fusion_includes_tunneling_handoff_and_verification 
+-------------------------------- live log call ---------------------------------
+2026-12-12 18:40:54 [    INFO] POST /api/physics/bubble-fusion | Status: 200 | Time: 5.53ms (middleware.py:95)
+2026-12-12 18:40:54 [    INFO] HTTP Request: POST http://testserver/api/physics/bubble-fusion "HTTP/1.1 200 OK" (_client.py:1025)
+PASSED                                                                   [ 13%]
+tests/test_physics/test_bubble_fusion_dynamics_mode.py::test_bubble_fusion_ode_km_damps_under_mild_drive 
+-------------------------------- live log call ---------------------------------
+2026-12-12 18:40:54 [    INFO] BubbleLatticeInteraction initialized: (bubble_lattice_interaction.py:349)
+2026-12-12 18:40:54 [    INFO]   Bubble: R0=10.0μm, f=20kHz (bubble_lattice_interaction.py:350)
+2026-12-12 18:40:54 [    INFO]   Lattice: palladium, loading=0.9 (bubble_lattice_interaction.py:351)
+2026-12-12 18:40:54 [    INFO] Collapse integrator selected: scipy.integrate.solve_ivp(LSODA) (bubble_lattice_interaction.py:567)
+2026-12-12 18:40:54 [    INFO] POST /api/physics/bubble-fusion | Status: 200 | Time: 88.56ms (middleware.py:95)
+2026-12-12 18:40:54 [    INFO] HTTP Request: POST http://testserver/api/physics/bubble-fusion "HTTP/1.1 200 OK" (_client.py:1025)
+2026-12-12 18:40:54 [    INFO] BubbleLatticeInteraction initialized: (bubble_lattice_interaction.py:349)
+2026-12-12 18:40:54 [    INFO]   Bubble: R0=10.0μm, f=20kHz (bubble_lattice_interaction.py:350)
+2026-12-12 18:40:54 [    INFO]   Lattice: palladium, loading=0.9 (bubble_lattice_interaction.py:351)
+2026-12-12 18:40:54 [    INFO] Collapse integrator selected: scipy.integrate.solve_ivp(LSODA) (bubble_lattice_interaction.py:567)
+2026-12-12 18:40:54 [    INFO] POST /api/physics/bubble-fusion | Status: 200 | Time: 85.84ms (middleware.py:95)
+2026-12-12 18:40:54 [    INFO] HTTP Request: POST http://testserver/api/physics/bubble-fusion "HTTP/1.1 200 OK" (_client.py:1025)
+PASSED                                                                   [ 14%]
+tests/test_physics/test_bubble_fusion_dynamics_mode.py::test_bubble_fusion_ode_strong_drive_stays_honest 
+-------------------------------- live log call ---------------------------------
+2026-12-12 18:40:54 [    INFO] BubbleLatticeInteraction initialized: (bubble_lattice_interaction.py:349)
+2026-12-12 18:40:54 [    INFO]   Bubble: R0=10.0μm, f=20kHz (bubble_lattice_interaction.py:350)
+2026-12-12 18:40:54 [    INFO]   Lattice: palladium, loading=0.9 (bubble_lattice_interaction.py:351)
+2026-12-12 18:40:54 [    INFO] Collapse integrator selected: scipy.integrate.solve_ivp(LSODA) (bubble_lattice_interaction.py:567)
+2026-12-12 18:40:54 [    INFO] POST /api/physics/bubble-fusion | Status: 200 | Time: 151.92ms (middleware.py:95)
+2026-12-12 18:40:54 [    INFO] HTTP Request: POST http://testserver/api/physics/bubble-fusion "HTTP/1.1 200 OK" (_client.py:1025)
+PASSED                                                                   [ 14%]
+tests/test_physics/test_bubble_fusion_dynamics_mode.py::test_bubble_fusion_auto_selects_km_when_mach_high 
+-------------------------------- live log call ---------------------------------
+2026-12-12 18:40:54 [    INFO] BubbleLatticeInteraction initialized: (bubble_lattice_interaction.py:349)
+2026-12-12 18:40:54 [    INFO]   Bubble: R0=10.0μm, f=20kHz (bubble_lattice_interaction.py:350)
+2026-12-12 18:40:54 [    INFO]   Lattice: palladium, loading=0.9 (bubble_lattice_interaction.py:351)
+2026-12-12 18:40:54 [    INFO] Collapse integrator selected: scipy.integrate.solve_ivp(LSODA) (bubble_lattice_interaction.py:567)
+2026-12-12 18:40:54 [    INFO] BubbleLatticeInteraction initialized: (bubble_lattice_interaction.py:349)
+2026-12-12 18:40:54 [    INFO]   Bubble: R0=10.0μm, f=20kHz (bubble_lattice_interaction.py:350)
+2026-12-12 18:40:54 [    INFO]   Lattice: palladium, loading=0.9 (bubble_lattice_interaction.py:351)
+2026-12-12 18:40:54 [    INFO] Collapse integrator selected: scipy.integrate.solve_ivp(LSODA) (bubble_lattice_interaction.py:567)
+2026-12-12 18:40:54 [    INFO] POST /api/physics/bubble-fusion | Status: 200 | Time: 273.58ms (middleware.py:95)
+2026-12-12 18:40:54 [    INFO] HTTP Request: POST http://testserver/api/physics/bubble-fusion "HTTP/1.1 200 OK" (_client.py:1025)
+PASSED                                                                   [ 14%]
+tests/test_physics/test_bubble_fusion_dynamics_mode.py::test_bubble_fusion_auto_keeps_rp_at_default_drive 
+-------------------------------- live log call ---------------------------------
+2026-12-12 18:40:54 [    INFO] BubbleLatticeInteraction initialized: (bubble_lattice_interaction.py:349)
+2026-12-12 18:40:54 [    INFO]   Bubble: R0=10.0μm, f=20kHz (bubble_lattice_interaction.py:350)
+2026-12-12 18:40:54 [    INFO]   Lattice: palladium, loading=0.9 (bubble_lattice_interaction.py:351)
+2026-12-12 18:40:55 [    INFO] Collapse integrator selected: scipy.integrate.solve_ivp(LSODA) (bubble_lattice_interaction.py:567)
+2026-12-12 18:40:55 [    INFO] POST /api/physics/bubble-fusion | Status: 200 | Time: 253.85ms (middleware.py:95)
+2026-12-12 18:40:55 [    INFO] HTTP Request: POST http://testserver/api/physics/bubble-fusion "HTTP/1.1 200 OK" (_client.py:1025)
+PASSED                                                                   [ 14%]
+tests/test_physics/test_bubble_fusion_dynamics_mode.py::test_bubble_fusion_auto_keeps_rp_when_mach_low 
+-------------------------------- live log call ---------------------------------
+2026-12-12 18:40:55 [    INFO] BubbleLatticeInteraction initialized: (bubble_lattice_interaction.py:349)
+2026-12-12 18:40:55 [    INFO]   Bubble: R0=10.0μm, f=20kHz (bubble_lattice_interaction.py:350)
+2026-12-12 18:40:55 [    INFO]   Lattice: palladium, loading=0.9 (bubble_lattice_interaction.py:351)
+2026-12-12 18:40:55 [    INFO] Collapse integrator selected: scipy.integrate.solve_ivp(LSODA) (bubble_lattice_interaction.py:567)
+2026-12-12 18:40:55 [    INFO] POST /api/physics/bubble-fusion | Status: 200 | Time: 91.22ms (middleware.py:95)
+2026-12-12 18:40:55 [    INFO] HTTP Request: POST http://testserver/api/physics/bubble-fusion "HTTP/1.1 200 OK" (_client.py:1025)
+PASSED                                                                   [ 14%]
+tests/test_physics/test_bubble_fusion_dynamics_mode.py::test_bubble_fusion_omitted_mode_defaults_to_auto_policy 
+-------------------------------- live log call ---------------------------------
+2026-12-12 18:40:55 [    INFO] BubbleLatticeInteraction initialized: (bubble_lattice_interaction.py:349)
+2026-12-12 18:40:55 [    INFO]   Bubble: R0=10.0μm, f=20kHz (bubble_lattice_interaction.py:350)
+2026-12-12 18:40:55 [    INFO]   Lattice: palladium, loading=0.9 (bubble_lattice_interaction.py:351)
+2026-12-12 18:40:55 [    INFO] Collapse integrator selected: scipy.integrate.solve_ivp(LSODA) (bubble_lattice_interaction.py:567)
+2026-12-12 18:40:55 [    INFO] POST /api/physics/bubble-fusion | Status: 200 | Time: 155.81ms (middleware.py:95)
+2026-12-12 18:40:55 [    INFO] HTTP Request: POST http://testserver/api/physics/bubble-fusion "HTTP/1.1 200 OK" (_client.py:1025)
+PASSED                                                                   [ 14%]
+tests/test_physics/test_bubble_lattice_numerics.py::TestAdaptiveSolver::test_reports_the_adaptive_solver 
+-------------------------------- live log call ---------------------------------
+2026-12-12 18:40:55 [    INFO] BubbleLatticeInteraction initialized: (bubble_lattice_interaction.py:349)
+2026-12-12 18:40:55 [    INFO]   Bubble: R0=10.0μm, f=20kHz (bubble_lattice_interaction.py:350)
+2026-12-12 18:40:55 [    INFO]   Lattice: palladium, loading=0.9 (bubble_lattice_interaction.py:351)
+2026-12-12 18:40:55 [    INFO] Collapse integrator selected: scipy.integrate.solve_ivp(LSODA) (bubble_lattice_interaction.py:567)
+PASSED                                                                   [ 14%]
+tests/test_physics/test_bubble_lattice_numerics.py::TestAdaptiveSolver::test_falls_back_to_bdf_when_lsoda_raises_typeerror 
+-------------------------------- live log call ---------------------------------
+2026-12-12 18:40:55 [    INFO] BubbleLatticeInteraction initialized: (bubble_lattice_interaction.py:349)
+2026-12-12 18:40:55 [    INFO]   Bubble: R0=10.0μm, f=20kHz (bubble_lattice_interaction.py:350)
+2026-12-12 18:40:55 [    INFO]   Lattice: palladium, loading=0.9 (bubble_lattice_interaction.py:351)
+2026-12-12 18:40:55 [ WARNING] LSODA integrator unavailable (); trying next method (bubble_lattice_interaction.py:571)
+2026-12-12 18:40:55 [    INFO] Collapse integrator selected: scipy.integrate.solve_ivp(BDF) (bubble_lattice_interaction.py:567)
+PASSED                                                                   [ 15%]
+tests/test_physics/test_bubble_lattice_numerics.py::TestAdaptiveSolver::test_windows_platform_uses_bdf_without_trying_lsoda 
+-------------------------------- live log call --------------------------------
+2026-12-12 18:40:55 [    INFO] BubbleLatticeInteraction initialized: (bubble_lattice_interaction.py:349)
+2026-12-12 18:40:55 [    INFO]   Bubble: R0=10.0μm, f=20kHz (bubble_lattice_interaction.py:350)
+2026-12-12 18:40:55 [    INFO]   Lattice: palladium, loading=0.9 (bubble_lattice_interaction.py:351)
+2026-12-12 18:40:55 [    INFO] Collapse integrator selected: scipy.integrate.solve_ivp(BDF) (bubble_lattice_interaction.py:567)
+PASSED                                                                   [ 15%]
+tests/test_physics/test_bubble_lattice_numerics.py::TestAdaptiveSolver::test_no_integrator_warning_is_emitted 
+-------------------------------- live log call ---------------------------------
+2026-12-12 18:40:55 [    INFO] BubbleLatticeInteraction initialized: (bubble_lattice_interaction.py:349)
+2026-12-12 18:40:55 [    INFO]   Bubble: R0=10.0μm, f=20kHz (bubble_lattice_interaction.py:350)
+2026-12-12 18:40:55 [    INFO]   Lattice: palladium, loading=0.9 (bubble_lattice_interaction.py:351)
+2026-12-12 18:40:55 [    INFO] Collapse integrator selected: scipy.integrate.solve_ivp(LSODA) (bubble_lattice_interaction.py:567)
+PASSED                                                                   [ 15%]
+tests/test_physics/test_bubble_lattice_numerics.py::TestAdaptiveSolver::test_solution_stays_physical 
+-------------------------------- live log call ---------------------------------
+2026-12-12 18:40:55 [    INFO] BubbleLatticeInteraction initialized: (bubble_lattice_interaction.py:349)
+2026-12-12 18:40:55 [    INFO]   Bubble: R0=10.0μm, f=20kHz (bubble_lattice_interaction.py:350)
+2026-12-12 18:40:55 [    INFO]   Lattice: palladium, loading=0.9 (bubble_lattice_interaction.py:351)
+2026-12-12 18:40:55 [    INFO] Collapse integrator selected: scipy.integrate.solve_ivp(LSODA) (bubble_lattice_interaction.py:567)
+PASSED                                                                   [ 15%]
+tests/test_physics/test_bubble_lattice_numerics.py::TestAdaptiveSolver::test_time_series_is_monotonic_after_event_splice 
+-------------------------------- live log call ---------------------------------
+2026-12-12 18:40:55 [    INFO] BubbleLatticeInteraction initialized: (bubble_lattice_interaction.py:349)
+2026-12-12 18:40:55 [    INFO]   Bubble: R0=10.0μm, f=20kHz (bubble_lattice_interaction.py:350)
+2026-12-12 18:40:55 [    INFO]   Lattice: palladium, loading=0.9 (bubble_lattice_interaction.py:351)
+2026-12-12 18:40:55 [    INFO] Collapse integrator selected: scipy.integrate.solve_ivp(LSODA) (bubble_lattice_interaction.py:567)
+PASSED                                                                   [ 15%]
+tests/test_physics/test_bubble_lattice_numerics.py::TestAdaptiveSolver::test_series_stay_aligned 
+-------------------------------- live log call ---------------------------------
+2026-12-12 18:40:55 [    INFO] BubbleLatticeInteraction initialized: (bubble_lattice_interaction.py:349)
+2026-12-12 18:40:55 [    INFO]   Bubble: R0=10.0μm, f=20kHz (bubble_lattice_interaction.py:350)
+2026-12-12 18:40:55 [    INFO]   Lattice: palladium, loading=0.9 (bubble_lattice_interaction.py:351)
+2026-12-12 18:40:55 [    INFO] Collapse integrator selected: scipy.integrate.solve_ivp(LSODA) (bubble_lattice_interaction.py:567)
+PASSED                                                                   [ 15%]
+tests/test_physics/test_bubble_lattice_numerics.py::TestAdaptiveSolver::test_reported_minimum_is_present_in_the_trajectory 
+-------------------------------- live log call ---------------------------------
+2026-12-12 18:40:55 [    INFO] BubbleLatticeInteraction initialized: (bubble_lattice_interaction.py:349)
+2026-12-12 18:40:55 [    INFO]   Bubble: R0=10.0μm, f=20kHz (bubble_lattice_interaction.py:350)
+2026-12-12 18:40:55 [    INFO]   Lattice: palladium, loading=0.9 (bubble_lattice_interaction.py:351)
+2026-12-12 18:40:55 [    INFO] Collapse integrator selected: scipy.integrate.solve_ivp(LSODA) (bubble_lattice_interaction.py:567)
+PASSED                                                                   [ 15%]
+tests/test_physics/test_bubble_lattice_numerics.py::TestAdaptiveSolver::test_collapse_time_matches_the_trajectory_minimum 
+-------------------------------- live log call ---------------------------------
+2026-12-12 18:40:55 [    INFO] BubbleLatticeInteraction initialized: (bubble_lattice_interaction.py:349)
+2026-12-12 18:40:55 [    INFO]   Bubble: R0=10.0μm, f=20kHz (bubble_lattice_interaction.py:350)
+2026-12-12 18:40:55 [    INFO]   Lattice: palladium, loading=0.9 (bubble_lattice_interaction.py:351)
+2026-12-12 18:40:55 [    INFO] Collapse integrator selected: scipy.integrate.solve_ivp(LSODA) (bubble_lattice_interaction.py:567)
+PASSED                                                                   [ 16%]
+tests/test_physics/test_bubble_lattice_numerics.py::TestVanDerWaalsHardCore::test_gas_pressure_matches_the_polytropic_law_at_the_initial_radius 
+-------------------------------- live log call ---------------------------------
+2026-12-12 18:40:55 [    INFO] BubbleLatticeInteraction initialized: (bubble_lattice_interaction.py:349)
+2026-12-12 18:40:55 [    INFO]   Bubble: R0=10.0μm, f=20kHz (bubble_lattice_interaction.py:350)
+2026-12-12 18:40:55 [    INFO]   Lattice: palladium, loading=0.9 (bubble_lattice_interaction.py:351)
+PASSED                                                                   [ 16%]
+tests/test_physics/test_bubble_lattice_numerics.py::TestVanDerWaalsHardCore::test_gas_pressure_diverges_towards_the_hard_core 
+-------------------------------- live log call ---------------------------------
+2026-12-12 18:40:55 [    INFO] BubbleLatticeInteraction initialized: (bubble_lattice_interaction.py:349)
+2026-12-12 18:40:55 [    INFO]   Bubble: R0=10.0μm, f=20kHz (bubble_lattice_interaction.py:350)
+2026-12-12 18:40:55 [    INFO]   Lattice: palladium, loading=0.9 (bubble_lattice_interaction.py:351)
+PASSED                                                                   [ 16%]
+tests/test_physics/test_bubble_lattice_numerics.py::TestVanDerWaalsHardCore::test_hard_core_radius_matches_the_compression_limit 
+-------------------------------- live log call ---------------------------------
+2026-12-12 18:40:55 [    INFO] BubbleLatticeInteraction initialized: (bubble_lattice_interaction.py:349)
+2026-12-12 18:40:55 [    INFO]   Bubble: R0=10.0μm, f=20kHz (bubble_lattice_interaction.py:350)
+2026-12-12 18:40:55 [    INFO]   Lattice: palladium, loading=0.9 (bubble_lattice_interaction.py:351)
+PASSED                                                                   [ 16%]
+tests/test_physics/test_bubble_lattice_numerics.py::TestVanDerWaalsHardCore::test_radius_guard_keeps_the_state_outside_the_core 
+-------------------------------- live log call ---------------------------------
+2026-12-12 18:40:55 [    INFO] BubbleLatticeInteraction initialized: (bubble_lattice_interaction.py:349)
+2026-12-12 18:40:55 [    INFO]   Bubble: R0=10.0μm, f=20kHz (bubble_lattice_interaction.py:350)
+2026-12-12 18:40:55 [    INFO]   Lattice: palladium, loading=0.9 (bubble_lattice_interaction.py:351)
+PASSED                                                                   [ 16%]
+tests/test_physics/test_bubble_lattice_numerics.py::TestVanDerWaalsHardCore::test_raw_solution_no_longer_diverges 
+-------------------------------- live log call ---------------------------------
+2026-12-12 18:40:55 [    INFO] BubbleLatticeInteraction initialized: (bubble_lattice_interaction.py:349)
+2026-12-12 18:40:55 [    INFO]   Bubble: R0=10.0μm, f=20kHz (bubble_lattice_interaction.py:350)
+2026-12-12 18:40:55 [    INFO]   Lattice: palladium, loading=0.9 (bubble_lattice_interaction.py:351)
+2026-12-12 18:40:56 [    INFO] Collapse integrator selected: scipy.integrate.solve_ivp(LSODA) (bubble_lattice_interaction.py:567)
+PASSED                                                                   [ 16%]
+tests/test_physics/test_bubble_lattice_numerics.py::TestVanDerWaalsHardCore::test_minimum_radius_respects_the_hard_core[150000.0] 
+-------------------------------- live log call ---------------------------------
+2026-12-12 18:40:56 [    INFO] BubbleLatticeInteraction initialized: (bubble_lattice_interaction.py:349)
+2026-12-12 18:40:56 [    INFO]   Bubble: R0=10.0μm, f=20kHz (bubble_lattice_interaction.py:350)
+2026-12-12 18:40:56 [    INFO]   Lattice: palladium, loading=0.9 (bubble_lattice_interaction.py:351)
+2026-12-12 18:40:56 [    INFO] Collapse integrator selected: scipy.integrate.solve_ivp(LSODA) (bubble_lattice_interaction.py:567)
+2026-12-12 18:40:56 [    INFO] BubbleLatticeInteraction initialized: (bubble_lattice_interaction.py:349)
+2026-12-12 18:40:56 [    INFO]   Bubble: R0=10.0μm, f=20kHz (bubble_lattice_interaction.py:350)
+2026-12-12 18:40:56 [    INFO]   Lattice: palladium, loading=0.9 (bubble_lattice_interaction.py:351)
+PASSED                                                                   [ 17%]
+tests/test_physics/test_bubble_lattice_numerics.py::TestVanDerWaalsHardCore::test_minimum_radius_respects_the_hard_core[400000.0] 
+-------------------------------- live log call ---------------------------------
+2026-12-12 18:40:56 [    INFO] BubbleLatticeInteraction initialized: (bubble_lattice_interaction.py:349)
+2026-12-12 18:40:56 [    INFO]   Bubble: R0=10.0μm, f=20kHz (bubble_lattice_interaction.py:350)
+2026-12-12 18:40:56 [    INFO]   Lattice: palladium, loading=0.9 (bubble_lattice_interaction.py:351)
+2026-12-12 18:40:56 [    INFO] Collapse integrator selected: scipy.integrate.solve_ivp(LSODA) (bubble_lattice_interaction.py:567)
+2026-12-12 18:40:56 [    INFO] BubbleLatticeInteraction initialized: (bubble_lattice_interaction.py:349)
+2026-12-12 18:40:56 [    INFO]   Bubble: R0=10.0μm, f=20kHz (bubble_lattice_interaction.py:350)
+2026-12-12 18:40:56 [    INFO]   Lattice: palladium, loading=0.9 (bubble_lattice_interaction.py:351)
+PASSED                                                                   [ 17%]
+tests/test_physics/test_bubble_lattice_numerics.py::TestVanDerWaalsHardCore::test_minimum_radius_respects_the_hard_core[800000.0] 
+-------------------------------- live log call ---------------------------------
+2026-12-12 18:40:56 [    INFO] BubbleLatticeInteraction initialized: (bubble_lattice_interaction.py:349)
+2026-12-12 18:40:56 [    INFO]   Bubble: R0=10.0μm, f=20kHz (bubble_lattice_interaction.py:350)
+2026-12-12 18:40:56 [    INFO]   Lattice: palladium, loading=0.9 (bubble_lattice_interaction.py:351)
+2026-12-12 18:40:56 [    INFO] Collapse integrator selected: scipy.integrate.solve_ivp(LSODA) (bubble_lattice_interaction.py:567)
+2026-12-12 18:40:56 [    INFO] BubbleLatticeInteraction initialized: (bubble_lattice_interaction.py:349)
+2026-12-12 18:40:56 [    INFO]   Bubble: R0=10.0μm, f=20kHz (bubble_lattice_interaction.py:350)
+2026-12-12 18:40:56 [    INFO]   Lattice: palladium, loading=0.9 (bubble_lattice_interaction.py:351)
+PASSED                                                                   [ 17%]
+tests/test_physics/test_bubble_lattice_numerics.py::TestSubGridRefinement::test_refinement_method_is_reported 
+-------------------------------- live log call ---------------------------------
+2026-12-12 18:40:56 [    INFO] BubbleLatticeInteraction initialized: (bubble_lattice_interaction.py:349)
+2026-12-12 18:40:56 [    INFO]   Bubble: R0=10.0μm, f=20kHz (bubble_lattice_interaction.py:350)
+2026-12-12 18:40:56 [    INFO]   Lattice: palladium, loading=0.9 (bubble_lattice_interaction.py:351)
+2026-12-12 18:40:56 [    INFO] Collapse integrator selected: scipy.integrate.solve_ivp(LSODA) (bubble_lattice_interaction.py:567)
+PASSED                                                                   [ 17%]
+tests/test_physics/test_bubble_lattice_numerics.py::TestSubGridRefinement::test_refined_vertex_is_the_trajectory_minimum 
+-------------------------------- live log call ---------------------------------
+2026-12-12 18:40:56 [    INFO] BubbleLatticeInteraction initialized: (bubble_lattice_interaction.py:349)
+2026-12-12 18:40:56 [    INFO]   Bubble: R0=10.0μm, f=20kHz (bubble_lattice_interaction.py:350)
+2026-12-12 18:40:56 [    INFO]   Lattice: palladium, loading=0.9 (bubble_lattice_interaction.py:351)
+2026-12-12 18:40:56 [    INFO] Collapse integrator selected: scipy.integrate.solve_ivp(LSODA) (bubble_lattice_interaction.py:567)
+PASSED                                                                   [ 17%]
+tests/test_physics/test_bubble_lattice_numerics.py::TestSubGridRefinement::test_refinement_does_not_break_below_the_bracket 
+-------------------------------- live log call ---------------------------------
+2026-12-12 18:40:56 [    INFO] BubbleLatticeInteraction initialized: (bubble_lattice_interaction.py:349)
+2026-12-12 18:40:56 [    INFO]   Bubble: R0=10.0μm, f=20kHz (bubble_lattice_interaction.py:350)
+2026-12-12 18:40:56 [    INFO]   Lattice: palladium, loading=0.9 (bubble_lattice_interaction.py:351)
+2026-12-12 18:40:56 [    INFO] Collapse integrator selected: scipy.integrate.solve_ivp(LSODA) (bubble_lattice_interaction.py:567)
+PASSED                                                                   [ 17%]
+tests/test_physics/test_bubble_lattice_numerics.py::TestMachReporting::test_peak_mach_is_reported 
+-------------------------------- live log call ---------------------------------
+2026-12-12 18:40:56 [    INFO] BubbleLatticeInteraction initialized: (bubble_lattice_interaction.py:349)
+2026-12-12 18:40:56 [    INFO]   Bubble: R0=10.0μm, f=20kHz (bubble_lattice_interaction.py:350)
+2026-12-12 18:40:56 [    INFO]   Lattice: palladium, loading=0.9 (bubble_lattice_interaction.py:351)
+2026-12-12 18:40:56 [    INFO] Collapse integrator selected: scipy.integrate.solve_ivp(LSODA) (bubble_lattice_interaction.py:567)
+PASSED                                                                   [ 17%]
+tests/test_physics/test_bubble_lattice_numerics.py::TestMachReporting::test_mach_is_consistent_with_the_velocity_series 
+-------------------------------- live log call ---------------------------------
+2026-12-12 18:40:56 [    INFO] BubbleLatticeInteraction initialized: (bubble_lattice_interaction.py:349)
+2026-12-12 18:40:56 [    INFO]   Bubble: R0=10.0μm, f=20kHz (bubble_lattice_interaction.py:350)
+2026-12-12 18:40:56 [    INFO]   Lattice: palladium, loading=0.9 (bubble_lattice_interaction.py:351)
+2026-12-12 18:40:56 [    INFO] Collapse integrator selected: scipy.integrate.solve_ivp(LSODA) (bubble_lattice_interaction.py:567)
+PASSED                                                                   [ 18%]
+tests/test_physics/test_bubble_lattice_numerics.py::TestMachReporting::test_regime_classification_follows_mach[1000000000000.0-incompressible_valid] 
+-------------------------------- live log call ---------------------------------
+2026-12-12 18:40:56 [    INFO] BubbleLatticeInteraction initialized: (bubble_lattice_interaction.py:349)
+2026-12-12 18:40:56 [    INFO]   Bubble: R0=10.0μm, f=20kHz (bubble_lattice_interaction.py:350)
+2026-12-12 18:40:56 [    INFO]   Lattice: palladium, loading=0.9 (bubble_lattice_interaction.py:351)
+2026-12-12 18:40:56 [    INFO] Collapse integrator selected: scipy.integrate.solve_ivp(LSODA) (bubble_lattice_interaction.py:567)
+PASSED                                                                   [ 18%]
+tests/test_physics/test_bubble_lattice_numerics.py::TestMachReporting::test_regime_classification_follows_mach[1.0-compressibility_significant] 
+-------------------------------- live log call ---------------------------------
+2026-12-12 18:40:56 [    INFO] BubbleLatticeInteraction initialized: (bubble_lattice_interaction.py:349)
+2026-12-12 18:40:56 [    INFO]   Bubble: R0=10.0μm, f=20kHz (bubble_lattice_interaction.py:350)
+2026-12-12 18:40:56 [    INFO]   Lattice: palladium, loading=0.9 (bubble_lattice_interaction.py:351)
+2026-12-12 18:40:56 [    INFO] Collapse integrator selected: scipy.integrate.solve_ivp(LSODA) (bubble_lattice_interaction.py:567)
+PASSED                                                                   [ 18%]
+tests/test_physics/test_bubble_lattice_numerics.py::TestMachReporting::test_gentle_drive_stays_incompressible 
+-------------------------------- live log call ---------------------------------
+2026-12-12 18:40:56 [    INFO] BubbleLatticeInteraction initialized: (bubble_lattice_interaction.py:349)
+2026-12-12 18:40:56 [    INFO]   Bubble: R0=10.0μm, f=20kHz (bubble_lattice_interaction.py:350)
+2026-12-12 18:40:56 [    INFO]   Lattice: palladium, loading=0.9 (bubble_lattice_interaction.py:351)
+2026-12-12 18:40:56 [    INFO] Collapse integrator selected: scipy.integrate.solve_ivp(LSODA) (bubble_lattice_interaction.py:567)
+PASSED                                                                   [ 18%]
+tests/test_physics/test_bubble_lattice_numerics.py::TestKellerMiksisMode::test_mode_is_opt_in 
+-------------------------------- live log call ---------------------------------
+2026-12-12 18:40:56 [    INFO] BubbleLatticeInteraction initialized: (bubble_lattice_interaction.py:349)
+2026-12-12 18:40:56 [    INFO]   Bubble: R0=10.0μm, f=20kHz (bubble_lattice_interaction.py:350)
+2026-12-12 18:40:56 [    INFO]   Lattice: palladium, loading=0.9 (bubble_lattice_interaction.py:351)
+2026-12-12 18:40:56 [    INFO] Collapse integrator selected: scipy.integrate.solve_ivp(LSODA) (bubble_lattice_interaction.py:567)
+PASSED                                                                   [ 18%]
+tests/test_physics/test_bubble_lattice_numerics.py::TestKellerMiksisMode::test_selecting_keller_miksis_is_reported 
+-------------------------------- live log call ---------------------------------
+2026-12-12 18:40:56 [    INFO] BubbleLatticeInteraction initialized: (bubble_lattice_interaction.py:349)
+2026-12-12 18:40:56 [    INFO]   Bubble: R0=10.0μm, f=20kHz (bubble_lattice_interaction.py:350)
+2026-12-12 18:40:56 [    INFO]   Lattice: palladium, loading=0.9 (bubble_lattice_interaction.py:351)
+2026-12-12 18:40:56 [    INFO] Collapse integrator selected: scipy.integrate.solve_ivp(LSODA) (bubble_lattice_interaction.py:567)
+PASSED                                                                   [ 18%]
+tests/test_physics/test_bubble_lattice_numerics.py::TestKellerMiksisMode::test_reduces_to_rayleigh_plesset_as_sound_speed_grows 
+-------------------------------- live log call ---------------------------------
+2026-12-12 18:40:56 [    INFO] BubbleLatticeInteraction initialized: (bubble_lattice_interaction.py:349)
+2026-12-12 18:40:56 [    INFO]   Bubble: R0=10.0μm, f=20kHz (bubble_lattice_interaction.py:350)
+2026-12-12 18:40:56 [    INFO]   Lattice: palladium, loading=0.9 (bubble_lattice_interaction.py:351)
+2026-12-12 18:40:56 [    INFO] Collapse integrator selected: scipy.integrate.solve_ivp(LSODA) (bubble_lattice_interaction.py:567)
+2026-12-12 18:40:56 [    INFO] BubbleLatticeInteraction initialized: (bubble_lattice_interaction.py:349)
+2026-12-12 18:40:56 [    INFO]   Bubble: R0=10.0μm, f=20kHz (bubble_lattice_interaction.py:350)
+2026-12-12 18:40:56 [    INFO]   Lattice: palladium, loading=0.9 (bubble_lattice_interaction.py:351)
+2026-12-12 18:40:56 [    INFO] Collapse integrator selected: scipy.integrate.solve_ivp(LSODA) (bubble_lattice_interaction.py:567)
+PASSED                                                                   [ 18%]
+tests/test_physics/test_bubble_lattice_numerics.py::TestKellerMiksisMode::test_convergence_is_monotone_in_sound_speed 
+-------------------------------- live log call ---------------------------------
+2026-12-12 18:40:57 [    INFO] BubbleLatticeInteraction initialized: (bubble_lattice_interaction.py:349)
+2026-12-12 18:40:57 [    INFO]   Bubble: R0=10.0μm, f=20kHz (bubble_lattice_interaction.py:350)
+2026-12-12 18:40:57 [    INFO]   Lattice: palladium, loading=0.9 (bubble_lattice_interaction.py:351)
+2026-12-12 18:40:57 [    INFO] Collapse integrator selected: scipy.integrate.solve_ivp(LSODA) (bubble_lattice_interaction.py:567)
+2026-12-12 18:40:57 [    INFO] BubbleLatticeInteraction initialized: (bubble_lattice_interaction.py:349)
+2026-12-12 18:40:57 [    INFO]   Bubble: R0=10.0μm, f=20kHz (bubble_lattice_interaction.py:350)
+2026-12-12 18:40:57 [    INFO]   Lattice: palladium, loading=0.9 (bubble_lattice_interaction.py:351)
+2026-12-12 18:40:57 [    INFO] Collapse integrator selected: scipy.integrate.solve_ivp(LSODA) (bubble_lattice_interaction.py:567)
+2026-12-12 18:40:57 [    INFO] BubbleLatticeInteraction initialized: (bubble_lattice_interaction.py:349)
+2026-12-12 18:40:57 [    INFO]   Bubble: R0=10.0μm, f=20kHz (bubble_lattice_interaction.py:350)
+2026-12-12 18:40:57 [    INFO]   Lattice: palladium, loading=0.9 (bubble_lattice_interaction.py:351)
+2026-12-12 18:40:57 [    INFO] Collapse integrator selected: scipy.integrate.solve_ivp(LSODA) (bubble_lattice_interaction.py:567)
+2026-12-12 18:40:57 [    INFO] BubbleLatticeInteraction initialized: (bubble_lattice_interaction.py:349)
+2026-12-12 18:40:57 [    INFO]   Bubble: R0=10.0μm, f=20kHz (bubble_lattice_interaction.py:350)
+2026-12-12 18:40:57 [    INFO]   Lattice: palladium, loading=0.9 (bubble_lattice_interaction.py:351)
+2026-12-12 18:40:57 [    INFO] Collapse integrator selected: scipy.integrate.solve_ivp(LSODA) (bubble_lattice_interaction.py:567)
+2026-12-12 18:40:57 [    INFO] BubbleLatticeInteraction initialized: (bubble_lattice_interaction.py:349)
+2026-12-12 18:40:57 [    INFO]   Bubble: R0=10.0μm, f=20kHz (bubble_lattice_interaction.py:350)
+2026-12-12 18:40:57 [    INFO]   Lattice: palladium, loading=0.9 (bubble_lattice_interaction.py:351)
+2026-12-12 18:40:57 [    INFO] Collapse integrator selected: scipy.integrate.solve_ivp(LSODA) (bubble_lattice_interaction.py:567)
+PASSED                                                                   [ 19%]
+tests/test_physics/test_bubble_lattice_numerics.py::TestKellerMiksisMode::test_physical_sound_speed_does_not_collapse_harder 
+-------------------------------- live log call ---------------------------------
+2026-12-12 18:40:57 [    INFO] BubbleLatticeInteraction initialized: (bubble_lattice_interaction.py:349)
+2026-12-12 18:40:57 [    INFO]   Bubble: R0=10.0μm, f=20kHz (bubble_lattice_interaction.py:350)
+2026-12-12 18:40:57 [    INFO]   Lattice: palladium, loading=0.9 (bubble_lattice_interaction.py:351)
+2026-12-12 18:40:57 [    INFO] Collapse integrator selected: scipy.integrate.solve_ivp(LSODA) (bubble_lattice_interaction.py:567)
+2026-12-12 18:40:57 [    INFO] BubbleLatticeInteraction initialized: (bubble_lattice_interaction.py:349)
+2026-12-12 18:40:57 [    INFO]   Bubble: R0=10.0μm, f=20kHz (bubble_lattice_interaction.py:350)
+2026-12-12 18:40:57 [    INFO]   Lattice: palladium, loading=0.9 (bubble_lattice_interaction.py:351)
+2026-12-12 18:40:57 [    INFO] Collapse integrator selected: scipy.integrate.solve_ivp(LSODA) (bubble_lattice_interaction.py:567)
+PASSED                                                                   [ 19%]
+tests/test_physics/test_bubble_lattice_numerics.py::TestKellerMiksisMode::test_keller_miksis_stays_physical 
+-------------------------------- live log call ---------------------------------
+2026-12-12 18:40:57 [    INFO] BubbleLatticeInteraction initialized: (bubble_lattice_interaction.py:349)
+2026-12-12 18:40:57 [    INFO]   Bubble: R0=10.0μm, f=20kHz (bubble_lattice_interaction.py:350)
+2026-12-12 18:40:57 [    INFO]   Lattice: palladium, loading=0.9 (bubble_lattice_interaction.py:351)
+2026-12-12 18:40:57 [    INFO] Collapse integrator selected: scipy.integrate.solve_ivp(LSODA) (bubble_lattice_interaction.py:567)
+PASSED                                                                   [ 19%]
+tests/test_physics/test_bubble_lattice_numerics.py::TestKellerMiksisMode::test_both_modes_share_the_acoustic_drive 
+-------------------------------- live log call ---------------------------------
+2026-12-12 18:40:57 [    INFO] BubbleLatticeInteraction initialized: (bubble_lattice_interaction.py:349)
+2026-12-12 18:40:57 [    INFO]   Bubble: R0=10.0μm, f=20kHz (bubble_lattice_interaction.py:350)
+2026-12-12 18:40:57 [    INFO]   Lattice: palladium, loading=0.9 (bubble_lattice_interaction.py:351)
+2026-12-12 18:40:57 [    INFO] BubbleLatticeInteraction initialized: (bubble_lattice_interaction.py:349)
+2026-12-12 18:40:57 [    INFO]   Bubble: R0=10.0μm, f=20kHz (bubble_lattice_interaction.py:350)
+2026-12-12 18:40:57 [    INFO]   Lattice: palladium, loading=0.9 (bubble_lattice_interaction.py:351)
+PASSED                                                                   [ 19%]
+tests/test_physics/test_bubble_lattice_numerics.py::TestKellerMiksisMode::test_unknown_mode_falls_back_to_rayleigh_plesset 
+-------------------------------- live log call ---------------------------------
+2026-12-12 18:40:57 [    INFO] BubbleLatticeInteraction initialized: (bubble_lattice_interaction.py:349)
+2026-12-12 18:40:57 [    INFO]   Bubble: R0=10.0μm, f=20kHz (bubble_lattice_interaction.py:350)
+2026-12-12 18:40:57 [    INFO]   Lattice: palladium, loading=0.9 (bubble_lattice_interaction.py:351)
+2026-12-12 18:40:57 [    INFO] Collapse integrator selected: scipy.integrate.solve_ivp(LSODA) (bubble_lattice_interaction.py:567)
+PASSED                                                                   [ 19%]
+tests/test_physics/test_bubble_mechanism_composition.py::TestMechanismGroups::test_all_mechanisms_assigned_to_exactly_one_group PASSED [ 19%]
+tests/test_physics/test_bubble_mechanism_composition.py::TestMechanismGroups::test_correlated_groups_have_multiple_members PASSED [ 20%]
+tests/test_physics/test_bubble_mechanism_composition.py::TestPhysicsBounds::test_rydberg_bounded_at_peak 
+-------------------------------- live log call ---------------------------------
+2026-12-12 18:40:57 [    INFO] BubbleLatticeInteraction initialized: (bubble_lattice_interaction.py:349)
+2026-12-12 18:40:57 [    INFO]   Bubble: R0=10.0μm, f=20kHz (bubble_lattice_interaction.py:350)
+2026-12-12 18:40:57 [    INFO]   Lattice: palladium, loading=0.9 (bubble_lattice_interaction.py:351)
+PASSED                                                                   [ 20%]
+tests/test_physics/test_bubble_mechanism_composition.py::TestPhysicsBounds::test_qed_negligible_at_peak 
+-------------------------------- live log call ---------------------------------
+2026-12-12 18:40:57 [    INFO] BubbleLatticeInteraction initialized: (bubble_lattice_interaction.py:349)
+2026-12-12 18:40:57 [    INFO]   Bubble: R0=10.0μm, f=20kHz (bubble_lattice_interaction.py:350)
+2026-12-12 18:40:57 [    INFO]   Lattice: palladium, loading=0.9 (bubble_lattice_interaction.py:351)
+PASSED                                                                   [ 20%]
+tests/test_physics/test_bubble_mechanism_composition.py::TestGroupedComposition::test_governed_less_than_naive_at_peak 
+-------------------------------- live log call ---------------------------------
+2026-12-12 18:40:57 [    INFO] BubbleLatticeInteraction initialized: (bubble_lattice_interaction.py:349)
+2026-12-12 18:40:57 [    INFO]   Bubble: R0=10.0μm, f=20kHz (bubble_lattice_interaction.py:350)
+2026-12-12 18:40:57 [    INFO]   Lattice: palladium, loading=0.9 (bubble_lattice_interaction.py:351)
+PASSED                                                                   [ 20%]
+tests/test_physics/test_bubble_mechanism_composition.py::TestGroupedComposition::test_collapse_geometry_selects_max_not_product PASSED [ 20%]
+tests/test_physics/test_bubble_mechanism_composition.py::TestGroupedComposition::test_field_coupling_selects_rydberg_over_qed PASSED [ 20%]
+tests/test_physics/test_bubble_mechanism_composition.py::TestThreeTierPrediction::test_prediction_block_shape PASSED [ 20%]
+tests/test_physics/test_bubble_mechanism_composition.py::TestThreeTierPrediction::test_claim_tier_never_exceeds_ceiling PASSED [ 21%]
+tests/test_physics/test_bubble_mechanism_composition.py::TestThreeTierPrediction::test_sensitivity_exceeds_governed_at_saturating_fixture PASSED [ 21%]
+tests/test_physics/test_bubble_mechanism_composition.py::TestThreeTierPrediction::test_governed_groups_reported PASSED [ 21%]
+tests/test_physics/test_bubble_mechanism_composition.py::TestThreeTierPrediction::test_moderate_conditions_claim_tier_respects_ceiling 
+-------------------------------- live log call ---------------------------------
+2026-12-12 18:40:57 [    INFO] BubbleLatticeInteraction initialized: (bubble_lattice_interaction.py:349)
+2026-12-12 18:40:57 [    INFO]   Bubble: R0=10.0μm, f=20kHz (bubble_lattice_interaction.py:350)
+2026-12-12 18:40:57 [    INFO]   Lattice: palladium, loading=0.9 (bubble_lattice_interaction.py:351)
+PASSED                                                                   [ 21%]
+tests/test_physics/test_bubble_mechanism_composition.py::TestThreeTierPrediction::test_claim_tier_uses_governed_when_below_ceiling 
+-------------------------------- live log call ---------------------------------
+2026-12-12 18:40:57 [    INFO] BubbleLatticeInteraction initialized: (bubble_lattice_interaction.py:349)
+2026-12-12 18:40:57 [    INFO]   Bubble: R0=10.0μm, f=20kHz (bubble_lattice_interaction.py:350)
+2026-12-12 18:40:57 [    INFO]   Lattice: palladium, loading=0.9 (bubble_lattice_interaction.py:351)
+PASSED                                                                   [ 21%]
+tests/test_physics/test_bubble_mechanism_composition.py::TestThreeTierPrediction::test_finite_log10_even_when_product_overflows PASSED [ 21%]
+tests/test_physics/test_bubble_phase_schedule.py::test_canonical_order_is_expansion_collapse_minimum_rebound PASSED [ 21%]
+tests/test_physics/test_bubble_phase_schedule.py::test_recovery_aliases_to_expansion PASSED [ 22%]
+tests/test_physics/test_bubble_phase_schedule.py::test_cycle_wraps_to_expansion PASSED [ 22%]
+tests/test_physics/test_bubble_phase_schedule.py::test_all_schedule_samples_are_canonical PASSED [ 22%]
+tests/test_physics/test_calorimetry_significance.py::test_s_heat_is_signed_q_over_sigma PASSED [ 22%]
+tests/test_physics/test_calorimetry_significance.py::test_s_heat_preserves_sign_negative_q_not_discovery PASSED [ 22%]
+tests/test_physics/test_calorimetry_significance.py::test_combine_sigma_q_rss_and_explicit_total PASSED [ 22%]
+tests/test_physics/test_calorimetry_significance.py::test_discovery_grade_eligible_at_five_sigma_only PASSED [ 22%]
+tests/test_physics/test_calorimetry_significance.py::test_unverified_pairing_blocks_discovery_even_when_s_heat_high PASSED [ 23%]
+tests/test_physics/test_calorimetry_significance.py::test_refuse_fabricated_literature_reported_without_citations PASSED [ 23%]
+tests/test_physics/test_calorimetry_significance.py::test_allowed_moe_provenance_includes_instrument_labels PASSED [ 23%]
+tests/test_physics/test_calorimetry_significance.py::test_instrument_precision_is_exploratory_not_discovery PASSED [ 23%]
+tests/test_physics/test_calorimetry_significance.py::test_seed_scale_q_blocks_discovery_even_with_literature_reported PASSED [ 23%]
+tests/test_physics/test_calorimetry_significance.py::test_discovery_grade_never_sets_lenr_proved_or_closes_eq_open PASSED [ 23%]
+tests/test_physics/test_calorimetry_significance.py::test_miles_uses_literature_peak_not_seed_scale_q PASSED [ 24%]
+tests/test_physics/test_calorimetry_significance.py::test_mckubre_peers_have_instrument_floor_metadata_not_sigma_q PASSED [ 24%]
+tests/test_physics/test_calorimetry_significance.py::test_deninno_instrument_precision_exploratory_only PASSED [ 24%]
+tests/test_physics/test_calorimetry_significance.py::test_kasagi_nicu_same_results_envelope_pairing_can_discover PASSED [ 24%]
+tests/test_physics/test_calorimetry_significance.py::test_kasagi_ni_control_same_results_envelope_pairing_can_discover PASSED [ 24%]
+tests/test_physics/test_calorimetry_significance.py::test_corpus_discovery_grade_gap_lists_not_met_gates PASSED [ 24%]
+tests/test_physics/test_calorimetry_significance.py::test_gap_bookkeeping_on_miles_keeps_not_met_and_open PASSED [ 24%]
+tests/test_physics/test_calorimetry_significance.py::test_gap_bookkeeping_clears_analytics_gates_without_closing_eq_open PASSED [ 25%]
+tests/test_physics/test_calorimetry_significance.py::test_quantitative_distance_corpus_default_undefined PASSED [ 25%]
+tests/test_physics/test_calorimetry_significance.py::test_quantitative_distance_below_bar_reports_shortfall PASSED [ 25%]
+tests/test_physics/test_calorimetry_significance.py::test_quantitative_distance_miles_above_bar_gates_blocked PASSED [ 25%]
+tests/test_physics/test_calorimetry_significance.py::test_quantitative_distance_rss_stat_sys_composition PASSED [ 25%]
+tests/test_physics/test_calorimetry_significance.py::test_literature_corpus_moe_coverage_keeps_honesty_locks PASSED [ 25%]
+tests/test_physics/test_calorimetry_significance.py::test_miles_deninno_mckubre_stay_exploratory_not_discovery PASSED [ 25%]
+tests/test_physics/test_calorimetry_significance.py::test_persisted_true_does_not_override_failed_gates PASSED [ 26%]
+tests/test_physics/test_calorimetry_significance.py::test_persisted_false_still_suppresses_eligible_gates PASSED [ 26%]
+tests/test_physics/test_calorimetry_significance.py::test_quantitative_distance_nonfinite_metrics_normalize_to_none PASSED [ 26%]
+tests/test_physics/test_calorimetry_significance.py::test_cite_gated_coverage_requires_sigma_q PASSED [ 26%]
+tests/test_physics/test_calorimetry_significance.py::test_celani_exploratory_hydrate_stays_non_discovery PASSED [ 26%]
+tests/test_physics/test_campaign_sigma_numeric_invariants.py::test_s_heat_formula_exact_decimal_invariants PASSED [ 26%]
+tests/test_physics/test_campaign_sigma_numeric_invariants.py::test_rss_stat_sys_composition_is_exact PASSED [ 27%]
+tests/test_physics/test_campaign_sigma_numeric_invariants.py::test_kasagi_cite_gated_s_heat_and_eligibility_locked PASSED [ 27%]
+tests/test_physics/test_campaign_sigma_numeric_invariants.py::test_miles_exploratory_s_heat_gates_blocked PASSED [ 27%]
+tests/test_physics/test_campaign_sigma_numeric_invariants.py::test_iwamura_rows_have_null_sigma_and_stay_ineligible PASSED [ 27%]
+tests/test_physics/test_campaign_sigma_numeric_invariants.py::test_mizuno_arata_absent_celani_exploratory_only PASSED [ 27%]
+tests/test_physics/test_campaign_sigma_numeric_invariants.py::test_refused_fabricated_moe_ids_documented PASSED [ 27%]
+tests/test_physics/test_campaign_sigma_numeric_invariants.py::test_campaign_model_output_sigma_is_not_discovery_moe PASSED [ 27%]
+tests/test_physics/test_campaign_sigma_numeric_invariants.py::test_corpus_coverage_counts_two_eligible_after_celani_exploratory PASSED [ 28%]
+tests/test_physics/test_cavitation_kgrp.py::test_diagnostics_detect_one_to_one_lock PASSED [ 28%]
+tests/test_physics/test_cavitation_kgrp.py::test_diagnostics_report_detuning_when_unlocked PASSED [ 28%]
+tests/test_physics/test_cavitation_kgrp.py::test_diagnostics_handle_short_input_gracefully PASSED [ 28%]
+tests/test_physics/test_cavitation_kgrp.py::test_coupled_field_resonant_gain_exceeds_offresonance PASSED [ 28%]
+tests/test_physics/test_cavitation_kgrp.py::test_coupled_field_off_resonance_has_low_gain PASSED [ 28%]
+tests/test_physics/test_collapse_calculated_bounds.py::test_low_mach_rp_uses_emission_band_bound PASSED [ 28%]
+tests/test_physics/test_collapse_calculated_bounds.py::test_high_mach_uses_moss_ion_ceiling PASSED [ 29%]
+tests/test_physics/test_collapse_calculated_bounds.py::test_km_mode_uses_moss_even_at_low_mach PASSED [ 29%]
+tests/test_physics/test_collapse_calculated_bounds.py::test_reporting_limits_include_calculated_bound_fields PASSED [ 29%]
+tests/test_physics/test_collapse_calculated_bounds.py::test_km_peak_t_below_adiabatic_raw_at_high_cr PASSED [ 29%]
+tests/test_physics/test_collapse_calculated_bounds.py::test_rp_domain_and_nat_temperature_bound_mirror_lean PASSED [ 29%]
+tests/test_physics/test_collapse_ceilings.py::TestTemperatureCeilingIsDefensible::test_single_bubble_ceiling_not_below_measured_emission PASSED [ 29%]
+tests/test_physics/test_collapse_ceilings.py::TestTemperatureCeilingIsDefensible::test_single_bubble_ceiling_not_above_hydrodynamic_bound PASSED [ 30%]
+tests/test_physics/test_collapse_ceilings.py::TestTemperatureCeilingIsDefensible::test_every_regime_has_provenance PASSED [ 30%]
+tests/test_physics/test_collapse_ceilings.py::TestTemperatureCeilingIsDefensible::test_single_bubble_provenance_cites_sources PASSED [ 30%]
+tests/test_physics/test_collapse_ceilings.py::TestTemperatureCeilingIsDefensible::test_regimes_ordered_by_physical_severity PASSED [ 30%]
+tests/test_physics/test_collapse_ceilings.py::TestCeilingStillBinds::test_ideal_adiabatic_still_requires_a_ceiling PASSED [ 30%]
+tests/test_physics/test_collapse_ceilings.py::TestCeilingStillBinds::test_modest_compression_is_not_clamped PASSED [ 30%]
+tests/test_physics/test_collapse_ceilings.py::TestLimitsProvenanceReported::test_limits_block_present 
+-------------------------------- live log setup --------------------------------
+2026-12-12 18:40:57 [    INFO] BubbleLatticeInteraction initialized: (bubble_lattice_interaction.py:349)
+2026-12-12 18:40:57 [    INFO]   Bubble: R0=10.0μm, f=20kHz (bubble_lattice_interaction.py:350)
+2026-12-12 18:40:57 [    INFO]   Lattice: palladium, loading=0.9 (bubble_lattice_interaction.py:351)
+2026-12-12 18:40:57 [    INFO] Collapse integrator selected: scipy.integrate.solve_ivp(LSODA) (bubble_lattice_interaction.py:567)
+PASSED                                                                   [ 30%]
+tests/test_physics/test_collapse_ceilings.py::TestLimitsProvenanceReported::test_limits_expose_ceiling_and_flag 
+-------------------------------- live log setup --------------------------------
+2026-12-12 18:40:57 [    INFO] BubbleLatticeInteraction initialized: (bubble_lattice_interaction.py:349)
+2026-12-12 18:40:57 [    INFO]   Bubble: R0=10.0μm, f=20kHz (bubble_lattice_interaction.py:350)
+2026-12-12 18:40:57 [    INFO]   Lattice: palladium, loading=0.9 (bubble_lattice_interaction.py:351)
+2026-12-12 18:40:57 [    INFO] Collapse integrator selected: scipy.integrate.solve_ivp(LSODA) (bubble_lattice_interaction.py:567)
+PASSED                                                                   [ 31%]
+tests/test_physics/test_collapse_ceilings.py::TestLimitsProvenanceReported::test_reported_values_respect_their_ceilings 
+-------------------------------- live log setup --------------------------------
+2026-12-12 18:40:57 [    INFO] BubbleLatticeInteraction initialized: (bubble_lattice_interaction.py:349)
+2026-12-12 18:40:57 [    INFO]   Bubble: R0=10.0μm, f=20kHz (bubble_lattice_interaction.py:350)
+2026-12-12 18:40:57 [    INFO]   Lattice: palladium, loading=0.9 (bubble_lattice_interaction.py:351)
+2026-12-12 18:40:57 [    INFO] Collapse integrator selected: scipy.integrate.solve_ivp(LSODA) (bubble_lattice_interaction.py:567)
+PASSED                                                                   [ 31%]
+tests/test_physics/test_collapse_ceilings.py::TestLimitsProvenanceReported::test_saturation_flag_matches_reported_value 
+-------------------------------- live log setup --------------------------------
+2026-12-12 18:40:57 [    INFO] BubbleLatticeInteraction initialized: (bubble_lattice_interaction.py:349)
+2026-12-12 18:40:57 [    INFO]   Bubble: R0=10.0μm, f=20kHz (bubble_lattice_interaction.py:350)
+2026-12-12 18:40:57 [    INFO]   Lattice: palladium, loading=0.9 (bubble_lattice_interaction.py:351)
+2026-12-12 18:40:57 [    INFO] Collapse integrator selected: scipy.integrate.solve_ivp(LSODA) (bubble_lattice_interaction.py:567)
+PASSED                                                                   [ 31%]
+tests/test_physics/test_collapse_mechanisms.py::TestCasimirIsIndependent::test_casimir_differs_from_compression_term 
+-------------------------------- live log call ---------------------------------
+2026-12-12 18:40:57 [    INFO] BubbleLatticeInteraction initialized: (bubble_lattice_interaction.py:349)
+2026-12-12 18:40:57 [    INFO]   Bubble: R0=10.0μm, f=20kHz (bubble_lattice_interaction.py:350)
+2026-12-12 18:40:57 [    INFO]   Lattice: palladium, loading=0.9 (bubble_lattice_interaction.py:351)
+PASSED                                                                   [ 31%]
+tests/test_physics/test_collapse_mechanisms.py::TestCasimirIsIndependent::test_casimir_responds_to_pressure_not_compression 
+-------------------------------- live log call ---------------------------------
+2026-12-12 18:40:57 [    INFO] BubbleLatticeInteraction initialized: (bubble_lattice_interaction.py:349)
+2026-12-12 18:40:57 [    INFO]   Bubble: R0=10.0μm, f=20kHz (bubble_lattice_interaction.py:350)
+2026-12-12 18:40:57 [    INFO]   Lattice: palladium, loading=0.9 (bubble_lattice_interaction.py:351)
+PASSED                                                                   [ 31%]
+tests/test_physics/test_collapse_mechanisms.py::TestCasimirIsIndependent::test_casimir_never_below_unity 
+-------------------------------- live log call ---------------------------------
+2026-12-12 18:40:57 [    INFO] BubbleLatticeInteraction initialized: (bubble_lattice_interaction.py:349)
+2026-12-12 18:40:57 [    INFO]   Bubble: R0=10.0μm, f=20kHz (bubble_lattice_interaction.py:350)
+2026-12-12 18:40:57 [    INFO]   Lattice: palladium, loading=0.9 (bubble_lattice_interaction.py:351)
+PASSED                                                                   [ 31%]
+tests/test_physics/test_collapse_mechanisms.py::TestCasimirIsIndependent::test_casimir_magnitude_is_physically_modest 
+-------------------------------- live log call ---------------------------------
+2026-12-12 18:40:57 [    INFO] BubbleLatticeInteraction initialized: (bubble_lattice_interaction.py:349)
+2026-12-12 18:40:57 [    INFO]   Bubble: R0=10.0μm, f=20kHz (bubble_lattice_interaction.py:350)
+2026-12-12 18:40:57 [    INFO]   Lattice: palladium, loading=0.9 (bubble_lattice_interaction.py:351)
+PASSED                                                                   [ 31%]
+tests/test_physics/test_collapse_mechanisms.py::TestCasimirIsIndependent::test_softer_lattice_gives_larger_casimir_response 
+-------------------------------- live log call ---------------------------------
+2026-12-12 18:40:57 [    INFO] BubbleLatticeInteraction initialized: (bubble_lattice_interaction.py:349)
+2026-12-12 18:40:57 [    INFO]   Bubble: R0=10.0μm, f=20kHz (bubble_lattice_interaction.py:350)
+2026-12-12 18:40:57 [    INFO]   Lattice: platinum, loading=0.9 (bubble_lattice_interaction.py:351)
+2026-12-12 18:40:57 [    INFO] BubbleLatticeInteraction initialized: (bubble_lattice_interaction.py:349)
+2026-12-12 18:40:57 [    INFO]   Bubble: R0=10.0μm, f=20kHz (bubble_lattice_interaction.py:350)
+2026-12-12 18:40:57 [    INFO]   Lattice: lithium, loading=0.9 (bubble_lattice_interaction.py:351)
+PASSED                                                                   [ 32%]
+tests/test_physics/test_collapse_mechanisms.py::TestCasimirIsIndependent::test_casimir_finite_at_extreme_pressure 
+-------------------------------- live log call ---------------------------------
+2026-12-12 18:40:57 [    INFO] BubbleLatticeInteraction initialized: (bubble_lattice_interaction.py:349)
+2026-12-12 18:40:57 [    INFO]   Bubble: R0=10.0μm, f=20kHz (bubble_lattice_interaction.py:350)
+2026-12-12 18:40:57 [    INFO]   Lattice: palladium, loading=0.9 (bubble_lattice_interaction.py:351)
+PASSED                                                                   [ 32%]
+tests/test_physics/test_collapse_mechanisms.py::TestProtonPhaseCascade::test_distribution_normalised 
+-------------------------------- live log call ---------------------------------
+2026-12-12 18:40:57 [    INFO] BubbleLatticeInteraction initialized: (bubble_lattice_interaction.py:349)
+2026-12-12 18:40:57 [    INFO]   Bubble: R0=10.0μm, f=20kHz (bubble_lattice_interaction.py:350)
+2026-12-12 18:40:57 [    INFO]   Lattice: palladium, loading=0.9 (bubble_lattice_interaction.py:351)
+PASSED                                                                   [ 32%]
+tests/test_physics/test_collapse_mechanisms.py::TestProtonPhaseCascade::test_all_phases_present_and_non_negative 
+-------------------------------- live log call ---------------------------------
+2026-12-12 18:40:57 [    INFO] BubbleLatticeInteraction initialized: (bubble_lattice_interaction.py:349)
+2026-12-12 18:40:57 [    INFO]   Bubble: R0=10.0μm, f=20kHz (bubble_lattice_interaction.py:350)
+2026-12-12 18:40:57 [    INFO]   Lattice: palladium, loading=0.9 (bubble_lattice_interaction.py:351)
+PASSED                                                                   [ 32%]
+tests/test_physics/test_collapse_mechanisms.py::TestProtonPhaseCascade::test_not_the_old_hardcoded_table 
+-------------------------------- live log call ---------------------------------
+2026-12-12 18:40:57 [    INFO] BubbleLatticeInteraction initialized: (bubble_lattice_interaction.py:349)
+2026-12-12 18:40:57 [    INFO]   Bubble: R0=10.0μm, f=20kHz (bubble_lattice_interaction.py:350)
+2026-12-12 18:40:57 [    INFO]   Lattice: palladium, loading=0.9 (bubble_lattice_interaction.py:351)
+PASSED                                                                   [ 32%]
+tests/test_physics/test_collapse_mechanisms.py::TestProtonPhaseCascade::test_nuclear_fraction_monotonic_in_enhancement 
+-------------------------------- live log call ---------------------------------
+2026-12-12 18:40:57 [    INFO] BubbleLatticeInteraction initialized: (bubble_lattice_interaction.py:349)
+2026-12-12 18:40:57 [    INFO]   Bubble: R0=10.0μm, f=20kHz (bubble_lattice_interaction.py:350)
+2026-12-12 18:40:57 [    INFO]   Lattice: palladium, loading=0.95 (bubble_lattice_interaction.py:351)
+PASSED                                                                   [ 32%]
+tests/test_physics/test_collapse_mechanisms.py::TestProtonPhaseCascade::test_low_loading_keeps_protons_free 
+-------------------------------- live log call ---------------------------------
+2026-12-12 18:40:57 [    INFO] BubbleLatticeInteraction initialized: (bubble_lattice_interaction.py:349)
+2026-12-12 18:40:57 [    INFO]   Bubble: R0=10.0μm, f=20kHz (bubble_lattice_interaction.py:350)
+2026-12-12 18:40:57 [    INFO]   Lattice: palladium, loading=0.3 (bubble_lattice_interaction.py:351)
+PASSED                                                                   [ 32%]
+tests/test_physics/test_collapse_mechanisms.py::TestProtonPhaseCascade::test_high_loading_enables_nuclear_channel 
+-------------------------------- live log call ---------------------------------
+2026-12-12 18:40:57 [    INFO] BubbleLatticeInteraction initialized: (bubble_lattice_interaction.py:349)
+2026-12-12 18:40:57 [    INFO]   Bubble: R0=10.0μm, f=20kHz (bubble_lattice_interaction.py:350)
+2026-12-12 18:40:57 [    INFO]   Lattice: palladium, loading=0.95 (bubble_lattice_interaction.py:351)
+PASSED                                                                   [ 33%]
+tests/test_physics/test_collapse_mechanisms.py::TestProtonPhaseCascade::test_distribution_responds_to_field 
+-------------------------------- live log call ---------------------------------
+2026-12-12 18:40:57 [    INFO] BubbleLatticeInteraction initialized: (bubble_lattice_interaction.py:349)
+2026-12-12 18:40:57 [    INFO]   Bubble: R0=10.0μm, f=20kHz (bubble_lattice_interaction.py:350)
+2026-12-12 18:40:57 [    INFO]   Lattice: palladium, loading=0.9 (bubble_lattice_interaction.py:351)
+PASSED                                                                   [ 33%]
+tests/test_physics/test_collapse_mechanisms.py::TestProtonPhaseCascade::test_nuclear_fraction_positive_at_threshold 
+-------------------------------- live log call ---------------------------------
+2026-12-12 18:40:57 [    INFO] BubbleLatticeInteraction initialized: (bubble_lattice_interaction.py:349)
+2026-12-12 18:40:57 [    INFO]   Bubble: R0=10.0μm, f=20kHz (bubble_lattice_interaction.py:350)
+2026-12-12 18:40:57 [    INFO]   Lattice: palladium, loading=0.9 (bubble_lattice_interaction.py:351)
+PASSED                                                                   [ 33%]
+tests/test_physics/test_collapse_mechanisms.py::TestSingleCollapseModel::test_falls_back_before_integration 
+-------------------------------- live log call ---------------------------------
+2026-12-12 18:40:57 [    INFO] BubbleLatticeInteraction initialized: (bubble_lattice_interaction.py:349)
+2026-12-12 18:40:57 [    INFO]   Bubble: R0=10.0μm, f=20kHz (bubble_lattice_interaction.py:350)
+2026-12-12 18:40:57 [    INFO]   Lattice: palladium, loading=0.9 (bubble_lattice_interaction.py:351)
+PASSED                                                                   [ 33%]
+tests/test_physics/test_collapse_mechanisms.py::TestSingleCollapseModel::test_reads_trajectory_after_integration 
+-------------------------------- live log call ---------------------------------
+2026-12-12 18:40:57 [    INFO] BubbleLatticeInteraction initialized: (bubble_lattice_interaction.py:349)
+2026-12-12 18:40:57 [    INFO]   Bubble: R0=10.0μm, f=20kHz (bubble_lattice_interaction.py:350)
+2026-12-12 18:40:57 [    INFO]   Lattice: palladium, loading=0.9 (bubble_lattice_interaction.py:351)
+2026-12-12 18:40:57 [    INFO] Collapse integrator selected: scipy.integrate.solve_ivp(LSODA) (bubble_lattice_interaction.py:567)
+PASSED                                                                   [ 33%]
+tests/test_physics/test_collapse_mechanisms.py::TestSingleCollapseModel::test_trajectory_minimum_matches_reported_minimum 
+-------------------------------- live log call ---------------------------------
+2026-12-12 18:40:57 [    INFO] BubbleLatticeInteraction initialized: (bubble_lattice_interaction.py:349)
+2026-12-12 18:40:57 [    INFO]   Bubble: R0=10.0μm, f=20kHz (bubble_lattice_interaction.py:350)
+2026-12-12 18:40:57 [    INFO]   Lattice: palladium, loading=0.9 (bubble_lattice_interaction.py:351)
+2026-12-12 18:40:57 [    INFO] Collapse integrator selected: scipy.integrate.solve_ivp(LSODA) (bubble_lattice_interaction.py:567)
+PASSED                                                                   [ 33%]
+tests/test_physics/test_collapse_mechanisms.py::TestSingleCollapseModel::test_trajectory_never_reports_below_the_minimum 
+-------------------------------- live log call ---------------------------------
+2026-12-12 18:40:57 [    INFO] BubbleLatticeInteraction initialized: (bubble_lattice_interaction.py:349)
+2026-12-12 18:40:57 [    INFO]   Bubble: R0=10.0μm, f=20kHz (bubble_lattice_interaction.py:350)
+2026-12-12 18:40:57 [    INFO]   Lattice: palladium, loading=0.9 (bubble_lattice_interaction.py:351)
+2026-12-12 18:40:57 [    INFO] Collapse integrator selected: scipy.integrate.solve_ivp(LSODA) (bubble_lattice_interaction.py:567)
+PASSED                                                                   [ 34%]
+tests/test_physics/test_collapse_mechanisms.py::TestSingleCollapseModel::test_phase_labels_are_known 
+-------------------------------- live log call ---------------------------------
+2026-12-12 18:40:57 [    INFO] BubbleLatticeInteraction initialized: (bubble_lattice_interaction.py:349)
+2026-12-12 18:40:57 [    INFO]   Bubble: R0=10.0μm, f=20kHz (bubble_lattice_interaction.py:350)
+2026-12-12 18:40:57 [    INFO]   Lattice: palladium, loading=0.9 (bubble_lattice_interaction.py:351)
+2026-12-12 18:40:57 [    INFO] Collapse integrator selected: scipy.integrate.solve_ivp(LSODA) (bubble_lattice_interaction.py:567)
+PASSED                                                                   [ 34%]
+tests/test_physics/test_collapse_mechanisms.py::TestSingleCollapseModel::test_phase_order_per_cycle_is_stable 
+-------------------------------- live log call ---------------------------------
+2026-12-12 18:40:57 [    INFO] BubbleLatticeInteraction initialized: (bubble_lattice_interaction.py:349)
+2026-12-12 18:40:57 [    INFO]   Bubble: R0=10.0μm, f=20kHz (bubble_lattice_interaction.py:350)
+2026-12-12 18:40:57 [    INFO]   Lattice: palladium, loading=0.9 (bubble_lattice_interaction.py:351)
+2026-12-12 18:40:58 [    INFO] Collapse integrator selected: scipy.integrate.solve_ivp(LSODA) (bubble_lattice_interaction.py:567)
+PASSED                                                                   [ 34%]
+tests/test_physics/test_collapse_mechanisms.py::TestSingleCollapseModel::test_raw_enhancement_varies_even_when_display_saturates 
+-------------------------------- live log call ---------------------------------
+2026-12-12 18:40:58 [    INFO] BubbleLatticeInteraction initialized: (bubble_lattice_interaction.py:349)
+2026-12-12 18:40:58 [    INFO]   Bubble: R0=10.0μm, f=20kHz (bubble_lattice_interaction.py:350)
+2026-12-12 18:40:58 [    INFO]   Lattice: palladium, loading=0.9 (bubble_lattice_interaction.py:351)
+PASSED                                                                   [ 34%]
+tests/test_physics/test_collapse_uq.py::TestObservableIntervals::test_every_observable_carries_an_interval 
+-------------------------------- live log setup --------------------------------
+2026-12-12 18:40:58 [    INFO] BubbleLatticeInteraction initialized: (bubble_lattice_interaction.py:349)
+2026-12-12 18:40:58 [    INFO]   Bubble: R0=10.0μm, f=20kHz (bubble_lattice_interaction.py:350)
+2026-12-12 18:40:58 [    INFO]   Lattice: palladium, loading=0.9 (bubble_lattice_interaction.py:351)
+PASSED                                                                   [ 34%]
+tests/test_physics/test_collapse_uq.py::TestObservableIntervals::test_percentiles_are_ordered 
+-------------------------------- live log setup --------------------------------
+2026-12-12 18:40:58 [    INFO] BubbleLatticeInteraction initialized: (bubble_lattice_interaction.py:349)
+2026-12-12 18:40:58 [    INFO]   Bubble: R0=10.0μm, f=20kHz (bubble_lattice_interaction.py:350)
+2026-12-12 18:40:58 [    INFO]   Lattice: palladium, loading=0.9 (bubble_lattice_interaction.py:351)
+PASSED                                                                   [ 34%]
+tests/test_physics/test_collapse_uq.py::TestObservableIntervals::test_temperature_interval_has_real_width 
+-------------------------------- live log setup --------------------------------
+2026-12-12 18:40:58 [    INFO] BubbleLatticeInteraction initialized: (bubble_lattice_interaction.py:349)
+2026-12-12 18:40:58 [    INFO]   Bubble: R0=10.0μm, f=20kHz (bubble_lattice_interaction.py:350)
+2026-12-12 18:40:58 [    INFO]   Lattice: palladium, loading=0.9 (bubble_lattice_interaction.py:351)
+PASSED                                                                   [ 34%]
+tests/test_physics/test_collapse_uq.py::TestObservableIntervals::test_intervals_respect_the_reporting_ceilings 
+-------------------------------- live log setup --------------------------------
+2026-12-12 18:40:58 [    INFO] BubbleLatticeInteraction initialized: (bubble_lattice_interaction.py:349)
+2026-12-12 18:40:58 [    INFO]   Bubble: R0=10.0μm, f=20kHz (bubble_lattice_interaction.py:350)
+2026-12-12 18:40:58 [    INFO]   Lattice: palladium, loading=0.9 (bubble_lattice_interaction.py:351)
+PASSED                                                                   [ 35%]
+tests/test_physics/test_collapse_uq.py::TestObservableIntervals::test_units_are_declared 
+-------------------------------- live log setup --------------------------------
+2026-12-12 18:40:58 [    INFO] BubbleLatticeInteraction initialized: (bubble_lattice_interaction.py:349)
+2026-12-12 18:40:58 [    INFO]   Bubble: R0=10.0μm, f=20kHz (bubble_lattice_interaction.py:350)
+2026-12-12 18:40:58 [    INFO]   Lattice: palladium, loading=0.9 (bubble_lattice_interaction.py:351)
+PASSED                                                                   [ 35%]
+tests/test_physics/test_collapse_uq.py::TestDeterminism::test_same_seed_reproduces_the_interval 
+-------------------------------- live log setup --------------------------------
+2026-12-12 18:40:58 [    INFO] BubbleLatticeInteraction initialized: (bubble_lattice_interaction.py:349)
+2026-12-12 18:40:58 [    INFO]   Bubble: R0=10.0μm, f=20kHz (bubble_lattice_interaction.py:350)
+2026-12-12 18:40:58 [    INFO]   Lattice: palladium, loading=0.9 (bubble_lattice_interaction.py:351)
+PASSED                                                                   [ 35%]
+tests/test_physics/test_collapse_uq.py::TestDeterminism::test_different_seed_changes_the_sample 
+-------------------------------- live log setup --------------------------------
+2026-12-12 18:40:58 [    INFO] BubbleLatticeInteraction initialized: (bubble_lattice_interaction.py:349)
+2026-12-12 18:40:58 [    INFO]   Bubble: R0=10.0μm, f=20kHz (bubble_lattice_interaction.py:350)
+2026-12-12 18:40:58 [    INFO]   Lattice: palladium, loading=0.9 (bubble_lattice_interaction.py:351)
+PASSED                                                                   [ 35%]
+tests/test_physics/test_collapse_uq.py::TestDeterminism::test_sample_count_is_bounded 
+-------------------------------- live log setup --------------------------------
+2026-12-12 18:40:58 [    INFO] BubbleLatticeInteraction initialized: (bubble_lattice_interaction.py:349)
+2026-12-12 18:40:58 [    INFO]   Bubble: R0=10.0μm, f=20kHz (bubble_lattice_interaction.py:350)
+2026-12-12 18:40:58 [    INFO]   Lattice: palladium, loading=0.9 (bubble_lattice_interaction.py:351)
+PASSED                                                                   [ 35%]
+tests/test_physics/test_collapse_uq.py::TestMechanismIntervals::test_each_mechanism_has_an_interval 
+-------------------------------- live log setup --------------------------------
+2026-12-12 18:40:58 [    INFO] BubbleLatticeInteraction initialized: (bubble_lattice_interaction.py:349)
+2026-12-12 18:40:58 [    INFO]   Bubble: R0=10.0μm, f=20kHz (bubble_lattice_interaction.py:350)
+2026-12-12 18:40:58 [    INFO]   Lattice: palladium, loading=0.9 (bubble_lattice_interaction.py:351)
+PASSED                                                                   [ 35%]
+tests/test_physics/test_collapse_uq.py::TestMechanismIntervals::test_saturated_total_still_reports_a_spread_in_log_space 
+-------------------------------- live log setup --------------------------------
+2026-12-12 18:40:58 [    INFO] BubbleLatticeInteraction initialized: (bubble_lattice_interaction.py:349)
+2026-12-12 18:40:58 [    INFO]   Bubble: R0=10.0μm, f=20kHz (bubble_lattice_interaction.py:350)
+2026-12-12 18:40:58 [    INFO]   Lattice: palladium, loading=0.9 (bubble_lattice_interaction.py:351)
+PASSED                                                                   [ 35%]
+tests/test_physics/test_collapse_uq.py::TestMechanismIntervals::test_log10_total_is_a_plausible_magnitude 
+-------------------------------- live log setup --------------------------------
+2026-12-12 18:40:58 [    INFO] BubbleLatticeInteraction initialized: (bubble_lattice_interaction.py:349)
+2026-12-12 18:40:58 [    INFO]   Bubble: R0=10.0μm, f=20kHz (bubble_lattice_interaction.py:350)
+2026-12-12 18:40:58 [    INFO]   Lattice: palladium, loading=0.9 (bubble_lattice_interaction.py:351)
+PASSED                                                                   [ 36%]
+tests/test_physics/test_collapse_uq.py::TestSensitivity::test_sensitivity_weights_sum_to_one 
+-------------------------------- live log setup --------------------------------
+2026-12-12 18:40:58 [    INFO] BubbleLatticeInteraction initialized: (bubble_lattice_interaction.py:349)
+2026-12-12 18:40:58 [    INFO]   Bubble: R0=10.0μm, f=20kHz (bubble_lattice_interaction.py:350)
+2026-12-12 18:40:58 [    INFO]   Lattice: palladium, loading=0.9 (bubble_lattice_interaction.py:351)
+PASSED                                                                   [ 36%]
+tests/test_physics/test_collapse_uq.py::TestSensitivity::test_sensitivity_is_not_all_zero 
+-------------------------------- live log setup --------------------------------
+2026-12-12 18:40:58 [    INFO] BubbleLatticeInteraction initialized: (bubble_lattice_interaction.py:349)
+2026-12-12 18:40:58 [    INFO]   Bubble: R0=10.0μm, f=20kHz (bubble_lattice_interaction.py:350)
+2026-12-12 18:40:58 [    INFO]   Lattice: palladium, loading=0.9 (bubble_lattice_interaction.py:351)
+PASSED                                                                   [ 36%]
+tests/test_physics/test_collapse_uq.py::TestSensitivity::test_compression_dominates_the_enhancement_spread 
+-------------------------------- live log setup --------------------------------
+2026-12-12 18:40:58 [    INFO] BubbleLatticeInteraction initialized: (bubble_lattice_interaction.py:349)
+2026-12-12 18:40:58 [    INFO]   Bubble: R0=10.0μm, f=20kHz (bubble_lattice_interaction.py:350)
+2026-12-12 18:40:58 [    INFO]   Lattice: palladium, loading=0.9 (bubble_lattice_interaction.py:351)
+PASSED                                                                   [ 36%]
+tests/test_physics/test_collapse_uq.py::TestSensitivity::test_polytropic_index_dominates_the_temperature_spread 
+-------------------------------- live log setup --------------------------------
+2026-12-12 18:40:58 [    INFO] BubbleLatticeInteraction initialized: (bubble_lattice_interaction.py:349)
+2026-12-12 18:40:58 [    INFO]   Bubble: R0=10.0μm, f=20kHz (bubble_lattice_interaction.py:350)
+2026-12-12 18:40:58 [    INFO]   Lattice: palladium, loading=0.9 (bubble_lattice_interaction.py:351)
+PASSED                                                                   [ 36%]
+tests/test_physics/test_collapse_uq.py::TestProvenance::test_sampled_dimensions_declare_their_provenance 
+-------------------------------- live log setup --------------------------------
+2026-12-12 18:40:58 [    INFO] BubbleLatticeInteraction initialized: (bubble_lattice_interaction.py:349)
+2026-12-12 18:40:58 [    INFO]   Bubble: R0=10.0μm, f=20kHz (bubble_lattice_interaction.py:350)
+2026-12-12 18:40:58 [    INFO]   Lattice: palladium, loading=0.9 (bubble_lattice_interaction.py:351)
+PASSED                                                                   [ 36%]
+tests/test_physics/test_collapse_uq.py::TestProvenance::test_compression_band_follows_the_declared_tolerance 
+-------------------------------- live log setup --------------------------------
+2026-12-12 18:40:58 [    INFO] BubbleLatticeInteraction initialized: (bubble_lattice_interaction.py:349)
+2026-12-12 18:40:58 [    INFO]   Bubble: R0=10.0μm, f=20kHz (bubble_lattice_interaction.py:350)
+2026-12-12 18:40:58 [    INFO]   Lattice: palladium, loading=0.9 (bubble_lattice_interaction.py:351)
+PASSED                                                                   [ 37%]
+tests/test_physics/test_collapse_uq.py::TestProvenance::test_compression_band_respects_the_hard_core_limit 
+-------------------------------- live log setup --------------------------------
+2026-12-12 18:40:58 [    INFO] BubbleLatticeInteraction initialized: (bubble_lattice_interaction.py:349)
+2026-12-12 18:40:58 [    INFO]   Bubble: R0=10.0μm, f=20kHz (bubble_lattice_interaction.py:350)
+2026-12-12 18:40:58 [    INFO]   Lattice: palladium, loading=0.9 (bubble_lattice_interaction.py:351)
+PASSED                                                                   [ 37%]
+tests/test_physics/test_collapse_uq.py::TestProvenance::test_claim_tier_and_caveat_are_stated 
+-------------------------------- live log setup --------------------------------
+2026-12-12 18:40:58 [    INFO] BubbleLatticeInteraction initialized: (bubble_lattice_interaction.py:349)
+2026-12-12 18:40:58 [    INFO]   Bubble: R0=10.0μm, f=20kHz (bubble_lattice_interaction.py:350)
+2026-12-12 18:40:58 [    INFO]   Lattice: palladium, loading=0.9 (bubble_lattice_interaction.py:351)
+PASSED                                                                   [ 37%]
+tests/test_physics/test_collapse_uq.py::TestProvenance::test_sampler_is_recorded 
+-------------------------------- live log setup --------------------------------
+2026-12-12 18:40:58 [    INFO] BubbleLatticeInteraction initialized: (bubble_lattice_interaction.py:349)
+2026-12-12 18:40:58 [    INFO]   Bubble: R0=10.0μm, f=20kHz (bubble_lattice_interaction.py:350)
+2026-12-12 18:40:58 [    INFO]   Lattice: palladium, loading=0.9 (bubble_lattice_interaction.py:351)
+PASSED                                                                   [ 37%]
+tests/test_physics/test_collapse_uq.py::TestNonInvasive::test_lattice_screening_potential_is_restored 
+-------------------------------- live log setup --------------------------------
+2026-12-12 18:40:58 [    INFO] BubbleLatticeInteraction initialized: (bubble_lattice_interaction.py:349)
+2026-12-12 18:40:58 [    INFO]   Bubble: R0=10.0μm, f=20kHz (bubble_lattice_interaction.py:350)
+2026-12-12 18:40:58 [    INFO]   Lattice: palladium, loading=0.9 (bubble_lattice_interaction.py:351)
+PASSED                                                                   [ 37%]
+tests/test_physics/test_collapse_uq.py::TestNonInvasive::test_restores_even_when_the_breakdown_raises 
+-------------------------------- live log setup --------------------------------
+2026-12-12 18:40:58 [    INFO] BubbleLatticeInteraction initialized: (bubble_lattice_interaction.py:349)
+2026-12-12 18:40:58 [    INFO]   Bubble: R0=10.0μm, f=20kHz (bubble_lattice_interaction.py:350)
+2026-12-12 18:40:58 [    INFO]   Lattice: palladium, loading=0.9 (bubble_lattice_interaction.py:351)
+PASSED                                                                   [ 37%]
+tests/test_physics/test_collapse_uq.py::TestNonInvasive::test_all_values_are_finite 
+-------------------------------- live log setup --------------------------------
+2026-12-12 18:40:58 [    INFO] BubbleLatticeInteraction initialized: (bubble_lattice_interaction.py:349)
+2026-12-12 18:40:58 [    INFO]   Bubble: R0=10.0μm, f=20kHz (bubble_lattice_interaction.py:350)
+2026-12-12 18:40:58 [    INFO]   Lattice: palladium, loading=0.9 (bubble_lattice_interaction.py:351)
+PASSED                                                                   [ 37%]
+tests/test_physics/test_core_constants.py::TestFundamentalConstants::test_hbar_value PASSED [ 38%]
+tests/test_physics/test_core_constants.py::TestFundamentalConstants::test_speed_of_light PASSED [ 38%]
+tests/test_physics/test_core_constants.py::TestFundamentalConstants::test_electron_charge PASSED [ 38%]
+tests/test_physics/test_core_constants.py::TestFundamentalConstants::test_boltzmann_constant PASSED [ 38%]
+tests/test_physics/test_core_constants.py::TestFundamentalConstants::test_fine_structure_constant PASSED [ 38%]
+tests/test_physics/test_core_constants.py::TestParticleMasses::test_electron_mass PASSED [ 38%]
+tests/test_physics/test_core_constants.py::TestParticleMasses::test_proton_mass PASSED [ 38%]
+tests/test_physics/test_core_constants.py::TestParticleMasses::test_mass_ordering PASSED [ 39%]
+tests/test_physics/test_core_constants.py::TestParticleMasses::test_deuteron_mass PASSED [ 39%]
+tests/test_physics/test_core_constants.py::TestConversionFactors::test_ev_to_j_roundtrip PASSED [ 39%]
+tests/test_physics/test_core_constants.py::TestConversionFactors::test_kev_to_j_roundtrip PASSED [ 39%]
+tests/test_physics/test_core_constants.py::TestConversionFactors::test_mev_to_j_roundtrip PASSED [ 39%]
+tests/test_physics/test_core_constants.py::TestConversionFactors::test_unit_consistency PASSED [ 39%]
+tests/test_physics/test_core_constants.py::TestMaterials::test_palladium_exists PASSED [ 40%]
+tests/test_physics/test_core_constants.py::TestMaterials::test_palladium_properties PASSED [ 40%]
+tests/test_physics/test_core_constants.py::TestMaterials::test_all_materials_have_required_fields PASSED [ 40%]
+tests/test_physics/test_core_constants.py::TestReducedMass::test_equal_masses PASSED [ 40%]
+tests/test_physics/test_core_constants.py::TestReducedMass::test_proton_electron PASSED [ 40%]
+tests/test_physics/test_core_constants.py::TestReducedMass::test_dd_system PASSED [ 40%]
+tests/test_physics/test_core_constants.py::TestSommerfeldParameter::test_positive_values PASSED [ 40%]
+tests/test_physics/test_core_constants.py::TestSommerfeldParameter::test_scaling_with_z PASSED [ 41%]
+tests/test_physics/test_core_constants.py::TestSommerfeldParameter::test_scaling_with_energy PASSED [ 41%]
+tests/test_physics/test_core_constants.py::TestCoulombBarrier::test_positive_barrier PASSED [ 41%]
+tests/test_physics/test_core_constants.py::TestCoulombBarrier::test_dd_barrier PASSED [ 41%]
+tests/test_physics/test_core_constants.py::TestCoulombBarrier::test_scaling_with_z PASSED [ 41%]
+tests/test_physics/test_core_constants.py::TestGamowEnergy::test_positive_energy PASSED [ 41%]
+tests/test_physics/test_core_constants.py::TestGamowEnergy::test_dd_gamow_energy PASSED [ 41%]
+tests/test_physics/test_core_constants.py::TestThermalEnergy::test_room_temperature PASSED [ 42%]
+tests/test_physics/test_core_constants.py::TestThermalEnergy::test_scaling_with_temperature PASSED [ 42%]
+tests/test_physics/test_core_constants.py::TestThermalEnergy::test_zero_temperature PASSED [ 42%]
+tests/test_physics/test_driven_beam_benchmark_provenance.py::test_provenance_schema_and_honesty_locks PASSED [ 42%]
+tests/test_physics/test_driven_beam_benchmark_provenance.py::test_primary_arrays_source_hash_and_domain PASSED [ 42%]
+tests/test_physics/test_driven_beam_benchmark_provenance.py::test_held_out_residuals_match_frozen_model_and_wrong_model_fails PASSED [ 42%]
+tests/test_physics/test_driven_beam_benchmark_provenance.py::test_external_drive_not_ambient_heat_likelihood PASSED [ 42%]
+tests/test_physics/test_driven_beam_benchmark_provenance.py::test_literature_likelihood_ignores_driven_beam_external_rows PASSED [ 43%]
+tests/test_physics/test_driven_beam_benchmark_provenance.py::test_pack_builder_stamps_benchmark_provenance PASSED [ 43%]
+tests/test_physics/test_engine_simulations_debug.py::TestBubbleLatticeEngineDebug::test_simulate_collapse_reports_portable_solver 
+-------------------------------- live log call ---------------------------------
+2026-12-12 18:40:58 [    INFO] BubbleLatticeInteraction initialized: (bubble_lattice_interaction.py:349)
+2026-12-12 18:40:58 [    INFO]   Bubble: R0=10.0μm, f=20kHz (bubble_lattice_interaction.py:350)
+2026-12-12 18:40:58 [    INFO]   Lattice: palladium, loading=0.9 (bubble_lattice_interaction.py:351)
+2026-12-12 18:40:58 [    INFO] Collapse integrator selected: scipy.integrate.solve_ivp(LSODA) (bubble_lattice_interaction.py:567)
+PASSED                                                                   [ 43%]
+tests/test_physics/test_engine_simulations_debug.py::TestBubbleLatticeEngineDebug::test_instantaneous_enhancement_finite 
+-------------------------------- live log call ---------------------------------
+2026-12-12 18:40:58 [    INFO] BubbleLatticeInteraction initialized: (bubble_lattice_interaction.py:349)
+2026-12-12 18:40:58 [    INFO]   Bubble: R0=10.0μm, f=20kHz (bubble_lattice_interaction.py:350)
+2026-12-12 18:40:58 [    INFO]   Lattice: palladium, loading=0.9 (bubble_lattice_interaction.py:351)
+PASSED                                                                   [ 43%]
+tests/test_physics/test_engine_simulations_debug.py::TestUnifiedModelEngineDebug::test_run_simulation_legacy_and_pipeline 
+-------------------------------- live log call ---------------------------------
+2026-12-12 18:40:58 [    INFO] UnifiedLENRModel initialized with Palladium-Deuterium system (model.py:45)
+2026-12-12 18:40:58 [    INFO] UnifiedLENRModel initialized with Palladium-Deuterium system (model.py:45)
+2026-12-12 18:40:58 [    INFO] Registered theory module 'electron_screening' (Electron Screening) (theory_pipeline.py:330)
+2026-12-12 18:40:58 [    INFO] Registered theory module 'coherent_qed' (Confined-Mode QED / Coherent Domains) (theory_pipeline.py:330)
+2026-12-12 18:40:58 [    INFO] Registered theory module 'nae_model' (Storms NAE) (theory_pipeline.py:330)
+2026-12-12 18:40:58 [    INFO] Registered theory module 'bubble_mhd_confinement' (Bubble-MHD Nano-Confinement) (theory_pipeline.py:330)
+2026-12-12 18:40:58 [    INFO] Registered theory module 'casimir_confinement' (Casimir Confinement) (theory_pipeline.py:330)
+2026-12-12 18:40:58 [    INFO] Registered theory module 'quantum_tunneling' (Quantum Tunneling (Base Rate)) (theory_pipeline.py:330)
+2026-12-12 18:40:58 [    INFO] Registered theory module 'takahashi_tsc' (Takahashi TSC (Tetrahedral Symmetric Condensate)) (theory_pipeline.py:330)
+2026-12-12 18:40:58 [    INFO] Registered theory module 'hagelstein_phonon' (Hagelstein Phonon-Nuclear Coupling) (theory_pipeline.py:330)
+2026-12-12 18:40:58 [    INFO] Registered theory module 'vysotskii_ccs' (Vysotskii Coherent Correlated States (CCS)) (theory_pipeline.py:330)
+2026-12-12 18:40:58 [    INFO] Registered theory module 'swartz_nanor' (Swartz NANOR/LANR Optimal Operating Point) (theory_pipeline.py:330)
+2026-12-12 18:40:58 [    INFO] Registered theory module 'miles_heat_helium' (Miles Heat-Helium Correlation) (theory_pipeline.py:330)
+2026-12-12 18:40:58 [    INFO] Registered theory module 'kasagi_radiant' (Kasagi Radiant BREMS Calorimetry) (theory_pipeline.py:330)
+2026-12-12 18:40:58 [    INFO] Registered theory module 'widom_larsen' (Widom-Larsen ULM Neutrons) (theory_pipeline.py:330)
+2026-12-12 18:40:58 [    INFO] Registered theory module 'kim_bec' (Kim BEC Nuclear Fusion) (theory_pipeline.py:330)
+2026-12-12 18:40:58 [    INFO] Registered theory module 'holmlid_udh' (Holmlid ultra-dense H(0)/D(0)) (theory_pipeline.py:330)
+2026-12-12 18:40:58 [    INFO] Registered theory module 'null_recombination' (Null: chemical recombination / artifact heat) (theory_pipeline.py:330)
+2026-12-12 18:40:58 [    INFO] Registered theory module 'matsumoto_enc' (Matsumoto Electro-Nuclear Collapse) (theory_pipeline.py:330)
+2026-12-12 18:40:58 [    INFO] Registered theory module 'shoulders_evo' (Shoulders EVO / charge clusters (phenomenological)) (theory_pipeline.py:330)
+2026-12-12 18:40:58 [    INFO] Registered theory module 'schwinger_lattice' (Schwinger — Nuclear Energy in an Atomic Lattice) (theory_pipeline.py:330)
+2026-12-12 18:40:58 [    INFO] Registered theory module 'santilli_icnf' (Santilli ICNF (D+C→N, phenomenological)) (theory_pipeline.py:330)
+2026-12-12 18:40:58 [    INFO] Registered theory module 'liquid_phase_pd' (Liquid-phase Pd (joule / resistive / photonic)) (theory_pipeline.py:330)
+2026-12-12 18:40:58 [    INFO] Registered theory module 'liquid_phase_ni' (Liquid-phase Ni (joule / resistive / photonic)) (theory_pipeline.py:330)
+2026-12-12 18:40:58 [    INFO] Registered theory module 'chubb_ion_band' (Chubb & Chubb Ion Band State) (theory_pipeline.py:330)
+2026-12-12 18:40:58 [    INFO] Registered theory module 'piantelli_ni_h' (Piantelli Ni-H Thermal Activation) (theory_pipeline.py:330)
+2026-12-12 18:40:58 [    INFO] Registered theory module 'iwamura_transmutation' (Iwamura Transmutation (D Permeation)) (theory_pipeline.py:330)
+2026-12-12 18:40:58 [    INFO] Registered theory module 'letts_laser' (Letts & Cravens Dual-Laser Stimulation) (theory_pipeline.py:330)
+2026-12-12 18:40:58 [    INFO] Registered theory module 'phonon_coupling_legacy' (Phonon-Nuclear Coupling) (theory_pipeline.py:330)
+2026-12-12 18:40:58 [    INFO] Registered theory module 'non_equilibrium_thermo' (Non-Equilibrium Thermodynamics) (theory_pipeline.py:330)
+2026-12-12 18:40:58 [    INFO] Registered theory module 'stellar_scaling_mhd' (Stellar-Scaling MHD (Context Line)) (theory_pipeline.py:330)
+2026-12-12 18:40:58 [    INFO] Registered theory module 'czerski_thermal_spike' (Czerski Thermal Spike (ion tracks)) (theory_pipeline.py:330)
+2026-12-12 18:40:58 [    INFO] Default pipeline initialised with 30 theories: ['electron_screening', 'coherent_qed', 'nae_model', 'bubble_mhd_confinement', 'casimir_confinement', 'quantum_tunneling', 'takahashi_tsc', 'hagelstein_phonon', 'vysotskii_ccs', 'swartz_nanor', 'miles_heat_helium', 'kasagi_radiant', 'widom_larsen', 'kim_bec', 'holmlid_udh', 'null_recombination', 'matsumoto_enc', 'shoulders_evo', 'schwinger_lattice', 'santilli_icnf', 'liquid_phase_pd', 'liquid_phase_ni', 'chubb_ion_band', 'piantelli_ni_h', 'iwamura_transmutation', 'letts_laser', 'phonon_coupling_legacy', 'non_equilibrium_thermo', 'stellar_scaling_mhd', 'czerski_thermal_spike'] (theory_pipeline.py:977)
+2026-12-12 18:40:58 [    INFO] TheoryPipeline returned 2 applicable contributions (model.py:250)
+PASSED                                                                   [ 43%]
+tests/test_physics/test_engine_simulations_debug.py::TestTheoryPipelineEngineDebug::test_every_registered_theory_produces_finite_enhancement PASSED [ 43%]
+tests/test_physics/test_engine_simulations_debug.py::TestRateAndScreeningEngineDebug::test_reaction_rate_and_screening_kernel PASSED [ 44%]
+tests/test_physics/test_enhancement_saturation.py::TestSaturationFlagging::test_saturated_mechanisms_are_flagged PASSED [ 44%]
+tests/test_physics/test_enhancement_saturation.py::TestSaturationFlagging::test_unsaturated_mechanisms_are_not_flagged PASSED [ 44%]
+tests/test_physics/test_enhancement_saturation.py::TestSaturationFlagging::test_saturated_mechanisms_remain_distinguishable PASSED [ 44%]
+tests/test_physics/test_enhancement_saturation.py::TestSaturationFlagging::test_nothing_flagged_when_all_below_ceiling PASSED [ 44%]
+tests/test_physics/test_enhancement_saturation.py::TestDisplayCeiling::test_no_reported_value_exceeds_ceiling PASSED [ 44%]
+tests/test_physics/test_enhancement_saturation.py::TestDisplayCeiling::test_below_ceiling_values_pass_through_unchanged PASSED [ 44%]
+tests/test_physics/test_enhancement_saturation.py::TestDisplayCeiling::test_ceiling_is_reported PASSED [ 45%]
+tests/test_physics/test_enhancement_saturation.py::TestBackwardCompatibility::test_flat_shape_preserved PASSED [ 45%]
+tests/test_physics/test_enhancement_saturation.py::TestBackwardCompatibility::test_non_numeric_entries_pass_through PASSED [ 45%]
+tests/test_physics/test_enhancement_saturation.py::TestRawTotal::test_raw_total_is_mechanism_product PASSED [ 45%]
+tests/test_physics/test_enhancement_saturation.py::TestRawTotal::test_raw_total_recovered_despite_upstream_clamp PASSED [ 45%]
+tests/test_physics/test_enhancement_saturation.py::TestRawTotal::test_log10_survives_product_overflow PASSED [ 45%]
+tests/test_physics/test_enhancement_saturation.py::TestNumericalEdgeCases::test_non_finite_mechanism_is_saturated_not_crashing PASSED [ 45%]
+tests/test_physics/test_enhancement_saturation.py::TestNumericalEdgeCases::test_zero_mechanism_does_not_break_log10 PASSED [ 46%]
+tests/test_physics/test_enhancement_saturation.py::TestNumericalEdgeCases::test_custom_ceiling_respected PASSED [ 46%]
+tests/test_physics/test_enhancement_saturation.py::TestPredictionBlock::test_prediction_can_be_built_from_raw_breakdown PASSED [ 46%]
+tests/test_physics/test_heat_bridge_honesty.py::test_unified_null_epsilon PASSED [ 46%]
+tests/test_physics/test_heat_bridge_honesty.py::test_honesty_labels_for_unbridged_null PASSED [ 46%]
+tests/test_physics/test_heat_bridge_honesty.py::test_honesty_labels_bridged_nonzero_still_model_q_ne_literature PASSED [ 46%]
+tests/test_physics/test_heat_bridge_honesty.py::test_couple_stamps_honesty_on_null_volumetric PASSED [ 47%]
+tests/test_physics/test_heat_bridge_honesty.py::test_legacy_miles_like_cell_is_unified_null_not_literature_q 
+-------------------------------- live log call ---------------------------------
+2026-12-12 18:40:58 [    INFO] UnifiedLENRModel initialized with Palladium-Deuterium system (model.py:45)
+PASSED                                                                   [ 47%]
+tests/test_physics/test_heat_bridge_honesty.py::test_legacy_kasagi_like_radiant_null_and_letts_gated 
+-------------------------------- live log call ---------------------------------
+2026-12-12 18:40:58 [    INFO] UnifiedLENRModel initialized with Nickel-Hydrogen system (model.py:45)
+PASSED                                                                   [ 47%]
+tests/test_physics/test_heat_bridge_honesty.py::test_pipeline_miles_bridged_model_q_still_ne_literature_q 
+-------------------------------- live log call ---------------------------------
+2026-12-12 18:40:58 [    INFO] UnifiedLENRModel initialized with Palladium-Deuterium system (model.py:45)
+2026-12-12 18:40:58 [    INFO] TheoryPipeline returned 24 applicable contributions (model.py:250)
+PASSED                                                                   [ 47%]
+tests/test_physics/test_high_prob_and_driven_beam_packs.py::test_driven_beam_mh_corpus_has_no_drive_null_and_no_sigma PASSED [ 47%]
+tests/test_physics/test_high_prob_and_driven_beam_packs.py::test_driven_beam_mh_no_drive_typed_null_r2_03 PASSED [ 47%]
+tests/test_physics/test_high_prob_and_driven_beam_packs.py::test_driven_beam_mh_pack_builder_honesty PASSED [ 47%]
+tests/test_physics/test_high_prob_and_driven_beam_packs.py::test_high_prob_pack_builder_never_fabricates_sigma PASSED [ 48%]
+tests/test_physics/test_high_prob_and_driven_beam_packs.py::test_committed_pack_manifests_on_disk PASSED [ 48%]
+tests/test_physics/test_hip01_heat_he_bridge.py::test_heating_mode_defaults_to_joule PASSED [ 48%]
+tests/test_physics/test_hip01_heat_he_bridge.py::test_radiant_calorimetry_is_not_photonic PASSED [ 48%]
+tests/test_physics/test_hip01_heat_he_bridge.py::test_letts_flag_and_p_photonic_arm_photonic PASSED [ 48%]
+tests/test_physics/test_hip01_heat_he_bridge.py::test_resistive_and_joule_aliases PASSED [ 48%]
+tests/test_physics/test_hip01_heat_he_bridge.py::test_letts_gated_off_on_kasagi_radiant PASSED [ 48%]
+tests/test_physics/test_hip01_heat_he_bridge.py::test_letts_gated_off_on_miles_electrolytic PASSED [ 49%]
+tests/test_physics/test_hip01_heat_he_bridge.py::test_letts_armed_under_photonic_mode PASSED [ 49%]
+tests/test_physics/test_hip01_heat_he_bridge.py::test_pipeline_total_energy_drops_without_letts_on_radiant PASSED [ 49%]
+tests/test_physics/test_hip01_heat_he_bridge.py::test_couple_pipeline_heat_he_uses_miles_rate PASSED [ 49%]
+tests/test_physics/test_hip01_heat_he_bridge.py::test_couple_falls_back_to_volumetric_without_pipeline PASSED [ 49%]
+tests/test_physics/test_hip01_heat_he_bridge.py::test_unified_pipeline_bridges_nonzero_heat_he_miles_cell 
+-------------------------------- live log call ---------------------------------
+2026-12-12 18:40:58 [    INFO] UnifiedLENRModel initialized with Palladium-Deuterium system (model.py:45)
+2026-12-12 18:40:58 [    INFO] TheoryPipeline returned 24 applicable contributions (model.py:250)
+PASSED                                                                   [ 49%]
+tests/test_physics/test_hip01_heat_he_bridge.py::test_unified_kasagi_radiant_bridges_without_letts_dominance 
+-------------------------------- live log call ---------------------------------
+2026-12-12 18:40:58 [    INFO] UnifiedLENRModel initialized with Nickel-Hydrogen system (model.py:45)
+2026-12-12 18:40:58 [    INFO] TheoryPipeline returned 21 applicable contributions (model.py:250)
+PASSED                                                                   [ 50%]
+tests/test_physics/test_hip01_heat_he_bridge.py::test_unified_photonic_arm_allows_letts_contribution 
+-------------------------------- live log call ---------------------------------
+2026-12-12 18:40:58 [    INFO] UnifiedLENRModel initialized with Palladium-Deuterium system (model.py:45)
+2026-12-12 18:40:58 [    INFO] TheoryPipeline returned 24 applicable contributions (model.py:250)
+2026-12-12 18:40:58 [    INFO] UnifiedLENRModel initialized with Palladium-Deuterium system (model.py:45)
+2026-12-12 18:40:58 [    INFO] TheoryPipeline returned 25 applicable contributions (model.py:250)
+PASSED                                                                   [ 50%]
+tests/test_physics/test_hip01_heat_he_bridge.py::test_legacy_path_stays_volumetric_and_stamped 
+-------------------------------- live log call ---------------------------------
+2026-12-12 18:40:58 [    INFO] UnifiedLENRModel initialized with Palladium-Deuterium system (model.py:45)
+PASSED                                                                   [ 50%]
+tests/test_physics/test_hip04_miles_scale_margins.py::test_default_scale_is_definition_1w_stamped PASSED [ 50%]
+tests/test_physics/test_hip04_miles_scale_margins.py::test_literature_peak_scale_is_0_52_stamped PASSED [ 50%]
+tests/test_physics/test_hip04_miles_scale_margins.py::test_explicit_watts_without_scale_is_override_not_silent_peak PASSED [ 50%]
+tests/test_physics/test_hip04_miles_scale_margins.py::test_miles_module_default_emits_definition_scale PASSED [ 50%]
+tests/test_physics/test_hip04_miles_scale_margins.py::test_miles_module_literature_peak_emits_0_52 PASSED [ 51%]
+tests/test_physics/test_hip04_miles_scale_margins.py::test_pipeline_miles_scale_appears_in_validation PASSED [ 51%]
+tests/test_physics/test_hip04_miles_scale_margins.py::test_association_screen_miles_requests_literature_peak PASSED [ 51%]
+tests/test_physics/test_hip04_miles_scale_margins.py::test_margins_expose_rate_space_and_loading PASSED [ 51%]
+tests/test_physics/test_hip04_miles_scale_margins.py::test_margins_discriminate_high_l_association_anchors PASSED [ 51%]
+tests/test_physics/test_hip04_miles_scale_margins.py::test_loading_sensitivity_separates_0_85_from_0_95 PASSED [ 51%]
+tests/test_physics/test_hip05_celani_kasagi.py::test_celani_constantan_preset_schedules_constantan_host PASSED [ 51%]
+tests/test_physics/test_hip05_celani_kasagi.py::test_celani_cases_refuse_discovery_sigma PASSED [ 52%]
+tests/test_physics/test_hip05_celani_kasagi.py::test_kasagi_radiant_inactive_without_radiant_flag PASSED [ 52%]
+tests/test_physics/test_hip05_celani_kasagi.py::test_kasagi_radiant_couples_multilayer_and_pressure PASSED [ 52%]
+tests/test_physics/test_hip05_celani_kasagi.py::test_miles_gated_off_under_radiant PASSED [ 52%]
+tests/test_physics/test_hip05_celani_kasagi.py::test_pipeline_registers_kasagi_radiant_group 
+-------------------------------- live log call ---------------------------------
+2026-12-12 18:40:58 [    INFO] Registered theory module 'electron_screening' (Electron Screening) (theory_pipeline.py:330)
+2026-12-12 18:40:58 [    INFO] Registered theory module 'coherent_qed' (Confined-Mode QED / Coherent Domains) (theory_pipeline.py:330)
+2026-12-12 18:40:58 [    INFO] Registered theory module 'nae_model' (Storms NAE) (theory_pipeline.py:330)
+2026-12-12 18:40:58 [    INFO] Registered theory module 'bubble_mhd_confinement' (Bubble-MHD Nano-Confinement) (theory_pipeline.py:330)
+2026-12-12 18:40:58 [    INFO] Registered theory module 'casimir_confinement' (Casimir Confinement) (theory_pipeline.py:330)
+2026-12-12 18:40:58 [    INFO] Registered theory module 'quantum_tunneling' (Quantum Tunneling (Base Rate)) (theory_pipeline.py:330)
+2026-12-12 18:40:58 [    INFO] Registered theory module 'takahashi_tsc' (Takahashi TSC (Tetrahedral Symmetric Condensate)) (theory_pipeline.py:330)
+2026-12-12 18:40:58 [    INFO] Registered theory module 'hagelstein_phonon' (Hagelstein Phonon-Nuclear Coupling) (theory_pipeline.py:330)
+2026-12-12 18:40:58 [    INFO] Registered theory module 'vysotskii_ccs' (Vysotskii Coherent Correlated States (CCS)) (theory_pipeline.py:330)
+2026-12-12 18:40:58 [    INFO] Registered theory module 'swartz_nanor' (Swartz NANOR/LANR Optimal Operating Point) (theory_pipeline.py:330)
+2026-12-12 18:40:58 [    INFO] Registered theory module 'miles_heat_helium' (Miles Heat-Helium Correlation) (theory_pipeline.py:330)
+2026-12-12 18:40:58 [    INFO] Registered theory module 'kasagi_radiant' (Kasagi Radiant BREMS Calorimetry) (theory_pipeline.py:330)
+2026-12-12 18:40:58 [    INFO] Registered theory module 'widom_larsen' (Widom-Larsen ULM Neutrons) (theory_pipeline.py:330)
+2026-12-12 18:40:58 [    INFO] Registered theory module 'kim_bec' (Kim BEC Nuclear Fusion) (theory_pipeline.py:330)
+2026-12-12 18:40:58 [    INFO] Registered theory module 'holmlid_udh' (Holmlid ultra-dense H(0)/D(0)) (theory_pipeline.py:330)
+2026-12-12 18:40:58 [    INFO] Registered theory module 'null_recombination' (Null: chemical recombination / artifact heat) (theory_pipeline.py:330)
+2026-12-12 18:40:58 [    INFO] Registered theory module 'matsumoto_enc' (Matsumoto Electro-Nuclear Collapse) (theory_pipeline.py:330)
+2026-12-12 18:40:58 [    INFO] Registered theory module 'shoulders_evo' (Shoulders EVO / charge clusters (phenomenological)) (theory_pipeline.py:330)
+2026-12-12 18:40:58 [    INFO] Registered theory module 'schwinger_lattice' (Schwinger — Nuclear Energy in an Atomic Lattice) (theory_pipeline.py:330)
+2026-12-12 18:40:58 [    INFO] Registered theory module 'santilli_icnf' (Santilli ICNF (D+C→N, phenomenological)) (theory_pipeline.py:330)
+2026-12-12 18:40:58 [    INFO] Registered theory module 'liquid_phase_pd' (Liquid-phase Pd (joule / resistive / photonic)) (theory_pipeline.py:330)
+2026-12-12 18:40:58 [    INFO] Registered theory module 'liquid_phase_ni' (Liquid-phase Ni (joule / resistive / photonic)) (theory_pipeline.py:330)
+2026-12-12 18:40:58 [    INFO] Registered theory module 'chubb_ion_band' (Chubb & Chubb Ion Band State) (theory_pipeline.py:330)
+2026-12-12 18:40:58 [    INFO] Registered theory module 'piantelli_ni_h' (Piantelli Ni-H Thermal Activation) (theory_pipeline.py:330)
+2026-12-12 18:40:58 [    INFO] Registered theory module 'iwamura_transmutation' (Iwamura Transmutation (D Permeation)) (theory_pipeline.py:330)
+2026-12-12 18:40:58 [    INFO] Registered theory module 'letts_laser' (Letts & Cravens Dual-Laser Stimulation) (theory_pipeline.py:330)
+2026-12-12 18:40:58 [    INFO] Registered theory module 'phonon_coupling_legacy' (Phonon-Nuclear Coupling) (theory_pipeline.py:330)
+2026-12-12 18:40:58 [    INFO] Registered theory module 'non_equilibrium_thermo' (Non-Equilibrium Thermodynamics) (theory_pipeline.py:330)
+2026-12-12 18:40:58 [    INFO] Registered theory module 'stellar_scaling_mhd' (Stellar-Scaling MHD (Context Line)) (theory_pipeline.py:330)
+2026-12-12 18:40:58 [    INFO] Registered theory module 'czerski_thermal_spike' (Czerski Thermal Spike (ion tracks)) (theory_pipeline.py:330)
+2026-12-12 18:40:58 [    INFO] Default pipeline initialised with 30 theories: ['electron_screening', 'coherent_qed', 'nae_model', 'bubble_mhd_confinement', 'casimir_confinement', 'quantum_tunneling', 'takahashi_tsc', 'hagelstein_phonon', 'vysotskii_ccs', 'swartz_nanor', 'miles_heat_helium', 'kasagi_radiant', 'widom_larsen', 'kim_bec', 'holmlid_udh', 'null_recombination', 'matsumoto_enc', 'shoulders_evo', 'schwinger_lattice', 'santilli_icnf', 'liquid_phase_pd', 'liquid_phase_ni', 'chubb_ion_band', 'piantelli_ni_h', 'iwamura_transmutation', 'letts_laser', 'phonon_coupling_legacy', 'non_equilibrium_thermo', 'stellar_scaling_mhd', 'czerski_thermal_spike'] (theory_pipeline.py:977)
+PASSED                                                                   [ 52%]
+tests/test_physics/test_hip05_celani_kasagi.py::test_unified_kasagi_radiant_model_output_uses_brems_path 
+-------------------------------- live log call ---------------------------------
+2026-12-12 18:40:58 [    INFO] UnifiedLENRModel initialized with Nickel-Hydrogen system (model.py:45)
+2026-12-12 18:40:58 [    INFO] TheoryPipeline returned 21 applicable contributions (model.py:250)
+PASSED                                                                   [ 52%]
+tests/test_physics/test_hip05_celani_kasagi.py::test_unified_celani_constantan_runs_model_output 
+-------------------------------- live log call ---------------------------------
+2026-12-12 18:40:58 [    INFO] UnifiedLENRModel initialized with Constantan-Deuterium system (model.py:45)
+2026-12-12 18:40:58 [    INFO] TheoryPipeline returned 20 applicable contributions (model.py:250)
+PASSED                                                                   [ 52%]
+tests/test_physics/test_holmlid_stub_honesty.py::test_holmlid_udh_stub_honesty_locks PASSED [ 53%]
+tests/test_physics/test_host_material_from_name.py::test_graphite_and_sic_are_not_pd_generic PASSED [ 53%]
+tests/test_physics/test_host_material_from_name.py::test_constantan_host_is_first_class_not_ni_or_pd PASSED [ 53%]
+tests/test_physics/test_host_material_from_name.py::test_screening_aliases_do_not_fall_back_to_palladium PASSED [ 53%]
+tests/test_physics/test_host_material_from_name.py::test_bubble_lattice_hosts_are_not_pd_fallback PASSED [ 53%]
+tests/test_physics/test_joint_observation_mvp.py::test_dataset_loads_and_validates PASSED [ 53%]
+tests/test_physics/test_joint_observation_mvp.py::test_shared_event_links_heat_he_radiation PASSED [ 54%]
+tests/test_physics/test_joint_observation_mvp.py::test_missing_and_not_measured_are_not_zero PASSED [ 54%]
+tests/test_physics/test_joint_observation_mvp.py::test_structural_zero_distinct_from_not_measured PASSED [ 54%]
+tests/test_physics/test_joint_observation_mvp.py::test_exact_identity_is_not_empirical_equivalence PASSED [ 54%]
+tests/test_physics/test_joint_observation_mvp.py::test_wide_ci_containing_zero_fails_equivalence PASSED [ 54%]
+tests/test_physics/test_joint_observation_mvp.py::test_h0_h1_h2_design_present PASSED [ 54%]
+tests/test_physics/test_joint_observation_mvp.py::test_r2_11_energy_accounting_one_expected_event PASSED [ 54%]
+tests/test_physics/test_joint_observation_mvp.py::test_honesty_locks_on_summaries PASSED [ 55%]
+tests/test_physics/test_joint_observation_mvp.py::test_dataset_path_exists PASSED [ 55%]
+tests/test_physics/test_lenr_enhancement.py::TestLENRConditions::test_default_values PASSED [ 55%]
+tests/test_physics/test_lenr_enhancement.py::TestLENRConditions::test_custom_values PASSED [ 55%]
+tests/test_physics/test_lenr_enhancement.py::TestLENREnhancementCalculator::test_total_enhancement_positive PASSED [ 55%]
+tests/test_physics/test_lenr_enhancement.py::TestLENREnhancementCalculator::test_total_enhancement_greater_than_one PASSED [ 55%]
+tests/test_physics/test_lenr_enhancement.py::TestLENREnhancementCalculator::test_individual_factors_included PASSED [ 55%]
+tests/test_physics/test_lenr_enhancement.py::TestLENREnhancementCalculator::test_dominant_mechanism_identified PASSED [ 56%]
+tests/test_physics/test_lenr_enhancement.py::TestLENREnhancementCalculator::test_electron_screening_dominant_at_low_energy PASSED [ 56%]
+tests/test_physics/test_lenr_enhancement.py::TestLENREnhancementCalculator::test_selective_mechanisms PASSED [ 56%]
+tests/test_physics/test_lenr_enhancement.py::TestElectronScreeningMechanism::test_screening_increases_with_lower_energy PASSED [ 56%]
+tests/test_physics/test_lenr_enhancement.py::TestLoadingRatioEnhancement::test_enhancement_increases_with_loading PASSED [ 56%]
+tests/test_physics/test_lenr_enhancement.py::TestLoadingRatioEnhancement::test_zero_loading_gives_low_enhancement PASSED [ 56%]
+tests/test_physics/test_lenr_enhancement.py::TestDefectEnhancement::test_defects_enhance PASSED [ 57%]
+tests/test_physics/test_lenr_enhancement.py::TestConvenienceFunctions::test_calculate_lenr_enhancement PASSED [ 57%]
+tests/test_physics/test_lenr_enhancement.py::TestConvenienceFunctions::test_calculate_lenr_reaction_rate PASSED [ 57%]
+tests/test_physics/test_lenr_enhancement.py::TestConvenienceFunctions::test_enhancement_can_be_disabled PASSED [ 57%]
+tests/test_physics/test_lenr_enhancement.py::TestNumericalStability::test_no_nan_values PASSED [ 57%]
+tests/test_physics/test_lenr_enhancement.py::TestNumericalStability::test_no_infinite_values PASSED [ 57%]
+tests/test_physics/test_lenr_enhancement.py::TestNumericalStability::test_extreme_conditions PASSED [ 57%]
+tests/test_physics/test_liquid_phase_adr_honesty.py::test_adr_document_exists_and_encodes_core_decisions PASSED [ 58%]
+tests/test_physics/test_liquid_phase_adr_honesty.py::test_two_reserved_theory_ids_never_blended PASSED [ 58%]
+tests/test_physics/test_liquid_phase_adr_honesty.py::test_theory_pipeline_registers_pd_and_ni_never_blended 
+-------------------------------- live log call ---------------------------------
+2026-12-12 18:40:58 [    INFO] Registered theory module 'electron_screening' (Electron Screening) (theory_pipeline.py:330)
+2026-12-12 18:40:58 [    INFO] Registered theory module 'coherent_qed' (Confined-Mode QED / Coherent Domains) (theory_pipeline.py:330)
+2026-12-12 18:40:58 [    INFO] Registered theory module 'nae_model' (Storms NAE) (theory_pipeline.py:330)
+2026-12-12 18:40:58 [    INFO] Registered theory module 'bubble_mhd_confinement' (Bubble-MHD Nano-Confinement) (theory_pipeline.py:330)
+2026-12-12 18:40:58 [    INFO] Registered theory module 'casimir_confinement' (Casimir Confinement) (theory_pipeline.py:330)
+2026-12-12 18:40:58 [    INFO] Registered theory module 'quantum_tunneling' (Quantum Tunneling (Base Rate)) (theory_pipeline.py:330)
+2026-12-12 18:40:58 [    INFO] Registered theory module 'takahashi_tsc' (Takahashi TSC (Tetrahedral Symmetric Condensate)) (theory_pipeline.py:330)
+2026-12-12 18:40:58 [    INFO] Registered theory module 'hagelstein_phonon' (Hagelstein Phonon-Nuclear Coupling) (theory_pipeline.py:330)
+2026-12-12 18:40:58 [    INFO] Registered theory module 'vysotskii_ccs' (Vysotskii Coherent Correlated States (CCS)) (theory_pipeline.py:330)
+2026-12-12 18:40:58 [    INFO] Registered theory module 'swartz_nanor' (Swartz NANOR/LANR Optimal Operating Point) (theory_pipeline.py:330)
+2026-12-12 18:40:58 [    INFO] Registered theory module 'miles_heat_helium' (Miles Heat-Helium Correlation) (theory_pipeline.py:330)
+2026-12-12 18:40:58 [    INFO] Registered theory module 'kasagi_radiant' (Kasagi Radiant BREMS Calorimetry) (theory_pipeline.py:330)
+2026-12-12 18:40:58 [    INFO] Registered theory module 'widom_larsen' (Widom-Larsen ULM Neutrons) (theory_pipeline.py:330)
+2026-12-12 18:40:58 [    INFO] Registered theory module 'kim_bec' (Kim BEC Nuclear Fusion) (theory_pipeline.py:330)
+2026-12-12 18:40:58 [    INFO] Registered theory module 'holmlid_udh' (Holmlid ultra-dense H(0)/D(0)) (theory_pipeline.py:330)
+2026-12-12 18:40:58 [    INFO] Registered theory module 'null_recombination' (Null: chemical recombination / artifact heat) (theory_pipeline.py:330)
+2026-12-12 18:40:58 [    INFO] Registered theory module 'matsumoto_enc' (Matsumoto Electro-Nuclear Collapse) (theory_pipeline.py:330)
+2026-12-12 18:40:58 [    INFO] Registered theory module 'shoulders_evo' (Shoulders EVO / charge clusters (phenomenological)) (theory_pipeline.py:330)
+2026-12-12 18:40:58 [    INFO] Registered theory module 'schwinger_lattice' (Schwinger — Nuclear Energy in an Atomic Lattice) (theory_pipeline.py:330)
+2026-12-12 18:40:58 [    INFO] Registered theory module 'santilli_icnf' (Santilli ICNF (D+C→N, phenomenological)) (theory_pipeline.py:330)
+2026-12-12 18:40:58 [    INFO] Registered theory module 'liquid_phase_pd' (Liquid-phase Pd (joule / resistive / photonic)) (theory_pipeline.py:330)
+2026-12-12 18:40:58 [    INFO] Registered theory module 'liquid_phase_ni' (Liquid-phase Ni (joule / resistive / photonic)) (theory_pipeline.py:330)
+2026-12-12 18:40:58 [    INFO] Registered theory module 'chubb_ion_band' (Chubb & Chubb Ion Band State) (theory_pipeline.py:330)
+2026-12-12 18:40:58 [    INFO] Registered theory module 'piantelli_ni_h' (Piantelli Ni-H Thermal Activation) (theory_pipeline.py:330)
+2026-12-12 18:40:58 [    INFO] Registered theory module 'iwamura_transmutation' (Iwamura Transmutation (D Permeation)) (theory_pipeline.py:330)
+2026-12-12 18:40:58 [    INFO] Registered theory module 'letts_laser' (Letts & Cravens Dual-Laser Stimulation) (theory_pipeline.py:330)
+2026-12-12 18:40:58 [    INFO] Registered theory module 'phonon_coupling_legacy' (Phonon-Nuclear Coupling) (theory_pipeline.py:330)
+2026-12-12 18:40:58 [    INFO] Registered theory module 'non_equilibrium_thermo' (Non-Equilibrium Thermodynamics) (theory_pipeline.py:330)
+2026-12-12 18:40:58 [    INFO] Registered theory module 'stellar_scaling_mhd' (Stellar-Scaling MHD (Context Line)) (theory_pipeline.py:330)
+2026-12-12 18:40:58 [    INFO] Registered theory module 'czerski_thermal_spike' (Czerski Thermal Spike (ion tracks)) (theory_pipeline.py:330)
+2026-12-12 18:40:58 [    INFO] Default pipeline initialised with 30 theories: ['electron_screening', 'coherent_qed', 'nae_model', 'bubble_mhd_confinement', 'casimir_confinement', 'quantum_tunneling', 'takahashi_tsc', 'hagelstein_phonon', 'vysotskii_ccs', 'swartz_nanor', 'miles_heat_helium', 'kasagi_radiant', 'widom_larsen', 'kim_bec', 'holmlid_udh', 'null_recombination', 'matsumoto_enc', 'shoulders_evo', 'schwinger_lattice', 'santilli_icnf', 'liquid_phase_pd', 'liquid_phase_ni', 'chubb_ion_band', 'piantelli_ni_h', 'iwamura_transmutation', 'letts_laser', 'phonon_coupling_legacy', 'non_equilibrium_thermo', 'stellar_scaling_mhd', 'czerski_thermal_spike'] (theory_pipeline.py:977)
+PASSED                                                                   [ 58%]
+tests/test_physics/test_liquid_phase_adr_honesty.py::test_three_heating_source_terms_locked PASSED [ 58%]
+tests/test_physics/test_liquid_phase_adr_honesty.py::test_host_anchors_are_exclusive_and_cite_backed PASSED [ 58%]
+tests/test_physics/test_liquid_phase_adr_honesty.py::test_gap_refuse_liquid_wf_and_liquid_z_star PASSED [ 58%]
+tests/test_physics/test_liquid_phase_adr_honesty.py::test_max_enhancement_cap_and_claim_tier PASSED [ 58%]
+tests/test_physics/test_liquid_phase_adr_honesty.py::test_honesty_provenance_never_closes_eq_open PASSED [ 59%]
+tests/test_physics/test_literature_moe_columns.py::test_alembic_003_revises_002_and_adds_literature_moe_columns 
+-------------------------------- live log call ---------------------------------
+2026-12-12 18:40:58 [    INFO] setup plugin alembic.autogenerate.schemas (plugins.py:37)
+2026-12-12 18:40:58 [    INFO] setup plugin alembic.autogenerate.tables (plugins.py:37)
+2026-12-12 18:40:58 [    INFO] setup plugin alembic.autogenerate.types (plugins.py:37)
+2026-12-12 18:40:58 [    INFO] setup plugin alembic.autogenerate.constraints (plugins.py:37)
+2026-12-12 18:40:58 [    INFO] setup plugin alembic.autogenerate.defaults (plugins.py:37)
+2026-12-12 18:40:58 [    INFO] setup plugin alembic.autogenerate.comments (plugins.py:37)
+2026-12-12 18:40:58 [    INFO] setup plugin alembic.ext.checkconstraint_byname (plugins.py:37)
+PASSED                                                                   [ 59%]
+tests/test_physics/test_literature_moe_columns.py::test_experiment_orm_exposes_literature_moe_bayesian_columns PASSED [ 59%]
+tests/test_physics/test_literature_moe_columns.py::test_miles_seed_columns_instrument_precision_non_discovery PASSED [ 59%]
+tests/test_physics/test_literature_moe_columns.py::test_mckubre_seed_columns_omit_fabricated_sigma_q PASSED [ 59%]
+tests/test_physics/test_literature_moe_columns.py::test_floor_only_params_preserve_provenance_without_total_sigma PASSED [ 59%]
+tests/test_physics/test_literature_moe_columns.py::test_deninno_instrument_precision_columns_non_discovery PASSED [ 60%]
+tests/test_physics/test_literature_moe_columns.py::test_kasagi_iccf_columns_can_flag_discovery_without_lenr_proved PASSED [ 60%]
+tests/test_physics/test_literature_moe_columns.py::test_none_top_level_moe_falls_back_to_parameters PASSED [ 60%]
+tests/test_physics/test_literature_moe_columns.py::test_preserves_measured_excess_power_fields PASSED [ 60%]
+tests/test_physics/test_literature_moe_columns.py::test_results_envelope_sigma_preferred_over_parameter_sigma PASSED [ 60%]
+tests/test_physics/test_literature_moe_columns.py::test_measured_q_keeps_parameter_sigma_not_results_sigma PASSED [ 60%]
+tests/test_physics/test_literature_moe_columns.py::test_results_instrument_precision_not_relabeled_by_params PASSED [ 60%]
+tests/test_physics/test_literature_moe_columns.py::test_mismatched_top_level_sigma_blocks_implicit_pairing PASSED [ 61%]
+tests/test_physics/test_literature_moe_columns.py::test_invalid_measured_q_treated_as_missing_not_500 PASSED [ 61%]
+tests/test_physics/test_literature_moe_columns.py::test_non_finite_sigma_rejected PASSED [ 61%]
+tests/test_physics/test_literature_moe_columns.py::test_measured_q_round_trip_via_results_and_to_dict PASSED [ 61%]
+tests/test_physics/test_literature_moe_columns.py::test_to_dict_falls_back_to_parameter_lists_when_sql_null PASSED [ 61%]
+tests/test_physics/test_literature_moe_columns.py::test_to_dict_ignores_non_list_parameter_fallbacks PASSED [ 61%]
+tests/test_physics/test_literature_moe_columns.py::test_merge_overwrites_caller_supplied_significance PASSED [ 61%]
+tests/test_physics/test_literature_moe_columns.py::test_enrich_resolves_live_q_not_stale_summary PASSED [ 62%]
+tests/test_physics/test_literature_moe_columns.py::test_merge_rebuilds_gap_after_eligibility_downgrade PASSED [ 62%]
+tests/test_physics/test_literature_moe_columns.py::test_experiment_to_dict_includes_literature_moe_fields PASSED [ 62%]
+tests/test_physics/test_literature_moe_columns.py::test_enrich_keeps_honest_closure_not_met_when_discovery_flag_true PASSED [ 62%]
+tests/test_physics/test_literature_moe_columns.py::test_alembic_003_upgrade_downgrade_on_sqlite 
+-------------------------------- live log call ---------------------------------
+2026-12-12 18:40:58 [    INFO] Context impl SQLiteImpl. (migration.py:205)
+2026-12-12 18:40:58 [    INFO] Will assume non-transactional DDL. (migration.py:208)
+2026-12-12 18:40:58 [    INFO] Context impl SQLiteImpl. (migration.py:205)
+2026-12-12 18:40:58 [    INFO] Will assume non-transactional DDL. (migration.py:208)
+PASSED                                                                   [ 62%]
+tests/test_physics/test_mechanism_path_diagrams.py::test_trapped_state_diagram_has_nodes_and_edges PASSED [ 62%]
+tests/test_physics/test_mechanism_path_diagrams.py::test_enrich_mechanism_paths_attaches_diagram_spec PASSED [ 62%]
+tests/test_physics/test_mechanism_physics_bounds.py::TestSchwingerCriticalField::test_matches_the_standard_value PASSED [ 63%]
+tests/test_physics/test_mechanism_physics_bounds.py::TestSchwingerCriticalField::test_is_derived_not_hardcoded PASSED [ 63%]
+tests/test_physics/test_mechanism_physics_bounds.py::TestSchwingerCriticalField::test_qed_coefficient_is_the_heisenberg_euler_value PASSED [ 63%]
+tests/test_physics/test_mechanism_physics_bounds.py::TestQedIsNegligibleAtAttainableFields::test_qed_is_essentially_unity_at_peak_field 
+-------------------------------- live log call ---------------------------------
+2026-12-12 18:40:58 [    INFO] BubbleLatticeInteraction initialized: (bubble_lattice_interaction.py:349)
+2026-12-12 18:40:58 [    INFO]   Bubble: R0=10.0μm, f=20kHz (bubble_lattice_interaction.py:350)
+2026-12-12 18:40:58 [    INFO]   Lattice: palladium, loading=0.9 (bubble_lattice_interaction.py:351)
+PASSED                                                                   [ 63%]
+tests/test_physics/test_mechanism_physics_bounds.py::TestQedIsNegligibleAtAttainableFields::test_qed_never_dominates_the_product 
+-------------------------------- live log call ---------------------------------
+2026-12-12 18:40:58 [    INFO] BubbleLatticeInteraction initialized: (bubble_lattice_interaction.py:349)
+2026-12-12 18:40:58 [    INFO]   Bubble: R0=10.0μm, f=20kHz (bubble_lattice_interaction.py:350)
+2026-12-12 18:40:58 [    INFO]   Lattice: palladium, loading=0.9 (bubble_lattice_interaction.py:351)
+PASSED                                                                   [ 63%]
+tests/test_physics/test_mechanism_physics_bounds.py::TestQedIsNegligibleAtAttainableFields::test_qed_only_grows_near_the_schwinger_limit 
+-------------------------------- live log call ---------------------------------
+2026-12-12 18:40:58 [    INFO] BubbleLatticeInteraction initialized: (bubble_lattice_interaction.py:349)
+2026-12-12 18:40:58 [    INFO]   Bubble: R0=10.0μm, f=20kHz (bubble_lattice_interaction.py:350)
+2026-12-12 18:40:58 [    INFO]   Lattice: palladium, loading=0.9 (bubble_lattice_interaction.py:351)
+PASSED                                                                   [ 63%]
+tests/test_physics/test_mechanism_physics_bounds.py::TestQedIsNegligibleAtAttainableFields::test_qed_is_monotonic_in_field 
+-------------------------------- live log call ---------------------------------
+2026-12-12 18:40:58 [    INFO] BubbleLatticeInteraction initialized: (bubble_lattice_interaction.py:349)
+2026-12-12 18:40:58 [    INFO]   Bubble: R0=10.0μm, f=20kHz (bubble_lattice_interaction.py:350)
+2026-12-12 18:40:58 [    INFO]   Lattice: palladium, loading=0.9 (bubble_lattice_interaction.py:351)
+PASSED                                                                   [ 64%]
+tests/test_physics/test_mechanism_physics_bounds.py::TestRydbergIsBounded::test_never_exceeds_the_documented_bound 
+-------------------------------- live log call ---------------------------------
+2026-12-12 18:40:58 [    INFO] BubbleLatticeInteraction initialized: (bubble_lattice_interaction.py:349)
+2026-12-12 18:40:58 [    INFO]   Bubble: R0=10.0μm, f=20kHz (bubble_lattice_interaction.py:350)
+2026-12-12 18:40:58 [    INFO]   Lattice: palladium, loading=0.9 (bubble_lattice_interaction.py:351)
+PASSED                                                                   [ 64%]
+tests/test_physics/test_mechanism_physics_bounds.py::TestRydbergIsBounded::test_peak_conditions_no_longer_produce_1e8 
+-------------------------------- live log call ---------------------------------
+2026-12-12 18:40:58 [    INFO] BubbleLatticeInteraction initialized: (bubble_lattice_interaction.py:349)
+2026-12-12 18:40:58 [    INFO]   Bubble: R0=10.0μm, f=20kHz (bubble_lattice_interaction.py:350)
+2026-12-12 18:40:58 [    INFO]   Lattice: palladium, loading=0.9 (bubble_lattice_interaction.py:351)
+PASSED                                                                   [ 64%]
+tests/test_physics/test_mechanism_physics_bounds.py::TestRydbergIsBounded::test_cold_lattice_admits_high_n_states 
+-------------------------------- live log call ---------------------------------
+2026-12-12 18:40:58 [    INFO] BubbleLatticeInteraction initialized: (bubble_lattice_interaction.py:349)
+2026-12-12 18:40:58 [    INFO]   Bubble: R0=10.0μm, f=20kHz (bubble_lattice_interaction.py:350)
+2026-12-12 18:40:58 [    INFO]   Lattice: palladium, loading=0.9 (bubble_lattice_interaction.py:351)
+PASSED                                                                   [ 64%]
+tests/test_physics/test_mechanism_physics_bounds.py::TestRydbergIsBounded::test_matches_the_unified_model_functional_form 
+-------------------------------- live log call ---------------------------------
+2026-12-12 18:40:58 [    INFO] BubbleLatticeInteraction initialized: (bubble_lattice_interaction.py:349)
+2026-12-12 18:40:58 [    INFO]   Bubble: R0=10.0μm, f=20kHz (bubble_lattice_interaction.py:350)
+2026-12-12 18:40:58 [    INFO]   Lattice: palladium, loading=0.9 (bubble_lattice_interaction.py:351)
+PASSED                                                                   [ 64%]
+tests/test_physics/test_mechanism_physics_bounds.py::TestScreeningKernel::test_uses_the_cited_material_potential PASSED [ 64%]
+tests/test_physics/test_mechanism_physics_bounds.py::TestScreeningKernel::test_materials_are_distinguishable_below_saturation PASSED [ 64%]
+tests/test_physics/test_mechanism_physics_bounds.py::TestScreeningKernel::test_exponent_cap_is_tied_to_the_governance_ceiling PASSED [ 65%]
+tests/test_physics/test_mechanism_physics_bounds.py::TestScreeningKernel::test_enhancement_never_exceeds_the_ceiling PASSED [ 65%]
+tests/test_physics/test_mechanism_physics_bounds.py::TestScreeningKernel::test_saturation_is_reported_with_the_uncapped_magnitude PASSED [ 65%]
+tests/test_physics/test_mechanism_physics_bounds.py::TestScreeningKernel::test_metal_host_potentials_are_flagged_above_the_adiabatic_limit PASSED [ 65%]
+tests/test_physics/test_mechanism_physics_bounds.py::TestScreeningKernel::test_gas_target_potential_is_not_flagged PASSED [ 65%]
+tests/test_physics/test_mechanism_physics_bounds.py::TestScreeningKernel::test_sommerfeld_parameter_falls_with_energy PASSED [ 65%]
+tests/test_physics/test_mechanism_physics_bounds.py::TestScreeningKernel::test_thermal_energy_matches_three_halves_kt PASSED [ 65%]
+tests/test_physics/test_mechanism_physics_bounds.py::TestScreeningKernel::test_zero_temperature_does_not_divide_by_zero PASSED [ 66%]
+tests/test_physics/test_mechanism_physics_bounds.py::TestCasimirDomainValidity::test_collapse_pressure_is_outside_the_continuum_domain 
+-------------------------------- live log call ---------------------------------
+2026-12-12 18:40:58 [    INFO] BubbleLatticeInteraction initialized: (bubble_lattice_interaction.py:349)
+2026-12-12 18:40:58 [    INFO]   Bubble: R0=10.0μm, f=20kHz (bubble_lattice_interaction.py:350)
+2026-12-12 18:40:58 [    INFO]   Lattice: palladium, loading=0.9 (bubble_lattice_interaction.py:351)
+PASSED                                                                   [ 66%]
+tests/test_physics/test_mechanism_physics_bounds.py::TestCasimirDomainValidity::test_threshold_is_shared_with_the_casimir_module PASSED [ 66%]
+tests/test_physics/test_mechanism_physics_bounds.py::TestCasimirDomainValidity::test_unstrained_lattice_reports_its_spacing 
+-------------------------------- live log call ---------------------------------
+2026-12-12 18:40:58 [    INFO] BubbleLatticeInteraction initialized: (bubble_lattice_interaction.py:349)
+2026-12-12 18:40:58 [    INFO]   Bubble: R0=10.0μm, f=20kHz (bubble_lattice_interaction.py:350)
+2026-12-12 18:40:58 [    INFO]   Lattice: palladium, loading=0.9 (bubble_lattice_interaction.py:351)
+PASSED                                                                   [ 66%]
+tests/test_physics/test_mechanism_physics_bounds.py::TestCasimirDomainValidity::test_softer_host_strains_further 
+-------------------------------- live log call ---------------------------------
+2026-12-12 18:40:58 [    INFO] BubbleLatticeInteraction initialized: (bubble_lattice_interaction.py:349)
+2026-12-12 18:40:58 [    INFO]   Bubble: R0=10.0μm, f=20kHz (bubble_lattice_interaction.py:350)
+2026-12-12 18:40:58 [    INFO]   Lattice: palladium, loading=0.9 (bubble_lattice_interaction.py:351)
+2026-12-12 18:40:58 [    INFO] BubbleLatticeInteraction initialized: (bubble_lattice_interaction.py:349)
+2026-12-12 18:40:58 [    INFO]   Bubble: R0=10.0μm, f=20kHz (bubble_lattice_interaction.py:350)
+2026-12-12 18:40:58 [    INFO]   Lattice: lithium, loading=0.9 (bubble_lattice_interaction.py:351)
+PASSED                                                                   [ 66%]
+tests/test_physics/test_mechanism_physics_bounds.py::TestSingleEnhancementCeiling::test_cross_sections_reexports_the_canonical_constant PASSED [ 66%]
+tests/test_physics/test_mechanism_physics_bounds.py::TestOverlapProbability::test_is_dimensionless_and_small PASSED [ 67%]
+tests/test_physics/test_mechanism_physics_bounds.py::TestOverlapProbability::test_scales_as_the_cube_of_the_orbital_ratio PASSED [ 67%]
+tests/test_physics/test_mechanism_physics_bounds.py::TestOverlapProbability::test_responds_to_orbital_extension_at_all PASSED [ 67%]
+tests/test_physics/test_mechanism_physics_bounds.py::TestOverlapProbability::test_stays_a_probability PASSED [ 67%]
+tests/test_physics/test_mechanism_physics_bounds.py::TestBreakdownStaysDefensible::test_raw_total_is_far_below_the_old_1e38 
+-------------------------------- live log call ---------------------------------
+2026-12-12 18:40:58 [    INFO] BubbleLatticeInteraction initialized: (bubble_lattice_interaction.py:349)
+2026-12-12 18:40:58 [    INFO]   Bubble: R0=10.0μm, f=20kHz (bubble_lattice_interaction.py:350)
+2026-12-12 18:40:58 [    INFO]   Lattice: palladium, loading=0.9 (bubble_lattice_interaction.py:351)
+2026-12-12 18:40:58 [    INFO] Collapse integrator selected: scipy.integrate.solve_ivp(LSODA) (bubble_lattice_interaction.py:567)
+PASSED                                                                   [ 67%]
+tests/test_physics/test_mechanism_physics_bounds.py::TestBreakdownStaysDefensible::test_fewer_mechanisms_saturate_than_before 
+-------------------------------- live log call ---------------------------------
+2026-12-12 18:40:58 [    INFO] BubbleLatticeInteraction initialized: (bubble_lattice_interaction.py:349)
+2026-12-12 18:40:58 [    INFO]   Bubble: R0=10.0μm, f=20kHz (bubble_lattice_interaction.py:350)
+2026-12-12 18:40:58 [    INFO]   Lattice: palladium, loading=0.9 (bubble_lattice_interaction.py:351)
+PASSED                                                                   [ 67%]
+tests/test_physics/test_mechanism_physics_bounds.py::TestBreakdownStaysDefensible::test_material_changes_the_breakdown 
+-------------------------------- live log call ---------------------------------
+2026-12-12 18:40:58 [    INFO] BubbleLatticeInteraction initialized: (bubble_lattice_interaction.py:349)
+2026-12-12 18:40:58 [    INFO]   Bubble: R0=10.0μm, f=20kHz (bubble_lattice_interaction.py:350)
+2026-12-12 18:40:58 [    INFO]   Lattice: palladium, loading=0.9 (bubble_lattice_interaction.py:351)
+2026-12-12 18:40:58 [    INFO] BubbleLatticeInteraction initialized: (bubble_lattice_interaction.py:349)
+2026-12-12 18:40:58 [    INFO]   Bubble: R0=10.0μm, f=20kHz (bubble_lattice_interaction.py:350)
+2026-12-12 18:40:58 [    INFO]   Lattice: lithium, loading=0.9 (bubble_lattice_interaction.py:351)
+PASSED                                                                   [ 67%]
+tests/test_physics/test_neutron_detector_honesty.py::test_neutron_ul_honesty_class_parallels_gamma PASSED [ 68%]
+tests/test_physics/test_neutron_detector_honesty.py::test_detector_neutron_ul_log10_and_branch_gate PASSED [ 68%]
+tests/test_physics/test_neutron_detector_honesty.py::test_cd_ratio_and_moderator_null_helpers PASSED [ 68%]
+tests/test_physics/test_neutron_detector_honesty.py::test_multi_messenger_neutron_interpretation_falsifier PASSED [ 68%]
+tests/test_physics/test_neutron_detector_honesty.py::test_observables_bridge_gates_neutron_rate_bound PASSED [ 68%]
+tests/test_physics/test_neutron_detector_honesty.py::test_open_questions_surfaces_neutron_interpretation_flag PASSED [ 68%]
+tests/test_physics/test_neutron_detector_honesty.py::test_pred_falsifiers_include_cd_moderator_soft_x PASSED [ 68%]
+tests/test_physics/test_neutron_detector_honesty.py::test_rad_register_still_missing_neutron_detector_interpretation PASSED [ 69%]
+tests/test_physics/test_neutron_detector_honesty.py::test_parkhomov_detector_gas_spec_excluded_from_production_match PASSED [ 69%]
+tests/test_physics/test_neutron_detector_honesty.py::test_literature_baseline_parkhomov_cd_wrap_contested PASSED [ 69%]
+tests/test_physics/test_neutron_detector_honesty.py::test_parkhomov_detector_gas_disclaimer_and_neutrino_flag PASSED [ 69%]
+tests/test_physics/test_numeric_stack_health.py::test_numeric_stack_is_healthy_in_this_environment PASSED [ 69%]
+tests/test_physics/test_numeric_stack_health.py::test_solve_collapse_maps_broken_numpy_repr_to_actionable_error 
+-------------------------------- live log call --------------------------------
+2026-12-12 18:40:58 [    INFO] BubbleLatticeInteraction initialized: (bubble_lattice_interaction.py:349)
+2026-12-12 18:40:58 [    INFO]   Bubble: R0=10.0μm, f=20kHz (bubble_lattice_interaction.py:350)
+2026-12-12 18:40:58 [    INFO]   Lattice: palladium, loading=0.9 (bubble_lattice_interaction.py:351)
+PASSED                                                                   [ 69%]
+tests/test_physics/test_open_questions.py::test_two_body_log10_n_events_is_minus_forty PASSED [ 70%]
+tests/test_physics/test_open_questions.py::test_lenr_proved_never_emitted PASSED [ 70%]
+tests/test_physics/test_open_questions.py::test_illegal_product_is_pedagogy_only PASSED [ 70%]
+tests/test_physics/test_open_questions.py::test_energy_partition_leaves_open_remainder PASSED [ 70%]
+tests/test_physics/test_open_questions.py::test_local_fallback_is_inconclusive_without_emp_chips PASSED [ 70%]
+tests/test_physics/test_open_questions.py::test_miles_q_identity_near_23_8 PASSED [ 70%]
+tests/test_physics/test_open_questions.py::test_trapped_state_without_lab_is_prior_sensitive PASSED [ 70%]
+tests/test_physics/test_open_questions.py::test_occurrence_anchored_shifts_priors PASSED [ 71%]
+tests/test_physics/test_open_questions.py::test_threshold_crossed_with_synthetic_calorimetry PASSED [ 71%]
+tests/test_physics/test_open_questions.py::test_fgr_trapped_state_regression_default_params PASSED [ 71%]
+tests/test_physics/test_open_questions.py::test_geometry_mode_changes_separation PASSED [ 71%]
+tests/test_physics/test_open_questions.py::test_safe_builder_never_raises PASSED [ 71%]
+tests/test_physics/test_open_questions.py::test_tsc_leak_flag_when_module_enabled_on_two_body PASSED [ 71%]
+tests/test_physics/test_open_questions.py::test_q4_q5_are_dimmed_and_open PASSED [ 71%]
+tests/test_physics/test_open_questions.py::test_q4_reports_mass_and_energy_gaps_below_threshold PASSED [ 72%]
+tests/test_physics/test_open_questions.py::test_all_five_eq_open_rows_stay_open_with_locked_tiers[two_body] PASSED [ 72%]
+tests/test_physics/test_open_questions.py::test_all_five_eq_open_rows_stay_open_with_locked_tiers[trapped_state] PASSED [ 72%]
+tests/test_physics/test_open_questions.py::test_all_five_eq_open_rows_stay_open_with_locked_tiers[three_body] PASSED [ 72%]
+tests/test_physics/test_open_questions.py::test_q5_computes_miles_rate_and_duty_adjusted_yield PASSED [ 72%]
+tests/test_physics/test_open_questions.py::test_mechanism_paths_include_backend_diagram_specs PASSED [ 72%]
+tests/test_physics/test_open_questions.py::test_two_body_dispatch_unchanged PASSED [ 72%]
+tests/test_physics/test_open_questions_hypothesis_invariants.py::test_partition_conserves_and_remainder_open PASSED [ 73%]
+tests/test_physics/test_open_questions_hypothesis_invariants.py::test_gn_cannot_report_closure PASSED [ 73%]
+tests/test_physics/test_open_questions_hypothesis_invariants.py::test_derived_branching_fails_target_and_stays_scenario PASSED [ 73%]
+tests/test_physics/test_open_questions_hypothesis_invariants.py::test_shared_hypothesis_id_across_q1_q2_q3 PASSED [ 73%]
+tests/test_physics/test_open_questions_hypothesis_invariants.py::test_floor_identity_matches_power_over_qv PASSED [ 73%]
+tests/test_physics/test_open_questions_hypothesis_invariants.py::test_dicke_n2_not_licensed_at_paper_domain PASSED [ 73%]
+tests/test_physics/test_open_questions_hypothesis_invariants.py::test_he_negative_control PASSED [ 74%]
+tests/test_physics/test_open_questions_hypothesis_invariants.py::test_alpha_stopping_not_counted_as_derived PASSED [ 74%]
+tests/test_physics/test_open_questions_hypothesis_invariants.py::test_channel_graph_is_finite_not_path_integral PASSED [ 74%]
+tests/test_physics/test_open_questions_hypothesis_invariants.py::test_two_body_never_overwritten PASSED [ 74%]
+tests/test_physics/test_open_questions_hypothesis_invariants.py::test_compute_working_hypothesis_direct PASSED [ 74%]
+tests/test_physics/test_open_questions_hypothesis_invariants.py::test_v2_blocks_present_and_nothing_closes PASSED [ 74%]
+tests/test_physics/test_open_questions_hypothesis_invariants.py::test_v2_lean_ids_propagate_to_open_question_blocks PASSED [ 74%]
+tests/test_physics/test_open_questions_hypothesis_invariants.py::test_v2_closure_demand_without_power_stays_null_not_closed PASSED [ 75%]
+tests/test_physics/test_paper_arith_f03_f04.py::TestMath03IdealBecTc::test_ideal_bec_tc_is_about_3_70_k_not_7_9 PASSED [ 75%]
+tests/test_physics/test_paper_arith_f03_f04.py::TestMath03IdealBecTc::test_paper_rounded_constants_also_yield_about_3_70_k PASSED [ 75%]
+tests/test_physics/test_paper_arith_f03_f04.py::TestMath03IdealBecTc::test_illustrative_multipliers_give_about_85_k_not_182_k PASSED [ 75%]
+tests/test_physics/test_paper_arith_f03_f04.py::TestMath04CasimirInverseGeometry::test_primary_plate_force_magnitude PASSED [ 75%]
+tests/test_physics/test_paper_arith_f03_f04.py::TestMath04CasimirInverseGeometry::test_inverse_area_at_fixed_1_nm PASSED [ 75%]
+tests/test_physics/test_paper_arith_f03_f04.py::TestMath04CasimirInverseGeometry::test_inverse_separation_at_fixed_1_um2 PASSED [ 75%]
+tests/test_physics/test_paper_units_channels_r2.py::TestMathR201PhononCouplingUnits::test_zero_point_amplitude_about_0_397_angstrom PASSED [ 76%]
+tests/test_physics/test_paper_units_channels_r2.py::TestMathR201PhononCouplingUnits::test_phonon_energy_about_6_582_meV_not_50_meV PASSED [ 76%]
+tests/test_physics/test_paper_units_channels_r2.py::TestMathR201PhononCouplingUnits::test_coupling_energy_is_eV_not_eV_per_angstrom PASSED [ 76%]
+tests/test_physics/test_paper_units_channels_r2.py::TestMathR201PhononCouplingUnits::test_one_meV_gap_quanta_at_stated_omega PASSED [ 76%]
+tests/test_physics/test_paper_units_channels_r2.py::TestMathR201PhononCouplingUnits::test_zero_coupling_limit PASSED [ 76%]
+tests/test_physics/test_paper_units_channels_r2.py::TestMathR202FrequencyConventions::test_hz_and_rad_s_yield_same_energy PASSED [ 76%]
+tests/test_physics/test_paper_units_channels_r2.py::TestMathR202FrequencyConventions::test_rejects_interchanging_hz_with_rad_s_without_conversion PASSED [ 77%]
+tests/test_physics/test_paper_units_channels_r2.py::TestMathR203OverlapNormalization::test_normalized_1s_overlap_about_1_125e_15 PASSED [ 77%]
+tests/test_physics/test_paper_units_channels_r2.py::TestMathR203OverlapNormalization::test_cubic_proxy_is_order_of_magnitude_only PASSED [ 77%]
+tests/test_physics/test_paper_units_channels_r2.py::TestMathR203OverlapNormalization::test_zero_radius_overlap_is_zero PASSED [ 77%]
+tests/test_physics/test_paper_units_channels_r2.py::TestMathR203OverlapNormalization::test_overlap_monotone_in_radius PASSED [ 77%]
+tests/test_physics/test_ranked_regime_hygiene.py::test_seed_scale_deninno_demoted_not_high_success PASSED [ 77%]
+tests/test_physics/test_ranked_regime_hygiene.py::test_miles_exploratory_not_high_success_despite_s26 PASSED [ 77%]
+tests/test_physics/test_ranked_regime_hygiene.py::test_kasagi_literature_reported_is_high_success PASSED [ 78%]
+tests/test_physics/test_ranked_regime_hygiene.py::test_build_ladder_honest_order_beats_raw_s_heat_lie PASSED [ 78%]
+tests/test_physics/test_ranked_regime_hygiene.py::test_literature_s_heat_ladder_corpus_snapshot PASSED [ 78%]
+tests/test_physics/test_ranked_regime_hygiene.py::test_synthetic_seed_plus_instrument_precision_excluded PASSED [ 78%]
+tests/test_physics/test_rate_factor_dag_r2.py::test_endpoint_products_match_review_r2_08_arithmetic PASSED [ 78%]
+tests/test_physics/test_rate_factor_dag_r2.py::test_scenario_policy_is_not_physics_bound PASSED [ 78%]
+tests/test_physics/test_rate_factor_dag_r2.py::test_shared_latent_dag_prevents_double_counting PASSED [ 78%]
+tests/test_physics/test_rate_factor_dag_r2.py::test_compose_caps_without_floor_inflation PASSED [ 79%]
+tests/test_physics/test_rate_factor_dag_r2.py::test_apply_scenario_policy_discloses_band_membership PASSED [ 79%]
+tests/test_physics/test_rate_factor_dag_r2.py::test_monte_carlo_reports_cap_hit_fraction_as_policy PASSED [ 79%]
+tests/test_physics/test_rate_factor_dag_r2.py::test_open_questions_summary_block PASSED [ 79%]
+tests/test_physics/test_rate_factor_dag_r2.py::test_honesty_locks_unchanged PASSED [ 79%]
+tests/test_physics/test_rate_factor_dag_r2.py::test_paper_factor_range_keys_stable PASSED [ 79%]
+tests/test_physics/test_reaction_rate_engine.py::test_two_body_mode_matches_baseline_and_is_reference_tier PASSED [ 80%]
+tests/test_physics/test_reaction_rate_engine.py::test_two_body_does_not_double_count_gamow PASSED [ 80%]
+tests/test_physics/test_reaction_rate_engine.py::test_no_artificial_cross_section_floor_at_room_temp PASSED [ 80%]
+tests/test_physics/test_reaction_rate_engine.py::test_trapped_state_is_speculative_and_cites_takahashi PASSED [ 80%]
+tests/test_physics/test_reaction_rate_engine.py::test_trapped_state_exceeds_two_body_at_subpm_separation PASSED [ 80%]
+tests/test_physics/test_reaction_rate_engine.py::test_collective_factor_is_hard_capped PASSED [ 80%]
+tests/test_physics/test_reaction_rate_engine.py::test_default_mode_is_backward_compatible_two_body PASSED [ 80%]
+tests/test_physics/test_reaction_rate_engine.py::test_uq_is_deterministic_given_seed PASSED [ 81%]
+tests/test_physics/test_reaction_rate_engine.py::test_uq_interval_is_ordered_and_predictive_without_band PASSED [ 81%]
+tests/test_physics/test_reaction_rate_engine.py::test_uq_screening_potential_affects_two_body_rate PASSED [ 81%]
+tests/test_physics/test_reaction_rate_engine.py::test_uq_sensitivity_ranking_sums_to_one_when_nondegenerate PASSED [ 81%]
+tests/test_physics/test_reaction_rate_engine.py::test_uq_posterior_update_with_experimental_band PASSED [ 81%]
+tests/test_physics/test_reaction_rate_engine.py::test_tunneling_helper_still_reports_enhanced_probability PASSED [ 81%]
+tests/test_physics/test_reaction_rate_engine.py::test_rate_call_conventions_agree_on_enhancement PASSED [ 81%]
+tests/test_physics/test_reaction_rate_engine.py::test_trapped_exposes_fusion_probability PASSED [ 82%]
+tests/test_physics/test_reaction_rate_engine.py::test_subnuclear_separation_is_guarded PASSED [ 82%]
+tests/test_physics/test_reaction_rate_engine.py::test_penetration_monotonic_in_separation PASSED [ 82%]
+tests/test_physics/test_reaction_rate_engine.py::test_power_density_falsifier_flags_unphysical PASSED [ 82%]
+tests/test_physics/test_reaction_rate_engine.py::test_uq_fusion_probability_dimension_present_for_trapped PASSED [ 82%]
+tests/test_physics/test_reaction_rate_engine.py::test_three_body_is_speculative_and_cites_widom_larsen PASSED [ 82%]
+tests/test_physics/test_reaction_rate_engine.py::test_three_body_scales_with_conversion_and_compression PASSED [ 82%]
+tests/test_physics/test_reaction_rate_engine.py::test_three_body_closed_without_mass_renormalization PASSED [ 83%]
+tests/test_physics/test_reaction_rate_engine.py::test_uq_three_body_exposes_conversion_sensitivity PASSED [ 83%]
+tests/test_physics/test_reaction_rate_engine.py::test_uq_enhancement_prior_respects_composition_cap_honesty_floor PASSED [ 83%]
+tests/test_physics/test_reaction_rate_engine.py::test_two_body_notes_are_non_closure_honest PASSED [ 83%]
+tests/test_physics/test_reaction_rate_engine.py::test_eq_uq_bf_01_algebraic_identities_mirror_lean PASSED [ 83%]
+tests/test_physics/test_reaction_rate_engine.py::test_decision_oracle_bayes_factors_obey_reciprocal_identity PASSED [ 83%]
+tests/test_physics/test_run_export.py::test_envelope_has_schema_and_required_metadata PASSED [ 84%]
+tests/test_physics/test_run_export.py::test_envelope_aggregates_unique_citations PASSED [ 84%]
+tests/test_physics/test_run_export.py::test_envelope_records_seed_and_claim_tiers PASSED [ 84%]
+tests/test_physics/test_run_export.py::test_deterministic_flag_false_when_no_seed PASSED [ 84%]
+tests/test_physics/test_run_export.py::test_envelope_includes_experiment_template_stub_and_run_metadata PASSED [ 84%]
+tests/test_physics/test_schwinger_stub_honesty.py::test_schwinger_lattice_stub_honesty_locks PASSED [ 84%]
+tests/test_physics/test_screening_provenance_chain.py::test_saturation_screening_log10_matches_provenance 
+-------------------------------- live log call ---------------------------------
+2026-12-12 18:40:59 [    INFO] Bubble-lattice request received: (unified_simulation.py:1547)
+2026-12-12 18:40:59 [    INFO]   Bubble: radius=10.0μm, pressure=1.5bar, freq=20.0kHz, temp=298.0K (unified_simulation.py:1548)
+2026-12-12 18:40:59 [    INFO]   Material: host=palladium, reactant=deuterium (unified_simulation.py:1549)
+2026-12-12 18:40:59 [    INFO]   Lattice: loading=0.9, defects=1e+16, roughness=5e-09 (unified_simulation.py:1550)
+2026-12-12 18:40:59 [    INFO]   Cycles: 2 (unified_simulation.py:1551)
+2026-12-12 18:40:59 [    INFO] BubbleLatticeInteraction initialized: (bubble_lattice_interaction.py:349)
+2026-12-12 18:40:59 [    INFO]   Bubble: R0=10.0μm, f=20kHz (bubble_lattice_interaction.py:350)
+2026-12-12 18:40:59 [    INFO]   Lattice: palladium, loading=0.9 (bubble_lattice_interaction.py:351)
+2026-12-12 18:40:59 [    INFO] Collapse integrator selected: scipy.integrate.solve_ivp(LSODA) (bubble_lattice_interaction.py:567)
+2026-12-12 18:40:59 [    INFO] POST /api/unified/bubble-lattice | Status: 200 | Time: 170.03ms (middleware.py:95)
+2026-12-12 18:40:59 [    INFO] HTTP Request: POST http://testserver/api/unified/bubble-lattice "HTTP/1.1 200 OK" (_client.py:1025)
+PASSED                                                                   [ 84%]
+tests/test_physics/test_screening_provenance_chain.py::test_build_saturation_report_accepts_screening_override 
+-------------------------------- live log call ---------------------------------
+2026-12-12 18:40:59 [    INFO] BubbleLatticeInteraction initialized: (bubble_lattice_interaction.py:349)
+2026-12-12 18:40:59 [    INFO]   Bubble: R0=10.0μm, f=20kHz (bubble_lattice_interaction.py:350)
+2026-12-12 18:40:59 [    INFO]   Lattice: palladium, loading=0.9 (bubble_lattice_interaction.py:351)
+PASSED                                                                   [ 85%]
+tests/test_physics/test_shell_pairing_prior.py::test_he4_doubly_magic_is_favoured_over_odd_odd PASSED [ 85%]
+tests/test_physics/test_shell_pairing_prior.py::test_even_even_beats_odd_mass PASSED [ 85%]
+tests/test_physics/test_shell_pairing_prior.py::test_annotate_branching_normalises_to_one PASSED [ 85%]
+tests/test_physics/test_shell_pairing_prior.py::test_prior_does_not_modify_energy_or_rate_fields PASSED [ 85%]
+tests/test_physics/test_shell_pairing_prior.py::test_integration_with_parkhomov_validation PASSED [ 85%]
+tests/test_physics/test_shoulders_stub_honesty.py::test_shoulders_evo_stub_honesty_locks PASSED [ 85%]
+tests/test_physics/test_theory_composition_contract.py::TestCompositionGroupAssignment::test_every_registered_theory_has_a_composition_group PASSED [ 86%]
+tests/test_physics/test_theory_composition_contract.py::TestCompositionGroupAssignment::test_competing_coherence_accounts_share_one_group PASSED [ 86%]
+tests/test_physics/test_theory_composition_contract.py::TestCompositionGroupAssignment::test_weak_interaction_rivals_share_one_group PASSED [ 86%]
+tests/test_physics/test_theory_composition_contract.py::TestCompositionGroupAssignment::test_transmutation_routes_share_one_group PASSED [ 86%]
+tests/test_physics/test_theory_composition_contract.py::TestCompositionGroupAssignment::test_empirical_correlations_share_one_group PASSED [ 86%]
+tests/test_physics/test_theory_composition_contract.py::TestCompositionGroupAssignment::test_context_line_stays_isolated PASSED [ 86%]
+tests/test_physics/test_theory_composition_contract.py::TestCompositionGroupAssignment::test_thermal_spike_has_its_own_group PASSED [ 87%]
+tests/test_physics/test_theory_composition_contract.py::TestCompositionGroupAssignment::test_santilli_icnf_has_hadronic_synthesis_group PASSED [ 87%]
+tests/test_physics/test_theory_composition_contract.py::TestCompositionRun::test_only_one_winner_per_group_contributes PASSED [ 87%]
+tests/test_physics/test_theory_composition_contract.py::TestCompositionRun::test_excluded_theories_are_reported_with_their_winner PASSED [ 87%]
+tests/test_physics/test_theory_composition_contract.py::TestCompositionRun::test_no_theory_falls_into_the_ungrouped_bucket_at_runtime PASSED [ 87%]
+tests/test_physics/test_theory_composition_contract.py::TestCompositionRun::test_composition_states_non_combinability_with_bubble_lattice PASSED [ 87%]
+tests/test_physics/test_theory_composition_contract.py::TestCompositionRun::test_grouping_reduces_the_combined_product PASSED [ 87%]
+tests/test_physics/test_theory_composition_contract.py::TestClaimTierResolution::test_rubric_may_downgrade_a_declared_tier PASSED [ 88%]
+tests/test_physics/test_theory_composition_contract.py::TestClaimTierResolution::test_rubric_may_not_upgrade_a_declared_tier PASSED [ 88%]
+tests/test_physics/test_theory_composition_contract.py::TestClaimTierResolution::test_missing_declaration_defers_to_the_rubric PASSED [ 88%]
+tests/test_physics/test_theory_composition_contract.py::TestClaimTierResolution::test_unknown_declaration_defers_to_the_rubric PASSED [ 88%]
+tests/test_physics/test_theory_composition_contract.py::TestClaimTierResolution::test_every_ordered_tier_has_a_multiplier PASSED [ 88%]
+tests/test_physics/test_theory_composition_contract.py::TestClaimTierResolution::test_strength_order_matches_multiplier_ordering PASSED [ 88%]
+tests/test_physics/test_theory_composition_contract.py::TestClaimTierResolution::test_cross_regime_evidence_class_survives PASSED [ 88%]
+tests/test_physics/test_theory_composition_contract.py::TestClaimTierResolution::test_other_evidence_classes_follow_the_rubric PASSED [ 89%]
+tests/test_physics/test_theory_composition_contract.py::TestClaimTierResolution::test_rubric_classification_stays_within_the_vocabulary[0.0] PASSED [ 89%]
+tests/test_physics/test_theory_composition_contract.py::TestClaimTierResolution::test_rubric_classification_stays_within_the_vocabulary[0.44] PASSED [ 89%]
+tests/test_physics/test_theory_composition_contract.py::TestClaimTierResolution::test_rubric_classification_stays_within_the_vocabulary[0.45] PASSED [ 89%]
+tests/test_physics/test_theory_composition_contract.py::TestClaimTierResolution::test_rubric_classification_stays_within_the_vocabulary[0.74] PASSED [ 89%]
+tests/test_physics/test_theory_composition_contract.py::TestClaimTierResolution::test_rubric_classification_stays_within_the_vocabulary[0.75] PASSED [ 89%]
+tests/test_physics/test_theory_composition_contract.py::TestClaimTierResolution::test_rubric_classification_stays_within_the_vocabulary[1.0] PASSED [ 90%]
+tests/test_physics/test_theory_composition_contract.py::TestStellarTrackGovernance::test_stellar_track_keeps_its_cross_regime_evidence_class PASSED [ 90%]
+tests/test_physics/test_theory_composition_contract.py::TestStellarTrackGovernance::test_claim_tier_resolution_is_recorded_in_provenance PASSED [ 90%]
+tests/test_physics/test_timeline_thermo_consistency.py::TestTimelineThermoMatchesPeak::test_conditions_include_pressure 
+-------------------------------- live log setup --------------------------------
+2026-12-12 18:40:59 [    INFO] BubbleLatticeInteraction initialized: (bubble_lattice_interaction.py:349)
+2026-12-12 18:40:59 [    INFO]   Bubble: R0=5.0μm, f=20kHz (bubble_lattice_interaction.py:350)
+2026-12-12 18:40:59 [    INFO]   Lattice: palladium, loading=0.95 (bubble_lattice_interaction.py:351)
+-------------------------------- live log call ---------------------------------
+2026-12-12 18:40:59 [    INFO] Collapse integrator selected: scipy.integrate.solve_ivp(LSODA) (bubble_lattice_interaction.py:567)
+PASSED                                                                   [ 90%]
+tests/test_physics/test_timeline_thermo_consistency.py::TestTimelineThermoMatchesPeak::test_temperature_uses_bubble_gamma_and_ceiling 
+-------------------------------- live log setup --------------------------------
+2026-12-12 18:40:59 [    INFO] BubbleLatticeInteraction initialized: (bubble_lattice_interaction.py:349)
+2026-12-12 18:40:59 [    INFO]   Bubble: R0=5.0μm, f=20kHz (bubble_lattice_interaction.py:350)
+2026-12-12 18:40:59 [    INFO]   Lattice: palladium, loading=0.95 (bubble_lattice_interaction.py:351)
+-------------------------------- live log call ---------------------------------
+2026-12-12 18:40:59 [    INFO] Collapse integrator selected: scipy.integrate.solve_ivp(LSODA) (bubble_lattice_interaction.py:567)
+PASSED                                                                   [ 90%]
+tests/test_physics/test_timeline_thermo_consistency.py::TestTimelineThermoMatchesPeak::test_pressure_uses_ambient_pressure_not_temperature 
+-------------------------------- live log setup --------------------------------
+2026-12-12 18:40:59 [    INFO] BubbleLatticeInteraction initialized: (bubble_lattice_interaction.py:349)
+2026-12-12 18:40:59 [    INFO]   Bubble: R0=5.0μm, f=20kHz (bubble_lattice_interaction.py:350)
+2026-12-12 18:40:59 [    INFO]   Lattice: palladium, loading=0.95 (bubble_lattice_interaction.py:351)
+-------------------------------- live log call ---------------------------------
+2026-12-12 18:40:59 [    INFO] Collapse integrator selected: scipy.integrate.solve_ivp(LSODA) (bubble_lattice_interaction.py:567)
+PASSED                                                                   [ 90%]
+tests/test_physics/test_timeline_thermo_consistency.py::TestTimelineThermoMatchesPeak::test_deep_collapse_uses_hard_core_floor_not_point_one 
+-------------------------------- live log setup --------------------------------
+2026-12-12 18:40:59 [    INFO] BubbleLatticeInteraction initialized: (bubble_lattice_interaction.py:349)
+2026-12-12 18:40:59 [    INFO]   Bubble: R0=5.0μm, f=20kHz (bubble_lattice_interaction.py:350)
+2026-12-12 18:40:59 [    INFO]   Lattice: palladium, loading=0.95 (bubble_lattice_interaction.py:351)
+PASSED                                                                   [ 90%]
+tests/test_physics/test_timeline_thermo_consistency.py::TestTimelineThermoMatchesPeak::test_instantaneous_enhancement_uses_conditions_pressure 
+-------------------------------- live log setup --------------------------------
+2026-12-12 18:40:59 [    INFO] BubbleLatticeInteraction initialized: (bubble_lattice_interaction.py:349)
+2026-12-12 18:40:59 [    INFO]   Bubble: R0=5.0μm, f=20kHz (bubble_lattice_interaction.py:350)
+2026-12-12 18:40:59 [    INFO]   Lattice: palladium, loading=0.95 (bubble_lattice_interaction.py:351)
+-------------------------------- live log call ---------------------------------
+2026-12-12 18:40:59 [    INFO] Collapse integrator selected: scipy.integrate.solve_ivp(LSODA) (bubble_lattice_interaction.py:567)
+PASSED                                                                   [ 91%]
+tests/test_physics/test_timeline_thermo_consistency.py::TestBulkModulusMaterialPath::test_lithium_bulk_modulus_softens_casimir 
+-------------------------------- live log call ---------------------------------
+2026-12-12 18:40:59 [    INFO] BubbleLatticeInteraction initialized: (bubble_lattice_interaction.py:349)
+2026-12-12 18:40:59 [    INFO]   Bubble: R0=10.0μm, f=20kHz (bubble_lattice_interaction.py:350)
+2026-12-12 18:40:59 [    INFO]   Lattice: palladium, loading=0.9 (bubble_lattice_interaction.py:351)
+2026-12-12 18:40:59 [    INFO] BubbleLatticeInteraction initialized: (bubble_lattice_interaction.py:349)
+2026-12-12 18:40:59 [    INFO]   Bubble: R0=10.0μm, f=20kHz (bubble_lattice_interaction.py:350)
+2026-12-12 18:40:59 [    INFO]   Lattice: lithium, loading=0.9 (bubble_lattice_interaction.py:351)
+PASSED                                                                   [ 91%]
+tests/test_physics/test_timeline_thermo_consistency.py::TestBulkModulusMaterialPath::test_api_style_lattice_copy_keeps_bulk_modulus PASSED [ 91%]
+tests/test_physics/test_timeline_thermo_consistency.py::TestElectrolyteInMechanismProduct::test_electrolyte_is_a_mechanism_key PASSED [ 91%]
+tests/test_physics/test_timeline_thermo_consistency.py::TestElectrolyteInMechanismProduct::test_electrolyte_scales_reported_total PASSED [ 91%]
+tests/test_physics/test_uncertainty_likelihood_r2.py::TestMathR204CovarianceDensity::test_common_density_doubles_relative_contribution PASSED [ 91%]
+tests/test_physics/test_uncertainty_likelihood_r2.py::TestMathR204CovarianceDensity::test_independent_rss_is_smaller_than_common_latent PASSED [ 91%]
+tests/test_physics/test_uncertainty_likelihood_r2.py::TestMathR204CovarianceDensity::test_correlated_distinct_densities_include_2_rho_term PASSED [ 92%]
+tests/test_physics/test_uncertainty_likelihood_r2.py::TestMathR204CovarianceDensity::test_full_factor_product_with_threshold PASSED [ 92%]
+tests/test_physics/test_uncertainty_likelihood_r2.py::TestMathR205ExactPoissonSparseCount::test_exact_pvalue_matches_review02 PASSED [ 92%]
+tests/test_physics/test_uncertainty_likelihood_r2.py::TestMathR205ExactPoissonSparseCount::test_gaussian_equivalent_about_3_24_not_5 PASSED [ 92%]
+tests/test_physics/test_uncertainty_likelihood_r2.py::TestMathR205ExactPoissonSparseCount::test_independent_scipy_norm_isf_agrees PASSED [ 92%]
+tests/test_physics/test_uncertainty_likelihood_r2.py::TestMathR206ExpectedCountNotDetection::test_probability_any_event_at_one PASSED [ 92%]
+tests/test_physics/test_uncertainty_likelihood_r2.py::TestMathR206ExpectedCountNotDetection::test_zero_count_95_upper_limit_not_zero PASSED [ 92%]
+tests/test_physics/test_uncertainty_likelihood_r2.py::TestStructuralZeroVsCensor::test_kinds_are_distinct PASSED [ 93%]
+tests/test_physics/test_uncertainty_likelihood_r2.py::TestStructuralZeroVsCensor::test_structural_zero_not_confused_with_measured_zero PASSED [ 93%]
+tests/test_physics/test_uncertainty_likelihood_r2.py::TestNoFabricatedUncertainty::test_refuse_missing_when_required PASSED [ 93%]
+tests/test_physics/test_uncertainty_likelihood_r2.py::TestNoFabricatedUncertainty::test_refuse_sigma_without_provenance PASSED [ 93%]
+tests/test_physics/test_uncertainty_likelihood_r2.py::TestNoFabricatedUncertainty::test_accept_cited_sigma PASSED [ 93%]
+tests/test_physics/test_uncertainty_likelihood_r2.py::TestSyntheticCoverage::test_upper_limit_coverage_near_nominal PASSED [ 93%]
+tests/test_physics/test_uncertainty_likelihood_r2.py::TestSyntheticCoverage::test_coverage_refuses_invalid_confidence PASSED [ 94%]
+tests/test_physics/test_uncertainty_likelihood_r2.py::TestLegacyLargeCountLabel::test_large_count_score_labelled_separate PASSED [ 94%]
+tests/test_physics/test_uncertainty_likelihood_r2.py::TestErrorPropagationBridge::test_identical_densities_flag_on_legacy_bridge PASSED [ 94%]
+tests/test_physics/test_wh_bounds.py::test_fc_poisson_ratio_identity_p_np1_over_p_n_is_s_over_np1 PASSED [ 94%]
+tests/test_physics/test_wh_bounds.py::test_fc_tail_grid_all_below_target_and_finite PASSED [ 94%]
+tests/test_physics/test_wh_bounds.py::test_fc_phonon_order_matches_q_over_hf PASSED [ 94%]
+tests/test_physics/test_wh_bounds.py::test_fc_s_min_is_near_n_and_relaxation_energy_is_near_q PASSED [ 94%]
+tests/test_physics/test_wh_bounds.py::test_coupling_scan_conserves_on_every_row_and_cited_row_is_zero PASSED [ 95%]
+tests/test_physics/test_wh_bounds.py::test_coupling_scan_saturates_at_q PASSED [ 95%]
+tests/test_physics/test_wh_bounds.py::test_dicke_count_less_than_one_deuteron_in_cooperation_sphere PASSED [ 95%]
+tests/test_physics/test_wh_bounds.py::test_closure_demand_grid_shape_and_required_product_formula PASSED [ 95%]
+tests/test_physics/test_wh_bounds.py::test_closure_demand_grid_cells_match_fgr_bookkeeping PASSED [ 95%]
+tests/test_physics/test_wh_bounds.py::test_closure_demand_engine_cap_bounds_every_grid_cell PASSED [ 95%]
+tests/test_physics/test_wh_bounds.py::test_closure_demand_engine_cap_geometry_outcomes PASSED [ 95%]
+tests/test_physics/test_wh_bounds.py::test_closure_demand_handles_missing_r_obs PASSED [ 96%]
+tests/test_physics/test_wh_bounds.py::test_default_n_sites_mirrors_engine_convention PASSED [ 96%]
+tests/test_physics/test_wkb_tunneling.py::TestWKBTunnelingCalculator::test_initialization PASSED [ 96%]
+tests/test_physics/test_wkb_tunneling.py::TestWKBTunnelingCalculator::test_dd_calculation_uses_correct_mass PASSED [ 96%]
+tests/test_physics/test_wkb_tunneling.py::TestWKBTunnelingCalculator::test_dt_calculation_differs_from_dd PASSED [ 96%]
+tests/test_physics/test_wkb_tunneling.py::TestWKBTunnelingCalculator::test_tunneling_probability_positive PASSED [ 96%]
+tests/test_physics/test_wkb_tunneling.py::TestWKBTunnelingCalculator::test_tunneling_probability_less_than_one PASSED [ 97%]
+tests/test_physics/test_wkb_tunneling.py::TestWKBTunnelingCalculator::test_probability_increases_with_energy PASSED [ 97%]
+tests/test_physics/test_wkb_tunneling.py::TestWKBTunnelingCalculator::test_gamow_factor_positive PASSED [ 97%]
+tests/test_physics/test_wkb_tunneling.py::TestWKBTunnelingCalculator::test_gamow_factor_decreases_with_energy PASSED [ 97%]
+tests/test_physics/test_wkb_tunneling.py::TestWKBTunnelingCalculator::test_barrier_height_positive PASSED [ 97%]
+tests/test_physics/test_wkb_tunneling.py::TestWKBTunnelingCalculator::test_screened_potential_enhances PASSED [ 97%]
+tests/test_physics/test_wkb_tunneling.py::TestWKBTunnelingCalculator::test_classical_turning_point_positive PASSED [ 97%]
+tests/test_physics/test_wkb_tunneling.py::TestWKBTunnelingCalculator::test_result_contains_all_fields PASSED [ 98%]
+tests/test_physics/test_wkb_tunneling.py::TestTunnelingConvenienceFunctions::test_dd_tunneling_returns_result PASSED [ 98%]
+tests/test_physics/test_wkb_tunneling.py::TestTunnelingConvenienceFunctions::test_dt_tunneling_returns_result PASSED [ 98%]
+tests/test_physics/test_wkb_tunneling.py::TestTunnelingConvenienceFunctions::test_dt_probability_different_from_dd PASSED [ 98%]
+tests/test_physics/test_wkb_tunneling.py::TestTunnelingConvenienceFunctions::test_material_screening PASSED [ 98%]
+tests/test_physics/test_wkb_tunneling.py::TestPhysicalLimits::test_very_low_energy PASSED [ 98%]
+tests/test_physics/test_wkb_tunneling.py::TestPhysicalLimits::test_high_energy_approaches_one PASSED [ 98%]
+tests/test_physics/test_wkb_tunneling.py::TestPhysicalLimits::test_zero_energy_gives_zero_probability PASSED [ 99%]
+tests/test_physics/test_wkb_tunneling.py::TestNumericalStability::test_result_not_nan PASSED [ 99%]
+tests/test_physics/test_wkb_tunneling.py::TestNumericalStability::test_result_not_infinite PASSED [ 99%]
+tests/test_physics/test_wkb_tunneling.py::TestNumericalStability::test_monotonic_probability PASSED [ 99%]
+tests/test_physics/test_wkb_tunneling.py::TestStreamingContract::test_streamed_fields_exist PASSED [ 99%]
+tests/test_physics/test_wkb_tunneling.py::TestStreamingContract::test_barrier_height_is_kev PASSED [ 99%]
+tests/test_physics/test_wkb_tunneling.py::TestStreamingContract::test_barrier_height_grows_with_charge PASSED [100%]
+
+=============================== warnings summary ===============================
+venv/lib/python3.12/site-packages/fastapi/testclient.py:1
+  /agent/repos/lenr_sim_app/LENR_SIM_APP_v2/backend/venv/lib/python3.12/site-packages/fastapi/testclient.py:1: StarletteDeprecationWarning: Using `httpx` with `starlette.testclient` is deprecated; install `httpx2` instead.
+    from starlette.testclient import TestClient as TestClient  # noqa
+
+venv/lib/python3.12/site-packages/starlette/testclient.py:53
+  /agent/repos/lenr_sim_app/LENR_SIM_APP_v2/backend/venv/lib/python3.12/site-packages/starlette/testclient.py:53: DeprecationWarning: The anyio.abc.BlockingPortal alias is deprecated, use anyio.from_thread.BlockingPortal instead.
+    _PortalFactoryType = Callable[[], AbstractContextManager[anyio.abc.BlockingPortal]]
+
+tests/test_physics/test_bubble_fusion_dynamics_mode.py::test_bubble_fusion_legacy_reports_peak_mach_without_auto_km
+  /agent/repos/lenr_sim_app/LENR_SIM_APP_v2/backend/venv/lib/python3.12/site-packages/matplotlib/_mathtext.py:45: PyparsingDeprecationWarning: 'enablePackrat' deprecated - use 'enable_packrat'
+    ParserElement.enablePackrat()
+
+tests/test_physics/test_bubble_fusion_dynamics_mode.py::test_bubble_fusion_legacy_reports_peak_mach_without_auto_km
+  /agent/repos/lenr_sim_app/LENR_SIM_APP_v2/backend/app/api/routes/physics.py:64: PydanticDeprecatedSince20: Pydantic V1 style `@validator` validators are deprecated. You should migrate to Pydantic V2 style `@field_validator` validators, see the migration guide for more details. Deprecated in Pydantic V2.0 to be removed in V3.0. See Pydantic V2 Migration Guide at https://errors.pydantic.dev/2.14/migration/
+    @validator("dimensions")
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+======================= 670 passed, 4 warnings in 22.06s =======================
+       (h = step size). solver will continue anyway  
+      in above,  r1 =  0.7102984575157D-04   r2 =  0.4953547369777D-20
+ lsoda--  warning..internal t (=r1) and h (=r2) are  
+       such that in the machine, t + h = t on the next step  
+       (h = step size). solver will continue anyway  
+      in above,  r1 =  0.7102984575157D-04   r2 =  0.4953547369777D-20
+ lsoda--  warning..internal t (=r1) and h (=r2) are  
+       such that in the machine, t + h = t on the next step  
+       (h = step size). solver will continue anyway  
+      in above,  r1 =  0.7102984575157D-04   r2 =  0.4953547369777D-20
+ lsoda--  warning..internal t (=r1) and h (=r2) are  
+       such that in the machine, t + h = t on the next step  
+       (h = step size). solver will continue anyway  
+      in above,  r1 =  0.7102984575157D-04   r2 =  0.4953547369777D-20
+ lsoda--  warning..internal t (=r1) and h (=r2) are  
+       such that in the machine, t + h = t on the next step  
+       (h = step size). solver will continue anyway  
+      in above,  r1 =  0.7102984575157D-04   r2 =  0.4953547369777D-20
