@@ -122,6 +122,47 @@ class TestTakahashiTSC:
         assert result.observables.get("Q_value_MeV") == 47.6
         assert result.observables.get("product_neutrons") == 0.0
 
+    @pytest.mark.parametrize("temperature", [300.0, 380.0, 2056.0])
+    def test_gamow_clamp_status_exposed(self, temperature):
+        import math
+
+        r = self.theory.calculate({**STANDARD_CONDITIONS, "temperature": temperature})
+        obs = r.observables
+        assert obs["gamow_exponent_clamp_limit"] == 200.0
+        assert obs["gamow_exponent_tsc_clamped"] == 1.0
+        assert obs["gamow_exponent_2body_clamped"] == 1.0
+        assert 3000.0 < obs["gamow_exponent_tsc_unclamped"] < 16000.0
+        assert obs["gamow_exponent_2body_unclamped"] == pytest.approx(
+            2.0 * obs["gamow_exponent_tsc_unclamped"]
+        )
+        assert obs["P_tunnel_tsc"] == pytest.approx(math.exp(-200.0))
+        assert r.provenance["gamow_exponent_clamped"] is True
+
+    def test_clamp_status_false_when_exponent_below_limit(self):
+        r = self.theory.calculate({**STANDARD_CONDITIONS, "temperature": 1e9})
+        assert r.observables["gamow_exponent_tsc_clamped"] == 0.0
+        assert r.observables["gamow_exponent_tsc_unclamped"] < 200.0
+
+    def test_honesty_labels_and_citations(self):
+        r = self.theory.calculate(STANDARD_CONDITIONS)
+        labels = r.author_equations_vs_simulator_approximations
+        assert labels["barrier_rule_E_G_over_4_coherence"].startswith("simulator_surrogate")
+        assert labels["products_He4_47_6_MeV_no_n_no_gamma"].startswith("author_hypothesis")
+        assert r.provenance["sites_per_cell_assumed"] == 4
+        assert r.provenance["reference_volume_m3"] == 1e-6
+        assert r.provenance["model_maturity_weight"] == 0.85
+        refs = " ".join(r.references)
+        assert "10.1142/9789812701510_0074" in refs
+        assert "10.70923/001c.72286" in refs
+        assert "10.70923/001c.72106" in refs
+        assert "bk-2008-0998.ch004" in refs
+        assert "bk-2009-1029.ch011" in refs
+        assert "takahashirocha2014" in refs
+        assert "takahashi2016jcf16" in refs
+        assert "Takahashi's key insight" not in " ".join(r.source_domain_limits)
+        assert "hypothesis" in self.theory.description.lower()
+        assert "272 keV" in " ".join(r.source_domain_limits)
+
 
 class TestHagelsteinPhonon:
     def setup_method(self):
