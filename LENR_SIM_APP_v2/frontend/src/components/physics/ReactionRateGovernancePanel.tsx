@@ -6,6 +6,8 @@
  * UI never overstates evidence:
  *   - selectable rate mode (two_body / trapped_state / three_body) + claim-tier chip
  *   - reaction-rate credible / predictive interval (p05..p95) when UQ was run
+ *   - typed rate_status (Review 03 P0-02): a channel that was not computed is
+ *     labelled as such instead of showing its placeholder zero as an estimate
  *   - KG-RP harmonic-locking diagnostics (Phase 6) when provided
  *   - per-result citation keys
  *
@@ -26,15 +28,19 @@ export interface RateResult {
   collective_factor: number;
   references?: string[];
   notes?: string;
+  rate_status?: string;
+  reaction?: { reaction_id?: string };
 }
 
 export interface UQSummary {
-  median: number;
-  mean: number;
-  credible_interval: { p05: number; p25: number; p50: number; p75: number; p95: number };
+  median?: number;
+  mean?: number;
+  credible_interval?: { p05: number; p25: number; p50: number; p75: number; p95: number };
   interval_kind: string;
-  n_samples: number;
-  seed: number;
+  n_samples?: number;
+  seed?: number;
+  status?: string;
+  reason?: string;
   sensitivity?: Record<string, number>;
   references?: string[];
 }
@@ -109,6 +115,7 @@ const ReactionRateGovernancePanel: React.FC<Props> = ({ block, kgrp, onOpenGloss
   }
 
   const ci = uq?.credible_interval;
+  const isComputed = !rate.rate_status || rate.rate_status === 'computed';
 
   return (
     <Box role="region" aria-label="Reaction rate engine with governance" sx={{ p: 2 }}>
@@ -120,9 +127,21 @@ const ReactionRateGovernancePanel: React.FC<Props> = ({ block, kgrp, onOpenGloss
         <ClaimTierChip tier={rate.claim_tier} onClick={() => onOpenGlossary?.('claim')} />
       </Stack>
 
-      <Typography variant="body2">
-        Point estimate: <strong>{fmt(rate.rate_per_m3_s)}</strong> reactions·m⁻³·s⁻¹
-      </Typography>
+      {isComputed ? (
+        <Typography variant="body2">
+          Point estimate: <strong>{fmt(rate.rate_per_m3_s)}</strong> reactions·m⁻³·s⁻¹
+        </Typography>
+      ) : (
+        <Typography variant="body2" data-testid="rate-not-computed">
+          Rate not computed: <strong>{rate.rate_status}</strong> for{' '}
+          {rate.reaction?.reaction_id ?? 'the loaded isotope'}
+        </Typography>
+      )}
+      {uq?.status === 'unavailable' && (
+        <Typography variant="caption" color="text.secondary" sx={{ display: 'block' }}>
+          Uncertainty unavailable: {uq.reason}
+        </Typography>
+      )}
       {rate.collective_factor > 1 && (
         <Typography variant="caption" color="text.secondary" sx={{ display: 'block' }}>
           Coherent collective factor: ×{fmt(rate.collective_factor)} (model assumption)

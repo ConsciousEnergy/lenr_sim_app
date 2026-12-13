@@ -40,3 +40,28 @@ describe('ReactionRateGovernancePanel KG-RP block', () => {
     expect(inputs.sample_count).toBe(50);
   });
 });
+
+describe('ReactionRateGovernancePanel rate_status (Review 03 P0-02)', () => {
+  test('an unsupported channel is labelled not computed, not shown as a zero estimate', () => {
+    const rate = {
+      ...RATE,
+      rate_per_m3_s: 0,
+      rate_status: 'unsupported_channel',
+      reaction: { reaction_id: 'p(p,e+nu)d' },
+    };
+    const uncertainty = { status: 'unavailable', reason: 'unsupported_channel', interval_kind: 'unavailable' };
+    render(<ReactionRateGovernancePanel block={{ rate, uncertainty }} />);
+    expect(screen.getByTestId('rate-not-computed')).toHaveTextContent(
+      'Rate not computed: unsupported_channel for p(p,e+nu)d'
+    );
+    expect(screen.queryByText(/Point estimate/)).not.toBeInTheDocument();
+    expect(screen.getByText('Uncertainty unavailable: unsupported_channel')).toBeInTheDocument();
+    expect(screen.queryByText(/90% interval/)).not.toBeInTheDocument();
+  });
+
+  test('computed and legacy payloads keep the point estimate', () => {
+    render(<ReactionRateGovernancePanel block={{ rate: { ...RATE, rate_status: 'computed' } }} />);
+    expect(screen.getByText(/Point estimate/)).toBeInTheDocument();
+    expect(screen.queryByTestId('rate-not-computed')).not.toBeInTheDocument();
+  });
+});

@@ -92,6 +92,8 @@ import { attachTestbedScoresToResults } from '../utils/theoryTestbedScores';
 import { apiClient } from '../api/client';
 import ExportHonestyModal from '../components/ExportHonestyModal';
 import { downloadBlob } from '../utils/downloadBlob';
+import { buildTimelineCsv } from '../utils/timelineCsvExport';
+import { formatReactionIdentity, reactionIdentityFromRun } from '../utils/reactionIdentity';
 import {
   BENCHMARK_PACK_DOWNLOAD_PATH,
   BENCHMARK_PACK_ID,
@@ -411,6 +413,7 @@ function EnhancementIndicator({ simulationData, parameters }) {
       exploratoryPeak,
       material: parameters?.hostMaterial || 'palladium',
       reactant: parameters?.reactant || 'deuterium',
+      reactionIdentity: formatReactionIdentity(reactionIdentityFromRun(simulationData, parameters)),
     };
   }, [simulationData, parameters]);
 
@@ -439,6 +442,14 @@ function EnhancementIndicator({ simulationData, parameters }) {
           size="small"
         />
       </Box>
+
+      <Typography
+        variant="caption"
+        sx={{ color: 'text.secondary', display: 'block', mb: 0.5 }}
+        data-testid="reaction-identity"
+      >
+        Reaction: {enhancementMetrics.reactionIdentity}
+      </Typography>
 
       <Typography variant="caption" sx={{ color: 'text.secondary', display: 'block', mb: 1 }}>
         Bar = linear fraction of the {OBSERVABLE_SCENARIO_REFERENCE.toExponential(0)}× scenario reference
@@ -1209,93 +1220,19 @@ function UnifiedTheoryPage() {
       return;
     }
     
-    // Build CSV header with parameter summary
-    const paramHeader = [
-      `# LENR Unified Theory Simulation Export`,
-      `# Generated: ${new Date().toISOString()}`,
-      `# System: ${SYSTEM_PRESETS[selectedSystem]?.name || selectedSystem}`,
-      `# Host Material: ${parameters.hostMaterial}`,
-      `# Loading Ratio: ${parameters.loadingRatio}`,
-      `# Temperature: ${parameters.temperature} K`,
-      `# Driving Pressure: ${parameters.drivingPressure} bar`,
-      `# Frequency: ${parameters.frequency} kHz`,
-      `# Initial Bubble Radius: ${parameters.initialBubbleRadius} μm`,
-      `#`,
-      `# Peak Enhancement: ${simulationData.peak_conditions?.enhancement_factor?.toExponential(2) || 'N/A'}`,
-      `# Min Radius: ${simulationData.collapse_results?.min_radius_um?.toFixed(2) || 'N/A'} μm`,
-      `# Max Temperature: ${simulationData.collapse_results?.max_temperature_k?.toFixed(0) || 'N/A'} K`,
-      `#`,
-    ].join('\n');
-    
-    // Enhancement timeline data
-    const timeline = simulationData.enhancement_timeline || [];
-    if (timeline.length === 0) {
+    const csvContent = buildTimelineCsv({
+      simulationData,
+      parameters,
+      systemName: SYSTEM_PRESETS[selectedSystem]?.name || selectedSystem,
+      generatedAt: new Date().toISOString(),
+    });
+    if (!csvContent) {
       setAlertMessage('No timeline data available for CSV export.');
       setAlertSeverity('warning');
       setAlertOpen(true);
       return;
     }
-    
-    // Build CSV rows for enhancement timeline
-    const timelineHeaders = [
-      'normalized_time',
-      'phase',
-      'radius_um',
-      'temperature_k',
-      'pressure_bar',
-      'total_enhancement',
-      'screening_enhancement',
-      'phonon_enhancement',
-      'qed_enhancement',
-      'casimir_enhancement',
-      'rydberg_enhancement',
-      'compression_enhancement',
-      'loading_enhancement',
-      'free_fraction',
-      'screened_fraction',
-      'capture_ready_fraction',
-      'nuclear_fraction'
-    ];
-    
-    const timelineRows = timeline.map(entry => {
-      const breakdown = entry.enhancement_breakdown || {};
-      const protons = entry.proton_distribution || {};
-      const freeFraction = protons.FREE ?? protons.free;
-      const screenedFraction = protons.SCREENED ?? protons.screened;
-      const captureReadyFraction = protons.CAPTURE_READY ?? protons.capture_ready;
-      const nuclearFraction = protons.NUCLEAR ?? protons.nuclear;
-      return [
-        entry.normalized_time?.toFixed(4) || '',
-        entry.phase || '',
-        // radius_factor is dimensionless R/R0; convert to um with the true
-        // initial radius (previously multiplied by a bare 3.33 "scale").
-        entry.radius_um?.toFixed(4)
-          || (entry.radius_factor
-            ? (entry.radius_factor * parameters.initialBubbleRadius).toFixed(4)
-            : ''),
-        entry.temperature_k?.toFixed(1) || entry.temperature?.toFixed(1) || '',
-        entry.pressure_bar?.toFixed(1) || '',
-        entry.enhancement?.toExponential(4) || '',
-        breakdown.screening?.toExponential(4) || '',
-        breakdown.phonon?.toExponential(4) || '',
-        breakdown.qed?.toExponential(4) || '',
-        breakdown.casimir?.toExponential(4) || '',
-        breakdown.rydberg?.toExponential(4) || '',
-        breakdown.compression?.toExponential(4) || '',
-        breakdown.loading?.toExponential(4) || '',
-        freeFraction?.toFixed(4) || '',
-        screenedFraction?.toFixed(4) || '',
-        captureReadyFraction?.toFixed(4) || '',
-        nuclearFraction?.toFixed(4) || ''
-      ].join(',');
-    });
-    
-    const csvContent = [
-      paramHeader,
-      timelineHeaders.join(','),
-      ...timelineRows
-    ].join('\n');
-    
+
     const blob = new Blob([csvContent], { type: 'text/csv' });
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');

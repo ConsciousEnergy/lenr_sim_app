@@ -44,7 +44,7 @@ References:
 from __future__ import annotations
 
 import math
-from typing import Any, Dict, Optional
+from typing import TYPE_CHECKING, Any, Dict, Optional
 
 from scipy import constants as const
 
@@ -54,6 +54,9 @@ from app.physics_engine.unified_lenr_model.screening_data import (
     get_screening_potential_range,
 )
 
+if TYPE_CHECKING:
+    from app.physics_engine.unified_lenr_model.reaction_spec import ReactionSpec
+
 #: Identifier recorded on responses so a client can tell which kernel produced a
 #: value. Bump when the functional form changes.
 SCREENING_MODEL_ID = "assenbaum_rolfs_gamow_cited_range_v1"
@@ -61,10 +64,18 @@ SCREENING_MODEL_ID = "assenbaum_rolfs_gamow_cited_range_v1"
 #: Legacy identifier, for provenance on any path still using the Debye form.
 LEGACY_DEBYE_MODEL_ID = "debye_thermal_ratio_capped_9p2"
 
-#: Default reactant pair: D + D.
+#: Legacy pair used only when a caller passes neither ``reaction`` nor explicit
+#: charges/mass: D + D with one-reactant mass 2.014 u. Responses label it
+#: ``reaction_source = "legacy_default_dd"``; production callers pass the run's
+#: ``ReactionSpec`` so a protium-loaded host is never screened as D + D.
 DEFAULT_Z1 = 1
 DEFAULT_Z2 = 1
 DEFAULT_MASS_AMU = 2.014
+LEGACY_DEFAULT_REACTION_ID = "D(d,n)He3"
+
+REACTION_SOURCE_SPEC = "reaction_spec"
+REACTION_SOURCE_ARGUMENTS = "explicit_arguments"
+REACTION_SOURCE_LEGACY_DEFAULT = "legacy_default_dd"
 
 #: Floor on thermal energy (eV) so the exponent cannot divide by zero.
 _MIN_THERMAL_ENERGY_EV = 1e-6
@@ -162,6 +173,7 @@ def sommerfeld_parameter(
     z1: int = DEFAULT_Z1,
     z2: int = DEFAULT_Z2,
     mass_amu: float = DEFAULT_MASS_AMU,
+    reduced_mass_amu: Optional[float] = None,
 ) -> float:
     """Sommerfeld parameter ``eta = Z1 Z2 alpha sqrt(mu c^2 / 2E)``.
 
@@ -170,13 +182,16 @@ def sommerfeld_parameter(
         z1: Charge number of reactant 1.
         z2: Charge number of reactant 2.
         mass_amu: Mass of one reactant in amu; reduced mass is half of it for a
-            symmetric pair.
+            symmetric pair. Ignored when ``reduced_mass_amu`` is given.
+        reduced_mass_amu: Pair reduced mass ``m1 m2 / (m1 + m2)`` in amu, e.g.
+            ``ReactionSpec.reduced_mass_amu``.
 
     Returns:
         Dimensionless Sommerfeld parameter.
     """
     energy = max(float(energy_ev), _MIN_THERMAL_ENERGY_EV)
-    reduced_mass_kg = 0.5 * float(mass_amu) * const.u
+    mu_amu = 0.5 * float(mass_amu) if reduced_mass_amu is None else float(reduced_mass_amu)
+    reduced_mass_kg = mu_amu * const.u
     rest_energy_ev = reduced_mass_kg * const.c**2 / const.e
     return float(z1 * z2 * const.alpha * math.sqrt(rest_energy_ev / (2.0 * energy)))
 
@@ -186,22 +201,28 @@ def compute_screening_enhancement(
     temperature_k: float,
     material: str = "palladium",
     screening_potential_ev: Optional[float] = None,
-    z1: int = DEFAULT_Z1,
-    z2: int = DEFAULT_Z2,
-    mass_amu: float = DEFAULT_MASS_AMU,
+    z1: Optional[int] = None,
+    z2: Optional[int] = None,
+    mass_amu: Optional[float] = None,
     ceiling: float = MAX_ENHANCEMENT_FACTOR,
+    reaction: Optional["ReactionSpec"] = None,
 ) -> Dict[str, Any]:
     """Screening enhancement with cited, material-dependent potential (RORO).
 
     Args:
         temperature_k: Local temperature in K.
         material: Host material key, used to look up the cited potential range.
+            It never selects the reacting pair.
         screening_potential_ev: Explicit potential override in eV. When ``None``
             the cited ``typical`` value for ``material`` is used.
-        z1: Charge number of reactant 1.
-        z2: Charge number of reactant 2.
-        mass_amu: Reactant mass in amu.
+        z1: Charge number of reactant 1 (ignored when ``reaction`` is given).
+        z2: Charge number of reactant 2 (ignored when ``reaction`` is given).
+        mass_amu: One-reactant mass in amu for a symmetric pair (ignored when
+            ``reaction`` is given).
         ceiling: Reporting ceiling; the exponent is capped at ``ln(ceiling)``.
+        reaction: The run's ``ReactionSpec``; supplies Z1, Z2 and μ. Without it
+            and without explicit arguments the legacy D + D pair is used and
+            labelled ``legacy_default_dd``.
 
     Returns:
         Dict with sensitivity bookkeeping enhancement plus diagnostics:
@@ -228,8 +249,14 @@ def compute_screening_enhancement(
     )
     u_screen_ev = max(u_screen_ev, 0.0)
 
+    pair = _resolve_screening_pair(reaction=reaction, z1=z1, z2=z2, mass_amu=mass_amu)
     energy_ev = thermal_energy_ev(temperature_k)
-    eta = sommerfeld_parameter(energy_ev, z1=z1, z2=z2, mass_amu=mass_amu)
+    eta = sommerfeld_parameter(
+        energy_ev,
+        z1=pair["z1"],
+        z2=pair["z2"],
+        reduced_mass_amu=pair["reduced_mass_amu"],
+    )
 
     exponent_raw = math.pi * eta * u_screen_ev / energy_ev
     # The ceiling is a claim-tier governance limit (MAX_ENHANCEMENT_FACTOR), so
@@ -291,4 +318,38 @@ def compute_screening_enhancement(
         "adiabatic_limit_ev": float(ADIABATIC_LIMIT_EV),
         "model": SCREENING_MODEL_ID,
         "citations": list(potential_range.citations),
+        "reaction_id": pair["reaction_id"],
+        "reaction_source": pair["reaction_source"],
+        "reduced_mass_amu": float(pair["reduced_mass_amu"]),
+    }
+
+
+def _resolve_screening_pair(
+    *,
+    reaction: Optional["ReactionSpec"],
+    z1: Optional[int],
+    z2: Optional[int],
+    mass_amu: Optional[float],
+) -> Dict[str, Any]:
+    """Charges, reduced mass and provenance label for the screened pair."""
+    if reaction is not None:
+        if reaction.reduced_mass_amu is None:
+            raise ValueError(f"{reaction.reaction_id}: reaction has no kinematics")
+        return {
+            "z1": int(reaction.z1),
+            "z2": int(reaction.z2),
+            "reduced_mass_amu": float(reaction.reduced_mass_amu),
+            "reaction_id": reaction.reaction_id,
+            "reaction_source": REACTION_SOURCE_SPEC,
+        }
+    is_explicit = any(value is not None for value in (z1, z2, mass_amu))
+    one_reactant_mass = DEFAULT_MASS_AMU if mass_amu is None else float(mass_amu)
+    return {
+        "z1": DEFAULT_Z1 if z1 is None else int(z1),
+        "z2": DEFAULT_Z2 if z2 is None else int(z2),
+        "reduced_mass_amu": 0.5 * one_reactant_mass,
+        "reaction_id": None if is_explicit else LEGACY_DEFAULT_REACTION_ID,
+        "reaction_source": (
+            REACTION_SOURCE_ARGUMENTS if is_explicit else REACTION_SOURCE_LEGACY_DEFAULT
+        ),
     }

@@ -142,6 +142,7 @@ export function framesToStreamPreview(frames) {
     pressure_bar: frame.pressure_bar,
     electric_field_v_m: frame.electric_field_v_m,
     electrolyte_multiplier: frame.enhancement_breakdown?.electrolyte || 1,
+    reaction_id: frame.reaction_id || null,
   }));
 
   const spacetime_sample_buffer = buildSpacetimeSampleBuffer(timeline, {

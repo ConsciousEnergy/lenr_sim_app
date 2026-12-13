@@ -35,6 +35,22 @@ from app.physics_engine.enhancement_saturation import build_saturation_report
 from app.physics_engine.miles_heat_scale import scale_summary_from_contribution_observables
 from app.physics_engine.success_odds_margins import build_success_odds_margins
 from app.physics_engine.pressure_fields import PressureFieldsInput, build_pressure_fields
+from app.physics_engine.unified_lenr_model.reaction_identity import (
+    reaction_identity_for_request,
+    resolve_reaction_identity,
+)
+
+_REACTION_SPEC_DESCRIPTION = (
+    "Additive reaction identity (reaction-spec-v1, Review 03 P0-02): host and "
+    "loaded isotope kept separate, the channel chosen by the loaded isotope only, "
+    "mass convention, Z1/Z2, reduced mass, populations, pair density "
+    "n1*n2/(1+delta12), S-factor source, Q, deposition model and a typed "
+    "rate_status (computed / unsupported_channel / population_unknown)."
+)
+
+
+def _reaction_spec_block(identity: Any, requested_reactant: str) -> Dict[str, Any]:
+    return {**identity.as_dict(), "requested_reactant": requested_reactant}
 
 
 def _hip04_transparency_fields(
@@ -422,6 +438,9 @@ class SimulationResponse(BaseModel):
             "change contract_version. Never LENR_PROVED."
         ),
     )
+    reaction_spec: Dict[str, Any] = Field(
+        default_factory=dict, description=_REACTION_SPEC_DESCRIPTION
+    )
 
 
 class MechanismResponse(BaseModel):
@@ -698,6 +717,9 @@ def _compute_unified_simulation(request: SimulationRequest):
             transmutation_validation=transmutation_validation,
             reaction_rate_engine=reaction_rate_engine_block,
             open_questions=open_questions,
+            reaction_spec=_reaction_spec_block(
+                resolve_reaction_identity(config), request.material.reactant
+            ),
         )
         return response, model
         
@@ -822,7 +844,18 @@ def _compose_rate_block(
         )
         block["two_body_reference"] = two_body_result.as_dict()
 
-    if include_uncertainty:
+    identity = resolve_reaction_identity(config)
+    if include_uncertainty and mode == "two_body" and not identity.is_rate_computable:
+        # Sampling a channel that is not computed would report an interval of
+        # placeholder zeros as if it were a result.
+        block["uncertainty"] = {
+            "mode": mode,
+            "status": "unavailable",
+            "reason": identity.rate_status,
+            "reaction_id": identity.spec.reaction_id,
+            "interval_kind": "unavailable",
+        }
+    elif include_uncertainty:
         from app.physics_engine.unified_lenr_model.reaction_rate_uq import (
             propagate_rate_uncertainty,
         )
@@ -1518,6 +1551,9 @@ class BubbleLatticeResponse(BaseModel):
             "Does not change contract_version. Never LENR_PROVED."
         ),
     )
+    reaction_spec: Dict[str, Any] = Field(
+        default_factory=dict, description=_REACTION_SPEC_DESCRIPTION
+    )
 
 
 @router.post("/bubble-lattice", response_model=BubbleLatticeResponse)
@@ -1703,6 +1739,11 @@ def _compute_bubble_lattice_simulation(request: BubbleLatticeRequest) -> BubbleL
         # bulk_modulus must be copied through: Casimir strain is P/K, and Li's K is
         # ~16x softer than Pd — dropping it silently forced every host onto Pd.
         base = LatticeParameters.for_material(request.material.host_material)
+        reaction_identity = reaction_identity_for_request(
+            host_material=request.material.host_material,
+            reactant=request.material.reactant,
+            loading_ratio=request.lattice.loading_ratio,
+        )
         lattice_params = LatticeParameters(
             host_material=request.material.host_material,
             loading_ratio=request.lattice.loading_ratio,
@@ -1715,6 +1756,7 @@ def _compute_bubble_lattice_simulation(request: BubbleLatticeRequest) -> BubbleL
             fermi_energy=base.fermi_energy,
             screening_potential=base.screening_potential,
             bulk_modulus=base.bulk_modulus,
+            reaction=reaction_identity.spec if reaction_identity.spec.has_kinematics else None,
         )
         
         # Run bubble collapse simulation. When the caller left the default
@@ -1801,6 +1843,7 @@ def _compute_bubble_lattice_simulation(request: BubbleLatticeRequest) -> BubbleL
             temperature_k=collapse_result.max_temperature,
             material=request.material.host_material,
             screening_potential_ev=lattice_params.screening_potential,
+            reaction=lattice_params.reaction,
         )
         mechanism_provenance = {
             "screening": {
@@ -1830,6 +1873,9 @@ def _compute_bubble_lattice_simulation(request: BubbleLatticeRequest) -> BubbleL
                 "accuracy_equation_id": peak_screening["accuracy_equation_id"],
                 "exceeds_adiabatic_limit": peak_screening["exceeds_adiabatic_limit"],
                 "citations": peak_screening["citations"],
+                "reaction_id": peak_screening["reaction_id"],
+                "reaction_source": peak_screening["reaction_source"],
+                "reduced_mass_amu": peak_screening["reduced_mass_amu"],
             },
             "casimir": model.casimir_domain_validity(collapse_result.max_pressure),
             "qed": {
@@ -1930,6 +1976,7 @@ def _compute_bubble_lattice_simulation(request: BubbleLatticeRequest) -> BubbleL
                 temperature_k=instant["conditions"]["temperature"],
                 material=request.material.host_material,
                 screening_potential_ev=lattice_params.screening_potential,
+                reaction=lattice_params.reaction,
             )
             capped_instant_breakdown, instant_saturation = _finalize_enhancement_breakdown(
                 instant_breakdown,
@@ -1945,6 +1992,7 @@ def _compute_bubble_lattice_simulation(request: BubbleLatticeRequest) -> BubbleL
             )
             timeline.append({
                 "normalized_time": sanitize_float(t, 0.0),
+                "reaction_id": reaction_identity.spec.reaction_id,
                 "phase": instant["phase"],
                 "enhancement": sanitize_float(capped_instant_enhancement, 1.0),
                 # Uncapped magnitude, so a timeline plot is not a flat line at the
@@ -2230,6 +2278,9 @@ def _compute_bubble_lattice_simulation(request: BubbleLatticeRequest) -> BubbleL
             transmutation_validation=transmutation_validation,
             reaction_rate_engine=reaction_rate_engine_block,
             open_questions=open_questions,
+            reaction_spec=_reaction_spec_block(
+                reaction_identity, request.material.reactant
+            ),
         )
         return response
         
@@ -2296,6 +2347,11 @@ async def bubble_lattice_websocket(websocket: WebSocket):
         )
         
         base = LatticeParameters.for_material(params["material"]["host_material"])
+        stream_reaction = reaction_identity_for_request(
+            host_material=params["material"]["host_material"],
+            reactant=params["material"].get("reactant", "deuterium"),
+            loading_ratio=params["lattice"]["loading_ratio"],
+        ).spec
         lattice_params = LatticeParameters(
             host_material=params["material"]["host_material"],
             loading_ratio=params["lattice"]["loading_ratio"],
@@ -2308,6 +2364,7 @@ async def bubble_lattice_websocket(websocket: WebSocket):
             fermi_energy=base.fermi_energy,
             screening_potential=base.screening_potential,
             bulk_modulus=base.bulk_modulus,
+            reaction=stream_reaction if stream_reaction.has_kinematics else None,
         )
         electrolyte_payload = params.get("electrolyte", {}) or {}
         lattice_payload = params.get("lattice", {}) or {}
@@ -2383,6 +2440,7 @@ async def bubble_lattice_websocket(websocket: WebSocket):
                     "contract_version": CONTRACT_VERSION,
                     "cycle": cycle,
                     "normalized_time": normalized_time,
+                    "reaction_id": stream_reaction.reaction_id,
                     "phase": instant["phase"],
                     "enhancement": float(claim_total),
                     "enhancement_log10_raw": raw_log10,
