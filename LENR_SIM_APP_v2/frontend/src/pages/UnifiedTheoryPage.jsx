@@ -68,7 +68,19 @@ import {
   framesToStreamPreview,
 } from '../utils/bubbleLatticePayload';
 import { formatCycleTimeChip } from '../utils/bubblePhaseSchedule';
-import { ENHANCEMENT_THRESHOLDS } from '../utils/unifiedTheoryCharts';
+import {
+  deriveEnhancementIndicatorMetrics,
+  deriveEnhancementStatusKey,
+  enhancementStatusColor,
+  formatElectrolyteRegimeChip,
+  formatElectrolyteSupportChip,
+  formatEnhancementStatusLabel,
+  formatPreviewElectrolyteSupport,
+  formatUncertaintyBandLabel,
+  hasComputedUncertainty,
+  isScreeningAccuracyLicensed,
+  OBSERVABLE_SCENARIO_REFERENCE,
+} from '../utils/review03BadgeLabels';
 import { useBubbleLatticeStream, STREAM_STATUS } from '../hooks/useBubbleLatticeStream';
 import { track } from '../analytics/events';
 import { useMaintenanceHideRun } from '../analytics/flags';
@@ -368,70 +380,42 @@ const CONTRADICTION_REASON_LABELS = {
 };
 
 /**
- * Enhancement Progress Indicator Component
- * Shows progress toward nuclear-active enhancement levels
- * Similar to Lawson Criterion indicator but for LENR enhancement factors
+ * Log-scale scenario reference for peak enhancement (Review 03 §3).
+ * The bar is linear vs the 1e5× scenario reference — not progress toward detectable fusion.
  */
 function EnhancementIndicator({ simulationData, parameters }) {
-  // Calculate enhancement metrics from simulation data
   const enhancementMetrics = React.useMemo(() => {
     if (!simulationData) return null;
-    
+
     const peakEnhancement = simulationData.peak_conditions?.enhancement_factor || 1;
-    const threshold = ENHANCEMENT_THRESHOLDS.observable;
-    
-    // Calculate log-scale progress (enhancement factors can span many orders of magnitude)
-    const logEnhancement = Math.log10(Math.max(peakEnhancement, 1));
-    const logThreshold = Math.log10(threshold);
-    const progressFraction = Math.min(logEnhancement / logThreshold, 1.5); // Cap at 150%
-    const percentage = Math.min(progressFraction * 100, 150);
-    
-    // Determine status based on enhancement level
-    let status = 'sub-threshold';
-    let color = 'error';
-    
-    if (peakEnhancement >= ENHANCEMENT_THRESHOLDS.observable) {
-      status = 'nuclear-active';
-      color = 'success';
-    } else if (peakEnhancement >= ENHANCEMENT_THRESHOLDS.measurable) {
-      status = 'near-threshold';
-      color = 'warning';
-    } else if (peakEnhancement >= ENHANCEMENT_THRESHOLDS.screening) {
-      status = 'screening-enhanced';
-      color = 'info';
-    }
-    
-    // Get top contributing mechanisms
+    const screening = simulationData.collapse_results?.mechanism_provenance?.screening;
+    const screeningLicensed = isScreeningAccuracyLicensed(screening);
+    const scale = deriveEnhancementIndicatorMetrics(peakEnhancement, OBSERVABLE_SCENARIO_REFERENCE);
+    const statusKey = deriveEnhancementStatusKey(peakEnhancement, screeningLicensed);
+    const color = enhancementStatusColor(statusKey);
+
     const breakdown = simulationData.peak_conditions?.enhancement_breakdown || {};
+    const exploratoryPeak = breakdown.total ?? peakEnhancement;
     const mechanisms = Object.entries(breakdown)
-      .filter(([k, v]) => k !== 'total' && v > 1)
+      .filter(([k, v]) => k !== 'total' && k !== 'prediction' && k !== 'saturation' && typeof v === 'number' && v > 1)
       .sort((a, b) => b[1] - a[1])
       .slice(0, 3);
-    
+
     return {
+      ...scale,
       peakEnhancement,
-      threshold,
-      progressFraction,
-      percentage,
-      status,
+      statusKey,
       color,
       mechanisms,
+      screeningLicensed,
+      exploratoryPeak,
       material: parameters?.hostMaterial || 'palladium',
-      reactant: parameters?.reactant || 'deuterium'
+      reactant: parameters?.reactant || 'deuterium',
     };
   }, [simulationData, parameters]);
-  
+
   if (!enhancementMetrics) return null;
-  
-  const getStatusLabel = (status) => {
-    switch (status) {
-      case 'nuclear-active': return 'Enhancement threshold reached (model)';
-      case 'near-threshold': return 'Approaching model observable band';
-      case 'screening-enhanced': return 'Screening enhanced (model)';
-      default: return 'Sub-threshold (model)';
-    }
-  };
-  
+
   return (
     <Paper 
       elevation={2} 
@@ -442,23 +426,31 @@ function EnhancementIndicator({ simulationData, parameters }) {
         border: '1px solid',
         borderColor: `${enhancementMetrics.color}.main`
       }}
+      data-testid="enhancement-scenario-reference"
     >
       <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', mb: 1 }}>
         <Typography variant="subtitle2" sx={{ color: 'text.secondary' }}>
-          Enhancement Factor - {enhancementMetrics.material.toUpperCase()}-{enhancementMetrics.reactant.charAt(0).toUpperCase()}
+          Log-scale scenario reference — {enhancementMetrics.material.toUpperCase()}-
+          {enhancementMetrics.reactant.charAt(0).toUpperCase()}
         </Typography>
         <Chip 
-          label={getStatusLabel(enhancementMetrics.status)} 
+          label={formatEnhancementStatusLabel(enhancementMetrics.statusKey)} 
           color={enhancementMetrics.color}
           size="small"
         />
       </Box>
+
+      <Typography variant="caption" sx={{ color: 'text.secondary', display: 'block', mb: 1 }}>
+        Bar = linear fraction of the {OBSERVABLE_SCENARIO_REFERENCE.toExponential(0)}× scenario reference
+        (not fusion progress). log₁₀(peak) / log₁₀(ref) = {enhancementMetrics.log10Peak.toFixed(2)} /{' '}
+        {enhancementMetrics.log10Reference.toFixed(2)}.
+      </Typography>
       
       <Box sx={{ display: 'flex', alignItems: 'center', gap: 2 }}>
         <Box sx={{ flexGrow: 1 }}>
           <LinearProgress 
             variant="determinate" 
-            value={Math.min(enhancementMetrics.percentage, 100)} 
+            value={enhancementMetrics.linearBarValue} 
             color={enhancementMetrics.color}
             sx={{ 
               height: 10, 
@@ -467,25 +459,39 @@ function EnhancementIndicator({ simulationData, parameters }) {
             }}
           />
         </Box>
-        <Typography variant="body2" sx={{ minWidth: 70, textAlign: 'right', color: 'white' }}>
-          {enhancementMetrics.percentage < 100 
-            ? `${enhancementMetrics.percentage.toFixed(1)}%` 
-            : `${enhancementMetrics.percentage.toFixed(0)}%`}
+        <Typography variant="body2" sx={{ minWidth: 96, textAlign: 'right', color: 'white' }}>
+          {enhancementMetrics.linearFractionOfReference < 0.01
+            ? `${enhancementMetrics.linearFractionOfReference.toExponential(2)}%`
+            : `${enhancementMetrics.linearFractionOfReference.toFixed(2)}%`} of ref
         </Typography>
       </Box>
       
       <Box sx={{ display: 'flex', justifyContent: 'space-between', mt: 1, gap: 2, flexWrap: 'wrap' }}>
-        <Tooltip title="Peak enhancement factor achieved during bubble collapse">
+        <Tooltip title="Peak multiplicative enhancement at collapse minimum (exploratory product)">
           <Typography variant="caption" sx={{ color: 'text.secondary' }}>
-            Peak: {enhancementMetrics.peakEnhancement.toExponential(2)}x
+            Peak: {enhancementMetrics.peakEnhancement.toExponential(2)}×
           </Typography>
         </Tooltip>
-        <Tooltip title="Internal model threshold for excess-heat labeling; not experimental confirmation">
+        <Tooltip title="Fixed internal scenario reference for charts; not an experimental detectability threshold">
           <Typography variant="caption" sx={{ color: 'text.secondary' }}>
-            Threshold: {enhancementMetrics.threshold.toExponential(0)}x
+            Scenario reference: {OBSERVABLE_SCENARIO_REFERENCE.toExponential(0)}×
           </Typography>
         </Tooltip>
       </Box>
+      {!enhancementMetrics.screeningLicensed && (
+        <Box sx={{ mt: 1, display: 'flex', gap: 1, flexWrap: 'wrap', alignItems: 'center' }}>
+          <Chip
+            size="small"
+            color="warning"
+            label="Screening approximation unavailable"
+          />
+          <Chip
+            size="small"
+            variant="outlined"
+            label={`Exploratory sensitivity (total): ${Number(enhancementMetrics.exploratoryPeak).toExponential(2)}×`}
+          />
+        </Box>
+      )}
       
       {/* Top contributing mechanisms */}
       {enhancementMetrics.mechanisms.length > 0 && (
@@ -1486,7 +1492,7 @@ function UnifiedTheoryPage() {
               };
               let level = 'validated';
               let color = 'success';
-              let message = 'Within validated 0.01–1.00 mol/L window.';
+              let message = 'Electrolyte concentration within configured range (0.01–1.00 mol/L).';
               if (molarity > 2.0) {
                 level = 'unsupported';
                 color = 'error';
@@ -1505,7 +1511,7 @@ function UnifiedTheoryPage() {
                 <Box sx={{ mt: 0.5, display: 'flex', flexWrap: 'wrap', gap: 0.5, alignItems: 'center' }}>
                   <Tooltip title={message} arrow>
                     <Chip
-                      label={`Support: ${level}`}
+                      label={formatPreviewElectrolyteSupport(level)}
                       size="small"
                       color={color}
                       sx={{ height: 18, fontSize: '0.65rem' }}
@@ -1527,7 +1533,7 @@ function UnifiedTheoryPage() {
               );
             })()}
             <Typography variant="caption" color="text.secondary" sx={{ display: 'block', mt: 0.5 }}>
-              Validated 0.01–1.00 mol/L; soft extrapolation up to 2.00 mol/L.
+              Configured range 0.01–1.00 mol/L; soft extrapolation up to 2.00 mol/L.
             </Typography>
           </Grid>
         </Grid>
@@ -1999,9 +2005,12 @@ function UnifiedTheoryPage() {
                     color="info"
                   />
                   <Chip
-                    label={`Support: ${simulationData.electrolyte_diagnostics?.support_level || 'validated'}`}
+                    label={formatElectrolyteSupportChip(
+                      simulationData.electrolyte_diagnostics?.support_level || 'validated',
+                      simulationData.regime_validity_flags?.electrolyte_molarity_validated_window,
+                    )}
                     color={
-                      simulationData.electrolyte_diagnostics?.support_level === 'validated'
+                      simulationData.regime_validity_flags?.electrolyte_molarity_validated_window
                         ? 'success'
                         : simulationData.electrolyte_diagnostics?.support_level === 'soft_extrapolation'
                           ? 'warning'
@@ -2017,12 +2026,13 @@ function UnifiedTheoryPage() {
                   <Chip
                     size="small"
                     color={simulationData.regime_validity_flags?.electrolyte_molarity_validated_window ? 'success' : 'warning'}
-                    label={`Validity regime: ${simulationData.regime_validity_flags?.electrolyte_molarity_validated_window ? 'validated' : 'extrapolated'}`}
+                    label={formatElectrolyteRegimeChip(simulationData.regime_validity_flags)}
                   />
                   <Chip
                     size="small"
-                    color="info"
-                    label="Uncertainty interval: model-based confidence band"
+                    color={hasComputedUncertainty(simulationData) ? 'info' : 'default'}
+                    label={formatUncertaintyBandLabel(simulationData)}
+                    data-testid="uncertainty-band-chip"
                   />
                 </Stack>
                 {simulationData.unsupported_extrapolation_flags?.electrolyte_molarity_outside_supported_range && (
