@@ -7,6 +7,7 @@ import LenrFormal.Field
 import LenrFormal.Casimir
 import LenrFormal.Gamow
 import LenrFormal.Assenbaum
+import LenrFormal.AssenbaumBoundary
 import LenrFormal.Composition
 import LenrFormal.Miles
 import LenrFormal.CalorimetrySignificance

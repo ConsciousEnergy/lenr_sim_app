@@ -23,6 +23,7 @@
 | EQ-CAS-01/02 | Check geometry exponent \(10^{24}\); \|F\| band around 1.3 mN | `Casimir` | **PROVED** |
 | EQ-GAMOW-01 | `OrderingProxy` penetration strictly anti-monotone in η (ordering only; **not** a `Probability`) | `Gamow` (+ `RealShim` / `TypedProxies`) | **PROVED** |
 | EQ-ASSEN-DOM-01 | Outside \(U_e < E_{\mathrm{kin}}\) formula not claimed | `Assenbaum` | **PROVED** |
+| EQ-ASSEN-ACC-01 | Accuracy license needs \(E_{\mathrm{kin}}>0\) and \(10U_e\le E_{\mathrm{kin}}\) (meV; \(U_e\) ceil, \(E_{\mathrm{kin}}\) floor); `physicalOutputLicensed 0 0` rejected; licensed ⇒ applicable with no external premise; shared boundary table rows (`AssenbaumBoundary`, generated) | `Assenbaum`, `AssenbaumBoundary` | **PROVED** (DEF consistency, Review 03 L01; does **not** close any `EQ-OPEN-*`) |
 | EQ-COMP-01 | Composed enhancement ≤ \(10^5\) | `Composition` | **PROVED** |
 | EQ-COMP-02 | Intra-group selection is max, not product of rivals | `Composition` | **PROVED** |
 | EQ-QDD-01 | Adopted Q = 23.8 MeV (keV scale lock) | `Miles` | **PROVED** |
@@ -43,7 +44,7 @@
 | EQ-RATE-REPLACE-01 | Rival rate modes: max, not product | `RateBudget` | **PROVED** |
 | EQ-RATE-CAP-NC-01 | FCC-lattice D–D `trapped_state`, all engine caps: \(\log_{10}N\le-15<0\) ⇒ ¬Q3 | `RateBudget` / `OpenObligations` | **PROVED** (scenario / cap bound; DISPROVEN under caps; does **not** close Q3) |
 | EQ-RATE-CAP-NC-02 | Non-ULM `three_body`, all engine caps: \(\log_{10}N\le-266<0\) ⇒ ¬Q3 | `RateBudget` / `OpenObligations` | **PROVED** (scenario / cap bound; DISPROVEN under caps; does **not** close Q3) |
-| EQ-RATE-CAP-GAP-01 | Caps do **not** certify non-closure for 25 pm TSC / ULM `three_body`; demand \(P_{\text{occ}}f_{\text{nuc}}C_{\text{lin}}E_{\text{enh}}\le10^{-23}\) | `RateBudget` | **PROVED** honesty **gap** over **SPEC** inputs (25 pm / ULM) — **not** evidence those channels close; does **not** close Q3 |
+| EQ-RATE-CAP-GAP-01 | Caps do **not** certify non-closure for the assumed 25 pm trap (RR-006; not Takahashi's ~25 fm TSC minimum) / ULM `three_body`; demand \(P_{\text{occ}}f_{\text{nuc}}C_{\text{lin}}E_{\text{enh}}\le10^{-23}\) | `RateBudget` | **PROVED** honesty **gap** over **SPEC** inputs (25 pm / ULM) — **not** evidence those channels close; does **not** close Q3 |
 | EQ-RATE-DAQ-OCC-NC-01 | Planned DAQ sample-v1 has no occupancy observables; ineligible `RateOccupancyUnderwrite` ⇏ Q3 / EQ-OPEN-RATE-01 (Nat `would_close_if` ≠ experimental constraint) | `RateBudget` / `OpenObligations` | **PROVED** (non-closure / honesty; does **not** close Q3) |
 | EQ-RATE-WITNESS-NC-01 | Planned/ARA DAQ occupancy/collective witness inputs + free \(10^{6}\) cap ⇏ `FreeCapRateClosure`; ⇏ Q3 / `lenr_proved` (BDS-399) | `RateBudget` / `OpenObligations` | **PROVED** honesty implications over **AX**-tagged witness kinds (does **not** close EQ-OPEN-RATE-01; ≠ EQ-RATE-DAQ-OCC-NC-01) |
 | EQ-BBL-NR-01 | Hydro / collapse enhancement or scenario prior in a rate scenario ⇒ not a nuclear-rate proof | `CollapseBounds` | **PROVED** honesty implications over **AX**-tagged provenance kinds (IR `tag: AX` for the provenance contract; does **not** close any `EQ-OPEN-*`) |

@@ -1767,7 +1767,7 @@ function UnifiedTheoryPage() {
                 </FormControl>
                 <Typography variant="caption" color="text.secondary" sx={{ display: 'block', mb: 1.5 }}>
                   {rateMode === 'trapped_state'
-                    ? 'Speculative: sub-pm cluster rate (Takahashi TSC). Many orders above the baseline; exploratory only.'
+                    ? 'Speculative: trapped-state cluster rate from simulator assumptions (RR-006; trap separation is not Takahashi\'s TSC minimum). Many orders above the baseline; exploratory only.'
                     : rateMode === 'three_body'
                       ? 'Speculative: p+e⁻→n then n+d under cavitation compression (Widom–Larsen class + OP/NASA LCF). Default conversion ≪ 1; not a validated LENR proof.'
                       : 'Conservative textbook thermonuclear rate; reported as a lower bound.'}

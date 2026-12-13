@@ -1,35 +1,55 @@
 """
-Takahashi Tetrahedral Symmetric Condensate (TSC) Theory Module
+Takahashi Tetrahedral Symmetric Condensate (TSC) Theory Module — simulator surrogate
 
-Physics:
-    Four deuterons simultaneously tunnel at a tetrahedral interstitial site
-    in the FCC metal lattice.  The 4-body coherent quantum state dramatically
-    reduces the effective Coulomb barrier via multi-body screening.
+Hypothesis (Takahashi): four deuterons condense into a tetrahedral symmetric
+condensate (TSC) at an interstitial site in a metal-deuterium lattice, and the
+author's papers claim the end state fuses to two He-4 plus 47.6 MeV.  The
+products are the hypothesis's claim, not an established fact: Takahashi (2014)
+allows weak 1-10 keV electromagnetic transitions from the deformed Be-8* band,
+and Takahashi (2009, ACS) states the final-state interaction of Be-8* is
+complicated by unknown spin-parity and isospin states.
 
-    Reaction: 4D -> 2 He-4 + 47.6 MeV  (no neutrons, no gamma)
-
-    The TSC model explains why He-4 is the primary product without dangerous
-    radiation: the 4-body simultaneous fusion bypasses the 2-body D+D channels
-    that produce neutrons/protons, and the energy is shared among two alpha
-    particles plus lattice phonons.
+What this module is: a simulator surrogate.  It is NOT the published model.  The
+papers compute multi-body barriers as exp(-n*Gamma) through EQPET potentials
+(ICCF-10; JCMNS 1) and condensation dynamics by a Langevin code (ACS 2008/2009,
+JCF14, JCF16).  The enhancement here comes from an E_G/(4*coherence) Gamow
+energy scaling that appears in none of those papers; it is labelled a simulator
+surrogate and clamped at exp(-200) (see ``gamow_exponent_*`` observables).
 
 References
 ----------
-[1] Takahashi, A. (2004). "Deuteron cluster fusion and related nuclear
-    reactions in metal-deuterium/hydrogen systems". Proc. ICCF-10, 809.
-    — takahashi2004
-[2] Takahashi, A. (2008). "TSC-induced nuclear reactions and cold
-    transmutations". J. Condensed Matter Nucl. Sci. 1, 86-96.
-    — takahashi2008
-[3] Takahashi, A. (2013). "Nuclear Products of Cold Fusion by TSC Theory".
+[1] Takahashi, A. (2003). "Mechanism of Deuteron Cluster Fusion by EQPET Model".
+    Proc. ICCF-10 (2003), pp. 809-818, doi:10.1142/9789812701510_0074.
+    — takahashi2004 (key retains its legacy year suffix)
+[2] Takahashi, A. (2007). "TSC-induced nuclear reactions and cold
+    transmutations". J. Condensed Matter Nucl. Sci. 1, 86-96 (title and pages as
+    previously cited; not re-verified). — takahashi2008 (key retains legacy year)
+[3] Takahashi, A. (2007). "Fusion Rates of Bosonized Condensates".
+    J. Condensed Matter Nucl. Sci. 1, 106-128, doi:10.70923/001c.72106.
+    — takahashi2007bosonized
+[4] Takahashi, A. & Yabuuchi, N. (2008). "Study on 4D/TSC Condensation Motion by
+    Non-Linear Langevin Equation". ACS Symp. Ser. 998 (LENR Sourcebook vol. 1),
+    ch. 4, pp. 57-83, doi:10.1021/bk-2008-0998.ch004. — takahashi2008langevin
+[5] Takahashi, A. (2009). "The Basics of Deuteron-Cluster Dynamics as Shown by a
+    Langevin Equation". ACS Symp. Ser. 1029 (LENR Sourcebook vol. 2), ch. 11,
+    pp. 193-217, doi:10.1021/bk-2009-1029.ch011. — takahashi2009langevin
+[6] Takahashi, A. (2013). "Nuclear Products of Cold Fusion by TSC Theory".
     J. Condensed Matter Nucl. Sci. 12, 26-34. — takahashi2013
-[4] Takahashi, A. (2014). "Physics of Cold Fusion by TSC Theory".
-    J. Condensed Matter Nucl. Sci. — takahashi2014
-[5] Takahashi, A. (2016). "Fundamental of Rate Theory for CMNS".
+[7] Takahashi, A. (2014). "Physics of Cold Fusion by TSC Theory".
+    J. Condensed Matter Nucl. Sci. 13, 565-578, doi:10.70923/001c.72286.
+    — takahashi2014
+[8] Takahashi, A. & Rocha, D. (2014). "D(H)-Cluster Langevin Code and Some
+    Calculated Results". Proc. JCF-14, pp. 113-140. — takahashirocha2014
+[9] Takahashi, A. (2016). "Fundamental of Rate Theory for CMNS".
     J. Condensed Matter Nucl. Sci. 19, 298-315. — takahashi2016
-[6] Takahashi, A. (2026). "4HTSC WS Fusion Theory in brief view".
+[10] Takahashi, A. (2016). "Chaotic End-State Oscillation of 4H/TSC and WS
+    Fusion". Proc. JCF16 (Kyoto, 11-12 Dec 2015), pp. 41-65. — takahashi2016jcf16
+[11] Takahashi, A. (2026). "4HTSC WS Fusion Theory in brief view".
     ResearchGate 412949900. Weak-Strong (not Woods-Saxon) protium channel
-    is literature context; this module remains the 4D surrogate.
+    is literature context; this module remains the 4D surrogate and the 4H/TSC
+    WS channel is not implemented.  The WS yield there is the author's
+    estimate, conditional on an assumed end-state lifetime and an unresolved
+    weak-capture threshold (272 keV in the decks vs 0.782 MeV for a free proton).
     — takahashi2026brief
 """
 
@@ -66,6 +86,26 @@ C = const.c
 Q_VALUE_4D_MEV = 47.6  # 4D -> 2He4 Q-value in MeV
 Q_VALUE_4D_J = Q_VALUE_4D_MEV * 1e6 * E_CHARGE
 
+# Simulator conventions (not taken from Takahashi's papers).
+GAMOW_EXPONENT_CLAMP = 200.0  # overflow guard; the returned P is exp(-200) when active
+TSC_SITES_PER_CELL_ASSUMED = 4  # FCC has 8 tetrahedral + 4 octahedral sites per cell
+REFERENCE_VOLUME_M3 = 1e-6  # 1 cm^3 (not 1 mm^3)
+TSC_MODEL_MATURITY_WEIGHT = 0.85  # simulator heuristic confidence weight; no paper source
+
+TSC_REFERENCES: List[str] = [
+    "Takahashi A. (2003) Mechanism of Deuteron Cluster Fusion by EQPET Model, Proc. ICCF-10, 809-818, doi:10.1142/9789812701510_0074 — takahashi2004",
+    "Takahashi A. (2007) J. Condensed Matter Nucl. Sci. 1, 86 — takahashi2008",
+    "Takahashi A. (2007) Fusion Rates of Bosonized Condensates, JCMNS 1, 106-128, doi:10.70923/001c.72106 — takahashi2007bosonized",
+    "Takahashi A. & Yabuuchi N. (2008) Study on 4D/TSC Condensation Motion by Non-Linear Langevin Equation, ACS Symp. Ser. 998, ch. 4, doi:10.1021/bk-2008-0998.ch004 — takahashi2008langevin",
+    "Takahashi A. (2009) The Basics of Deuteron-Cluster Dynamics as Shown by a Langevin Equation, ACS Symp. Ser. 1029, ch. 11, doi:10.1021/bk-2009-1029.ch011 — takahashi2009langevin",
+    "Takahashi A. (2013) J. Condensed Matter Nucl. Sci. 12, 26 — takahashi2013",
+    "Takahashi A. (2014) Physics of Cold Fusion by TSC Theory, JCMNS 13, 565-578, doi:10.70923/001c.72286 — takahashi2014",
+    "Takahashi A. & Rocha D. (2014) D(H)-Cluster Langevin Code and Some Calculated Results, Proc. JCF-14, 113-140 — takahashirocha2014",
+    "Takahashi A. (2016) JCMNS 19, 298 — takahashi2016",
+    "Takahashi A. (2016) Chaotic End-State Oscillation of 4H/TSC and WS Fusion, Proc. JCF16, 41-65 — takahashi2016jcf16",
+    "Takahashi A. (2026) 4HTSC WS Fusion Theory in brief view — takahashi2026brief",
+]
+
 
 class TakahashiTSCTheory:
     """Tetrahedral Symmetric Condensate (TSC) multi-body fusion model."""
@@ -81,9 +121,14 @@ class TakahashiTSCTheory:
     @property
     def description(self) -> str:
         return (
-            "Four deuterons simultaneously tunnel at a tetrahedral interstitial "
-            "site in the FCC lattice via a coherent 4-body quantum state (TSC). "
-            "Produces 2 He-4 + 47.6 MeV with no neutrons or gamma rays."
+            "Simulator surrogate for Takahashi's hypothesis that four deuterons "
+            "condense into a tetrahedral symmetric condensate (TSC) at an "
+            "interstitial site of the metal lattice. The hypothesis claims the "
+            "end state fuses to 2 He-4 + 47.6 MeV without neutrons or primary "
+            "gamma rays; this is the hypothesis's claim, not an established "
+            "result (Takahashi 2014 allows weak 1-10 keV electromagnetic "
+            "transitions, and the Be-8* spin-parity is unresolved). The rate "
+            "here is a surrogate, not the published EQPET/Langevin model."
         )
 
     @property
@@ -132,11 +177,11 @@ class TakahashiTSCTheory:
         site_fraction = TETRAHEDRAL_SITE_FRACTION if site_type == "tetrahedral" else 0.5
         p_4_occupation = bernoulli_p4(loading, site_fraction)
 
-        # 4-body Gamow factor: coherent tunnelling reduces the effective
-        # barrier because the 4 deuterons share the Coulomb cost.
+        # Simulator surrogate barrier (not Takahashi's model): the published
+        # multi-body barrier is exp(-n*Gamma) through EQPET potentials and gets
+        # harder with n.  Here the 2-body Gamow energy is divided by
+        # 4*coherence as a labelled stand-in for deep screening.
         # Standard 2-body Gamow: E_G = 2μc²(πZ₁Z₂α)²
-        # For 4-body coherent: effective Z is reduced by ~1/√4 = 1/2
-        # (each pair shares screening from the other pairs)
         mu_2body = MD / 2.0  # reduced mass for D-D
         E_thermal_J = 1.5 * KB * T
         E_thermal_keV = E_thermal_J / (1e3 * E_CHARGE)
@@ -144,22 +189,25 @@ class TakahashiTSCTheory:
         # Standard 2-body Gamow energy
         E_gamow_2body = 2.0 * mu_2body * C**2 * (math.pi * ALPHA)**2
 
-        # TSC coherence reduces effective Gamow energy
-        # Takahashi's key insight: 4-body condensate barrier ~ E_G / 4
+        # Simulator surrogate: E_G/(4*coherence).  This rule appears in none of
+        # the Takahashi papers reviewed; it is not "Takahashi's key insight".
         coherence_reduction = 1.0 / (4.0 * max(coherence, 0.01))
         E_gamow_tsc = E_gamow_2body * coherence_reduction
 
         # Tunnelling probability: P ∝ exp(-π√(E_G/E))
         if E_thermal_J > 0:
-            gamow_exponent = math.pi * math.sqrt(E_gamow_tsc / max(E_thermal_J, 1e-30))
-            gamow_exponent = min(gamow_exponent, 200.0)  # prevent overflow
+            gamow_exponent_tsc_raw = math.pi * math.sqrt(E_gamow_tsc / max(E_thermal_J, 1e-30))
+            gamow_exponent = min(gamow_exponent_tsc_raw, GAMOW_EXPONENT_CLAMP)  # prevent overflow
             P_tunnel_tsc = math.exp(-gamow_exponent)
         else:
+            gamow_exponent_tsc_raw = 0.0
             P_tunnel_tsc = 0.0
 
         # Standard 2-body for comparison
-        gamow_exp_2body = math.pi * math.sqrt(E_gamow_2body / max(E_thermal_J, 1e-30))
-        gamow_exp_2body = min(gamow_exp_2body, 200.0)
+        gamow_exp_2body_raw = math.pi * math.sqrt(E_gamow_2body / max(E_thermal_J, 1e-30))
+        gamow_exp_2body = min(gamow_exp_2body_raw, GAMOW_EXPONENT_CLAMP)
+        tsc_clamped = gamow_exponent_tsc_raw > GAMOW_EXPONENT_CLAMP
+        two_body_clamped = gamow_exp_2body_raw > GAMOW_EXPONENT_CLAMP
         P_tunnel_2body = math.exp(-gamow_exp_2body)
 
         # Enhancement = TSC tunnelling / bare 2-body tunnelling
@@ -173,19 +221,21 @@ class TakahashiTSCTheory:
 
         # Reaction rate estimate (per site per second)
         # Rate = n_sites × P_4_occupation × tunnelling_rate × nuclear_S_factor
-        n_sites_per_m3 = 4.0 / a_lattice**3  # 4 tetrahedral sites per unit cell
+        # Site count is a simulator assumption: an FCC cell has 8 tetrahedral and
+        # 4 octahedral interstitial sites; 4 sites per cell is the count used here.
+        n_sites_per_m3 = TSC_SITES_PER_CELL_ASSUMED / a_lattice**3
         attempt_frequency = KB * T / HBAR  # thermal attempt frequency
         rate_per_m3 = n_sites_per_m3 * p_4_occupation * P_tunnel_tsc * attempt_frequency
 
         # Energy output
         energy_per_reaction = Q_VALUE_4D_J
-        volume_m3 = 1e-6  # reference 1 mm³
+        volume_m3 = REFERENCE_VOLUME_M3  # reference 1 cm³ (1e-6 m³)
         power_W = rate_per_m3 * energy_per_reaction * volume_m3
 
         # Confidence: based on loading quality and coherence
         loading_score = min((loading - 0.8) / 0.15, 1.0) if loading > 0.8 else 0.0
         coherence_score = coherence
-        confidence = loading_score * coherence_score * 0.85  # 0.85 = TSC model maturity
+        confidence = loading_score * coherence_score * TSC_MODEL_MATURITY_WEIGHT
 
         return TheoryContribution(
             theory_id=self.theory_id,
@@ -201,6 +251,11 @@ class TakahashiTSCTheory:
                 "gamow_energy_tsc_keV": E_gamow_tsc / (1e3 * E_CHARGE),
                 "gamow_energy_2body_keV": E_gamow_2body / (1e3 * E_CHARGE),
                 "reaction_rate_per_m3_s": rate_per_m3,
+                "gamow_exponent_tsc_unclamped": gamow_exponent_tsc_raw,
+                "gamow_exponent_2body_unclamped": gamow_exp_2body_raw,
+                "gamow_exponent_clamp_limit": GAMOW_EXPONENT_CLAMP,
+                "gamow_exponent_tsc_clamped": 1.0 if tsc_clamped else 0.0,
+                "gamow_exponent_2body_clamped": 1.0 if two_body_clamped else 0.0,
                 "Q_value_MeV": Q_VALUE_4D_MEV,
                 "power_density_W_m3": rate_per_m3 * energy_per_reaction,
                 "product_He4": 1.0,
@@ -216,14 +271,7 @@ class TakahashiTSCTheory:
             },
             is_applicable=True,
             confidence=confidence,
-            references=[
-                "Takahashi A. (2004) Proc. ICCF-10, 809 — takahashi2004",
-                "Takahashi A. (2008) J. Condensed Matter Nucl. Sci. 1, 86 — takahashi2008",
-                "Takahashi A. (2013) J. Condensed Matter Nucl. Sci. 12, 26 — takahashi2013",
-                "Takahashi A. (2014) Physics of Cold Fusion by TSC Theory — takahashi2014",
-                "Takahashi A. (2016) JCMNS 19, 298 — takahashi2016",
-                "Takahashi A. (2026) 4HTSC WS Fusion Theory in brief view — takahashi2026brief",
-            ],
+            references=list(TSC_REFERENCES),
             primary_sources=[
                 "Takahashi A. (2011) JCMNS 4 — Progress in Condensed Cluster Fusion Theory",
                 "Takahashi A. (2016) JCMNS 19, 298",
@@ -232,6 +280,10 @@ class TakahashiTSCTheory:
             theory_model_version="takahashi_tsc_p0_approx_rate_v1",
             author_equations_vs_simulator_approximations={
                 "tetrahedral_4D_geometry": "author_hypothesis",
+                "barrier_rule_E_G_over_4_coherence": "simulator_surrogate_not_in_Takahashi_papers",
+                "sites_per_cell_4": "simulator_assumption_FCC_has_8_tetrahedral_4_octahedral",
+                "model_maturity_weight_0_85": "simulator_heuristic_no_paper_source",
+                "products_He4_47_6_MeV_no_n_no_gamma": "author_hypothesis_claim_not_established",
                 "rate_path": "simulator_approximation_not_full_Langevin",
                 "not_generic_BEC_rate": "taxonomy_guard",
             },
@@ -240,6 +292,12 @@ class TakahashiTSCTheory:
             ],
             source_domain_limits=[
                 "P0 uses approximate TSC rate path; full Langevin condensation dynamics = 0.3.9 P1.",
+                "Gamow exponents are clamped at 200 (P = exp(-200)); at 300-2056 K both the surrogate "
+                "and 2-body exponents exceed it (unclamped ~3,000-15,800), so P and enhancement "
+                "there reflect the clamp, not the barrier. See gamow_exponent_*_clamped observables.",
+                "4H/TSC WS (protium) channel is literature context only and is not implemented; its WS "
+                "yield is the author's estimate, conditional on an assumed end-state lifetime and an "
+                "unresolved weak-capture threshold (272 keV in the decks vs 0.782 MeV free).",
                 "Not a generic Gibbs BEC condensate rate (see kim_bec for Kim BECNF).",
             ],
             model_fidelity="approximate",
@@ -251,6 +309,13 @@ class TakahashiTSCTheory:
                 "geometry": "tetrahedral_4D_TSC",
                 "dynamics_status": "approximate_rate_pending_Langevin_p1",
                 "not_generic_bec": True,
+                "surrogate_barrier_rule": "E_G/(4*coherence) — simulator surrogate, not from Takahashi papers",
+                "gamow_exponent_clamp_limit": GAMOW_EXPONENT_CLAMP,
+                "gamow_exponent_clamped": bool(tsc_clamped or two_body_clamped),
+                "sites_per_cell_assumed": TSC_SITES_PER_CELL_ASSUMED,
+                "reference_volume_m3": REFERENCE_VOLUME_M3,
+                "model_maturity_weight": TSC_MODEL_MATURITY_WEIGHT,
+                "products_status": "hypothesis_claim_not_established",
                 "implementation_role": "equation_driven_approximate",
                 "p1_rebuild_status": "started_scaffold",
                 "p1_rebuild_targets": [
@@ -269,12 +334,7 @@ class TakahashiTSCTheory:
             theory_name=self.theory_name,
             description=self.description,
             configurable_parameters=self.configurable_parameters,
-            references=[
-                "Takahashi A. (2004) Proc. ICCF-10, 809 — takahashi2004",
-                "Takahashi A. (2008) J. Condensed Matter Nucl. Sci. 1, 86 — takahashi2008",
-                "Takahashi A. (2016) JCMNS 19, 298 — takahashi2016",
-                "Takahashi A. (2026) 4HTSC WS Fusion Theory in brief view — takahashi2026brief",
-            ],
+            references=list(TSC_REFERENCES),
             category="mechanism",
             primary_sources=[
                 "Takahashi A. (2016) JCMNS 19, 298",
