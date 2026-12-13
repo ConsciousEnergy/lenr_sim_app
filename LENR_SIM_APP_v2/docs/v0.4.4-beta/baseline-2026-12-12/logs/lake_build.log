@@ -1,0 +1,41 @@
+info: downloading https://releases.lean-lang.org/lean4/v4.14.0/lean-4.14.0-linux.tar.zst
+info: installing /home/ubuntu/.elan/toolchains/leanprover--lean4---v4.14.0
+✔ [2/37] Built LenrFormal.Constants
+✔ [3/37] Built LenrFormal.RealShim
+✔ [4/37] Built LenrFormal.Field
+✔ [5/37] Built LenrFormal.Assenbaum
+✔ [6/37] Built LenrFormal.Phonon
+✔ [7/37] Built LenrFormal.CollapseBounds
+✔ [8/37] Built LenrFormal.Overlap
+✔ [9/37] Built LenrFormal.ScaleQED
+✔ [10/37] Built LenrFormal.Decision
+✔ [11/37] Built LenrFormal.WeightHonesty
+⚠ [12/37] Built LenrFormal.PoissonSchrodinger
+warning: ././././LenrFormal/PoissonSchrodinger.lean:134:2: try 'simp' instead of 'simpa'
+note: this linter can be disabled with `set_option linter.unnecessarySimpa false`
+✔ [13/37] Built LenrFormal.Miles
+✔ [14/37] Built LenrFormal.AxiomManifest
+✔ [15/37] Built LenrFormal.Rydberg
+✔ [16/37] Built LenrFormal.Casimir
+✔ [17/37] Built LenrFormal.Composition
+✔ [18/37] Built LenrFormal.NBody
+✔ [19/37] Built LenrFormal.Branching
+✔ [20/37] Built LenrFormal.TypedProxies
+✔ [21/37] Built LenrFormal.Gamow
+✔ [22/37] Built LenrFormal.RateBudget
+✔ [23/37] Built LenrFormal.OpenObligations
+✔ [24/37] Built LenrFormal.WhenHow
+✔ [25/37] Built LenrFormal.YieldAccounting
+✔ [26/37] Built LenrFormal.CalorimetrySignificance
+✔ [27/37] Built LenrFormal.LiquidPhaseHonesty
+✔ [28/37] Built LenrFormal.WeakInteraction
+✔ [29/37] Built LenrFormal.TheoryStubHonesty
+✔ [30/37] Built LenrFormal.OpenQuestionBounds
+✔ [31/37] Built LenrFormal.WorkingHypothesis
+✔ [32/37] Built LenrFormal.WorkingHypothesisBounds
+✔ [33/37] Built LenrFormal.MeVRemainderCaps
+✔ [34/37] Built LenrFormal.RadiationBounds
+✔ [35/37] Built LenrFormal.PaperCrosswalk
+✔ [36/37] Built LenrFormal
+Build completed successfully.
+lake exit 0
