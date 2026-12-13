@@ -14,6 +14,7 @@ simulations do not raise `claim_tier` or close `EQ-OPEN-*`.
 | `literature_exploratory_moe.v1.json` | exploratory MoE | Celani companions (never discovery) |
 | `literature_driven_beam_mh.v1.json` | 3 | F08 Nature 2025 / Nat Commun 2026 + no-drive typed null (R2-03 `not_measured`); external-drive ≠ ambient-heat |
 | `driven_beam_mh_benchmark_provenance.v1.json` | 2 benches | F08 synthetic primary arrays + source hashes + held-out residuals (not digitized publisher tables) |
+| `holdout_split.v1.json` | 19 assignments | Review 03 M12 frozen train/holdout split of `literature_baselines.v1` by lab (`app.data.holdout_split`); predeclared exclusions; chemical/thermal null residuals; fit rows never reused as validation; a holdout pass is not experimental proof |
 | `joint_observation_mvp.v1.json` | synthetic events | Review 02 F15 joint ledger MVP — shared event_id heat/He/radiation; missing≠0; H0/H1/H2; not empirical |
 | `screening_priors.v1.json` | 9 hosts | `unified_lenr_model.screening_data` |
 | `parkhomov_curated.v1.json` | curated subset | `parkhomov_validation.py` |

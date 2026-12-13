@@ -34,6 +34,7 @@ from app.physics_engine.bubble_mechanism_composition import build_prediction_rep
 from app.physics_engine.enhancement_saturation import build_saturation_report
 from app.physics_engine.miles_heat_scale import scale_summary_from_contribution_observables
 from app.physics_engine.success_odds_margins import build_success_odds_margins
+from app.physics_engine.pressure_fields import PressureFieldsInput, build_pressure_fields
 
 
 def _hip04_transparency_fields(
@@ -1329,6 +1330,18 @@ class BubbleConfig(BaseModel):
         gt=0,
         description="Speed of sound in the surrounding liquid (water at 20 C by default).",
     )
+    # Additive, opt-in. Used only to classify phase feasibility in the reported
+    # pressure_fields block; never fed to the solver. Left unset, phase is "unknown".
+    static_pressure_bar: Optional[float] = Field(
+        default=None,
+        gt=0,
+        le=1000,
+        description="Declared static absolute pressure in bar (not the acoustic drive). Classification only.",
+    )
+    temperature_scope: Optional[str] = Field(
+        default=None,
+        description="What ambient_temperature_k describes: 'liquid', 'host' or 'both'. Unset leaves phase unknown.",
+    )
 
 
 class BubbleLatticeRequest(BaseModel):
@@ -1438,6 +1451,14 @@ class BubbleLatticeResponse(BaseModel):
         description=(
             "Additive optional viz channel map for HUD bindings (VIZ-03). "
             "Melt / P_* heating modes stay null until Prefer-merged."
+        ),
+    )
+    pressure_fields: Dict[str, Any] = Field(
+        default_factory=dict,
+        description=(
+            "Additive separated pressure fields (static absolute, acoustic amplitude, "
+            "internal gas, vapor) with the 500 K-style temperature reference and a "
+            "phase verdict that stays 'unknown' when underspecified (Review 03 M05)."
         ),
     )
     collapse_trajectory: Dict[str, Any] = Field(
@@ -2122,6 +2143,28 @@ def _compute_bubble_lattice_simulation(request: BubbleLatticeRequest) -> BubbleL
             # Additive: the integrated collapse curve behind the peak conditions.
             collapse_trajectory=model.get_collapse_trajectory(),
             collapse_uncertainty=collapse_uncertainty,
+            pressure_fields=sanitize_dict(
+                build_pressure_fields(
+                    PressureFieldsInput(
+                        ambient_temperature_k=float(request.bubble.ambient_temperature_k),
+                        acoustic_amplitude_pa=float(bubble_params.driving_pressure),
+                        solver_static_pressure_pa=float(bubble_params.ambient_pressure),
+                        initial_gas_pressure_pa=float(
+                            bubble_params.ambient_pressure
+                            + 2.0 * bubble_params.surface_tension / bubble_params.initial_radius
+                        ),
+                        solvent_type=str(solvent_type or "unknown"),
+                        electrolyte_molarity_mol_l=molarity,
+                        declared_static_pressure_pa=(
+                            None
+                            if request.bubble.static_pressure_bar is None
+                            else float(request.bubble.static_pressure_bar) * 1e5
+                        ),
+                        temperature_scope=(request.bubble.temperature_scope or "").strip().lower() or None,
+                    )
+                ),
+                0.0,
+            ),
             dynamics_comparison=dynamics_comparison,
             peak_conditions={
                 "temperature_k": sanitize_float(collapse_result.max_temperature, 300.0),

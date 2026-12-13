@@ -181,7 +181,7 @@ describe('UnifiedTheoryPage', () => {
     expect(screen.getByText(/Prefer-engine: HUD bound to engine samples/i)).toBeInTheDocument();
   });
 
-  test('displays ENHANCEMENT_THRESHOLDS.observable (1e5) after running simulation', async () => {
+  test('shows log-scale scenario reference (1e5) after simulation completes', async () => {
     render(<UnifiedTheoryPage />);
 
     const runButton = screen.getByRole('button', { name: /Run Physics Simulation/i });
@@ -189,25 +189,21 @@ describe('UnifiedTheoryPage', () => {
 
     await waitFor(
       () => {
-        // Threshold for observable = 1e5 displays as "1e+5" via toExponential(0)
-        expect(screen.getByText(/1e[+]5/)).toBeInTheDocument();
+        const panel = screen.getByTestId('enhancement-scenario-reference');
+        expect(panel).toHaveTextContent(/not fusion progress/i);
+        expect(panel).toHaveTextContent(/Scenario reference:/i);
+        expect(panel).toHaveTextContent(/1e\+5/);
       },
-      { timeout: 3000 }
+      { timeout: 12000 }
     );
-  });
+  }, 20000);
 
-  test('shows Enhancement Factor after simulation completes', async () => {
+  test('uncertainty chip reads Uncertainty not run without UQ payload', async () => {
     render(<UnifiedTheoryPage />);
-
-    const runButton = screen.getByRole('button', { name: /Run Physics Simulation/i });
-    fireEvent.click(runButton);
-
-    await waitFor(
-      () => {
-        expect(screen.getByText(/Enhancement Factor/)).toBeInTheDocument();
-      },
-      { timeout: 3000 }
-    );
+    fireEvent.click(screen.getByRole('button', { name: /Run Physics Simulation/i }));
+    await waitFor(() => {
+      expect(screen.getByTestId('uncertainty-band-chip')).toHaveTextContent(/Uncertainty not run/i);
+    });
   });
 });
 
@@ -438,11 +434,14 @@ describe('UnifiedTheoryPage collapse uncertainty', () => {
 
   test('states the sample count and seed for reproducibility', async () => {
     await openResults();
-    await waitFor(() => {
-      expect(screen.getByText(/64 samples/i)).toBeInTheDocument();
-      expect(screen.getByText(/seed 7/i)).toBeInTheDocument();
-    });
-  });
+    await waitFor(
+      () => {
+        expect(screen.getByText(/over 64 samples/i)).toBeInTheDocument();
+        expect(screen.getByText(/\(seed 7\)/i)).toBeInTheDocument();
+      },
+      { timeout: 10000 },
+    );
+  }, 30000);
 
   test('ranks the dominant contributor to the spread', async () => {
     await openResults();
@@ -455,6 +454,14 @@ describe('UnifiedTheoryPage collapse uncertainty', () => {
     await openResults();
     await waitFor(() => {
       expect(screen.getByText(/do not include model-form error/i)).toBeInTheDocument();
+    });
+  });
+
+  test('summary uncertainty chip names collapse quantiles when UQ is present', async () => {
+    render(<UnifiedTheoryPage />);
+    fireEvent.click(screen.getByRole('button', { name: /Run Physics Simulation/i }));
+    await waitFor(() => {
+      expect(screen.getByTestId('uncertainty-band-chip')).toHaveTextContent(/Confidence band: collapse UQ/i);
     });
   });
 

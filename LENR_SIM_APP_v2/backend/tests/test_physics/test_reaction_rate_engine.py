@@ -3,6 +3,7 @@
 import math
 
 import pytest
+from scipy import constants as const
 
 from app.physics_engine.unified_lenr_model.config import SimulationConfig
 from app.physics_engine.unified_lenr_model.cross_sections import (
@@ -20,6 +21,7 @@ from app.physics_engine.unified_lenr_model.reaction_rate_uq import (
     propagate_rate_uncertainty,
 )
 from app.physics_engine.mhd.nuclear_force_coupling import compute_nuclear_cross_section
+from tests.test_physics import review03_reference_values as ref
 
 
 def _config() -> SimulationConfig:
@@ -36,23 +38,43 @@ def test_two_body_mode_matches_baseline_and_is_reference_tier() -> None:
     assert res.rate_per_m3_s >= 0.0
 
 
-def test_two_body_does_not_double_count_gamow() -> None:
-    """σ(E) already includes e^{-2πη}; rate must multiply enhancement only once."""
-    cfg = SimulationConfig(temperature=1e7, loading_ratio=0.9)  # keV-scale E
-    e_cm_kev = max(1.380649e-23 * cfg.temperature / (1e3 * 1.602176634e-19), 1e-6)
+def _dd_sigma_v(temperature_k: float) -> float:
+    """σ(E = kT)·v̄ with v̄ from μ = m_d/2 (independent of the engine's masses)."""
+    e_cm_kev = max(const.k * temperature_k / (1e3 * const.e), 1e-6)
     xs = compute_nuclear_cross_section(
         E_keV=e_cm_kev, reaction="D(d,n)He3", screening_energy_keV=0.0
     )
     assert xs.cross_section_m2 > 0.0
-    rate_enh1 = calculate_reaction_rate(cfg, tunneling_prob=1.0)
-    n_host = cfg.host_material.electron_density / cfg.host_material.atomic_number
-    n = n_host * cfg.loading_ratio
-    m = 0.5 * cfg.reactant.atomic_mass * 1.66053906660e-27
-    v = math.sqrt(8 * 1.380649e-23 * cfg.temperature / (math.pi * m))
-    expected = 0.5 * n**2 * xs.cross_section_m2 * v
-    assert rate_enh1 == pytest.approx(expected, rel=1e-3)
-    rate_enh2 = calculate_reaction_rate(cfg, tunneling_prob=2.0)
+    mu = ref.reduced_mass_kg(ref.M_D, ref.M_D)
+    return xs.cross_section_m2 * math.sqrt(8 * const.k * temperature_k / (math.pi * mu))
+
+
+def test_two_body_does_not_double_count_gamow() -> None:
+    """σ(E) already includes e^{-2πη}; rate must multiply enhancement only once.
+
+    The temperature ratio cancels the host density, so this guard does not
+    depend on the density convention gated below.
+    """
+    hot = SimulationConfig(temperature=2e7, loading_ratio=0.9)
+    warm = SimulationConfig(temperature=1e7, loading_ratio=0.9)
+    rate_ratio = calculate_reaction_rate(hot, 1.0) / calculate_reaction_rate(warm, 1.0)
+    assert rate_ratio == pytest.approx(_dd_sigma_v(2e7) / _dd_sigma_v(1e7), rel=1e-3)
+    rate_enh1 = calculate_reaction_rate(warm, tunneling_prob=1.0)
+    rate_enh2 = calculate_reaction_rate(warm, tunneling_prob=2.0)
     assert rate_enh2 == pytest.approx(2.0 * rate_enh1, rel=1e-6)
+
+
+@pytest.mark.xfail(
+    strict=True,
+    raises=AssertionError,
+    reason="p0-r3-03-densities: host density inferred as electron_density / Z (≈2,113× in n²)",
+)
+def test_two_body_rate_uses_independent_pair_density() -> None:
+    """R = n_D² / (1 + δ_DD) · σ v̄ with n_D = (4 / a³) · loading (fcc Pd)."""
+    cfg = SimulationConfig(temperature=1e7, loading_ratio=0.9)
+    n_d = ref.fcc_site_density(cfg.host_material.lattice_constant) * cfg.loading_ratio
+    expected = ref.pair_density(n_d, n_d, identical=True) * _dd_sigma_v(cfg.temperature)
+    assert calculate_reaction_rate(cfg, tunneling_prob=1.0) == pytest.approx(expected, rel=1e-3)
 
 
 def test_no_artificial_cross_section_floor_at_room_temp() -> None:

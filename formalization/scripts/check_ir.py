@@ -13,6 +13,7 @@ except ImportError:
     print("ERROR: PyYAML required (pip install pyyaml)", file=sys.stderr)
     sys.exit(2)
 
+from gen_assenbaum_boundary import stale_errors as assenbaum_boundary_errors
 from ir_lean import declarations_in, direct_imports, module_name, module_path
 
 
@@ -198,6 +199,7 @@ def main() -> int:
     tax = taxonomy_ids()
     validate_direct_lean_imports(errors)
     validate_runtime_ids(ir_ids, tax, errors)
+    errors.extend(assenbaum_boundary_errors())
     # Every IR id must appear in taxonomy
     for eid in sorted(ir_ids - tax):
         errors.append(f"IR id {eid} not found in CLAIM_TAXONOMY.md")

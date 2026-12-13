@@ -168,6 +168,12 @@ class TestHonestyLocksUntouched:
         lean = (
             _repo_root() / "formalization/lean/LenrFormal/Assenbaum.lean"
         ).read_text(encoding="utf-8")
-        assert "def accuracyLicensed (U_e E_kin : Nat) : Prop := 10 * U_e ≤ E_kin" in lean
+        assert (
+            "def accuracyLicensed (U_e E_kin : Nat) : Prop := 0 < E_kin ∧ 10 * U_e ≤ E_kin"
+            in lean
+        )
         assert "theorem not_accuracy_implies_no_physical_output" in lean
         assert "theorem algebraic_ok_accuracy_fails_example" in lean
+        assert "theorem accuracy_licensed_implies_applicable" in lean
+        assert "theorem zero_zero_physical_output_rejected" in lean
+        assert "¬ physicalOutputLicensed 0 0" in lean

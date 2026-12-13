@@ -1216,11 +1216,12 @@ const TheoryPaperPage = () => {
                 <Chip label="Speculative/Exploratory" size="small" color="default" variant="outlined" sx={{ ml: 1, fontSize: '0.65rem', height: 18 }} />
               </Typography>
               <Typography variant="body2" paragraph>
-                Akito Takahashi's TSC theory proposes that four deuterons can form a tetrahedral symmetric condensate within the Pd lattice, enabling 4D multi-body fusion: 4D → He-4 + He-4 + 47.6 MeV. The tetrahedral symmetry minimizes Coulomb repulsion through equal charge distribution, dramatically enhancing the tunnelling probability compared to 2-body reactions.
+                Akito Takahashi's TSC theory proposes that four deuterons can form a tetrahedral symmetric condensate within the Pd lattice. The theory claims the collapsed end state fuses (4D → He-4 + He-4 + 47.6 MeV) with no neutrons and no primary gamma rays; these products are the hypothesis&apos;s claim, not an established result (Takahashi 2014 allows weak 1–10 keV electromagnetic transitions, and the ⁸Be* spin-parity is unresolved in Takahashi 2009). In the papers the multi-body barrier is exp(−nΓ) through EQPET potentials, with enhancement from a deep screened well; the simulator&apos;s scalar surrogate is not that model.
                 This remains an <strong>open speculative channel</strong> (<em>claim tier: speculative_exploratory</em>;
                 software mode <code>trapped_state</code> beside the default <code>two_body</code> baseline, RR-006).
                 Takahashi (2026) restates a 4H/TSC Weak-Strong (protium) channel in brief view; that path is
-                <strong>literature context only</strong> and is not a separate registered theory_id.
+                <strong>literature context only</strong> and is not a separate registered theory_id. Its WS yield is the author&apos;s estimate,
+                conditional on an assumed end-state lifetime and on an unresolved weak-capture threshold (272 keV in the decks vs 0.782 MeV for capture by a free proton).
                 Criticism of unrelated experiments does not close this class.
               </Typography>
 
