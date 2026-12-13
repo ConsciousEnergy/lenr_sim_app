@@ -10,8 +10,8 @@ const ROWS = [
     meaning: 'Upper-bound exploratory product of all mechanisms; use log₁₀ for magnitude.',
   },
   {
-    label: 'Physics governed',
-    meaning: 'Grouped composition (max within correlated collapse groups); primary falsifiable scenario prediction.',
+    label: 'Constrained scenario estimate',
+    meaning: 'Grouped composition (max within correlated collapse groups); lists excluded mechanisms in the waterfall — not a measured enhancement.',
   },
   {
     label: 'Claim-tier display',
@@ -43,7 +43,7 @@ export default function PredictionReadoutPanel({ prediction }) {
       {prediction && (
         <Box sx={{ mt: 1 }}>
           <Typography variant="caption" color="text.secondary">
-            Current run — physics governed: 10^{Number.isFinite(governedLog10) ? governedLog10.toFixed(2) : '—'};
+            Current run — constrained scenario estimate: 10^{Number.isFinite(governedLog10) ? governedLog10.toFixed(2) : '—'};
             claim-tier display: {typeof claimTotal === 'number' ? claimTotal.toExponential(1) : '—'}
           </Typography>
         </Box>

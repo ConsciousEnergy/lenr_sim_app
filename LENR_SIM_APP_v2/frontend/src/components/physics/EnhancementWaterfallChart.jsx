@@ -12,6 +12,7 @@ import {
   Typography,
 } from '@mui/material';
 import { getEnhancementWaterfallData } from '../../utils/unifiedTheoryCharts';
+import { formatPhysicsGovernedLabel } from '../../utils/review03BadgeLabels';
 
 const GROUP_COLORS = {
   barrier_screening: '#4caf50',
@@ -42,7 +43,7 @@ export default function EnhancementWaterfallChart({ breakdown, screeningProvenan
     <Box data-testid="enhancement-waterfall">
       <Stack direction="row" spacing={1} alignItems="center" flexWrap="wrap" useFlexGap sx={{ mb: 2 }}>
         <Chip
-          label={`Physics governed: 10^${formatLog10(data.governedLog10)}`}
+          label={formatPhysicsGovernedLabel(null, data.governedLog10)}
           color="primary"
           size="small"
         />
