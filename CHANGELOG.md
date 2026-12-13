@@ -28,6 +28,21 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   assumed end-state lifetime and an unresolved weak-capture threshold (272 keV vs 0.782 MeV).
 
 ### Science
+- Review 03 P0-04 ULM threshold (`p0-r3-04-ulm-threshold-log-status`): one
+  constants-derived `ulm_mass_threshold()` in `app/physics/weak_interaction.py` is
+  shared by `reaction_rate_engine` (three_body), `widom_larsen` and the Q4 row. The
+  three_body engine threshold moves from (m_n − m_p + m_e)/m_e = 3.531 to
+  (m_n − m_p)/m_e = 2.531, so β in [2.531, 3.531) now opens the speculative ULM
+  channel (e.g. β = 3 at Pd/380 K: ~6.7e−295 → 6.77e9 m⁻³ s⁻¹). The sub-threshold
+  Boltzmann factor is carried in log10 with a status (`threshold_met` /
+  `boltzmann_suppressed` / `underflow` / `exact_zero`) instead of an exp(−700)
+  clamp, so cold sub-threshold rates are 0.0 with a finite `log10_rate_per_m3_s`.
+  The fixed 1 MeV σ_weak point is labelled a scenario assumption. trapped_state and
+  three_body name their power-falsifier Q channel (`dd_he4_23p8_mev_proxy` default,
+  or `tsc_4d_2he4_47p6_mev`). Diff note:
+  `LENR_SIM_APP_v2/docs/v0.4.3-beta/REVIEW03_P0_04_ULM_THRESHOLD_DIFF.md`. Mass
+  enhancement stays SPEC; EQ-OPEN-EC-01 stays OPEN; no marker bump / claim-tier
+  change / `lenr_proved` flip.
 - Review 03 P0-03 densities (`p0-r3-03-densities`): host-site, mobile-electron,
   total-electron and occupied-interstitial densities are now separate
   (`HostDensities`). Host sites come from each material's own crystal structure

@@ -79,6 +79,20 @@ def test_export_endpoint_returns_reproducible_envelope() -> None:
     assert "speculative_exploratory" in env["claim_tiers_present"]
 
 
+def test_export_three_body_carries_threshold_q_channel_and_sigma_label() -> None:
+    """Review 03 P0-04 fields survive the lenr-run-export-v1 envelope."""
+    client = _client()
+    resp = client.post("/api/unified/export", json={**_base_payload(), "rate_mode": "three_body"})
+    assert resp.status_code == 200
+    rate = resp.json()["results"]["reaction_rate_engine"]["rate"]
+    prov = rate["provenance"]
+    assert rate["claim_tier"] == "speculative_exploratory"
+    assert math.isclose(prov["mass_threshold_ratio"], 2.53098857, abs_tol=1e-6)
+    assert prov["channel_factor_status"] == "threshold_met"
+    assert prov["power_q_channel"] == "dd_he4_23p8_mev_proxy"
+    assert prov["weak_cross_section_energy_basis"] == "scenario_assumption_fixed_1_MeV"
+
+
 def test_shell_pairing_branching_present_when_products_match() -> None:
     client = _client()
     resp = client.post("/api/unified/simulate", json=_base_payload())

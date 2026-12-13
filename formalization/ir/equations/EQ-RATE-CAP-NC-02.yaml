@@ -32,4 +32,4 @@ lean_decls:
   - "LenrFormal.RateBudget.three_body_non_ulm_under_caps_does_not_close"
 adopted_value:
   channelLog10CapNonUlm: -304
-notes: "Scenario / cap bound (DISPROVEN under caps), not a theorem of nature. Outside the ULM domain (EQ-3B-MASS-DOM-01; Tennfors critique) the three-body budget is negative even with cavitation compression at its hard-core cap; the engine Boltzmann clip exp(-700) upper-bounds the true thermal factor for T <= 1.29e7 K. Q3 wrapper: OpenObligations.three_body_non_ulm_caps_q3_not_closed. Collapse compression is a capped hydro input, not a rate proof. Does not close EQ-OPEN-RATE-01."
+notes: "Scenario / cap bound (DISPROVEN under caps), not a theorem of nature. Outside the ULM domain (EQ-3B-MASS-DOM-01; Tennfors critique) the three-body budget is negative even with cavitation compression at its hard-core cap; exp(-700) upper-bounds the true thermal factor for T <= 1.29e7 K (the engine carries that factor in log10 without a clamp since Review 03 P0-04). Q3 wrapper: OpenObligations.three_body_non_ulm_caps_q3_not_closed. Collapse compression is a capped hydro input, not a rate proof. Does not close EQ-OPEN-RATE-01."

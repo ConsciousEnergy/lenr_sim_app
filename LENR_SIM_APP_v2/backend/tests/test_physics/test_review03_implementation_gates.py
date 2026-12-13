@@ -6,8 +6,8 @@ Reference values come from ``review03_reference_values`` (CODATA via scipy, no
 (XPASS) once the fix lands, so the fixing PR must remove the marker. Gates that
 already pass are parity guards the fixes must keep.
 
-Owning todos: p0-r3-03-densities (gates now pass), p0-r3-04-ulm-threshold-log-status,
-p0-r3-05-screening-fields. No claim tier, EQ-OPEN status or ``lenr_proved``
+Owning todos: p0-r3-03-densities and p0-r3-04-ulm-threshold-log-status (gates now
+pass), p0-r3-05-screening-fields. No claim tier, EQ-OPEN status or ``lenr_proved``
 changes here.
 """
 
@@ -38,12 +38,6 @@ pytestmark = pytest.mark.physics
 
 def _gate(todo: str, reason: str) -> pytest.MarkDecorator:
     return pytest.mark.xfail(strict=True, raises=AssertionError, reason=f"{todo}: {reason}")
-
-
-THRESHOLD_GATE = _gate(
-    "p0-r3-04-ulm-threshold-log-status",
-    "engine threshold is (m_n − m_p + m_e)/m_e ≈ 3.531, not (m_n − m_p)/m_e ≈ 2.531",
-)
 
 
 def _screening_gate(reason: str) -> pytest.MarkDecorator:
@@ -112,21 +106,12 @@ def test_widom_larsen_mass_sufficient_matches_reference(case: str) -> None:
     assert result.observables["mass_sufficient"] == float(ref.ulm_mass_sufficient(beta))
 
 
-@THRESHOLD_GATE
 def test_engine_threshold_ratio_matches_reference() -> None:
     provenance = compute_three_body_rate(_pd_config(), mass_renormalization=3.0).provenance
     assert provenance["mass_threshold_ratio"] == pytest.approx(ref.ULM_THRESHOLD_RATIO, abs=1e-6)
 
 
-@pytest.mark.parametrize(
-    "case",
-    [
-        "below",
-        pytest.param("at", marks=THRESHOLD_GATE),
-        pytest.param("above", marks=THRESHOLD_GATE),
-        pytest.param("beta_3", marks=THRESHOLD_GATE),
-    ],
-)
+@pytest.mark.parametrize("case", ["below", "at", "above", "beta_3"])
 def test_engine_mass_sufficient_matches_reference(case: str) -> None:
     beta = _BETA_CASES[case]
     provenance = compute_three_body_rate(_pd_config(), mass_renormalization=beta).provenance

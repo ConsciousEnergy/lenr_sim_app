@@ -207,13 +207,15 @@ def sigmaLog10Cap : Int := -47
 /-- Electron speed `v < c < 10⁹ m/s`. -/
 def speedLog10Cap : Int := 9
 
-/-- Outside the ULM domain the `p + e⁻ → n + ν` channel factor is at most the
-    engine Boltzmann clip `exp(−700) ≈ 10⁻³⁰⁴·⁰⁰⁶`, which exceeds the true
-    `exp(−0.782 MeV / kT)` for every `T ≤ 1.29×10⁷ K`. -/
+/-- Outside the ULM domain the `p + e⁻ → n + ν` channel factor is the true
+    `exp(−0.782 MeV / kT)`, which the engine carries in log10 without a clamp
+    (Review 03 P0-04). It is at most `exp(−700) ≈ 10⁻³⁰⁴·⁰⁰⁶` for every
+    `T ≤ 1.29×10⁷ K`. Python's β₀ ≈ 2.531 floors to the 253-hundredths gate,
+    so this cap is never applied where the engine opens the channel. -/
 def channelLog10CapNonUlm : Int := -304
 
 /-- Channel ceiling: 1 when ULM `m*/m_e ≥ 2.53` is claimed (SPEC), else the
-    Boltzmann clip. -/
+    non-ULM Boltzmann cap. -/
 def threeBodyChannelLog10Cap (mStarHundredths : Nat) : Int :=
   if 253 ≤ mStarHundredths then 0 else channelLog10CapNonUlm
 

@@ -936,9 +936,9 @@ F/A = −ζ(3) k_B T / (8π d³)  for d ≫ λ_T
 m* ≥ (m_n − m_p) ≈ 2.531 m_e
 ```
 **Status:** 📖 REFERENCE (Widom & Larsen 2006, Eur. Phys. J. C 46, 107)  
-**Code:** `m_threshold = MN - MP` (file: app/physics_engine/theories/widom_larsen.py)  
-**Check:** scipy CODATA: (m_n − m_p)/m_e = 2.531  
-**Note:** previous code added an extra m_e (3.531 m_e); the 10¹⁰ rate-to-enhancement bridge is now a named, labelled model assumption. Gate: `TestWidomLarsenThresholdGate` (verified 2026-08-10)
+**Code:** `ulm_mass_threshold()` / `is_ulm_mass_sufficient()` (file: app/physics/weak_interaction.py), shared by `theories/widom_larsen.py`, `unified_lenr_model/reaction_rate_engine.py` (three_body) and `open_question_details.py` (Q4)  
+**Check:** scipy CODATA: (m_n − m_p)/m_e = 2.531 (total m*/m_e); (m_n − m_p − m_e)/m_e = 1.531 (added mass); (m_n − m_p − m_e)c² = 0.78233 MeV  
+**Note:** previous code added an extra m_e (3.531 m_e); the 10¹⁰ rate-to-enhancement bridge is now a named, labelled model assumption. Gate: `TestWidomLarsenThresholdGate` (verified 2026-08-10). Review 03 P0-04: the three_body engine still used 3.531 until it moved to the shared function; its sub-threshold Boltzmann factor is now carried in log10 with a status instead of an exp(−700) clamp. Gates: `tests/test_physics/test_review03_ulm_threshold.py`
 
 ### 9D.7 Free-electron Fermi energies (materials table)
 ```
