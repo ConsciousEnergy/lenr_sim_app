@@ -940,6 +940,17 @@ v = c·sqrt(8 kT / (π μ c²)) ≈ 2.5×10³ m/s for D-D at 300 K
 **Reference:** Bosch & Hale (1992) Nucl. Fusion 32, 611 — D(d,n)He3: computed 2.96e-21 / 5.07e-19 cm³/s at 2 / 10 keV vs tabulated 3.11e-21 / 6.02e-19 (within ~20%)  
 **Note:** the quadrature ran over E in keV with a joule-valued integrand, overestimating ⟨σv⟩ by ~6×10¹⁵. Gate: `TestSigmaVReferenceGate` (verified 2026-08-10)
 
+**Two-body reference ⟨σv⟩ in log space (Review 03 P1-06).**
+```
+⟨σv⟩ = v̄ · ∫ x e^(−x) σ(x·kT + U_e) dx,   v̄ = sqrt(8kT/(πμ)),   x = E/kT
+σ(E) = S(E)/E · exp(−sqrt(E_G/E)),   E_G = 2μc²(παZ1Z2)²,   1 keV·b = 1.602176634e-44 J·m²
+```
+**Status:** ✅ VERIFIED (numerical integral) / APPROXIMATION (constant S0 below 0.5 keV)
+**Code:** `maxwellian_sigmav`, `log_maxwellian_integral` (file: physics_engine/unified_lenr_model/thermal_sigmav.py); trapezoid in ln x with log-sum-exp, so ln⟨σv⟩ stays finite where ⟨σv⟩ underflows
+**Independent check (2026-12-13):** mpmath at 30 digits, no app imports (`tests/test_physics/maxwellian_reference.py`; WolframAlpha MCP unavailable in this agent environment). D + D, neutral-atom μ = 2.01410177811 u / 2, S0 = 52.9 keV·b: log10 ⟨σv⟩ = −293.0959 (300 K), −272.2300 (380 K), −28.4059 (1e7 K), −24.3121 (1.16045e8 K); engine agrees to 2e-13 dex. Gamow-peak saddle point with 1 + 5/(12τ) agrees to 1.5e-7 dex at 380 K. Constant σ0 gives σ0·v̄ to 1e-12.
+**Range:** Bosch & Hale (1992) fit 0.5–4900 keV c.m.; the integrand window is below 0.5 keV at lattice temperatures, so `s_factor_extrapolated` is true there. σ(kT)·v̄ (`two_body_rate_terms`) is kept as the labelled single-energy proxy; at 320 K it is 2328 decades below ⟨σv⟩ because the Gamow peak is at ~200 kT.
+**Reference:** Clayton, *Principles of Stellar Evolution and Nucleosynthesis* (1968) eq. 4-54; Bosch & Hale (1992) Nucl. Fusion 32, 611, doi:10.1088/0029-5515/32/4/I07. Diff note: `docs/v0.4.3-beta/REVIEW03_P1_06_THERMAL_SIGMAV_DIFF.md`
+
 ### 9D.5 Casimir classical (high-temperature) limit
 ```
 F/A = −ζ(3) k_B T / (8π d³)  for d ≫ λ_T

@@ -22,6 +22,7 @@ import numpy as np
 from app.physics_engine.constants import MAX_ENHANCEMENT_FACTOR
 
 from .rate_evaluator import (
+    DAG_REJECT,
     RATE_FACTORS,
     SCREENING_CONSTANT_SHIFT,
     SCREENING_NONE,
@@ -120,7 +121,7 @@ class UQScenario:
             point.model.factors if self.factor_ids is None
             else tuple(RATE_FACTORS[f] for f in self.factor_ids)
         )
-        return replace(point.model, screening=screening, factors=factors)
+        return replace(point.model, screening=screening, factors=factors, dag_policy=DAG_REJECT)
 
     def collapsed_to(self, point: RatePoint) -> "UQScenario":
         """Every applicable prior collapsed to the point's value (or its bare value)."""
@@ -186,7 +187,10 @@ _BAND_PRIOR = Prior(
     source="EQ-TUN-BAND-01 governance band (RR-001 / R2-08 scenario policy); not a physics bound or a measured interval",
     bare_value=1.0,
 )
-_KT_PROXY_FLAG = "single_energy_kT_proxy_not_maxwellian"
+# The two-body point is a Maxwellian ⟨σv⟩ (Review 03 P1-06); with a constant S0
+# its integrand sits below the declared S-factor range at lattice temperatures.
+# Each draw reports s_factor_range_status.
+_S_EXTRAPOLATION_FLAG = "constant_s_factor_may_be_extrapolated_below_declared_range"
 _SHIFT_FLAG = "beam_target_shift_applied_to_thermal_collisions"
 _BAND_FLAG = "governance_band_not_physics_bound"
 
@@ -197,11 +201,11 @@ def _two_body_scenarios(material_key: str) -> List[UQScenario]:
     return [
         UQScenario(
             scenario_id=TWO_BODY_SHIFT_SCAN,
-            label="Exploratory screening-shift scan: σ(kT + U_e) over the cited U_e range, no multiplier",
+            label="Exploratory screening-shift scan: Maxwellian ⟨σv⟩ with σ(E + U_e) over the cited U_e range, no multiplier",
             rate_mode=RateMode.TWO_BODY.value,
             priors=(shift,),
             correlations=("single prior",),
-            extrapolation_flags=(_SHIFT_FLAG, _KT_PROXY_FLAG, "uniform_over_cited_range_not_a_measured_distribution"),
+            extrapolation_flags=(_SHIFT_FLAG, _S_EXTRAPOLATION_FLAG, "uniform_over_cited_range_not_a_measured_distribution"),
             references=refs,
             screening=SCREENING_CONSTANT_SHIFT,
             factor_ids=(),
@@ -212,7 +216,7 @@ def _two_body_scenarios(material_key: str) -> List[UQScenario]:
             rate_mode=RateMode.TWO_BODY.value,
             priors=(_BAND_PRIOR,),
             correlations=("single prior",),
-            extrapolation_flags=(_BAND_FLAG, "not_centred_on_case_enhancement", _KT_PROXY_FLAG),
+            extrapolation_flags=(_BAND_FLAG, "not_centred_on_case_enhancement", _S_EXTRAPOLATION_FLAG),
             references=("gamow1928", "model_assumption_RR001"),
             screening=SCREENING_NONE,
             factor_ids=("composed_enhancement",),
@@ -226,7 +230,7 @@ def _two_body_scenarios(material_key: str) -> List[UQScenario]:
                 "screening_shift_ev and enhancement both claim screening: EQ-TUN-BAND-01 is the total "
                 "§2.8 enhancement, which includes screening. They were sampled independently before P0-01.",
             ),
-            extrapolation_flags=(_SHIFT_FLAG, _BAND_FLAG, _KT_PROXY_FLAG, "screening_counted_twice"),
+            extrapolation_flags=(_SHIFT_FLAG, _BAND_FLAG, _S_EXTRAPOLATION_FLAG, "screening_counted_twice"),
             references=refs + ("model_assumption_RR001",),
             screening=SCREENING_CONSTANT_SHIFT,
             factor_ids=("composed_enhancement",),

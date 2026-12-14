@@ -205,7 +205,12 @@ def expansion_parameter(
 
 
 def thermal_energy_ev(temperature_k: float) -> float:
-    """Mean thermal energy ``1.5 kT`` in eV, floored for numerical safety."""
+    """Mean thermal energy ``1.5 kT`` in eV, floored for numerical safety.
+
+    A single-energy proxy, not a Maxwellian average (Review 03 P1-06): the
+    screening enhancement is evaluated at this one energy, while the thermal
+    rate integrates over the distribution (``thermal_sigmav.py``).
+    """
     value = 1.5 * const.k * max(float(temperature_k), 0.0) / const.e
     return max(value, _MIN_THERMAL_ENERGY_EV)
 
@@ -354,6 +359,7 @@ def compute_screening_enhancement(
         "screening_potential_ev": u_screen_ev,
         "screening_potential_range_ev": potential_range.as_uq_prior(),
         "thermal_energy_ev": float(energy_ev),
+        "thermal_energy_basis": "single_energy_1.5kT_proxy",
         "sommerfeld_parameter": float(eta),
         "exponent_raw": float(exponent_raw),
         "exponent_applied": float(exponent_applied),

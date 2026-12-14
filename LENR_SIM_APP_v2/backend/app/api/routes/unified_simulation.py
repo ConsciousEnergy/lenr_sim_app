@@ -466,6 +466,13 @@ class SimulationResponse(BaseModel):
     reaction_spec: Dict[str, Any] = Field(
         default_factory=dict, description=_REACTION_SPEC_DESCRIPTION
     )
+    observables_provenance: Dict[str, Any] = Field(
+        default_factory=dict,
+        description=(
+            "Additive (Review 03 P1-06): rate-model ID, energy distribution, "
+            "log10 rate and value status behind observables.reaction_rate."
+        ),
+    )
 
 
 class MechanismResponse(BaseModel):
@@ -677,6 +684,7 @@ def _compute_unified_simulation(request: SimulationRequest):
                 "helium4_rate": float(result.helium4_rate),
                 "neutron_rate": float(result.neutron_rate)
             },
+            observables_provenance={"reaction_rate": dict(result.reaction_rate_model)},
             thresholds=thresholds,
             time_series={
                 "time": [float(x) for x in result.time_points],

@@ -321,3 +321,5 @@ class UnifiedSimulationResult:
     observables_bridge: Dict[str, Any]
     config: SimulationConfig
     computation_time: float
+    # Model ID, log10 rate and status of ``reaction_rate`` (Review 03 P1-06).
+    reaction_rate_model: Dict[str, Any] = field(default_factory=dict)

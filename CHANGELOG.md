@@ -28,6 +28,26 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   assumed end-state lifetime and an unresolved weak-capture threshold (272 keV vs 0.782 MeV).
 
 ### Science
+- Review 03 P1-06 thermal ⟨σv⟩ (`p1-r3-06-thermal-sigmav-log-rates`): the two-body
+  reference rate now uses a Maxwellian ⟨σv⟩ = v̄·∫ x e^(−x) σ(x·kT + U_e) dx with the
+  Gamow-form σ = S/E·exp(−sqrt(E_G/E)), integrated by trapezoid + log-sum-exp in ln x
+  (`unified_lenr_model/thermal_sigmav.py`). σ(kT)·v̄ is kept as the labelled
+  `single_energy_kT_proxy` model, and 1.5 kT in the screening kernel is labelled a
+  single-energy proxy. Bare D + D at 320 K, D/Pd 0.9: log10 rate −2558.01 (underflow)
+  → −229.96 (finite); 1e7 K: 1.07e22 → 7.35e28. Results carry log10 ⟨σv⟩, log10
+  penetration and log10 σ at the integrand peak, the Gamow peak and window, value
+  statuses (`finite` / `underflow` / `exact_zero` / `invalid` / `unsupported` /
+  `missing`), the D(d,n)³He S-factor range (Bosch & Hale 0.5–4900 keV) and an
+  extrapolation flag. `_resolve_enhancement_factor` is removed: f is always a
+  multiplier (1e7 K, f = 0.5 returned 1e5× the f = 1 rate; now 0.5×), and
+  `compute_reaction_rate` / `compute_two_body_rate` rename `tunneling_prob` to
+  `enhancement`. The legacy `observables.reaction_rate` now has a model ID through the
+  evaluator (additive `observables_provenance`); its σ(E + U_e) + Double-Layer QED
+  duplicate on `interface_field` is flagged, not hidden. Legacy observable +5.7e−4,
+  two-body shift scans ≤ 4.3e−4, trapped-state and three-body unchanged. Independent
+  mpmath reference agrees to 2e−13 dex. Diff note:
+  `LENR_SIM_APP_v2/docs/v0.4.3-beta/REVIEW03_P1_06_THERMAL_SIGMAV_DIFF.md`.
+  Markers stay 0.4.3-beta; `lenr_proved` false; all `EQ-OPEN-*` OPEN; no tier change.
 - Review 03 P0-01 unified rate evaluator (`p0-r3-01-unified-evaluator`): the rate
   point and its uncertainty now go through one pure evaluator
   (`unified_lenr_model/rate_evaluator.py`). Each model (rate mode, reaction, energy

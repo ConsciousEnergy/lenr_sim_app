@@ -4,7 +4,8 @@ Provides *explicitly labelled* rate modes so the conservative baseline and the
 speculative CMNS formalisms never silently replace one another:
 
 - ``two_body`` -- textbook free-particle thermonuclear rate
-  ``0.5 n^2 <sigma v> P``. Claim tier: ``established_reference``.
+  ``n^2/(1+δ) <sigma v> f`` with a Maxwellian ``<sigma v>`` (Review 03 P1-06).
+  Claim tier: ``established_reference``.
 - ``trapped_state`` -- Fermi's-golden-rule / TSC-style rate at sub-pm
   separation (Takahashi 2016). Claim tier: ``speculative_exploratory``.
 - ``three_body`` -- cavitation-localized multi-species chain
@@ -48,6 +49,7 @@ from app.physics.weak_interaction import (
 
 from .config import SimulationConfig
 from .cross_sections import calculate_reaction_rate as _two_body_rate
+from .cross_sections import calculate_tunneling_probability
 from .power_q_channel import (
     DEFAULT_POWER_Q_CHANNEL,
     power_falsifier_provenance,
@@ -208,13 +210,13 @@ def _resolve_trap_separation_m(
 
 
 def compute_two_body_rate(
-    config: SimulationConfig, tunneling_prob: float
+    config: SimulationConfig, enhancement: float
 ) -> ReactionRateResult:
-    """Conservative baseline rate (textbook thermonuclear formalism)."""
+    """Conservative baseline rate with a Maxwellian <sigma v>; ``enhancement`` is the multiplier f."""
     identity = resolve_reaction_identity(config)
-    rate = _two_body_rate(config, tunneling_prob)
+    rate = _two_body_rate(config, enhancement)
     notes = (
-        "Free-particle two-body reference rate (textbook thermonuclear formalism). "
+        "Free-particle two-body reference rate with a Maxwellian <sigma v>. "
         "Not a validated lattice-LENR mechanism; see paper §5A.3."
     )
     if not identity.is_rate_computable:
@@ -225,7 +227,10 @@ def compute_two_body_rate(
         claim_tier="established_reference",
         collective_factor=1.0,
         references=["gamow1928", "standard thermonuclear <sigma v>"],
-        provenance={"tunneling_probability": float(tunneling_prob)},
+        provenance={
+            "enhancement": float(enhancement),
+            "tunneling_probability": calculate_tunneling_probability(config, enhancement),
+        },
         notes=notes,
         rate_status=identity.rate_status,
         reaction=identity.as_dict(),
@@ -416,7 +421,7 @@ def compute_three_body_rate(
 
 def compute_reaction_rate(
     config: SimulationConfig,
-    tunneling_prob: float,
+    enhancement: float,
     *,
     mode: RateMode | str = RateMode.TWO_BODY,
     n_coherent: float = 1.0,
@@ -434,6 +439,7 @@ def compute_reaction_rate(
     """Dispatch to the requested rate formalism (RORO).
 
     Defaults to the conservative ``two_body`` mode for backward compatibility.
+    ``enhancement`` is the two-body multiplier f (never a probability).
     ``power_q_channel`` applies to the two speculative modes only.
     """
     mode_value = mode.value if isinstance(mode, RateMode) else str(mode).lower()
@@ -458,7 +464,7 @@ def compute_reaction_rate(
             mass_renormalization=mass_renormalization,
             power_q_channel=power_q_channel,
         )
-    return compute_two_body_rate(config, tunneling_prob)
+    return compute_two_body_rate(config, enhancement)
 
 
 __all__ = [
