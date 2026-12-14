@@ -33,6 +33,7 @@ const TheoryPage = lazy(() => import('./pages/TheoryPage'));
 const TheoryPaperPage = lazy(() => import('./pages/TheoryPaperPage'));
 const DocumentationPage = lazy(() => import('./pages/DocumentationPage'));
 const LaboratoryExperimentsPage = lazy(() => import('./pages/LaboratoryExperimentsPage'));
+const ConsistencyCalculatorPage = lazy(() => import('./pages/ConsistencyCalculatorPage'));
 const DocViewerPage = lazy(() => import('./pages/DocViewerPage'));
 const AnalyticsPage = lazy(() => import('./pages/AnalyticsPage'));
 const AdvancedAnalysisPage = lazy(() => import('./pages/AdvancedAnalysisPage'));
@@ -254,6 +255,13 @@ const AppContent = () => {
               <AppLayoutFixed darkMode={isDarkMode} toggleDarkMode={toggleTheme}>
                 <Suspense fallback={<LoadingFallback />}>
                   <LaboratoryExperimentsPage />
+                </Suspense>
+              </AppLayoutFixed>
+            } />
+            <Route path="/consistency-calculator" element={
+              <AppLayoutFixed darkMode={isDarkMode} toggleDarkMode={toggleTheme}>
+                <Suspense fallback={<LoadingFallback />}>
+                  <ConsistencyCalculatorPage />
                 </Suspense>
               </AppLayoutFixed>
             } />
