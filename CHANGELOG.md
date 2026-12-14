@@ -28,6 +28,18 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   assumed end-state lifetime and an unresolved weak-capture threshold (272 keV vs 0.782 MeV).
 
 ### Science
+- Review 03 §4 / M07 consistency calculator (`p1-m07-consistency-calculator`): forward
+  model from a named channel rate to deposited energy, product inventory, detector
+  response and residuals; inverse required rate `P / (ε Q)` with an explicit deposited
+  fraction `0 < ε ≤ 1` and a named momentum/energy sink. ε is not defaulted to 1.0
+  (`decide-uq-default-and-epsilon` stays open). Q is per channel: 23.85 MeV only on
+  the hypothetical D+D → ⁴He energy account, never on D(d,n)³He (3.269 MeV); 4D/TSC
+  is 47.6 MeV per event (two ⁴He). Produced, recovered and detected counts stay
+  separate; missing recovery/detection is `not_supplied`, not copied from produced.
+  The §4 table (1 mW → 2.62e8/s … 10 W → 2.62e12/s, plus ⁴He/day) is reproduced as a
+  named full-deposition case ε = 1, not a calculator default. Outputs are labelled
+  conditional requirements, not predicted yields. UI: `/consistency-calculator`.
+  Scoring, EQ-OPEN discharge and claim tiers are unchanged.
 - Review 03 P1-07 UQ audit (`p1-r3-07-uq-audit`, extends #590): rate uncertainty now
   reports attempted / valid / excluded / out-of-domain draw counts; a scenario with no
   valid draw is `unavailable` / `no_valid_draws` (was a 0.0 … 0.0 interval, e.g. for

@@ -164,6 +164,12 @@ const menuItems = [
         title: 'Laboratory Experiments',
         path: CLOSURE_SURFACE_LINKS.lab_experiments_route,
         icon: <BiotechIcon />
+      },
+      {
+        id: 'consistency-calculator',
+        title: 'Consistency Calculator',
+        path: '/consistency-calculator',
+        icon: <ScienceIcon />
       }
     ]
   },
