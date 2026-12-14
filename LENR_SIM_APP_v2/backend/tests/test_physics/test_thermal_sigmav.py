@@ -10,12 +10,14 @@ from __future__ import annotations
 import ast
 import dataclasses
 import math
+import sys
 from pathlib import Path
 
 import numpy as np
 import pytest
 
 from app.physics_engine.unified_lenr_model.config import MaterialProperties, ReactantProperties, SimulationConfig
+from app.physics_engine.unified_lenr_model.cross_sections import two_body_rate_terms
 from app.physics_engine.unified_lenr_model.reaction_identity import resolve_reaction_identity
 from app.physics_engine.unified_lenr_model.reaction_spec import DD_N_HE3_S_FACTOR_RANGE_KEV, DD_SPEC
 from app.physics_engine.unified_lenr_model.thermal_sigmav import (
@@ -154,3 +156,35 @@ def test_enhancement_below_one_is_a_multiplier() -> None:
     half = thermal_rate_terms(identity, 1e7, enhancement=0.5)
     assert half.rate_per_m3_s == pytest.approx(0.5 * one.rate_per_m3_s, rel=1e-12)
     assert half.log10_rate_per_m3_s - one.log10_rate_per_m3_s == pytest.approx(math.log10(0.5), abs=1e-12)
+
+
+@pytest.mark.parametrize("temperature", [240.0, 250.0, 257.0])
+def test_subnormal_sigmav_is_reported_as_underflow_zero(temperature: float) -> None:
+    """ln⟨σv⟩ between ln(5e-324) and ln(float min): the linear field is 0.0, never a subnormal."""
+    provenance = maxwellian_sigmav(DD_SPEC, temperature).as_provenance()
+    assert -324.0 < provenance["log10_sigmav_m3_s"] < math.log10(sys.float_info.min)
+    assert provenance["sigmav_status"] == "underflow"
+    assert provenance["sigmav_m3_s"] == 0.0
+
+
+def test_first_finite_sigmav_matches_its_log() -> None:
+    provenance = maxwellian_sigmav(DD_SPEC, 258.0).as_provenance()
+    assert provenance["sigmav_status"] == "finite"
+    assert provenance["sigmav_m3_s"] >= sys.float_info.min
+    assert math.log10(provenance["sigmav_m3_s"]) == pytest.approx(provenance["log10_sigmav_m3_s"], abs=1e-12)
+
+
+def test_kt_proxy_statuses_match_the_thermal_path() -> None:
+    identity = _identity(1e5)
+    for bad in (-1.0, math.nan, math.inf):
+        proxy = two_body_rate_terms(identity, 1e5, enhancement=bad)
+        assert proxy.rate_value_status == thermal_rate_terms(identity, 1e5, enhancement=bad).rate_value_status
+        assert proxy.rate_value_status == "invalid"
+        assert proxy.rate_per_m3_s == 0.0 and proxy.log10_rate_per_m3_s is None
+    assert two_body_rate_terms(identity, 1e5, enhancement=0.0).rate_value_status == "exact_zero"
+    base = two_body_rate_terms(identity, 1e5, enhancement=1.0).log10_rate_per_m3_s
+    subnormal = two_body_rate_terms(identity, 1e5, enhancement=1e-201)
+    assert subnormal.log10_rate_per_m3_s == pytest.approx(base - 201.0, abs=1e-9)
+    assert -324.0 < subnormal.log10_rate_per_m3_s < math.log10(sys.float_info.min)
+    assert subnormal.rate_value_status == "underflow"
+    assert subnormal.rate_per_m3_s == 0.0

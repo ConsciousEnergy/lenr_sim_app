@@ -13,7 +13,7 @@ from app.physics.weak_interaction import ULM_FACTOR_EXACT_ZERO, ULM_FACTOR_UNDER
 
 from .config import SimulationConfig
 from .reaction_identity import ReactionIdentity, resolve_reaction_identity
-from .thermal_sigmav import thermal_rate_terms, value_status_for_rate_status
+from .thermal_sigmav import VALUE_INVALID, thermal_rate_terms, value_status_for_rate_status
 from app.physics_engine.mhd.nuclear_force_coupling import compute_nuclear_cross_section
 
 # Phenomenological enhancement hard cap (paper §2.8 / RR-001). Re-exported from
@@ -77,17 +77,24 @@ def two_body_rate_terms(
     Maxwellian, so this is not ⟨σv⟩ (Review 03 P1-06). The two-body reference
     uses ``thermal_sigmav.thermal_rate_terms``; this proxy is kept for the
     ``single_energy_kT_proxy`` energy distribution and for comparison.
-    ``enhancement`` is the Gamow-free multiplier f (capped at
-    ``MAX_ENHANCEMENT_FACTOR``); ``screening_shift_keV`` is the constant
+    ``enhancement`` is the Gamow-free multiplier f ≥ 0 (capped at
+    ``MAX_ENHANCEMENT_FACTOR``); a negative or nonfinite f is ``invalid``, as in
+    ``thermal_rate_terms``. ``screening_shift_keV`` is the constant
     energy-shift prescription ΔE = U_e.
     """
-    f_enh = float(min(max(float(enhancement), 0.0), MAX_ENHANCEMENT_FACTOR))
+    f_raw = float(enhancement)
+    f_enh = min(f_raw, MAX_ENHANCEMENT_FACTOR) if math.isfinite(f_raw) else f_raw
     shift_kev = float(screening_shift_keV)
     T = temperature_k
     e_cm_kev = max(KB * T / (1e3 * E_CHARGE), 1e-6)
     if not identity.is_rate_computable:
         return TwoBodyRateTerms(
             0.0, None, value_status_for_rate_status(identity.rate_status), f_enh, shift_kev,
+            e_cm_kev, e_cm_kev + shift_kev, 0.0, 0.0, None, 0.0,
+        )
+    if not math.isfinite(f_raw) or f_raw < 0.0:
+        return TwoBodyRateTerms(
+            0.0, None, VALUE_INVALID, f_enh, shift_kev,
             e_cm_kev, e_cm_kev + shift_kev, 0.0, 0.0, None, 0.0,
         )
     spec = identity.spec
@@ -119,6 +126,7 @@ def two_body_rate_terms(
         status = ULM_FACTOR_EXACT_ZERO
     elif rate < sys.float_info.min:
         status = ULM_FACTOR_UNDERFLOW
+        rate = 0.0
     else:
         status = "finite"
     return TwoBodyRateTerms(

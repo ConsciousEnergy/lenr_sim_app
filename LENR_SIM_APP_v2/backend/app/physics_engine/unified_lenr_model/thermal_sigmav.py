@@ -225,7 +225,7 @@ class ThermalSigmaV:
         return {
             "sigmav_status": self.status,
             "sigmav_status_reason": self.status_reason,
-            "sigmav_m3_s": float(math.exp(ln_sv)) if ln_sv is not None and math.isfinite(ln_sv) else 0.0,
+            "sigmav_m3_s": float(math.exp(ln_sv)) if self.status == VALUE_FINITE else 0.0,
             "log10_sigmav_m3_s": self.log10_sigmav_m3_s,
             "mean_relative_speed_m_s": self.mean_relative_speed_m_s,
             "gamow_energy_keV": self.gamow_energy_kev,

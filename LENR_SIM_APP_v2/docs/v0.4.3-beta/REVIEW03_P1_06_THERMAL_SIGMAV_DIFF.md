@@ -21,7 +21,7 @@ The P0-01 evaluator, P0-02 `ReactionSpec`, P0-03 densities, P0-04 ULM threshold 
 
 - **Quadrature.** Trapezoid in u = ln x, summed with `scipy.special.logsumexp`. A 4001-node coarse grid over x ∈ [1e-15, max(1e3, 50·E0/kT)] finds the peak; a 2001-node fine grid covers every node within e^-60 of it. ln⟨σv⟩ is finite where ⟨σv⟩ underflows. `quadrature.log10_step_halving_delta` compares the fine sum with every other node (≤ 5e-14 dex for every tested case); `window_at_grid_edge` flags a truncated window. Cost ≈ 0.2 ms per evaluation, so a 256-draw scenario adds ≈ 60 ms.
 - **Carried logs.** `log10_sigmav_m3_s`, `log10_penetration_at_peak` (= −sqrt(E_G/E)/ln 10 at the integrand peak), `log10_cross_section_at_peak_m2`, `log10_rate_per_m3_s`, plus `gamow_energy_keV`, `gamow_peak_keV`, `integrand_peak_keV` and `integrand_window_keV` (where E σ e^(−E/kT) is within e^-10 of its maximum).
-- **Value statuses.** `finite`, `underflow` (log kept, linear value 0), `exact_zero` (f = 0, zero pair density, or S ≤ 0), `invalid` (negative or nonfinite f, T ≤ 0, negative shift), `unsupported` (no tabulated channel; was `not_computed`), `missing` (population or loaded isotope unknown; was `not_computed`).
+- **Value statuses.** `finite`, `underflow` (log kept, linear value 0.0, never a subnormal float), `exact_zero` (f = 0, zero pair density, or S ≤ 0), `invalid` (negative or nonfinite f, T ≤ 0, negative shift), `unsupported` (no tabulated channel; was `not_computed`), `missing` (population or loaded isotope unknown; was `not_computed`).
 - **S-factor range.** `ReactionSpec` gains `s_factor_energy_range_source`; D(d,n)³He declares 0.5–4900 keV (Bosch & Hale 1992 fit window, doi:10.1088/0029-5515/32/4/I07). Each ⟨σv⟩ reports `s_factor_form` (`constant_S0`), `s_factor_energy_range_keV`, `s_factor_range_status` (`within` / `below` / `above` / `straddles_declared_range_edge` / `range_undeclared`) for σ's argument E + U_e over the integrand window, and `s_factor_extrapolated`.
 - **Mass convention.** μ comes from `ReactionSpec` (neutral-atom masses, #617). With bare-nucleus masses E_G is 2.7e-4 lower and log10 ⟨σv⟩ at 300 K is 0.025 higher; the reference module quotes this gap.
 
@@ -31,6 +31,7 @@ The P0-01 evaluator, P0-02 `ReactionSpec`, P0-03 densities, P0-04 ULM threshold 
 - `calculate_reaction_rate(config, enhancement, *, screening_energy_keV)` returns n1·n2/(1+δ12)·⟨σv⟩·f. `compute_reaction_rate` / `compute_two_body_rate` rename `tunneling_prob` to `enhancement`. Positional calls are unchanged; the old keyword now raises `TypeError` rather than silently changing meaning.
 - `_resolve_enhancement_factor` is removed. f is always a multiplier ≥ 0, capped at `MAX_ENHANCEMENT_FACTOR`; f < 1 suppresses the rate. `tunneling_probability` stays in provenance as a diagnostic because `open_questions` reads it.
 - `screening_kernel.thermal_energy_ev` (1.5 kT) is documented as a single-energy proxy and the report adds `thermal_energy_basis: "single_energy_1.5kT_proxy"`. The screening numbers are unchanged.
+- The kT proxy `two_body_rate_terms` uses the same statuses as the thermal path. A negative or nonfinite f is `invalid` (it was clamped to 0 and reported `exact_zero`). A subnormal proxy rate is reported as `underflow` with linear value 0.0 (it kept the subnormal float). The only app caller is `two_body_result`, which `evaluate_rate` reaches after rejecting negative and nonfinite parameters, so no caller depended on the clamp.
 - The localized R = n_sites·P_occ·Γ (trapped state) is a separate path and is not touched; its seeded UQ is byte-identical.
 
 ### Legacy `observables.reaction_rate`
@@ -127,7 +128,7 @@ The independent side is `tests/test_physics/maxwellian_reference.py`: the formul
 | Constant σ gives the analytic mean speed | `test_constant_cross_section_gives_analytic_mean_speed` |
 | E_G, Gamow peak, keV·b → SI | `test_gamow_energy_and_peak_match_formula`; `test_kev_barn_conversion`; `test_neutral_atom_mass_convention_gap_is_quoted` |
 | Log penetration, log σ, log rate carried | `test_log_penetration_and_cross_section_are_carried_where_values_underflow` |
-| Statuses exact_zero, underflow, invalid, unsupported, missing | `test_rate_value_statuses`; `test_unsupported_channel_is_not_computed_with_no_log_rate`; `test_point_log_rate_is_bare_plus_log_f_finite_or_underflowed` |
+| Statuses exact_zero, underflow, invalid, unsupported, missing | `test_rate_value_statuses`; `test_subnormal_sigmav_is_reported_as_underflow_zero` (240, 250, 257 K); `test_first_finite_sigmav_matches_its_log` (258 K); `test_kt_proxy_statuses_match_the_thermal_path`; `test_unsupported_channel_is_not_computed_with_no_log_rate`; `test_point_log_rate_is_bare_plus_log_f_finite_or_underflowed` |
 | S-factor range and extrapolation flags | `test_s_factor_range_flags` |
 | σ(kT)·v̄ relabelled as a single-energy proxy | `test_two_body_default_is_maxwellian_and_the_kt_proxy_is_a_separate_model`; `test_pd_d_rate_is_pair_density_sigma_v_and_diff_note_ratio` |
 | Probability-vs-multiplier ambiguity removed | `test_enhancement_is_always_a_multiplier`; `test_enhancement_below_one_is_a_multiplier` |
@@ -140,10 +141,11 @@ The independent side is `tests/test_physics/maxwellian_reference.py`: the formul
 - **Constant S0.** The engine uses S0 = 52.9 keV·b at all energies (Bosch & Hale A1 = 53.7 keV·b; their S(E) rises to ≈ 85 keV·b at 100 keV). At lattice temperatures the integrand sits at 4–8 eV, below the 0.5 keV fit window, so the bare value is an extrapolation and is flagged. An energy-dependent S(E) is a separate change.
 - **Enhanced two-body point tier.** It keeps `established_reference`, as in P0-01 (gate: claim tiers unchanged).
 - **Second ⟨σv⟩ integrator.** `app/physics/reaction_rates.thermal_average_cross_section` (legacy subsystem, cm³/s, linear quadrature) underflows at lattice temperatures and is not on the unified-model path. Consolidating it onto `thermal_sigmav` is a separate cleanup.
+- **Integrand peak is a grid node.** `integrand_peak_keV` is the argmax of the 2001-node fine grid, within 3e-5 to 6e-3 relative of the continuous maximum, so the peak log penetration and log σ can differ from their continuous-peak values by up to 0.03 dex (100 K). They are exact at the reported energy, and ⟨σv⟩ is unaffected. Not changed here.
 - **Unchanged by scope.** UQ audit (P1-07), Lean L03, consistency calculator, TSC work, Theory Paper text (no served doc describes σ(kT)·v̄, so the runtime manifest lock is unchanged).
 
 ## Gates
 
-- Backend: `pytest -o addopts= tests app/tests`: 2031 passed, 9 skipped (base 2000 passed, 9 skipped). New: `test_thermal_sigmav.py` (28), plus new cases in `test_rate_evaluator.py` and `test_unified_evaluator_api.py`.
+- Backend: `pytest -o addopts= tests app/tests`: 2036 passed, 9 skipped (base 2000 passed, 9 skipped). New: `test_thermal_sigmav.py` (33), plus new cases in `test_rate_evaluator.py` and `test_unified_evaluator_api.py`.
 - IR: `check_ir`, `check_typed_proxies`, `diff_code_literals` pass.
 - Frontend: no UI change; `ReactionRateGovernancePanel` reads `rate_value_status == 'underflow'` and model IDs as strings.
