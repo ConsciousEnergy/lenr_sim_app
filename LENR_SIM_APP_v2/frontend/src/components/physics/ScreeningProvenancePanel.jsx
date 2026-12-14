@@ -4,6 +4,8 @@
  * Distinguishes Assenbaum algebraic domain (EQ-ASSEN-DOM-01: Uₑ < E) from the
  * ALR accuracy license (EQ-ASSEN-ACC-01: Uₑ/E ≤ ε; F07) and from the RR-007
  * adiabatic metal/gas-target floor — those must not be conflated in UI copy.
+ * Uₑ/E is shown as the expansion parameter, not an error bound, and an omitted
+ * physical factor is labelled as omitted (Review 03 P0-05).
  */
 import React from 'react';
 import {
@@ -43,8 +45,12 @@ export default function ScreeningProvenancePanel({ screening, title = 'Electron 
     accuracy_licensed: accuracyLicensed,
     accuracy_max_ue_over_e: accuracyMaxUeOverE,
     approximation_license: approximationLicense,
-    declared_approximation_relative_error: declaredApproxError,
+    expansion_parameter: expansionParameter,
     physical_enhancement: physicalEnhancement,
+    physical_log10_enhancement: physicalLog10,
+    physical_status: physicalStatus,
+    scenario_max_enhancement: scenarioMax,
+    physical_exceeds_scenario_max: exceedsScenarioMax,
     accuracy_equation_id: accuracyEquationId,
     exceeds_adiabatic_limit: exceedsAdiabatic,
     model,
@@ -58,13 +64,16 @@ export default function ScreeningProvenancePanel({ screening, title = 'Electron 
   const isApproxNotLicensed = approximationLicense === 'approximation_not_licensed'
     || (accuracyLicensed === false)
     || (!isAccuracyLicensed && physicalEnhancement == null && !outsideAssenbaumDomain);
+  const isPhysicalOmitted = typeof physicalStatus === 'string'
+    ? physicalStatus.startsWith('omitted')
+    : physicalEnhancement == null;
 
   return (
     <Paper variant="outlined" sx={{ p: 2 }} data-testid="screening-provenance-panel">
       <Typography variant="h6" gutterBottom>{title}</Typography>
       <Typography variant="body2" color="text.secondary" sx={{ mb: 1 }}>
         Canonical Assenbaum–Rolfs kernel with cited material potential (RR-007).
-        The claim-tier display ceiling (10⁵) may hide the true magnitude — read
+        The presentation ceiling (10⁵) may hide the true magnitude — read
         log₁₀(raw) below. Algebraic gate is Uₑ &lt; E
         ({domainEquationId || 'EQ-ASSEN-DOM-01'}); physical Assenbaum output
         requires the F07 accuracy license Uₑ/E ≤ ε
@@ -145,14 +154,35 @@ export default function ScreeningProvenancePanel({ screening, title = 'Electron 
         )}
         {isAccuracyLicensed && (
           <Alert severity="info" sx={{ py: 0 }} data-testid="assenbaum-accuracy-licensed-alert">
-            Accuracy-licensed ({accuracyEquationId || 'EQ-ASSEN-ACC-01'}): declared
-            relative approximation error U<sub>e</sub>/E
-            {declaredApproxError != null
-              ? ` = ${formatNumber(declaredApproxError, 3)}`
+            Accuracy-licensed ({accuracyEquationId || 'EQ-ASSEN-ACC-01'}): expansion
+            parameter x = U<sub>e</sub>/E
+            {(expansionParameter ?? ueOverE) != null
+              ? ` = ${formatNumber(expansionParameter ?? ueOverE, 3)}`
               : ''}
-            (first-order truncation scale). Physical Assenbaum factor may be used
-            under this declared error bound.
+            . This is the small parameter of the first-order expansion, not an
+            error bound on the enhancement.
+            {physicalLog10 != null && (
+              <> Physical log₁₀ f = {formatNumber(physicalLog10, 2)} (uncapped by
+              the display ceiling).</>
+            )}
+            {exceedsScenarioMax === true && (
+              <> Exceeds the {formatNumber(scenarioMax ?? 1e5, 0)} scenario
+              constraint, which is reported here and not applied.</>
+            )}
           </Alert>
+        )}
+        {isPhysicalOmitted && (
+          <Typography
+            variant="caption"
+            color="text.secondary"
+            data-testid="screening-omission-note"
+          >
+            {physicalStatus === 'omitted_overflow'
+              ? 'Physical factor omitted: licensed but too large for float64 (log₁₀ shown). '
+              : 'Physical factor omitted: approximation not licensed. '}
+            The enhancement product uses the identity (1), which means omitted, not a
+            measured absence of screening.
+          </Typography>
         )}
         {exceedsAdiabatic && (
           <Alert severity="info" sx={{ py: 0 }} data-testid="adiabatic-limit-alert">

@@ -34,7 +34,10 @@ notes: >
   rejects it. One boundary table (formalization/ir/boundary/assenbaum_accuracy.json)
   drives the generated LenrFormal.AssenbaumBoundary theorems and the backend
   pytest; check_ir fails when the generated module is stale. When licensed,
-  Python declares relative approximation error U_e/E; outside the ceiling
-  returns approximation_not_licensed and physical_enhancement = null.
+  Python reports x = U_e/E as expansion_parameter (Review 03 P0-05; formerly
+  declared_approximation_relative_error) and the uncapped physical_enhancement.
+  x is not an error bound: the 0.4011 truncation probe at x = 0.099,
+  E = 100 eV exceeds it. Outside the ceiling returns approximation_not_licensed
+  and physical_enhancement = null (physical_status omitted_not_licensed).
   Does not close EQ-OPEN-*. ε_ALR = 0.1 is a declared model assumption for ≪,
   not a lab calibration.

@@ -1,7 +1,8 @@
 """Assenbaum accuracy license (EQ-ASSEN-ACC-01 / Review 02 F07).
 
 Hard invariants:
-- Guard checks declared approximation error (U_e/E) when licensed.
+- Guard reports U_e/E as the expansion parameter when licensed (Review 03
+  P0-05: an expansion parameter, not an error bound).
 - Outside accuracy regime → approximation_not_licensed.
 - No physical Assenbaum output (physical_enhancement is None) outside license.
 - Algebraic EQ-ASSEN-DOM-01 (U_e < E) remains distinct and weaker.
@@ -21,7 +22,7 @@ from app.physics_engine.screening_kernel import (
     assenbaum_accuracy_licensed,
     assenbaum_applicable,
     compute_screening_enhancement,
-    declared_approximation_relative_error,
+    expansion_parameter,
     ue_over_e,
 )
 
@@ -41,15 +42,15 @@ class TestAccuracyCriterion:
     def test_licensed_when_ue_over_e_at_or_below_ceiling(self) -> None:
         assert assenbaum_accuracy_licensed(5.0, 100.0) is True  # 0.05
         assert assenbaum_accuracy_licensed(10.0, 100.0) is True  # 0.10 boundary
-        assert declared_approximation_relative_error(5.0, 100.0) == pytest.approx(0.05)
-        assert declared_approximation_relative_error(10.0, 100.0) == pytest.approx(0.1)
+        assert expansion_parameter(5.0, 100.0) == pytest.approx(0.05)
+        assert expansion_parameter(10.0, 100.0) == pytest.approx(0.1)
 
     def test_not_licensed_when_ue_over_e_exceeds_ceiling(self) -> None:
         # Algebraic U_e < E can hold while accuracy fails (F07 residual).
         assert assenbaum_applicable(20.0, 100.0) is True
         assert ue_over_e(20.0, 100.0) == pytest.approx(0.2)
         assert assenbaum_accuracy_licensed(20.0, 100.0) is False
-        assert declared_approximation_relative_error(20.0, 100.0) is None
+        assert expansion_parameter(20.0, 100.0) is None
 
     def test_not_licensed_when_algebraic_domain_fails(self) -> None:
         assert assenbaum_applicable(300.0, 0.1) is False
@@ -63,7 +64,8 @@ class TestNoPhysicalOutputOutsideLicense:
         assert report["approximation_license"] == APPROXIMATION_NOT_LICENSED
         assert report["accuracy_licensed"] is False
         assert report["physical_enhancement"] is None
-        assert report["declared_approximation_relative_error"] is None
+        assert report["physical_status"] == "omitted_not_licensed"
+        assert report["expansion_parameter"] is None
         # Sensitivity bookkeeping may still be present and capped.
         assert report["enhancement"] >= 1.0
         assert report["ue_over_e"] > ALR_ACCURACY_MAX_UE_OVER_E
@@ -82,7 +84,7 @@ class TestNoPhysicalOutputOutsideLicense:
         assert report["approximation_license"] == APPROXIMATION_NOT_LICENSED
         assert report["physical_enhancement"] is None
 
-    def test_deep_validity_emits_physical_with_declared_error(self) -> None:
+    def test_deep_validity_emits_physical_with_expansion_parameter(self) -> None:
         # Absolute-numeric-gate anchor: Ue/E = 5e-3 at high energy.
         report = compute_screening_enhancement(
             temperature_k=1.0e10,
@@ -93,9 +95,8 @@ class TestNoPhysicalOutputOutsideLicense:
         assert report["approximation_license"] == APPROXIMATION_LICENSED
         assert report["physical_enhancement"] is not None
         assert report["physical_enhancement"] == pytest.approx(report["enhancement"])
-        assert report["declared_approximation_relative_error"] == pytest.approx(
-            report["ue_over_e"]
-        )
+        assert report["expansion_parameter"] == pytest.approx(report["ue_over_e"])
+        assert "declared_approximation_relative_error" not in report
         assert report["ue_over_e"] <= ALR_ACCURACY_MAX_UE_OVER_E
 
     def test_unified_wrapper_value_is_identity_when_unlicensed(self) -> None:

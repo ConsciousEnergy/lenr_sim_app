@@ -1,13 +1,13 @@
 """Review 03 P0 test-first gates: implementation vs independent reference.
 
 Reference values come from ``review03_reference_values`` (CODATA via scipy, no
-``app`` imports). Gates for known defects are ``xfail(strict=True)`` with
-``raises=AssertionError``: they fail today for the stated reason, and turn red
-(XPASS) once the fix lands, so the fixing PR must remove the marker. Gates that
-already pass are parity guards the fixes must keep.
+``app`` imports). Gates for known defects started as ``xfail(strict=True)``
+with ``raises=AssertionError`` and each fixing PR removed its markers once the
+engine met them. Every gate here now passes and is a parity guard later
+changes must keep.
 
-Owning todos: p0-r3-03-densities and p0-r3-04-ulm-threshold-log-status (gates now
-pass), p0-r3-05-screening-fields. No claim tier, EQ-OPEN status or ``lenr_proved``
+Owning todos: p0-r3-03-densities, p0-r3-04-ulm-threshold-log-status and
+p0-r3-05-screening-fields. No claim tier, EQ-OPEN status or ``lenr_proved``
 changes here.
 """
 
@@ -34,14 +34,6 @@ from app.physics_engine.unified_lenr_model.reaction_rate_engine import (
 from tests.test_physics import review03_reference_values as ref
 
 pytestmark = pytest.mark.physics
-
-
-def _gate(todo: str, reason: str) -> pytest.MarkDecorator:
-    return pytest.mark.xfail(strict=True, raises=AssertionError, reason=f"{todo}: {reason}")
-
-
-def _screening_gate(reason: str) -> pytest.MarkDecorator:
-    return _gate("p0-r3-05-screening-fields", reason)
 
 
 def _pd_config(**kwargs) -> SimulationConfig:
@@ -155,7 +147,7 @@ def test_accuracy_license_matches_ue_over_e_boundary_set(u_e: float, energy: flo
 @pytest.mark.parametrize(
     ("u_e", "energy"),
     [
-        pytest.param(-1.0, 100.0, marks=_screening_gate("negative U_e is licensed")),
+        (-1.0, 100.0),
         (1.0, 0.0),
         (1.0, -5.0),
         (math.nan, 100.0),
@@ -174,7 +166,6 @@ def _raises_value_error(**kwargs) -> bool:
     return False
 
 
-@_screening_gate("public boundary clamps or propagates invalid inputs instead of rejecting")
 @pytest.mark.parametrize(
     "kwargs",
     [
@@ -199,7 +190,6 @@ def _probe_result(**kwargs) -> dict:
     )
 
 
-@_screening_gate("physical_enhancement equals the presentation-capped value")
 def test_physical_value_invariant_under_presentation_ceiling() -> None:
     default = _probe_result()
     tight = _probe_result(ceiling=10.0)
@@ -207,7 +197,6 @@ def test_physical_value_invariant_under_presentation_ceiling() -> None:
     assert tight["physical_enhancement"] == pytest.approx(default["physical_enhancement"])
 
 
-@_screening_gate("U_e/E is reported as declared_approximation_relative_error")
 def test_kernel_reports_ue_over_e_as_expansion_parameter() -> None:
     result = _probe_result()
     assert result.get("expansion_parameter") == pytest.approx(
@@ -215,7 +204,6 @@ def test_kernel_reports_ue_over_e_as_expansion_parameter() -> None:
     )
 
 
-@_screening_gate("declared error 0.099 understates the 0.4011 truncation probe")
 def test_declared_error_bound_not_below_truncation_probe() -> None:
     result = _probe_result()
     declared = result.get("declared_approximation_relative_error")
