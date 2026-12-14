@@ -118,12 +118,20 @@ def test_uq_is_deterministic_given_seed() -> None:
 
 
 def test_uq_interval_is_ordered_and_predictive_without_band() -> None:
+    """Default two-body UQ is the exploratory shift scan, not an established-reference interval.
+
+    Before Review 03 P0-01 this asserted ``established_reference`` for a scan
+    that sampled a beam-target shift and a separate multiplier the point never
+    used.
+    """
     cfg = _config()
     res = propagate_rate_uncertainty(cfg, mode="two_body", n_samples=128, seed=1)
     ci = res.credible_interval
     assert ci["p05"] <= ci["p50"] <= ci["p95"]
     assert res.interval_kind == "predictive"
-    assert res.claim_tier == "established_reference"
+    assert res.scenario["scenario_id"] == "two_body_screening_shift_scan_v1"
+    assert res.claim_tier == "speculative_exploratory"
+    assert res.model_id != res.point_model_id
 
 
 def test_uq_screening_potential_affects_two_body_rate() -> None:
@@ -133,8 +141,8 @@ def test_uq_screening_potential_affects_two_body_rate() -> None:
         cfg, mode="two_body", n_samples=64, seed=11, material_key="palladium"
     )
     assert math.isfinite(res.median)
-    assert "screening_potential_eV" in res.sensitivity
-    assert res.sensitivity["screening_potential_eV"] > 0.0
+    assert "screening_shift_ev" in res.sensitivity
+    assert res.sensitivity["screening_shift_ev"] > 0.0
 
 
 def test_uq_sensitivity_ranking_sums_to_one_when_nondegenerate() -> None:

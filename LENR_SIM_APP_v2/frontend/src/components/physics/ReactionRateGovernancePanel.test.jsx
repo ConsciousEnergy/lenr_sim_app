@@ -65,3 +65,109 @@ describe('ReactionRateGovernancePanel rate_status (Review 03 P0-02)', () => {
     expect(screen.queryByTestId('rate-not-computed')).not.toBeInTheDocument();
   });
 });
+
+describe('ReactionRateGovernancePanel model identity (Review 03 P0-01)', () => {
+  const POINT_ID = 'rate-model-v1|two_body|d(d,p)t|single_energy_kT_proxy|screening=none|factors=composed_enhancement';
+  const SHIFT_ID = 'rate-model-v1|two_body|d(d,p)t|single_energy_kT_proxy|screening=constant_energy_shift|factors=none';
+  const CI = { p05: 1, p25: 2, p50: 3, p75: 4, p95: 5 };
+  const point = {
+    ...RATE,
+    rate_per_m3_s: 0,
+    rate_status: 'computed',
+    model_id: POINT_ID,
+    model: { scenario_class: 'enhanced_scenario' },
+    provenance: { log10_rate_per_m3_s: -2343.94, rate_value_status: 'underflow' },
+  };
+
+  test('an underflowing point shows its log10 rate, model ID and scenario class', () => {
+    render(<ReactionRateGovernancePanel block={{ rate: point }} />);
+    expect(screen.getByText(/\(enhanced scenario\)/)).toBeInTheDocument();
+    expect(screen.getByTestId('rate-underflow')).toHaveTextContent('log₁₀ rate = -2343.9');
+    expect(screen.getByText(POINT_ID)).toBeInTheDocument();
+  });
+
+  test('two-body default UQ explains that no case-specific priors exist', () => {
+    const uncertainty = {
+      status: 'unavailable',
+      reason: 'no_case_specific_priors',
+      interval_kind: 'unavailable',
+      model_id: POINT_ID,
+    };
+    render(<ReactionRateGovernancePanel block={{ rate: point, uncertainty }} />);
+    expect(
+      screen.getByText('Uncertainty not run: no case-specific priors for this model')
+    ).toBeInTheDocument();
+    expect(screen.queryByText(/90% interval/)).not.toBeInTheDocument();
+  });
+
+  test('an interval with the point model ID renders under the point', () => {
+    const uncertainty = {
+      status: 'computed',
+      interval_kind: 'prior_predictive',
+      credible_interval: CI,
+      log10_credible_interval: { p05: 0, p25: 0.3, p50: 0.5, p75: 0.6, p95: 0.7 },
+      model_id: POINT_ID,
+      n_samples: 64,
+      seed: 7,
+      scenario: { label: 'Composed enhancement band' },
+      point_outside_prior_support: ['enhancement'],
+    };
+    render(<ReactionRateGovernancePanel block={{ rate: point, uncertainty }} />);
+    expect(screen.getByText(/Composed enhancement band/)).toBeInTheDocument();
+    expect(screen.getByText(/^90% interval/)).toBeInTheDocument();
+    expect(screen.getByText(/log₁₀ 90% interval: 0\.0/)).toBeInTheDocument();
+    expect(screen.getByTestId('point-outside-support')).toHaveTextContent(
+      "The point's enhancement lies outside this scenario's prior support"
+    );
+    expect(screen.queryByTestId('interval-withheld')).not.toBeInTheDocument();
+  });
+
+  test('an interval for a different or unknown model is withheld', () => {
+    const stale = { status: 'computed', interval_kind: 'prior_predictive', credible_interval: CI, model_id: SHIFT_ID };
+    const { unmount } = render(<ReactionRateGovernancePanel block={{ rate: point, uncertainty: stale }} />);
+    expect(screen.getByTestId('interval-withheld')).toBeInTheDocument();
+    expect(screen.queryByText(/^90% interval/)).not.toBeInTheDocument();
+    unmount();
+
+    const legacy = { interval_kind: 'prior_predictive', credible_interval: CI };
+    render(<ReactionRateGovernancePanel block={{ rate: RATE, uncertainty: legacy }} />);
+    expect(screen.getByTestId('interval-withheld')).toBeInTheDocument();
+  });
+
+  test('an exploratory scenario is shown separately as a different model', () => {
+    const uncertainty = {
+      status: 'unavailable',
+      reason: 'scenario_model_differs_from_point',
+      interval_kind: 'unavailable',
+      model_id: POINT_ID,
+    };
+    const exploratory = {
+      status: 'computed',
+      credible_interval: CI,
+      model_id: SHIFT_ID,
+      scenario_id: 'two_body_screening_shift_scan_v1',
+      scenario: { label: 'Screening shift scan' },
+      claim_tier: 'speculative_exploratory',
+    };
+    render(
+      <ReactionRateGovernancePanel block={{ rate: point, uncertainty, exploratory_uncertainty: exploratory }} />
+    );
+    expect(screen.getByText(/requested scenario evaluates a different model/)).toBeInTheDocument();
+    const section = screen.getByTestId('exploratory-uncertainty');
+    expect(section).toHaveTextContent('different model from the point: Screening shift scan');
+    expect(section).toHaveTextContent(SHIFT_ID);
+  });
+
+  test('a scenario rejected by the rate-factor DAG shows no interval', () => {
+    const uncertainty = { status: 'unavailable', reason: 'duplicated_factor', interval_kind: 'unavailable' };
+    const exploratory = { status: 'rejected', reason: 'duplicated_factor', scenario_id: 'two_body_broad_scan_legacy_v1' };
+    render(
+      <ReactionRateGovernancePanel block={{ rate: point, uncertainty, exploratory_uncertainty: exploratory }} />
+    );
+    expect(screen.getByText(/counts the same mechanism twice/)).toBeInTheDocument();
+    expect(screen.getByTestId('exploratory-uncertainty')).toHaveTextContent(
+      'Exploratory scenario rejected (duplicated_factor): two_body_broad_scan_legacy_v1'
+    );
+    expect(screen.queryByText(/90% interval/)).not.toBeInTheDocument();
+  });
+});

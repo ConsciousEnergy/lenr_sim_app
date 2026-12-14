@@ -36,6 +36,8 @@ def test_rate_uq_layer_applies_experimental_band() -> None:
     assert sample["interval_kind_prior"] == "predictive"
     assert sample["interval_kind_posterior"] in {"posterior_credible", "predictive"}
     assert len(sample["experimental_band"]) == 2
+    assert sample["scenario_id"] and sample["model_id"].startswith("rate-model-v1|")
+    assert sample["claim_tier"] == "speculative_exploratory"
 
 
 def test_collapse_uq_summary_is_predictive_scenario() -> None:

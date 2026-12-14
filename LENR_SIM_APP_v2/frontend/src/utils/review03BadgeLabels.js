@@ -4,6 +4,7 @@
  */
 
 import { ENHANCEMENT_THRESHOLDS } from './unifiedTheoryCharts';
+import { isRateIntervalForPoint } from './rateUncertainty';
 
 export const OBSERVABLE_SCENARIO_REFERENCE = ENHANCEMENT_THRESHOLDS.observable;
 
@@ -19,8 +20,9 @@ export function hasComputedUncertainty(simulationData) {
   if (collapseObs && Object.values(collapseObs).some((o) => o?.credible_interval)) {
     return true;
   }
-  const rateCi = simulationData.reaction_rate_engine?.uncertainty?.credible_interval;
-  return Boolean(rateCi && rateCi.p50 != null);
+  const block = simulationData.reaction_rate_engine;
+  return isRateIntervalForPoint(block?.rate, block?.uncertainty)
+    && block.uncertainty.credible_interval.p50 != null;
 }
 
 export function formatUncertaintyBandLabel(simulationData) {
@@ -28,14 +30,14 @@ export function formatUncertaintyBandLabel(simulationData) {
     return 'Uncertainty not run';
   }
   const collapseObs = simulationData.collapse_uncertainty?.observables;
-  const rateUq = simulationData.reaction_rate_engine?.uncertainty;
+  const block = simulationData.reaction_rate_engine;
   if (collapseObs && Object.keys(collapseObs).length > 0) {
     const n = simulationData.collapse_uncertainty?.inputs?.n_samples;
     return n
       ? `Confidence band: collapse UQ (${n} samples)`
       : 'Confidence band: collapse UQ quantiles';
   }
-  if (rateUq?.credible_interval) {
+  if (isRateIntervalForPoint(block?.rate, block?.uncertainty)) {
     return 'Confidence band: reaction-rate quantiles';
   }
   return 'Confidence band: quantiles (see panels)';
