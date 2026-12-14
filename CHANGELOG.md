@@ -28,6 +28,22 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   assumed end-state lifetime and an unresolved weak-capture threshold (272 keV vs 0.782 MeV).
 
 ### Science
+- Review 03 P1-07 UQ audit (`p1-r3-07-uq-audit`, extends #590): rate uncertainty now
+  reports attempted / valid / excluded / out-of-domain draw counts; a scenario with no
+  valid draw is `unavailable` / `no_valid_draws` (was a 0.0 … 0.0 interval, e.g. for
+  hydrogen). The experimental-band likelihood is normalized in log space with an
+  effective sample size and an `incompatible_data` flag (no draw within 3σ → the headline
+  stays prior-only); previously a far band, or any band below 1e-154 where sqrt(lo·hi)
+  underflowed, fell back to the prior silently. Prior-only quantiles are reported beside
+  weighted ones. The correlation scores are renamed `log_rate_correlation`
+  (`sensitivity` kept as a deprecated alias; UI: "Inputs most correlated with log₁₀ rate
+  (not Sobol indices)"). Opt-in replicated first/total-order Sobol indices
+  (`unified_lenr_model/sobol_indices.py`, checked on Ishigami and on the additive
+  trapped-state log rate) and convergence across scrambled sequences; measurement,
+  parameter, discretization and model-structure uncertainty are reported separately.
+  No-band quantiles are byte-identical; default UQ display unchanged. Diff note:
+  `LENR_SIM_APP_v2/docs/v0.4.3-beta/REVIEW03_P1_07_UQ_AUDIT_DIFF.md`.
+  Markers stay 0.4.3-beta; `lenr_proved` false; all `EQ-OPEN-*` OPEN; no tier change.
 - Review 03 P1-06 thermal ⟨σv⟩ (`p1-r3-06-thermal-sigmav-log-rates`): the two-body
   reference rate now uses a Maxwellian ⟨σv⟩ = v̄·∫ x e^(−x) σ(x·kT + U_e) dx with the
   Gamow-form σ = S/E·exp(−sqrt(E_G/E)), integrated by trapezoid + log-sum-exp in ln x

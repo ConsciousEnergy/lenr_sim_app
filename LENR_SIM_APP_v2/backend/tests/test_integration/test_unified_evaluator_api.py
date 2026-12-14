@@ -95,6 +95,18 @@ def test_uncertainty_vary_holds_other_priors_at_the_point() -> None:
     assert set(uq["held_parameters"]) == {"trap_separation_m", "cluster_lifetime_s"}
 
 
+def test_uncertainty_payload_carries_the_p1_07_audit() -> None:
+    uq = _simulate(rate_mode="trapped_state", experimental_band=[1e10, 1e12])["uncertainty"]
+    assert uq["status"] == "computed"
+    assert uq["counts"]["attempted"] == uq["counts"]["valid"] == uq["n_samples"] == 32
+    assert uq["likelihood"]["status"] == "applied" and uq["likelihood"]["effective_sample_size"] >= 1.0
+    assert set(uq["prior_credible_interval"]) == set(uq["credible_interval"])
+    assert uq["log_rate_correlation"]["not_sobol_indices"] is True
+    assert uq["sensitivity"] == uq["log_rate_correlation"]["scores"]
+    assert set(uq["uncertainty_components"]) == {"parameter", "measurement", "discretization", "model_structure"}
+    assert uq["audit"]["seed"] == 12345
+
+
 def test_bubble_lattice_point_uses_the_enhancement_directly() -> None:
     payload = {
         "bubble": {"initial_radius_um": 10.0, "driving_pressure_bar": 1.5,

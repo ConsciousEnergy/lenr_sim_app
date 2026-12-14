@@ -158,6 +158,65 @@ describe('ReactionRateGovernancePanel model identity (Review 03 P0-01)', () => {
     expect(section).toHaveTextContent(SHIFT_ID);
   });
 
+  test('a scenario with no valid draw shows no interval (Review 03 P1-07)', () => {
+    const uncertainty = {
+      status: 'unavailable',
+      reason: 'no_valid_draws',
+      interval_kind: 'unavailable',
+      counts: { attempted: 64, valid: 0, excluded: 64 },
+    };
+    render(<ReactionRateGovernancePanel block={{ rate: point, uncertainty }} />);
+    expect(screen.getByText('Uncertainty unavailable: no draw produced a valid rate')).toBeInTheDocument();
+    expect(screen.queryByText(/90% interval/)).not.toBeInTheDocument();
+  });
+
+  test('a computed interval shows counts, prior-only beside weighted, ESS and correlation label', () => {
+    const uncertainty = {
+      status: 'computed',
+      interval_kind: 'posterior_credible',
+      credible_interval: CI,
+      prior_credible_interval: { p05: 10, p25: 20, p50: 30, p75: 40, p95: 50 },
+      prior_log10_credible_interval: { p05: 1, p25: 1.3, p50: 1.5, p75: 1.6, p95: 1.7 },
+      model_id: POINT_ID,
+      n_samples: 256,
+      seed: 12345,
+      counts: { attempted: 256, valid: 250, excluded: 6, out_of_domain: 12 },
+      likelihood: { status: 'applied', effective_sample_size: 10.64, incompatible_data: false },
+      log_rate_correlation: { scores: { fusion_probability: 0.7, cluster_lifetime_s: 0.3 } },
+      sensitivity: { fusion_probability: 0.7, cluster_lifetime_s: 0.3 },
+    };
+    render(<ReactionRateGovernancePanel block={{ rate: point, uncertainty }} />);
+    expect(screen.getByText(/^Posterior credible interval/)).toBeInTheDocument();
+    expect(screen.getByTestId('uq-counts')).toHaveTextContent(
+      'Draws: 250 valid of 256 attempted (6 excluded; 12 outside the declared domain (kept))'
+    );
+    const likelihood = screen.getByTestId('uq-likelihood');
+    expect(likelihood).toHaveTextContent('Prior-only 90% interval: 1.00e+1 – 5.00e+1');
+    expect(likelihood).toHaveTextContent('Effective sample size 10.6');
+    expect(screen.getByTestId('uq-correlation')).toHaveTextContent(
+      'Inputs most correlated with log₁₀ rate (not Sobol indices)'
+    );
+    expect(screen.queryByText(/Dominant uncertainty drivers/)).not.toBeInTheDocument();
+  });
+
+  test('an incompatible band is flagged and unchecked domains are said to be unchecked', () => {
+    const uncertainty = {
+      status: 'computed',
+      interval_kind: 'predictive',
+      credible_interval: CI,
+      prior_credible_interval: CI,
+      model_id: POINT_ID,
+      counts: { attempted: 32, valid: 32, excluded: 0, out_of_domain: null },
+      likelihood: { status: 'applied', effective_sample_size: 1.2, incompatible_data: true },
+    };
+    render(<ReactionRateGovernancePanel block={{ rate: point, uncertainty }} />);
+    expect(screen.getByTestId('uq-counts')).toHaveTextContent('domain not checked for this model');
+    expect(screen.getByTestId('uq-likelihood')).toHaveTextContent(
+      'Band incompatible with the prior draws: the interval above is prior-only'
+    );
+    expect(screen.getByText(/^Prior predictive interval/)).toBeInTheDocument();
+  });
+
   test('a scenario rejected by the rate-factor DAG shows no interval', () => {
     const uncertainty = { status: 'unavailable', reason: 'duplicated_factor', interval_kind: 'unavailable' };
     const exploratory = { status: 'rejected', reason: 'duplicated_factor', scenario_id: 'two_body_broad_scan_legacy_v1' };

@@ -94,6 +94,8 @@ def uncertainty_for_point(
     except ValueError as exc:
         return {"uncertainty": _unavailable(point, "invalid_scenario_request", scenario_id=sid, detail=str(exc))}
     payload = uq.as_dict()
+    if uq.status != "computed":
+        return {"uncertainty": _unavailable(point, uq.reason or uq.status, scenario_id=sid, counts=uq.counts)}
     if uq.model_id == point.model.model_id:
         return {"uncertainty": payload}
     return {
