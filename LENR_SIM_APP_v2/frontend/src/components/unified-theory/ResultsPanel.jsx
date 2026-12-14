@@ -1,5 +1,8 @@
-import React from 'react';
+import React, { useEffect, useState } from 'react';
 import {
+  Accordion,
+  AccordionDetails,
+  AccordionSummary,
   Alert,
   Box,
   Chip,
@@ -9,6 +12,7 @@ import {
   Tooltip,
   Typography,
 } from '@mui/material';
+import ExpandMoreIcon from '@mui/icons-material/ExpandMore';
 import Grid from '@mui/material/Grid';
 import HelpOutlineIcon from '@mui/icons-material/HelpOutline';
 import {
@@ -37,6 +41,8 @@ import {
   formatPhysicsGovernedLabel,
   formatTransmutationValidationChip,
 } from '../../utils/review03BadgeLabels';
+import { missingReactantName, normalizeDetailLevel } from '../../utils/review03ProgressiveDisclosure';
+import FirstResultCard from './FirstResultCard';
 
 const REGIME_MAX_TEMPERATURE_K = 2.0e6;
 
@@ -58,12 +64,34 @@ export default function ResultsPanel({
   eventBasis,
   onEventBasisChange,
   onRecomputeEvents,
+  detailLevel = 'explorer',
+  showFirstResultCard = true,
 }) {
   const fanData = getUncertaintyFanData(simulationData);
   const mechanismFanData = getMechanismUncertaintyFanData(simulationData);
   const isLocalFallback = simulationData?.validation?.route_mode === 'local_fallback';
+  const level = normalizeDetailLevel(detailLevel);
+  const isExplorer = level === 'explorer';
+  const isDeveloper = level === 'developer';
+  const missingReactant = missingReactantName(simulationData, parameters);
+  const showResearcherBlocks = !isExplorer;
+  const [auditOpen, setAuditOpen] = useState(isDeveloper);
+  const [provenanceOpen, setProvenanceOpen] = useState(isDeveloper);
+  useEffect(() => {
+    setAuditOpen(isDeveloper);
+    setProvenanceOpen(isDeveloper);
+  }, [isDeveloper]);
   return (
 <Grid container spacing={2}>
+  {showFirstResultCard && (
+  <Grid size={12}>
+    <FirstResultCard
+      simulationData={simulationData}
+      parameters={parameters}
+      eventBasis={eventBasis}
+    />
+  </Grid>
+  )}
   {isLocalFallback && (
     <Grid size={{ xs: 12 }}>
       <Alert severity="warning">
@@ -74,12 +102,24 @@ export default function ResultsPanel({
     </Grid>
   )}
   <Grid size={12}>
-    <OpenQuestionsVirtualLab
-      simulationData={simulationData}
-      eventBasis={eventBasis}
-      onEventBasisChange={onEventBasisChange}
-      onRecomputeEvents={onRecomputeEvents}
-    />
+    <Accordion
+      disableGutters
+      expanded={auditOpen}
+      onChange={(_event, open) => setAuditOpen(open)}
+      data-testid="formal-audit-details"
+    >
+      <AccordionSummary expandIcon={<ExpandMoreIcon />}>
+        <Typography>Open questions, formal identifiers, and research links</Typography>
+      </AccordionSummary>
+      <AccordionDetails>
+        <OpenQuestionsVirtualLab
+          simulationData={simulationData}
+          eventBasis={eventBasis}
+          onEventBasisChange={onEventBasisChange}
+          onRecomputeEvents={onRecomputeEvents}
+        />
+      </AccordionDetails>
+    </Accordion>
   </Grid>
   <Grid size={{ xs: 12, md: 6 }}>
     <Paper sx={{ p: 2 }} variant="outlined">
@@ -95,7 +135,7 @@ export default function ResultsPanel({
       </Box>
       <Typography variant="caption" color="text.secondary" display="block" sx={{ mb: 1 }}>
         Hydrodynamic collapse outputs are {CAMPAIGN_EVIDENCE.hydro_label} — not nuclear-rate
-        evidence. EQ-OPEN-* stay OPEN.
+        evidence.{isExplorer ? '' : ' EQ-OPEN-* stay OPEN.'}
       </Typography>
       <Divider sx={{ mb: 2 }} />
       <Box sx={{ display: 'grid', gap: 1 }}>
@@ -147,11 +187,45 @@ export default function ResultsPanel({
   </Grid>
   {simulationData.collapse_results?.mechanism_provenance?.screening && (
     <Grid size={12}>
-      <ScreeningProvenancePanel
-        screening={simulationData.collapse_results.mechanism_provenance.screening}
-      />
+      <Accordion
+        disableGutters
+        expanded={provenanceOpen}
+        onChange={(_event, open) => setProvenanceOpen(open)}
+        data-testid="provenance-schema-details"
+      >
+        <AccordionSummary expandIcon={<ExpandMoreIcon />}>
+          <Typography>Provenance and schema diagnostics</Typography>
+        </AccordionSummary>
+        <AccordionDetails>
+          <ScreeningProvenancePanel
+            screening={simulationData.collapse_results.mechanism_provenance.screening}
+          />
+          {isDeveloper && (
+            <Box sx={{ mt: 2 }} data-testid="schema-diagnostics">
+              <Typography variant="subtitle2">Schema diagnostics</Typography>
+              <Typography variant="body2">
+                contract_version: {simulationData.contract_version || 'not reported'}
+              </Typography>
+              <Typography variant="body2">
+                reaction_spec.schema: {simulationData.reaction_spec?.schema || 'not reported'}
+              </Typography>
+              <Typography variant="body2">
+                open_questions.schema: {simulationData.open_questions?.schema || 'not reported'}
+              </Typography>
+              <Typography variant="body2">
+                model_id: {simulationData.reaction_rate_engine?.rate?.model_id || 'not reported'}
+              </Typography>
+              <Typography variant="body2">
+                route_mode: {simulationData.validation?.route_mode || 'not reported'}
+              </Typography>
+            </Box>
+          )}
+        </AccordionDetails>
+      </Accordion>
     </Grid>
   )}
+  {showResearcherBlocks && (
+  <>
   <Grid size={{ xs: 12, md: 6 }}>
     <Paper sx={{ p: 2 }} variant="outlined">
       <Typography variant="h6" gutterBottom>Peak Proton Phases</Typography>
@@ -257,6 +331,7 @@ export default function ResultsPanel({
   })()}
 
   {/* Reaction-Rate Engine governance (v0.3.6-beta) */}
+  {!missingReactant && (
   <Grid size={12}>
     <Paper sx={{ p: 0 }} variant="outlined">
       <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', px: 2, pt: 2 }}>
@@ -274,6 +349,7 @@ export default function ResultsPanel({
       />
     </Paper>
   </Grid>
+  )}
 
   <Grid size={12}>
     <Paper sx={{ p: 2 }} variant="outlined">
@@ -408,6 +484,16 @@ export default function ResultsPanel({
       </Paper>
     </Grid>
   )}
+  </>
+  )}
+
+  {missingReactant && showResearcherBlocks && (
+    <Grid size={12}>
+      <Alert severity="warning" data-testid="rate-withheld-missing-reactant">
+        Missing reactant: {missingReactant}. Identify the loaded isotope before any rate is shown.
+      </Alert>
+    </Grid>
+  )}
 
   <Grid size={12}>
     <Alert severity="info">
@@ -416,8 +502,8 @@ export default function ResultsPanel({
         collapsing onto hydrogen-loaded lattice materials. In this model, protons are labelled by
         force regime: <strong>EM {'->'} Screened {'->'} Weak Capture {'->'} Nuclear</strong>.
         Modelled enhancement peaks at minimum bubble radius when compression maximizes field strength.
-        Collapse hydro is {CAMPAIGN_EVIDENCE.hydro_label}, not proof of nuclear rates; EQ-OPEN-* stay
-        OPEN and lenr_proved stays false.
+        Collapse hydro is {CAMPAIGN_EVIDENCE.hydro_label}, not proof of nuclear rates
+        {isExplorer ? '' : '; EQ-OPEN-* stay OPEN'} and lenr_proved stays false.
       </Typography>
     </Alert>
   </Grid>

@@ -58,6 +58,8 @@ test.describe('Open-questions lab (WH-ENP-01 v2)', () => {
     await unifiedTheoryPage.goto();
     await unifiedTheoryPage.runSimulationButton().click();
     await unifiedTheoryPage.openResults();
+    await unifiedTheoryPage.selectDetailLevel('Researcher');
+    await unifiedTheoryPage.expandFormalAudit();
     await expect(unifiedTheoryPage.openQuestionsVirtualLab()).toBeVisible();
   });
 

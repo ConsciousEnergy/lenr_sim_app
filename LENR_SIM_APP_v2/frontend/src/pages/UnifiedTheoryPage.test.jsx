@@ -291,6 +291,12 @@ describe('UnifiedTheoryPage saturation and limits reporting', () => {
     await waitFor(() => {
       expect(screen.getByRole('tab', { name: tabName })).toBeInTheDocument();
     });
+    if (String(tabName).includes('results')) {
+      await waitFor(() => {
+        expect(screen.getByTestId('first-result-card')).toBeInTheDocument();
+      });
+      fireEvent.click(screen.getByRole('button', { name: /^Researcher$/i }));
+    }
     fireEvent.click(screen.getByRole('tab', { name: tabName }));
   };
 
@@ -422,6 +428,10 @@ describe('UnifiedTheoryPage collapse uncertainty', () => {
     await waitFor(() => {
       expect(screen.getByRole('tab', { name: /results/i })).toBeInTheDocument();
     });
+    await waitFor(() => {
+      expect(screen.getByTestId('first-result-card')).toBeInTheDocument();
+    });
+    fireEvent.click(screen.getByRole('button', { name: /^Researcher$/i }));
     fireEvent.click(screen.getByRole('tab', { name: /results/i }));
   };
 

@@ -66,6 +66,8 @@ test.describe('Open-questions virtual lab', () => {
     await unifiedTheoryPage.goto();
     await unifiedTheoryPage.runSimulationButton().click();
     await unifiedTheoryPage.openResults();
+    await unifiedTheoryPage.selectDetailLevel('Researcher');
+    await unifiedTheoryPage.expandFormalAudit();
     await expect(page.getByTestId('open-questions-virtual-lab')).toBeVisible();
     await expect(page.getByText(/Oracle A \/ B status:\s*RATE BUDGET DOES NOT CLOSE/i)).toBeVisible();
     await expect(page.getByText(/Two-body rate budget does not close/i)).toBeVisible();
@@ -110,6 +112,8 @@ test.describe('Open-questions virtual lab', () => {
     await unifiedTheoryPage.goto();
     await unifiedTheoryPage.runSimulationButton().click();
     await unifiedTheoryPage.openResults();
+    await unifiedTheoryPage.selectDetailLevel('Researcher');
+    await unifiedTheoryPage.expandFormalAudit();
     await expect(page.getByTestId('paper-benchmark-value')).toContainText('Paper benchmark');
     await expect(page.getByTestId('active-expected-events')).toContainText('Active expected events N =');
     await expect(page.getByText('LENR_PROVED', { exact: true })).toHaveCount(0);

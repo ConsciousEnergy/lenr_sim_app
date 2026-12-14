@@ -28,6 +28,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   assumed end-state lifetime and an unresolved weak-capture threshold (272 keV vs 0.782 MeV).
 
 ### Science
+- Review 03 §3 / M09 progressive disclosure (`p2-m09-progressive-disclosure`): Unified
+  Theory now leads with a scientific conclusion. Explorer, Researcher and Developer
+  detail levels keep AFFIRM, EQ-OPEN, formal IDs, provenance and schema diagnostics
+  behind expanders, with the existing research links preserved. The Review 03 first-result
+  sentences appear only when those statuses apply. A missing reactant is named before any
+  rate is shown. Physics numbers, claim tiers and scoring are unchanged. Markers stay
+  `0.4.3-beta`. `lenr_proved` stays false; EQ-OPEN stay OPEN.
 - Review 03 L03 paper benchmark (`p1-l03-paper-benchmark-budget`): the §5A.3
   comparator is the five-term sum `23+12+5+5−85`, specialized as
   `23+12+5−80 = −40`. Lean `PaperBudgetLogTerms` proves the sum is monotone in
