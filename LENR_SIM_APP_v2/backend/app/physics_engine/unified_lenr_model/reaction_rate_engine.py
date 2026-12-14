@@ -112,9 +112,11 @@ class ReactionRateResult:
     # placeholder 0.0 rather than a computed zero (Review 03 P0-02).
     rate_status: str = RATE_COMPUTED
     reaction: Dict[str, object] = field(default_factory=dict)
+    # Set by rate_evaluator.evaluate_rate (Review 03 P0-01); empty for direct kernel calls.
+    model: Dict[str, object] = field(default_factory=dict)
 
     def as_dict(self) -> Dict[str, object]:
-        return {
+        out: Dict[str, object] = {
             "rate_per_m3_s": float(self.rate_per_m3_s),
             "mode": self.mode,
             "claim_tier": self.claim_tier,
@@ -125,6 +127,10 @@ class ReactionRateResult:
             "rate_status": self.rate_status,
             "reaction": dict(self.reaction),
         }
+        if self.model:
+            out["model_id"] = self.model.get("model_id")
+            out["model"] = dict(self.model)
+        return out
 
 
 def _reactant_number_density(config: SimulationConfig) -> Optional[float]:

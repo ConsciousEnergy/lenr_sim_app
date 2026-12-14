@@ -120,6 +120,8 @@ def _score_rate_uq(
         "experimental_band": list(band),
         "width_shrink_log10": max(0.0, prior_log - post_log),
         "claim_tier": post.claim_tier,
+        "scenario_id": post.scenario.get("scenario_id"),
+        "model_id": post.model_id,
     }
 
 

@@ -37,4 +37,20 @@ describe('review03BadgeLabels', () => {
     expect(hasComputedUncertainty(data)).toBe(true);
     expect(formatUncertaintyBandLabel(data)).toMatch(/Confidence band: collapse UQ \(64 samples\)/);
   });
+
+  test('rate quantiles count only when they carry the point model ID (Review 03 P0-01)', () => {
+    const ci = { p05: 1, p50: 2, p95: 3 };
+    const withIds = (uqModelId) => ({
+      reaction_rate_engine: {
+        rate: { model_id: 'point' },
+        uncertainty: { status: 'computed', credible_interval: ci, model_id: uqModelId },
+      },
+    });
+    expect(hasComputedUncertainty(withIds('point'))).toBe(true);
+    expect(formatUncertaintyBandLabel(withIds('point'))).toBe('Confidence band: reaction-rate quantiles');
+    expect(hasComputedUncertainty(withIds('other'))).toBe(false);
+    expect(formatUncertaintyBandLabel(withIds('other'))).toBe('Uncertainty not run');
+    const legacy = { reaction_rate_engine: { rate: {}, uncertainty: { credible_interval: ci } } };
+    expect(hasComputedUncertainty(legacy)).toBe(false);
+  });
 });

@@ -1366,9 +1366,12 @@ const TheoryPaperPage = () => {
                 cavitation chain <code>p+e⁻→n</code> then <code>n+d→products</code> (Widom–Larsen class +
                 Oppenheimer–Phillips / NASA LCF follow-on; <em>claim tier: speculative_exploratory</em>,
                 default conversion ≪&nbsp;1). Optional Sobol/Bayesian
-                uncertainty quantification (<code>reaction_rate_uq.py</code>) propagates input priors to a
+                uncertainty quantification (<code>reaction_rate_uq.py</code>) propagates the priors of a named
+                scenario through the same evaluator as the point (<code>rate_evaluator.py</code>) to a
                 predictive/credible interval (p05-p95) with a variance-based sensitivity ranking, optionally
-                anchored to an experimental rate band.
+                anchored to an experimental rate band. An interval is reported for the point only when the
+                scenario&apos;s model ID equals the point&apos;s; the two-body rate has no case-specific priors,
+                so its default interval is not run.
               </Typography>
 
               <Typography variant="h6" sx={{ mt: 2, color: 'primary.main' }}>6.15 Stellar-Scaling MHD &amp; the MeV-Gap Down-Conversion Hypothesis</Typography>

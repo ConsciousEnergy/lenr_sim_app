@@ -140,6 +140,27 @@ _EXPORT_CLIENT_MAX_ENTRIES = 4096
 _export_clients: Dict[str, tuple] = {}
 
 
+def _uncertainty_scenario_field() -> Any:
+    return Field(
+        default=None,
+        max_length=64,
+        description=(
+            "Named UQ scenario (Review 03 P0-01). Default: none for two_body (no "
+            "case-specific priors), the exploratory scan for trapped_state / "
+            "three_body. A scenario whose model differs from the point is returned "
+            "as exploratory_uncertainty, never as the point's interval."
+        ),
+    )
+
+
+def _uncertainty_vary_field() -> Any:
+    return Field(
+        default=None,
+        max_length=8,
+        description="Optional subset of the scenario's priors to vary; the rest are held at the point.",
+    )
+
+
 def _client_safe_error(log_message: str, exc: Exception, *, status_code: int = 500) -> HTTPException:
     """Log full exception server-side; return a generic client-facing detail."""
     logger.error("%s: %s", log_message, exc, exc_info=True)
@@ -311,6 +332,8 @@ class SimulationRequest(BaseModel):
         default=False,
         description="If true, run Sobol UQ on the reaction rate and return credible intervals.",
     )
+    uncertainty_scenario: Optional[str] = _uncertainty_scenario_field()
+    uncertainty_vary: Optional[List[str]] = _uncertainty_vary_field()
     uncertainty_samples: int = Field(default=256, ge=16, le=MAX_UNCERTAINTY_SAMPLES)
     random_seed: Optional[int] = Field(default=None, description="Deterministic UQ seed.")
     experimental_band: Optional[List[float]] = Field(
@@ -624,7 +647,7 @@ def _compute_unified_simulation(request: SimulationRequest):
         # Additive reaction-rate engine + optional UQ + shell-pairing branching.
         # Non-fatal: a failure here must not break the core simulation response.
         reaction_rate_engine_block = _build_rate_engine_block(
-            config, float(result.tunneling_probability), request,
+            config, float(result.total_enhancement), request,
             transmutation_validation,
         )
         route_mode = "theory_pipeline" if config.use_theory_pipeline else "legacy_unified_model"
@@ -804,7 +827,7 @@ def _build_simulate_open_questions(
 
 def _compose_rate_block(
     config: Any,
-    tunneling_probability: float,
+    enhancement: float,
     *,
     mode: str,
     include_uncertainty: bool,
@@ -815,65 +838,33 @@ def _compose_rate_block(
     transmutation_validation: Dict[str, Any],
     geometry_mode: Optional[str] = None,
     p4_occupation: Optional[float] = None,
+    uncertainty_scenario: Optional[str] = None,
+    uncertainty_vary: Optional[List[str]] = None,
 ) -> Dict[str, Any]:
     """Shared reaction-rate engine core (RORO), reused by /simulate and /bubble-lattice.
 
-    Computes the claim-tier-labelled rate, optional Sobol/Bayesian UQ, and the
-    shell-pairing branching prior over matched transmutation products. Raises on
-    failure so callers can apply their own defensive fallback.
+    The point, references and optional UQ all come from the shared rate
+    evaluator (Review 03 P0-01; ``enhancement`` is the run's composed f), plus
+    the shell-pairing branching prior over matched transmutation products.
+    Raises on failure so callers can apply their own defensive fallback.
     """
-    from app.physics_engine.unified_lenr_model.reaction_rate_engine import (
-        compute_reaction_rate,
-    )
+    from app.physics_engine.unified_lenr_model.rate_block import build_rate_block
     from app.physics_engine.shell_pairing_prior import annotate_branching
 
-    mode = (mode or "two_body").strip().lower()
-    if mode not in {"two_body", "trapped_state", "three_body"}:
-        mode = "two_body"
-
-    rate_result = compute_reaction_rate(
+    block = build_rate_block(
         config,
-        tunneling_probability,
+        enhancement,
         mode=mode,
+        include_uncertainty=include_uncertainty,
+        uncertainty_samples=uncertainty_samples,
+        random_seed=random_seed,
+        experimental_band=experimental_band,
+        material_key=material_key,
         geometry_mode=geometry_mode,
         p4_occupation=p4_occupation,
+        uncertainty_scenario=uncertainty_scenario,
+        uncertainty_vary=uncertainty_vary,
     )
-    block: Dict[str, Any] = {"rate": rate_result.as_dict()}
-
-    if mode != "two_body":
-        two_body_result = compute_reaction_rate(
-            config, tunneling_probability, mode="two_body"
-        )
-        block["two_body_reference"] = two_body_result.as_dict()
-
-    identity = resolve_reaction_identity(config)
-    if include_uncertainty and mode == "two_body" and not identity.is_rate_computable:
-        # Sampling a channel that is not computed would report an interval of
-        # placeholder zeros as if it were a result.
-        block["uncertainty"] = {
-            "mode": mode,
-            "status": "unavailable",
-            "reason": identity.rate_status,
-            "reaction_id": identity.spec.reaction_id,
-            "interval_kind": "unavailable",
-        }
-    elif include_uncertainty:
-        from app.physics_engine.unified_lenr_model.reaction_rate_uq import (
-            propagate_rate_uncertainty,
-        )
-
-        band = None
-        if experimental_band and len(experimental_band) == 2:
-            band = (float(experimental_band[0]), float(experimental_band[1]))
-        uq = propagate_rate_uncertainty(
-            config,
-            mode=mode,
-            n_samples=int(uncertainty_samples),
-            seed=random_seed,
-            experimental_band=band,
-            material_key=material_key,
-        )
-        block["uncertainty"] = uq.as_dict()
 
     # Shell-pairing branching prior over the matched transmutation products.
     matches = (transmutation_validation or {}).get("matching_reactions", [])
@@ -885,7 +876,7 @@ def _compose_rate_block(
 
 def _build_rate_engine_block(
     config: Any,
-    tunneling_probability: float,
+    enhancement: float,
     request: "SimulationRequest",
     transmutation_validation: Dict[str, Any],
 ) -> Dict[str, Any]:
@@ -896,7 +887,7 @@ def _build_rate_engine_block(
     try:
         return _compose_rate_block(
             config,
-            tunneling_probability,
+            enhancement,
             mode=request.rate_mode,
             include_uncertainty=request.include_uncertainty,
             uncertainty_samples=request.uncertainty_samples,
@@ -906,6 +897,8 @@ def _build_rate_engine_block(
             transmutation_validation=transmutation_validation,
             geometry_mode=request.geometry_mode,
             p4_occupation=request.p_4_occupation,
+            uncertainty_scenario=request.uncertainty_scenario,
+            uncertainty_vary=request.uncertainty_vary,
         )
     except Exception as exc:  # pragma: no cover - defensive, must not break core
         logger.warning("Reaction-rate engine block skipped: %s", exc)
@@ -977,9 +970,9 @@ def build_bubble_rate_engine_block(
 
     Adapts the bubble-lattice request into a ``SimulationConfig`` evaluated at the
     LENR-active collapse instant (peak temperature + peak capped enhancement),
-    derives the tunneling probability from the existing cross-section utility,
-    then reuses ``_compose_rate_block`` (rate + UQ + shell-pairing) and appends
-    KG-RP harmonic-locking diagnostics from the collapse timeline.
+    passes that enhancement to ``_compose_rate_block`` (rate + UQ + shell-pairing;
+    the diagnostic tunneling probability is recorded in ``inputs`` only) and
+    appends KG-RP harmonic-locking diagnostics from the collapse timeline.
 
     Returns an empty dict on any failure so the core response is never affected.
     """
@@ -1023,13 +1016,12 @@ def build_bubble_rate_engine_block(
         config.multilayer_stack = request.lattice.multilayer_stack
         config.desorption_heater_voltage_v = request.lattice.desorption_heater_voltage_v
 
-        tunneling_probability = float(
-            calculate_tunneling_probability(config, max(float(peak_enhancement), 1.0))
-        )
+        enhancement = max(float(peak_enhancement), 1.0)
+        tunneling_probability = float(calculate_tunneling_probability(config, enhancement))
 
         block = _compose_rate_block(
             config,
-            tunneling_probability,
+            enhancement,
             mode=request.rate_mode,
             include_uncertainty=request.include_uncertainty,
             uncertainty_samples=request.uncertainty_samples,
@@ -1039,6 +1031,8 @@ def build_bubble_rate_engine_block(
             transmutation_validation=transmutation_validation,
             geometry_mode=request.geometry_mode,
             p4_occupation=request.p_4_occupation,
+            uncertainty_scenario=request.uncertainty_scenario,
+            uncertainty_vary=request.uncertainty_vary,
         )
 
         # Transparency: record the collapse-instant inputs used for the rate.
@@ -1046,6 +1040,7 @@ def build_bubble_rate_engine_block(
             "evaluated_at": "collapse_peak",
             "temperature_k": collapse_temperature_k,
             "peak_enhancement": float(peak_enhancement),
+            "enhancement": enhancement,
             "tunneling_probability": tunneling_probability,
         }
 
@@ -1399,6 +1394,8 @@ class BubbleLatticeRequest(BaseModel):
         default=False,
         description="If true, run Sobol UQ on the reaction rate and return credible intervals.",
     )
+    uncertainty_scenario: Optional[str] = _uncertainty_scenario_field()
+    uncertainty_vary: Optional[List[str]] = _uncertainty_vary_field()
     include_dynamics_comparison: bool = Field(
         default=False,
         description=(

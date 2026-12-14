@@ -8,6 +8,9 @@
  *   - reaction-rate credible / predictive interval (p05..p95) when UQ was run
  *   - typed rate_status (Review 03 P0-02): a channel that was not computed is
  *     labelled as such instead of showing its placeholder zero as an estimate
+ *   - model ID and log10 rate (Review 03 P0-01); an interval is shown under the
+ *     point only when it carries the point's model ID, and an exploratory
+ *     scenario for a different model is shown separately
  *   - KG-RP harmonic-locking diagnostics (Phase 6) when provided
  *   - per-result citation keys
  *
@@ -20,6 +23,9 @@ import React from 'react';
 import { Box, Typography, Chip, Divider, Tooltip, Stack } from '@mui/material';
 import ScienceIcon from '@mui/icons-material/Science';
 import { CLAIM_TIERS, ClaimTier } from '../../utils/theoryGovernance';
+import { describeUncertaintyUnavailable, isRateIntervalForPoint } from '../../utils/rateUncertainty';
+
+type Quantiles<T> = { p05: T; p25: T; p50: T; p75: T; p95: T };
 
 export interface RateResult {
   rate_per_m3_s: number;
@@ -30,19 +36,28 @@ export interface RateResult {
   notes?: string;
   rate_status?: string;
   reaction?: { reaction_id?: string };
+  model_id?: string;
+  model?: { scenario_class?: string };
+  provenance?: { log10_rate_per_m3_s?: number | null; rate_value_status?: string };
 }
 
 export interface UQSummary {
   median?: number;
   mean?: number;
-  credible_interval?: { p05: number; p25: number; p50: number; p75: number; p95: number };
-  interval_kind: string;
+  credible_interval?: Quantiles<number>;
+  log10_credible_interval?: Quantiles<number | null>;
+  interval_kind?: string;
   n_samples?: number;
   seed?: number;
   status?: string;
   reason?: string;
   sensitivity?: Record<string, number>;
   references?: string[];
+  model_id?: string;
+  scenario_id?: string;
+  scenario?: { label?: string };
+  claim_tier?: ClaimTier;
+  point_outside_prior_support?: string[];
 }
 
 export interface KGRPDiagnostics {
@@ -63,7 +78,9 @@ export interface KGRPDiagnostics {
 
 export interface ReactionRateEngineBlock {
   rate?: RateResult;
+  bare_reference?: RateResult;
   uncertainty?: UQSummary;
+  exploratory_uncertainty?: UQSummary;
   kgrp?: KGRPDiagnostics;
   shell_pairing_branching?: { claim_tier?: ClaimTier };
 }
@@ -78,6 +95,17 @@ const fmt = (x: number | undefined): string => {
   if (x === undefined || x === null || !Number.isFinite(x)) return '—';
   if (x === 0) return '0';
   return x.toExponential(2);
+};
+
+const fmtLog = (x: number | null | undefined): string =>
+  typeof x === 'number' && Number.isFinite(x) ? x.toFixed(1) : '—';
+
+const MODEL_ID_SX = { display: 'block', fontFamily: 'monospace', overflowWrap: 'anywhere' } as const;
+
+const SCENARIO_CLASS_LABEL: Record<string, string> = {
+  bare_reference: 'bare reference',
+  enhanced_scenario: 'enhanced scenario',
+  speculative_mode: 'speculative mode',
 };
 
 const ClaimTierChip: React.FC<{ tier?: ClaimTier; onClick?: () => void }> = ({ tier, onClick }) => {
@@ -98,6 +126,46 @@ const ClaimTierChip: React.FC<{ tier?: ClaimTier; onClick?: () => void }> = ({ t
   );
 };
 
+const IntervalLines: React.FC<{ uq: UQSummary }> = ({ uq }) => {
+  const ci = uq.credible_interval;
+  const logCi = uq.log10_credible_interval;
+  return (
+    <>
+      {ci && (
+        <Typography variant="body2">
+          90% interval: <strong>{fmt(ci.p05)}</strong> &ndash; <strong>{fmt(ci.p95)}</strong>{' '}
+          (median {fmt(ci.p50)})
+        </Typography>
+      )}
+      {logCi && (
+        <Typography variant="caption" color="text.secondary" sx={{ display: 'block' }}>
+          log₁₀ 90% interval: {fmtLog(logCi.p05)} &ndash; {fmtLog(logCi.p95)} (median {fmtLog(logCi.p50)})
+        </Typography>
+      )}
+    </>
+  );
+};
+
+const ExploratoryScenario: React.FC<{ uq: UQSummary }> = ({ uq }) => (
+  <Box data-testid="exploratory-uncertainty">
+    <Divider sx={{ my: 1 }} />
+    <Stack direction="row" alignItems="center" spacing={1} sx={{ mb: 0.5 }}>
+      <Typography variant="caption" color="text.secondary" sx={{ flex: 1 }}>
+        {uq.status === 'rejected'
+          ? `Exploratory scenario rejected (${uq.reason}): ${uq.scenario?.label ?? uq.scenario_id}`
+          : `Exploratory scenario, different model from the point: ${uq.scenario?.label ?? uq.scenario_id}`}
+      </Typography>
+      <ClaimTierChip tier={uq.claim_tier ?? 'speculative_exploratory'} />
+    </Stack>
+    {uq.status !== 'rejected' && <IntervalLines uq={uq} />}
+    {uq.model_id && (
+      <Typography variant="caption" color="text.secondary" sx={MODEL_ID_SX}>
+        {uq.model_id}
+      </Typography>
+    )}
+  </Box>
+);
+
 const ReactionRateGovernancePanel: React.FC<Props> = ({ block, kgrp, onOpenGlossary }) => {
   const rate = block?.rate;
   const uq = block?.uncertainty;
@@ -114,8 +182,13 @@ const ReactionRateGovernancePanel: React.FC<Props> = ({ block, kgrp, onOpenGloss
     );
   }
 
-  const ci = uq?.credible_interval;
+  const exploratory = block?.exploratory_uncertainty;
+  const intervalForPoint = isRateIntervalForPoint(rate, uq);
+  const intervalWithheld = Boolean(uq?.credible_interval) && !intervalForPoint;
   const isComputed = !rate.rate_status || rate.rate_status === 'computed';
+  const log10Rate = rate.provenance?.log10_rate_per_m3_s;
+  const underflows = rate.provenance?.rate_value_status === 'underflow';
+  const scenarioClass = rate.model?.scenario_class;
 
   return (
     <Box role="region" aria-label="Reaction rate engine with governance" sx={{ p: 2 }}>
@@ -130,6 +203,7 @@ const ReactionRateGovernancePanel: React.FC<Props> = ({ block, kgrp, onOpenGloss
       {isComputed ? (
         <Typography variant="body2">
           Point estimate: <strong>{fmt(rate.rate_per_m3_s)}</strong> reactions·m⁻³·s⁻¹
+          {scenarioClass && ` (${SCENARIO_CLASS_LABEL[scenarioClass] ?? scenarioClass})`}
         </Typography>
       ) : (
         <Typography variant="body2" data-testid="rate-not-computed">
@@ -137,9 +211,24 @@ const ReactionRateGovernancePanel: React.FC<Props> = ({ block, kgrp, onOpenGloss
           {rate.reaction?.reaction_id ?? 'the loaded isotope'}
         </Typography>
       )}
+      {isComputed && underflows && (
+        <Typography variant="caption" color="text.secondary" sx={{ display: 'block' }} data-testid="rate-underflow">
+          Below double precision: log₁₀ rate = {fmtLog(log10Rate)}
+        </Typography>
+      )}
+      {rate.model_id && (
+        <Typography variant="caption" color="text.secondary" sx={MODEL_ID_SX}>
+          {rate.model_id}
+        </Typography>
+      )}
       {uq?.status === 'unavailable' && (
         <Typography variant="caption" color="text.secondary" sx={{ display: 'block' }}>
-          Uncertainty unavailable: {uq.reason}
+          {describeUncertaintyUnavailable(uq.reason)}
+        </Typography>
+      )}
+      {intervalWithheld && (
+        <Typography variant="caption" color="text.secondary" sx={{ display: 'block' }} data-testid="interval-withheld">
+          Interval withheld: its model ID does not match the point&apos;s
         </Typography>
       )}
       {rate.collective_factor > 1 && (
@@ -148,20 +237,24 @@ const ReactionRateGovernancePanel: React.FC<Props> = ({ block, kgrp, onOpenGloss
         </Typography>
       )}
 
-      {ci && (
+      {intervalForPoint && uq && (
         <>
           <Divider sx={{ my: 1 }} />
           <Typography variant="caption" color="text.secondary" sx={{ display: 'block', mb: 0.5 }}>
-            {uq?.interval_kind === 'posterior_credible'
+            {uq.interval_kind === 'posterior_credible'
               ? 'Posterior credible interval'
               : 'Prior predictive interval'}{' '}
-            ({uq?.n_samples} Sobol samples, seed {uq?.seed})
+            ({uq.n_samples} Sobol samples, seed {uq.seed})
+            {uq.scenario?.label && ` — ${uq.scenario.label}`}
           </Typography>
-          <Typography variant="body2">
-            90% interval: <strong>{fmt(ci.p05)}</strong> &ndash; <strong>{fmt(ci.p95)}</strong>{' '}
-            (median {fmt(ci.p50)})
-          </Typography>
-          {uq?.sensitivity && Object.keys(uq.sensitivity).length > 0 && (
+          <IntervalLines uq={uq} />
+          {uq.point_outside_prior_support && uq.point_outside_prior_support.length > 0 && (
+            <Typography variant="caption" color="text.secondary" sx={{ display: 'block' }} data-testid="point-outside-support">
+              The point&apos;s {uq.point_outside_prior_support.join(', ')} lies outside this scenario&apos;s
+              prior support, so the interval need not contain the point
+            </Typography>
+          )}
+          {uq.sensitivity && Object.keys(uq.sensitivity).length > 0 && (
             <Box sx={{ mt: 0.5 }}>
               <Typography variant="caption" color="text.secondary">
                 Dominant uncertainty drivers:
@@ -182,6 +275,8 @@ const ReactionRateGovernancePanel: React.FC<Props> = ({ block, kgrp, onOpenGloss
           )}
         </>
       )}
+
+      {exploratory && <ExploratoryScenario uq={exploratory} />}
 
       {diagnostics && (
         <>

@@ -28,6 +28,27 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   assumed end-state lifetime and an unresolved weak-capture threshold (272 keV vs 0.782 MeV).
 
 ### Science
+- Review 03 P0-01 unified rate evaluator (`p0-r3-01-unified-evaluator`): the rate
+  point and its uncertainty now go through one pure evaluator
+  (`unified_lenr_model/rate_evaluator.py`). Each model (rate mode, reaction, energy
+  distribution, screening prescription, independent factors, structure, units) has a
+  `model_id`, and the #595 rate-factor DAG rejects duplicated factors. The point path
+  passes the enhancement directly instead of rebuilding it from the clamped diagnostic
+  probability, and it carries a log10 rate (380 K, D/Pd 0.9, f = 40.3: 0 with no log
+  → log10 −2342.62 = bare + log10 40.3). Point rates are unchanged. The bare reference
+  (zero shift, unity multiplier) is in every rate block. UQ runs named scenarios
+  (`uq_scenarios.py`) through the same evaluator; each prior carries its source,
+  support, correlations and extrapolation flags. An interval is attached to the point
+  only when the model IDs match. The two-body default is now "not run"
+  (`no_case_specific_priors`; was 5.53e32 median, labelled `established_reference`).
+  The Pd shift scan is reported only as `exploratory_uncertainty`, and the old joint
+  shift × band scan is rejected because the 1e3–1e5 band already includes screening.
+  Trapped-state UQ now uses the case's geometry and P4 occupancy and drops two unused
+  Sobol dimensions. Three-body UQ is byte-identical. New optional request fields:
+  `uncertainty_scenario` and `uncertainty_vary`. The panel shows the model ID and log10
+  rate and withholds intervals for a different model. Diff note:
+  `LENR_SIM_APP_v2/docs/v0.4.3-beta/REVIEW03_P0_01_UNIFIED_EVALUATOR_DIFF.md`.
+  Markers stay 0.4.3-beta; `lenr_proved` false; all `EQ-OPEN-*` OPEN; no tier raised.
 - Review 03 P0-05 screening fields (`p0-r3-05-screening-fields`; amends #594 F07):
   `screening_kernel` keeps the uncapped log enhancement, the presentation ceiling
   and the `MAX_ENHANCEMENT_FACTOR` scenario constraint in separate fields. A

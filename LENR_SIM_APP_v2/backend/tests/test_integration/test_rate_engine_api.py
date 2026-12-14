@@ -188,11 +188,14 @@ def test_simulate_rate_uq_honesty_floors_and_eq_uq_bf_contract() -> None:
     rate_block = data["reaction_rate_engine"]
     assert rate_block["rate"]["mode"] == "two_body"
     assert rate_block["rate"]["claim_tier"] == "established_reference"
+    # Review 03 P0-01: no case-specific two-body priors exist, so no interval is
+    # attached (previously a broad-scan interval from a different model).
     uq = rate_block["uncertainty"]
-    assert uq["seed"] == 17
-    assert uq["interval_kind"] in {"predictive", "posterior_credible"}
-    ci = uq["credible_interval"]
-    assert ci["p05"] <= ci["p50"] <= ci["p95"]
+    assert uq["status"] == "unavailable"
+    assert uq["reason"] == "no_case_specific_priors"
+    assert uq["interval_kind"] == "unavailable"
+    assert uq["model_id"] == rate_block["rate"]["model_id"]
+    assert "credible_interval" not in uq
 
     oq = data["open_questions"]
     assert oq["determination"]["status"] == "RATE_BUDGET_DOES_NOT_CLOSE"
