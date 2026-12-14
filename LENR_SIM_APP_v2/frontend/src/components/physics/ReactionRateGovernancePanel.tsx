@@ -23,7 +23,13 @@ import React from 'react';
 import { Box, Typography, Chip, Divider, Tooltip, Stack } from '@mui/material';
 import ScienceIcon from '@mui/icons-material/Science';
 import { CLAIM_TIERS, ClaimTier } from '../../utils/theoryGovernance';
-import { describeUncertaintyUnavailable, isRateIntervalForPoint } from '../../utils/rateUncertainty';
+import {
+  describeUncertaintyUnavailable,
+  formatLog10 as fmtLog,
+  formatRate as fmt,
+  isRateIntervalForPoint,
+} from '../../utils/rateUncertainty';
+import RateUncertaintyAudit, { UQAuditFields } from './RateUncertaintyAudit';
 
 type Quantiles<T> = { p05: T; p25: T; p50: T; p75: T; p95: T };
 
@@ -41,17 +47,15 @@ export interface RateResult {
   provenance?: { log10_rate_per_m3_s?: number | null; rate_value_status?: string };
 }
 
-export interface UQSummary {
+export interface UQSummary extends UQAuditFields {
   median?: number;
   mean?: number;
   credible_interval?: Quantiles<number>;
   log10_credible_interval?: Quantiles<number | null>;
-  interval_kind?: string;
   n_samples?: number;
   seed?: number;
   status?: string;
   reason?: string;
-  sensitivity?: Record<string, number>;
   references?: string[];
   model_id?: string;
   scenario_id?: string;
@@ -90,15 +94,6 @@ interface Props {
   kgrp?: KGRPDiagnostics | null;
   onOpenGlossary?: (anchor: 'claim') => void;
 }
-
-const fmt = (x: number | undefined): string => {
-  if (x === undefined || x === null || !Number.isFinite(x)) return '—';
-  if (x === 0) return '0';
-  return x.toExponential(2);
-};
-
-const fmtLog = (x: number | null | undefined): string =>
-  typeof x === 'number' && Number.isFinite(x) ? x.toFixed(1) : '—';
 
 const MODEL_ID_SX = { display: 'block', fontFamily: 'monospace', overflowWrap: 'anywhere' } as const;
 
@@ -254,25 +249,7 @@ const ReactionRateGovernancePanel: React.FC<Props> = ({ block, kgrp, onOpenGloss
               prior support, so the interval need not contain the point
             </Typography>
           )}
-          {uq.sensitivity && Object.keys(uq.sensitivity).length > 0 && (
-            <Box sx={{ mt: 0.5 }}>
-              <Typography variant="caption" color="text.secondary">
-                Dominant uncertainty drivers:
-              </Typography>{' '}
-              {Object.entries(uq.sensitivity)
-                .sort((a, b) => b[1] - a[1])
-                .slice(0, 2)
-                .map(([k, v]) => (
-                  <Chip
-                    key={k}
-                    label={`${k} ${(v * 100).toFixed(0)}%`}
-                    size="small"
-                    variant="outlined"
-                    sx={{ fontSize: '0.6rem', height: 18, mr: 0.5 }}
-                  />
-                ))}
-            </Box>
-          )}
+          <RateUncertaintyAudit uq={uq} />
         </>
       )}
 
