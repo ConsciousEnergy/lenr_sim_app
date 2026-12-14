@@ -26,7 +26,7 @@ Example model IDs (D(d,n)He3, the `SimulationConfig` default):
 | Bare reference | `rate-model-v1\|two_body\|D(d,n)He3\|single_energy_kT_proxy\|screening=none\|factors=none\|structure=none\|units=reactions_per_m3_per_s` |
 | Enhanced two-body (route) | `…\|screening=none\|factors=composed_enhancement\|structure=none\|…` |
 | Shift scan | `…\|screening=constant_energy_shift\|factors=none\|structure=none\|…` |
-| Trapped state, explicit separation | `rate-model-v1\|trapped_state\|like_pair:deuterium\|localized_trap_wkb\|screening=none\|factors=none\|structure=separation=explicit;p_occ=unity_default\|…` |
+| Trapped state, explicit separation | `rate-model-v1\|trapped_state\|like_pair:D\|localized_trap_wkb\|screening=none\|factors=none\|structure=separation=explicit;p_occ=unity_default\|…` |
 | Three body | `rate-model-v1\|three_body\|p+e->n+nu_e;n+d->products\|fixed_1MeV_weak_scenario\|…` |
 
 ### Point path

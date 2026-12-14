@@ -100,6 +100,8 @@ const fmt = (x: number | undefined): string => {
 const fmtLog = (x: number | null | undefined): string =>
   typeof x === 'number' && Number.isFinite(x) ? x.toFixed(1) : '—';
 
+const MODEL_ID_SX = { display: 'block', fontFamily: 'monospace', overflowWrap: 'anywhere' } as const;
+
 const SCENARIO_CLASS_LABEL: Record<string, string> = {
   bare_reference: 'bare reference',
   enhanced_scenario: 'enhanced scenario',
@@ -157,7 +159,7 @@ const ExploratoryScenario: React.FC<{ uq: UQSummary }> = ({ uq }) => (
     </Stack>
     {uq.status !== 'rejected' && <IntervalLines uq={uq} />}
     {uq.model_id && (
-      <Typography variant="caption" color="text.secondary" sx={{ display: 'block', fontFamily: 'monospace' }}>
+      <Typography variant="caption" color="text.secondary" sx={MODEL_ID_SX}>
         {uq.model_id}
       </Typography>
     )}
@@ -215,7 +217,7 @@ const ReactionRateGovernancePanel: React.FC<Props> = ({ block, kgrp, onOpenGloss
         </Typography>
       )}
       {rate.model_id && (
-        <Typography variant="caption" color="text.secondary" sx={{ display: 'block', fontFamily: 'monospace' }}>
+        <Typography variant="caption" color="text.secondary" sx={MODEL_ID_SX}>
           {rate.model_id}
         </Typography>
       )}
