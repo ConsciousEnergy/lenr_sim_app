@@ -646,6 +646,21 @@ host screened identically; and the `9.2` exponent cap was a magic number
 exponent is capped at `ln(MAX_ENHANCEMENT_FACTOR) = 11.5129`, so the only limit is the
 governance ceiling. `log10_enhancement_raw` reports the uncapped magnitude, because
 `exp(exponent_raw)` overflows float64 at collapse temperatures (the exponent reaches ~200).
+**Review 03 P0-05 (field separation).** The ceiling caps only the presentation value
+`enhancement` (`presentation_ceiling`). The physical value `physical_enhancement` /
+`physical_log10_enhancement` is the uncapped `exp(pi eta x)` and is emitted only when the
+F07 license holds (`physical_status = computed`); otherwise it is omitted
+(`omitted_not_licensed`, or `omitted_overflow` when licensed but beyond float64).
+`MAX_ENHANCEMENT_FACTOR` is reported separately as the scenario constraint
+(`scenario_max_enhancement`, `physical_exceeds_scenario_max`) and is applied only by
+composers to their product. `x = U_e/E` is reported as `expansion_parameter` (formerly
+`declared_approximation_relative_error`). It is the small parameter of the linearized log
+enhancement, not an error bound: against a constant-shift barrier,
+`ln f_lin - ln f_shift = pi eta x - 2 pi eta [1 - (1+x)^(-1/2)] = (3/4) pi eta x^2 + O(x^3)`.
+At E = 100 eV, U_e = 9.9 eV (x = 0.099, eta = 15.80, D + D) the relative difference is
+`expm1(Δ) = 0.40107`, about four times x. Negative or nonfinite temperature, `U_e`, mass
+and ceiling are rejected with `ValueError`. Diff note:
+`docs/v0.4.3-beta/REVIEW03_P0_05_SCREENING_FIELDS_DIFF.md`.
 **Reference:** Assenbaum, Langanke & Rolfs, *Z. Phys. A* **327**, 461 (1987);
 potentials per Raiola 2002 / Huke 2008 / Czerski 2023.
 
@@ -858,7 +873,9 @@ The bubble-lattice route computes screening via `compute_screening_enhancement()
 | `mechanism_provenance.screening.thermal_energy_ev` | ~0.05 eV at collapse | 1.5 kT |
 | `mechanism_provenance.screening.log10_enhancement_raw` | ~10⁷ | True uncapped magnitude |
 | `enhancement_breakdown.screening` | 1e5 | Claim-tier display ceiling |
-| `saturation.mechanisms.screening.log10_value_raw` | matches provenance | Uncapped log₁₀ (not the capped breakdown input) |
+| `saturation.mechanisms.screening.log10_value_raw` | matches provenance | Uncapped sensitivity log₁₀ (not the capped breakdown input) |
+| `saturation.mechanisms.screening.physical_status` / `entered_product` / `applied_value` | `omitted_not_licensed` / `false` / `1.0` | What actually entered the product: identity means omitted, not measured absence (Review 03 P0-05) |
+| `mechanism_provenance.screening.physical_status`, `expansion_parameter`, `presentation_ceiling`, `scenario_max_enhancement` | `omitted_not_licensed`, `null`, `1e5`, `1e5` | Physical, presentation and scenario fields kept apart |
 
 **Screening visibility FAQ — "Why do I see 1e5 and not U_e?"**
 

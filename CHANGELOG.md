@@ -28,6 +28,24 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   assumed end-state lifetime and an unresolved weak-capture threshold (272 keV vs 0.782 MeV).
 
 ### Science
+- Review 03 P0-05 screening fields (`p0-r3-05-screening-fields`; amends #594 F07):
+  `screening_kernel` keeps the uncapped log enhancement, the presentation ceiling
+  and the `MAX_ENHANCEMENT_FACTOR` scenario constraint in separate fields. A
+  licensed `physical_enhancement` is now the uncapped factor, so changing the chart
+  ceiling no longer moves it (E = 10 eV, U_e = 0.95 eV: 1e5 → 3.003e6, log10 6.478
+  unchanged). `declared_approximation_relative_error` is renamed
+  `expansion_parameter`: U_e/E is the small parameter, not an error bound (the
+  truncation probe at x = 0.099, E = 100 eV is 0.4011). New `physical_status`
+  (`computed` / `omitted_not_licensed` / `omitted_overflow`); the bubble-lattice
+  identity safeguard is kept and its omission is propagated to the saturation cell
+  (`entered_product`, `applied_value`) and provenance. Negative or nonfinite
+  temperature, U_e, mass and ceiling raise `ValueError`; negative U_e is no longer
+  licensed. With the cited potentials (U_e ≥ 80 eV) a licensed D + D factor is at
+  most ≈5.8, below the default ceiling, so default runs are numerically unchanged
+  and seeded UQ is byte-identical.
+  The panel and paper copy drop the "declared error bound" wording. Diff note:
+  `LENR_SIM_APP_v2/docs/v0.4.3-beta/REVIEW03_P0_05_SCREENING_FIELDS_DIFF.md`.
+  Markers stay 0.4.3-beta; `lenr_proved` false; all `EQ-OPEN-*` OPEN; no tier change.
 - Review 03 P0-04 ULM threshold (`p0-r3-04-ulm-threshold-log-status`): one
   constants-derived `ulm_mass_threshold()` in `app/physics/weak_interaction.py` is
   shared by `reaction_rate_engine` (three_body), `widom_larsen` and the Q4 row. The

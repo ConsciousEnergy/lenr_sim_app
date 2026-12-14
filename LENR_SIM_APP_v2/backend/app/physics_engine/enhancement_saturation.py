@@ -71,6 +71,7 @@ def build_saturation_report(
     raw_breakdown: Dict[str, Any],
     ceiling: float = MAX_ENHANCEMENT_FACTOR,
     mechanism_raw_log10: Optional[Dict[str, float]] = None,
+    mechanism_annotations: Optional[Dict[str, Dict[str, Any]]] = None,
 ) -> Tuple[Dict[str, float], Dict[str, Any]]:
     """Split a raw enhancement breakdown into displayed values plus provenance.
 
@@ -79,6 +80,12 @@ def build_saturation_report(
             mechanisms are uncapped; ``total`` is already clamped there, so the
             raw total is recomputed here from the mechanism product.
         ceiling: Display ceiling applied to every reported value.
+        mechanism_raw_log10: Per-mechanism log10 overrides for the reported raw
+            value (e.g. the screening sensitivity log10). The raw total still
+            uses ``raw_breakdown``, i.e. the factor that entered the product.
+        mechanism_annotations: Extra fields merged into a mechanism's entry,
+            e.g. the screening omission status from
+            ``screening_kernel.screening_omission_annotation``.
 
     Returns:
         ``(capped, report)`` where ``capped`` preserves the original flat
@@ -129,6 +136,7 @@ def build_saturation_report(
             "log10_value_raw": log10_raw if math.isfinite(log10_raw) else None,
             "is_saturated": saturated,
             "ceiling": float(ceiling),
+            **(mechanism_annotations or {}).get(key, {}),
         }
 
     saturated_keys = sorted(k for k, m in mechanisms.items() if m["is_saturated"])

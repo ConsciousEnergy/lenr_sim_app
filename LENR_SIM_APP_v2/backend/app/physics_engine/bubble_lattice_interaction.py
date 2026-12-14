@@ -28,7 +28,9 @@ from app.physics_engine.constants import (
     SCHWINGER_CRITICAL_FIELD_V_M,
 )
 from app.physics_engine.screening_kernel import (
+    applied_screening_factor,
     compute_screening_enhancement,
+    screening_omission_annotation,
     thermal_energy_ev,
 )
 
@@ -1060,6 +1062,15 @@ class BubbleLatticeInteraction:
         enhancement = 1.0 + self.RYDBERG_LOG_COEFFICIENT * np.log(orbital_extension)
         return float(max(1.0, min(enhancement, self.RYDBERG_MAX_ENHANCEMENT)))
 
+    def _screening_report(self, temperature: float) -> Dict[str, Any]:
+        """Canonical screening kernel output for this lattice at ``temperature``."""
+        return compute_screening_enhancement(
+            temperature_k=temperature,
+            material=self.lattice.host_material,
+            screening_potential_ev=self.lattice.screening_potential,
+            reaction=self.lattice.reaction,
+        )
+
     def _calculate_enhancement_breakdown(
         self,
         temperature: float,
@@ -1077,19 +1088,12 @@ class BubbleLatticeInteraction:
         # dependent* potential. The previous form derived its potential from a
         # Debye length and capped the exponent at a magic 9.2, so every host
         # screened identically and lattice.screening_potential was never read.
-        screening_report = compute_screening_enhancement(
-            temperature_k=temperature,
-            material=self.lattice.host_material,
-            screening_potential_ev=self.lattice.screening_potential,
-            reaction=self.lattice.reaction,
-        )
-        # F07: physical Assenbaum factor only when accuracy-licensed; otherwise
-        # identity (no physical screening output). Sensitivity bookkeeping stays
-        # on screening_report["enhancement"] / provenance.
-        physical = screening_report.get("physical_enhancement")
-        screening_factor = (
-            float(physical) if physical is not None else 1.0
-        )
+        screening_report = self._screening_report(temperature)
+        # F07 safeguard: the uncapped physical Assenbaum factor enters the product
+        # only when physical_status == "computed". Otherwise the identity stands
+        # in, which means omitted, not a measured absence of screening; the
+        # status travels with screening_omission_annotation (Review 03 P0-05).
+        screening_factor = applied_screening_factor(screening_report)
 
         # Phonon-nuclear coupling (temperature-dependent)
         phonon_factor = self._calculate_debye_phonon_coupling(temperature)
@@ -1454,19 +1458,14 @@ class BubbleLatticeInteraction:
             conditions["electric_field"],
             conditions["compression"],
         )
-        from app.physics_engine.screening_kernel import compute_screening_enhancement
-
-        screening_report = compute_screening_enhancement(
-            temperature_k=conditions["temperature"],
-            material=self.lattice.host_material,
-            screening_potential_ev=self.lattice.screening_potential,
-            reaction=self.lattice.reaction,
-        )
+        screening_report = self._screening_report(conditions["temperature"])
+        screening_annotation = screening_omission_annotation(screening_report)
         _, saturation = build_saturation_report(
             breakdown,
             mechanism_raw_log10={
                 "screening": screening_report["log10_enhancement_raw"],
             },
+            mechanism_annotations={"screening": screening_annotation},
         )
         total = saturation["mechanisms"]["total"]
         enhancement = total["value"]
@@ -1482,6 +1481,7 @@ class BubbleLatticeInteraction:
             "enhancement": enhancement,
             "enhancement_log10_raw": total["log10_value_raw"],
             "enhancement_is_saturated": total["is_saturated"],
+            "screening": screening_annotation,
             "proton_distribution": proton_phases,
             "conditions": conditions
         }

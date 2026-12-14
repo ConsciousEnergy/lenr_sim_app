@@ -17,8 +17,10 @@ const SAMPLE_SCREENING = {
   accuracy_licensed: false,
   accuracy_max_ue_over_e: 0.1,
   approximation_license: 'approximation_not_licensed',
-  declared_approximation_relative_error: null,
+  expansion_parameter: null,
   physical_enhancement: null,
+  physical_log10_enhancement: null,
+  physical_status: 'omitted_not_licensed',
   accuracy_equation_id: 'EQ-ASSEN-ACC-01',
   exceeds_adiabatic_limit: true,
   citations: ['Assenbaum, Langanke & Rolfs (1987)'],
@@ -53,6 +55,9 @@ describe('ScreeningProvenancePanel', () => {
     );
     // Must not conflate adiabatic exceedance with Salpeter / Uₑ ≫ E wording.
     expect(screen.queryByText(/Salpeter/i)).not.toBeInTheDocument();
+    expect(screen.getByTestId('screening-omission-note')).toHaveTextContent(
+      /omitted, not a\s+measured absence/i,
+    );
   });
 
   it('marks algebraic U_e < E without accuracy license as approx not licensed', () => {
@@ -68,7 +73,7 @@ describe('ScreeningProvenancePanel', () => {
           accuracy_licensed: false,
           approximation_license: 'approximation_not_licensed',
           physical_enhancement: null,
-          declared_approximation_relative_error: null,
+          expansion_parameter: null,
           exceeds_adiabatic_limit: false,
           is_saturated: false,
         }}
@@ -84,7 +89,7 @@ describe('ScreeningProvenancePanel', () => {
     expect(screen.queryByTestId('adiabatic-limit-alert')).not.toBeInTheDocument();
   });
 
-  it('shows declared approximation error when accuracy-licensed', () => {
+  it('shows the expansion parameter, not an error bound, when accuracy-licensed', () => {
     render(
       <ScreeningProvenancePanel
         screening={{
@@ -97,21 +102,51 @@ describe('ScreeningProvenancePanel', () => {
           accuracy_licensed: true,
           approximation_license: 'licensed',
           physical_enhancement: 1.2,
-          declared_approximation_relative_error: 0.05,
+          physical_log10_enhancement: 0.0792,
+          physical_status: 'computed',
+          expansion_parameter: 0.05,
           exceeds_adiabatic_limit: false,
           is_saturated: false,
         }}
       />,
     );
+    const alert = screen.getByTestId('assenbaum-accuracy-licensed-alert');
     expect(screen.getByTestId('assenbaum-domain-chip')).toHaveTextContent(
       /accuracy-licensed/i,
     );
-    expect(screen.getByTestId('assenbaum-accuracy-licensed-alert')).toHaveTextContent(
-      /declared relative approximation error/i,
+    expect(alert).toHaveTextContent(/expansion parameter/i);
+    expect(alert).toHaveTextContent(/0\.050/);
+    expect(alert).toHaveTextContent(/not an\s+error bound/i);
+    expect(alert).not.toHaveTextContent(/declared relative approximation error/i);
+    expect(alert).toHaveTextContent(/Physical log₁₀ f = 0\.08/);
+    expect(screen.queryByTestId('screening-omission-note')).not.toBeInTheDocument();
+  });
+
+  it('reports a licensed physical value above the scenario constraint without capping it', () => {
+    render(
+      <ScreeningProvenancePanel
+        screening={{
+          ...SAMPLE_SCREENING,
+          screening_potential_ev: 0.95,
+          thermal_energy_ev: 10,
+          ue_over_e: 0.095,
+          assenbaum_applicable: true,
+          formula_claimed: true,
+          accuracy_licensed: true,
+          approximation_license: 'licensed',
+          physical_enhancement: 3.0032e6,
+          physical_log10_enhancement: 6.4776,
+          physical_status: 'computed',
+          expansion_parameter: 0.095,
+          scenario_max_enhancement: 1e5,
+          physical_exceeds_scenario_max: true,
+          exceeds_adiabatic_limit: false,
+        }}
+      />,
     );
-    expect(screen.getByTestId('assenbaum-accuracy-licensed-alert')).toHaveTextContent(
-      /0\.050/,
-    );
+    const alert = screen.getByTestId('assenbaum-accuracy-licensed-alert');
+    expect(alert).toHaveTextContent(/Physical log₁₀ f = 6\.48/);
+    expect(alert).toHaveTextContent(/scenario\s+constraint, which is reported here and not applied/i);
   });
 
   it('returns null when screening is absent', () => {

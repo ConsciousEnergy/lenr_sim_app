@@ -107,12 +107,14 @@ def _finalize_enhancement_breakdown(
     raw_breakdown: Dict[str, Any],
     ceiling: float = MAX_ENHANCEMENT_FACTOR,
     mechanism_raw_log10: Optional[Dict[str, float]] = None,
+    mechanism_annotations: Optional[Dict[str, Dict[str, Any]]] = None,
 ) -> tuple[Dict[str, Any], Dict[str, Any]]:
     """Apply saturation reporting and the three-tier prediction block."""
     capped, saturation = build_saturation_report(
         raw_breakdown,
         ceiling,
         mechanism_raw_log10=mechanism_raw_log10,
+        mechanism_annotations=mechanism_annotations,
     )
     capped["saturation"] = saturation
     capped["prediction"] = build_prediction_report(raw_breakdown, ceiling=ceiling)
@@ -1837,7 +1839,10 @@ def _compute_bubble_lattice_simulation(request: BubbleLatticeRequest) -> BubbleL
         # were used, and whether the Casimir term is inside its continuum domain.
         # Both were previously unreported, so a client could not tell that every
         # host screened identically or that Casimir was being extrapolated.
-        from app.physics_engine.screening_kernel import compute_screening_enhancement
+        from app.physics_engine.screening_kernel import (
+            compute_screening_enhancement,
+            screening_omission_annotation,
+        )
 
         peak_screening = compute_screening_enhancement(
             temperature_k=collapse_result.max_temperature,
@@ -1866,10 +1871,18 @@ def _compute_bubble_lattice_simulation(request: BubbleLatticeRequest) -> BubbleL
                 "accuracy_licensed": peak_screening["accuracy_licensed"],
                 "accuracy_max_ue_over_e": peak_screening["accuracy_max_ue_over_e"],
                 "approximation_license": peak_screening["approximation_license"],
-                "declared_approximation_relative_error": peak_screening[
-                    "declared_approximation_relative_error"
-                ],
+                "expansion_parameter": peak_screening["expansion_parameter"],
+                # Review 03 P0-05: uncapped physical value, its status, and the
+                # presentation ceiling / scenario constraint kept apart.
                 "physical_enhancement": peak_screening["physical_enhancement"],
+                "physical_log10_enhancement": peak_screening["physical_log10_enhancement"],
+                "physical_status": peak_screening["physical_status"],
+                "presentation_ceiling": peak_screening["presentation_ceiling"],
+                "scenario_constraint_id": peak_screening["scenario_constraint_id"],
+                "scenario_max_enhancement": peak_screening["scenario_max_enhancement"],
+                "physical_exceeds_scenario_max": peak_screening[
+                    "physical_exceeds_scenario_max"
+                ],
                 "accuracy_equation_id": peak_screening["accuracy_equation_id"],
                 "exceeds_adiabatic_limit": peak_screening["exceeds_adiabatic_limit"],
                 "citations": peak_screening["citations"],
@@ -1900,6 +1913,9 @@ def _compute_bubble_lattice_simulation(request: BubbleLatticeRequest) -> BubbleL
             MAX_ENHANCEMENT_FACTOR,
             mechanism_raw_log10={
                 "screening": peak_screening["log10_enhancement_raw"],
+            },
+            mechanism_annotations={
+                "screening": screening_omission_annotation(peak_screening),
             },
         )
         capped_enhancement = float(
@@ -1983,6 +1999,9 @@ def _compute_bubble_lattice_simulation(request: BubbleLatticeRequest) -> BubbleL
                 MAX_ENHANCEMENT_FACTOR,
                 mechanism_raw_log10={
                     "screening": instant_screening["log10_enhancement_raw"],
+                },
+                mechanism_annotations={
+                    "screening": screening_omission_annotation(instant_screening),
                 },
             )
             capped_instant_enhancement = float(
@@ -2419,7 +2438,9 @@ async def bubble_lattice_websocket(websocket: WebSocket):
                 )
                 breakdown["electrolyte"] = float(electrolyte_multiplier)
                 breakdown, breakdown_saturation = _finalize_enhancement_breakdown(
-                    breakdown, MAX_ENHANCEMENT_FACTOR
+                    breakdown,
+                    MAX_ENHANCEMENT_FACTOR,
+                    mechanism_annotations={"screening": instant["screening"]},
                 )
                 
                 # Send update

@@ -577,9 +577,11 @@ const TheoryPaperPage = () => {
                     cited material Uₑ ranges (RR-007). Algebraic applicability is Uₑ &lt; E
                     (EQ-ASSEN-DOM-01 / Lean Assenbaum). Physical Assenbaum output requires
                     the F07 accuracy license Uₑ/E ≤ ε (EQ-ASSEN-ACC-01; ε=0.1 model
-                    assumption) with declared relative approximation error Uₑ/E; outside
+                    assumption). Uₑ/E is reported as the expansion parameter of the
+                    first-order form, not as an error bound on the enhancement; outside
                     that regime the kernel returns approximation-not-licensed and
-                    physical_enhancement is null. Thermal metal hosts usually sit outside
+                    physical_enhancement is null (the factor is omitted, not measured
+                    absent). Thermal metal hosts usually sit outside
                     the accuracy regime. The adiabatic gas-target floor (~25 eV) is a
                     separate RR-007 anomalous-screening flag, not the Assenbaum predicate.
                   </Typography>
