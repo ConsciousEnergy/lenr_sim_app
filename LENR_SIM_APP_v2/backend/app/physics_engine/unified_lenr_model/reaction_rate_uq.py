@@ -6,7 +6,7 @@ values. A named ``UQScenario`` (``uq_scenarios``) supplies the model for the
 case and the priors; parameters it does not vary are held at the point's
 values. Uses only numpy + scipy (scipy.stats.qmc Sobol sequence).
 
-Layers, all deterministic given a seed (audit helpers in ``uq_audit``):
+Layers, all deterministic given a seed (sampling in ``uq_sampling``, audit helpers in ``uq_audit``):
 1. **Sobol propagation** over the scenario's free priors: the prior predictive
    distribution (linear and log10 quantiles) with attempted / valid / excluded /
    out-of-domain counts. No valid draw → ``status="unavailable"``.
@@ -22,10 +22,9 @@ from dataclasses import dataclass, field
 from typing import Any, Dict, List, Optional, Sequence, Tuple
 
 import numpy as np
-from scipy.stats import qmc
 
 from .config import SimulationConfig
-from .rate_evaluator import RateModel, RatePoint, bare_reference_point, build_rate_point, evaluate_rate, normalize_rate_mode
+from .rate_evaluator import RatePoint, bare_reference_point, build_rate_point, normalize_rate_mode
 from .reaction_rate_engine import RateMode
 from .sobol_indices import sobol_indices
 from .uq_audit import (
@@ -33,24 +32,23 @@ from .uq_audit import (
     LOG10_RATE_UNITS,
     QUANTILES,
     RATE_UNITS,
-    DrawStatus,
-    band_likelihood,
-    classify_draw,
     draw_counts,
-    invalid_band_reason,
     log_rate_correlation,
     uncertainty_components,
-    weighted_log10_quantiles,
-    weighted_summary,
+)
+from .uq_sampling import (
+    ScenarioDraws,
+    evaluate_unit,
+    sample_rate_scenario,
+    scenario_setup,
+    summarize_draws,
 )
 from .uq_scenarios import (
     ENHANCEMENT_PRIOR_HI,
     ENHANCEMENT_PRIOR_LO,
     EXPLORATORY_DEFAULT_SCENARIO,
-    Prior,
     UQScenario,
     get_scenario,
-    held_value,
 )
 
 # Audit tolerance for quantile convergence across scrambles (model assumption).
@@ -139,118 +137,6 @@ class UQResult:
         }
 
 
-@dataclass(frozen=True)
-class ScenarioDraws:
-    """Per-draw inputs and outputs of one scenario run (log10 is NaN for exact zeros and excluded draws)."""
-
-    model_id: str
-    varied: Tuple[str, ...]
-    held: Dict[str, float]
-    inapplicable: Tuple[str, ...]
-    point_outside_support: Tuple[str, ...]
-    unit: np.ndarray
-    rates: np.ndarray
-    log10_rates: np.ndarray
-    statuses: Tuple[DrawStatus, ...] = ()
-    n_drawn: int = 0
-
-    @property
-    def valid(self) -> np.ndarray:
-        return np.array([s.valid for s in self.statuses], dtype=bool)
-
-
-def _sample_unit(n_samples: int, n_dims: int, seed: int) -> Tuple[np.ndarray, int]:
-    """Deterministic Sobol sample in the unit hypercube and the power-of-two size it was trimmed from."""
-    sampler = qmc.Sobol(d=n_dims, scramble=True, seed=seed)
-    # Sobol is happiest with powers of two; round up then trim.
-    m = int(np.ceil(np.log2(max(n_samples, 2))))
-    pts = sampler.random_base2(m=m)
-    return pts[:n_samples], 2**m
-
-
-def _setup(point: RatePoint, scenario: UQScenario, vary: Optional[Sequence[str]]):
-    model = scenario.model_for(point)
-    names = set(model.parameter_names)
-    applicable = [p for p in scenario.priors if p.parameter in names]
-    if vary is not None:
-        unknown = sorted(set(vary) - {p.parameter for p in applicable})
-        if unknown:
-            raise ValueError(f"cannot vary {unknown}: not a free prior of {scenario.scenario_id}")
-    free = [p for p in applicable if vary is None or p.parameter in vary]
-    held = {p.parameter: held_value(p, point) for p in applicable if p not in free}
-    base = {**{k: v for k, v in point.params.items() if k in names}, **held}
-    return model, free, base, held, names
-
-
-def _evaluate_unit(config: SimulationConfig, model: RateModel, base: Dict[str, float],
-                   free: Sequence[Prior], unit: np.ndarray):
-    columns = {p.parameter: p.sample(unit[:, i]) for i, p in enumerate(free)}
-    n = unit.shape[0]
-    rates, log10_rates, statuses = np.empty(n, dtype=float), np.full(n, np.nan), []
-    for i in range(n):
-        params = {**base, **{name: float(col[i]) for name, col in columns.items()}}
-        result = evaluate_rate(config, model, params)
-        rates[i] = result.rate_per_m3_s
-        status = classify_draw(rates[i], result.rate_status, result.provenance)
-        statuses.append(status)
-        log10_value = result.provenance.get("log10_rate_per_m3_s")
-        if status.valid and log10_value is not None:
-            log10_rates[i] = float(log10_value)
-    return rates, log10_rates, tuple(statuses)
-
-
-def sample_rate_scenario(
-    config: SimulationConfig,
-    point: RatePoint,
-    scenario: UQScenario,
-    *,
-    n_samples: int,
-    seed: int,
-    vary: Optional[Sequence[str]] = None,
-) -> ScenarioDraws:
-    """Evaluate ``scenario`` for ``point``'s case with ``evaluate_rate`` at every draw."""
-    model, free, base, held, names = _setup(point, scenario, vary)
-    unit, n_drawn = _sample_unit(n_samples, len(free), seed) if free else (np.zeros((n_samples, 0)), n_samples)
-    rates, log10_rates, statuses = _evaluate_unit(config, model, base, free, unit)
-    inapplicable = tuple(p.parameter for p in scenario.priors if p.parameter not in names)
-    # A same-model interval need not bracket the point when its value lies outside the prior.
-    outside = tuple(
-        p.parameter for p in free
-        if p.parameter in point.params and not p.low <= float(point.params[p.parameter]) <= p.high
-    )
-    return ScenarioDraws(
-        model.model_id, tuple(p.parameter for p in free), held, inapplicable, outside,
-        unit, rates, log10_rates, statuses, n_drawn,
-    )
-
-
-def _summarize(draws: ScenarioDraws, band: Optional[Tuple[float, float]]) -> Dict[str, Any]:
-    """Prior-only and (with a valid band) weighted summaries of the valid draws."""
-    valid = draws.valid
-    rates, log10_rates = draws.rates[valid], draws.log10_rates[valid]
-    uniform = np.ones(rates.size)
-    prior = weighted_summary(rates, uniform)
-    prior_log10 = weighted_log10_quantiles(log10_rates, uniform)
-    likelihood: Dict[str, Any] = {"status": "not_supplied", "form": LIKELIHOOD_FORM}
-    weighted, weighted_log10, interval_kind = prior, prior_log10, "predictive"
-    reason = invalid_band_reason(band) if band is not None else None
-    if reason is not None:
-        likelihood = {"status": "invalid_band", "reason": reason, "band": [float(b) for b in band]}
-    elif band is not None:
-        weights, likelihood = band_likelihood(log10_rates, band)
-        if weights.sum() > 0:
-            likelihood["weighted_credible_interval"] = weighted_summary(rates, weights)
-            likelihood["weighted_log10_credible_interval"] = weighted_log10_quantiles(log10_rates, weights)
-        if not likelihood["incompatible_data"]:
-            weighted = likelihood["weighted_credible_interval"]
-            weighted_log10 = likelihood["weighted_log10_credible_interval"]
-            interval_kind = "posterior_credible"
-    return {
-        "prior": prior, "prior_log10": prior_log10, "weighted": weighted, "weighted_log10": weighted_log10,
-        "likelihood": likelihood, "interval_kind": interval_kind,
-    }
-
-
 def _spread(values: List[Optional[float]]) -> Optional[float]:
     if all(v is None for v in values):
         return 0.0
@@ -264,7 +150,7 @@ def _convergence(config, point, scenario, *, n_samples, seed, vary, band, first,
         return {"status": "not_run", "detail": "pass convergence_replicates >= 1 to compare scrambled sequences"}
     seeds = [seed + r for r in range(replicates + 1)]
     summaries = [first] + [
-        _summarize(sample_rate_scenario(config, point, scenario, n_samples=n_samples, seed=s, vary=vary), band)
+        summarize_draws(sample_rate_scenario(config, point, scenario, n_samples=n_samples, seed=s, vary=vary), band)
         for s in seeds[1:]
     ]
     layers = ["prior"] + (["weighted"] if first["interval_kind"] == "posterior_credible" else [])
@@ -288,10 +174,10 @@ def _convergence(config, point, scenario, *, n_samples, seed, vary, band, first,
 def _sobol(config, point, scenario, *, vary, n_base, replicates, seed) -> Dict[str, Any]:
     if replicates < 1:
         return {"status": "not_run", "detail": "pass sobol_replicates >= 1 for first- and total-order indices"}
-    model, free, base, _, _ = _setup(point, scenario, vary)
+    model, free, base, _, _ = scenario_setup(point, scenario, vary)
 
     def log10_rate(unit: np.ndarray) -> np.ndarray:
-        return _evaluate_unit(config, model, base, free, unit)[1]
+        return evaluate_unit(config, model, base, free, unit)[1]
 
     report = sobol_indices(log10_rate, [p.parameter for p in free], n_base=n_base, n_replicates=replicates, seed=seed)
     return {**report, "output": "log10_rate_per_m3_s", "units": LOG10_RATE_UNITS}
@@ -370,7 +256,7 @@ def propagate_rate_uncertainty(
             notes=f"No valid draw of {scenario.scenario_id}: no interval is reported.", **shared,
         )
 
-    summary = _summarize(draws, experimental_band)
+    summary = summarize_draws(draws, experimental_band)
     valid = draws.valid
     convergence = _convergence(
         config, point, scenario, n_samples=n_samples, seed=seed, vary=vary, band=experimental_band,

@@ -14,6 +14,8 @@ The default UQ display is unchanged: two-body still reports "Uncertainty not run
 
 ## What this change does
 
+Modules: `reaction_rate_uq.py` (result, propagation, opt-in audits), `uq_sampling.py` (Sobol design, per-draw evaluation, summaries; `sample_rate_scenario` and `ScenarioDraws` stay importable from `reaction_rate_uq`), `uq_audit.py` (counts, likelihood, quantiles, correlation, components), `sobol_indices.py`.
+
 ### Draw accounting (`unified_lenr_model/uq_audit.py`)
 
 Each draw is classified from the evaluator's own result:
