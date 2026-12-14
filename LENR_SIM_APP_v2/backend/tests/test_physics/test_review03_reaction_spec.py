@@ -19,7 +19,7 @@ from app.physics_engine.unified_lenr_model.config import (
     ReactantProperties,
     SimulationConfig,
 )
-from app.physics_engine.unified_lenr_model.cross_sections import calculate_reaction_rate
+from app.physics_engine.unified_lenr_model.cross_sections import calculate_reaction_rate, two_body_rate_terms
 from app.physics_engine.unified_lenr_model.reaction_identity import (
     build_reaction_identity,
     resolve_reaction_identity,
@@ -34,6 +34,7 @@ from app.physics_engine.unified_lenr_model.reaction_spec import (
     RATE_COMPUTED,
     reaction_spec_for_reactant,
 )
+from app.physics_engine.unified_lenr_model.thermal_sigmav import maxwellian_sigmav
 from tests.test_physics import review03_reference_values as ref
 
 pytestmark = pytest.mark.physics
@@ -190,15 +191,20 @@ def test_cross_section_uses_spec_kinematics_unchanged_for_dd() -> None:
 def test_pd_d_rate_is_pair_density_sigma_v_and_diff_note_ratio() -> None:
     cfg = _config("palladium", ReactantProperties.deuterium())
     identity = resolve_reaction_identity(cfg)
+    thermal = maxwellian_sigmav(DD_SPEC, cfg.temperature)
+    expected = identity.pair_density_m3 * math.exp(thermal.ln_sigmav_m3_s)
+    assert calculate_reaction_rate(cfg, 1.0) == pytest.approx(expected, rel=1e-12)
+    # P1-06: the Maxwellian ⟨σv⟩ replaced σ(kT)·v̄; the proxy keeps the P0-02 kinematics.
     e_kev = const.k * cfg.temperature / (1e3 * const.e)
     sigma = compute_nuclear_cross_section(E_keV=e_kev, reaction="D(d,n)He3").cross_section_m2
     v_bar = math.sqrt(8.0 * const.k * cfg.temperature / (math.pi * DD_SPEC.reduced_mass_kg))
-    expected = identity.pair_density_m3 * sigma * v_bar
-    assert calculate_reaction_rate(cfg, 1.0) == pytest.approx(expected, rel=1e-12)
+    assert thermal.mean_relative_speed_m_s == pytest.approx(v_bar, rel=1e-12)
+    proxy = two_body_rate_terms(identity, cfg.temperature, enhancement=1.0).rate_per_m3_s
+    assert proxy == pytest.approx(identity.pair_density_m3 * sigma * v_bar, rel=1e-12)
     # P0-02 diff note: v̄ now uses the AME deuterium mass already used by σ(E)
     # instead of the 2.014 u table value, a factor sqrt(2.014 / m_D) ≈ 1 − 2.53e-5.
     legacy_v_bar = math.sqrt(8.0 * const.k * cfg.temperature / (math.pi * 1.007 * const.u))
-    assert calculate_reaction_rate(cfg, 1.0) / (expected * legacy_v_bar / v_bar) == pytest.approx(
+    assert proxy / (proxy * legacy_v_bar / v_bar) == pytest.approx(
         math.sqrt(2.014 / DD_SPEC.projectile.mass_amu), rel=1e-12
     )
 

@@ -13,6 +13,7 @@ from app.physics.weak_interaction import ULM_FACTOR_EXACT_ZERO, ULM_FACTOR_UNDER
 
 from .config import SimulationConfig
 from .reaction_identity import ReactionIdentity, resolve_reaction_identity
+from .thermal_sigmav import thermal_rate_terms, value_status_for_rate_status
 from app.physics_engine.mhd.nuclear_force_coupling import compute_nuclear_cross_section
 
 # Phenomenological enhancement hard cap (paper §2.8 / RR-001). Re-exported from
@@ -25,8 +26,6 @@ E_CHARGE = const.e
 C = const.c
 ALPHA = const.alpha
 
-RATE_VALUE_NOT_COMPUTED = "not_computed"
-
 __all__ = ["MAX_ENHANCEMENT_FACTOR", "TwoBodyRateTerms", "two_body_rate_terms"]
 
 
@@ -34,9 +33,9 @@ __all__ = ["MAX_ENHANCEMENT_FACTOR", "TwoBodyRateTerms", "two_body_rate_terms"]
 class TwoBodyRateTerms:
     """One two-body evaluation: the linear rate plus its log10 and value status.
 
-    ``rate_value_status`` uses the P0-04 vocabulary (``finite`` / ``underflow`` /
-    ``exact_zero``), or ``not_computed`` when the reaction identity is not
-    computable. ``log10_rate_per_m3_s`` stays finite when the linear rate
+    ``rate_value_status`` is ``finite`` / ``underflow`` / ``exact_zero``, or
+    ``unsupported`` / ``missing`` when the reaction identity is not computable
+    (``thermal_sigmav.VALUE_STATUSES``). ``log10_rate_per_m3_s`` stays finite when the linear rate
     underflows, so a log-space comparison never collapses to 0.
     """
 
@@ -72,12 +71,15 @@ def two_body_rate_terms(
     enhancement: float,
     screening_shift_keV: float = 0.0,
 ) -> TwoBodyRateTerms:
-    """R = n1 n2/(1+δ12) · σ(E_cm + ΔE) · v̄ · f at the single energy E_cm = kT.
+    """Single-energy proxy R = n1 n2/(1+δ12) · σ(kT + ΔE) · v̄ · f.
 
+    σ is evaluated at the one energy E_cm = kT, not averaged over the
+    Maxwellian, so this is not ⟨σv⟩ (Review 03 P1-06). The two-body reference
+    uses ``thermal_sigmav.thermal_rate_terms``; this proxy is kept for the
+    ``single_energy_kT_proxy`` energy distribution and for comparison.
     ``enhancement`` is the Gamow-free multiplier f (capped at
     ``MAX_ENHANCEMENT_FACTOR``); ``screening_shift_keV`` is the constant
-    energy-shift prescription ΔE = U_e. This is a single-energy proxy, not a
-    Maxwellian ⟨σv⟩.
+    energy-shift prescription ΔE = U_e.
     """
     f_enh = float(min(max(float(enhancement), 0.0), MAX_ENHANCEMENT_FACTOR))
     shift_kev = float(screening_shift_keV)
@@ -85,7 +87,7 @@ def two_body_rate_terms(
     e_cm_kev = max(KB * T / (1e3 * E_CHARGE), 1e-6)
     if not identity.is_rate_computable:
         return TwoBodyRateTerms(
-            0.0, None, RATE_VALUE_NOT_COMPUTED, f_enh, shift_kev,
+            0.0, None, value_status_for_rate_status(identity.rate_status), f_enh, shift_kev,
             e_cm_kev, e_cm_kev + shift_kev, 0.0, 0.0, None, 0.0,
         )
     spec = identity.spec
@@ -130,10 +132,11 @@ def _get_reduced_mass_kg(config: SimulationConfig) -> float:
 
 
 def _bare_gamow_factor(config: SimulationConfig) -> float:
-    """Thermal Gamow penetration P = exp(-2πη) at E = kT (diagnostic only).
+    """Gamow penetration P = exp(-2πη) at the single energy E = kT (diagnostic only).
 
-    Uses the same thermal-energy convention as ``calculate_reaction_rate``'s
-    S-factor evaluation so diagnostic P and σ(E) stay consistent.
+    Same energy as the single-energy proxy ``two_body_rate_terms``; the thermal
+    rate weights energies near the Gamow peak instead. Clamped to 0 below
+    exp(−700); the rate path never reads it.
     """
     spec = resolve_reaction_identity(config).spec
     E = KB * config.temperature
@@ -149,59 +152,42 @@ def _bare_gamow_factor(config: SimulationConfig) -> float:
 def calculate_tunneling_probability(config: SimulationConfig, enhancement: float) -> float:
     """Diagnostic enhanced tunneling probability P_gamow × f (capped at 1).
 
-    For volumetric rates use ``calculate_reaction_rate`` with an enhancement
-    factor; do **not** multiply this probability onto an S-factor σ that already
-    contains Gamow penetration (that double-counts e^{-2πη}).
+    For volumetric rates use ``calculate_reaction_rate`` with the enhancement
+    factor itself; do **not** pass this probability as f or multiply it onto an
+    S-factor σ that already contains Gamow penetration (that double-counts
+    e^{-2πη}).
     """
     p_gamow = _bare_gamow_factor(config)
     p_enhanced = p_gamow * max(float(enhancement), 0.0)
     return float(min(p_enhanced, 1.0))
 
 
-def _resolve_enhancement_factor(config: SimulationConfig, tunneling_prob: float) -> float:
-    """Map legacy ``tunneling_prob`` argument to a Gamow-free enhancement factor.
-
-    Call conventions:
-    - ``tunneling_prob >= 1``: treat as phenomenological enhancement f (UQ / tests).
-    - ``0 < tunneling_prob < 1``: legacy ``P_gamow × f`` from
-      ``calculate_tunneling_probability``; recover ``f = tunneling_prob / P_gamow``.
-    """
-    tp = float(tunneling_prob)
-    if not np.isfinite(tp) or tp <= 0.0:
-        return 0.0
-    if tp >= 1.0:
-        return float(min(tp, MAX_ENHANCEMENT_FACTOR))
-    p_bare = _bare_gamow_factor(config)
-    if p_bare <= 0.0:
-        return 0.0
-    return float(min(tp / p_bare, MAX_ENHANCEMENT_FACTOR))
-
-
 def calculate_reaction_rate(
     config: SimulationConfig,
-    tunneling_prob: float,
+    enhancement: float,
     *,
     screening_energy_keV: float = 0.0,
 ) -> float:
-    """Volumetric fusion rate R_V = n1 n2/(1+δ12) σ(E) v × f_enh [reactions m^{-3} s^{-1}].
+    """Volumetric fusion rate R_V = n1 n2/(1+δ12) ⟨σv⟩ × f [reactions m^{-3} s^{-1}].
 
-    The channel, μ, Z1 Z2 and pair density come from the run's ``ReactionSpec``
-    (Review 03 P0-02); the populations are occupied-interstitial densities from
-    ``config.host_densities()`` (P0-03), not electron density / Z. ``σ(E)`` from the astrophysical S-factor already includes
-    **one** Gamow factor. ``tunneling_prob`` is interpreted as a Gamow-free
-    enhancement (or legacy P_gamow×f — see ``_resolve_enhancement_factor``).
-    No artificial σ floor.
+    ⟨σv⟩ is the Maxwellian average of the S-factor cross section
+    (``thermal_sigmav``, Review 03 P1-06), with σ(E + U_e) when
+    ``screening_energy_keV`` is set. The channel, μ, Z1 Z2 and pair density come
+    from the run's ``ReactionSpec`` (P0-02) and ``config.host_densities()``
+    (P0-03). σ already contains **one** Gamow factor.
 
-    Returns ``0.0`` when ``resolve_reaction_identity(config).rate_status`` is not
-    ``"computed"`` (unsupported channel or unknown population). That value means
-    *not computed*; callers report the status beside it.
+    ``enhancement`` is always the Gamow-free multiplier f ≥ 0; f < 1 lowers the
+    rate. It is never read as a probability.
+
+    Returns ``0.0`` when the rate is not computed or underflows; the evaluator
+    (``rate_evaluator.evaluate_rate``) reports the log10 rate and its status.
     """
     identity = resolve_reaction_identity(config)
     if not identity.is_rate_computable:
         return 0.0
-    return two_body_rate_terms(
+    return thermal_rate_terms(
         identity,
         config.temperature,
-        enhancement=_resolve_enhancement_factor(config, tunneling_prob),
-        screening_shift_keV=float(screening_energy_keV),
+        enhancement=float(enhancement),
+        screening_shift_ev=1000.0 * float(screening_energy_keV),
     ).rate_per_m3_s

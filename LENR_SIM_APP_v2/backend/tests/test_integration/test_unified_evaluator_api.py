@@ -1,4 +1,4 @@
-"""Review 03 P0-01 through the API: point and uncertainty share one evaluator and model ID."""
+"""Review 03 P0-01 / P1-06 through the API: one evaluator and model ID for point, UQ and observable."""
 
 import math
 
@@ -11,7 +11,7 @@ def _client() -> TestClient:
     return TestClient(app)
 
 
-def _simulate(**extra) -> dict:
+def _simulate_full(**extra) -> dict:
     payload = {
         "material": {"host_material": "palladium", "reactant": "deuterium"},
         "environmental": {"temperature": 380.0},
@@ -25,7 +25,11 @@ def _simulate(**extra) -> dict:
     }
     resp = _client().post("/api/unified/simulate", json=payload)
     assert resp.status_code == 200
-    return resp.json()["reaction_rate_engine"]
+    return resp.json()
+
+
+def _simulate(**extra) -> dict:
+    return _simulate_full(**extra)["reaction_rate_engine"]
 
 
 def test_point_carries_model_id_log_rate_and_bare_reference() -> None:
@@ -34,8 +38,9 @@ def test_point_carries_model_id_log_rate_and_bare_reference() -> None:
     assert rate["model"]["scenario_class"] == "enhanced_scenario"
     assert bare["model"]["scenario_class"] == "bare_reference"
     assert rate["model_id"] != bare["model_id"]
-    assert rate["rate_per_m3_s"] == 0.0
-    assert rate["provenance"]["rate_value_status"] == "underflow"
+    assert rate["provenance"]["energy_distribution"] == "maxwellian_sigmav"
+    assert rate["rate_per_m3_s"] > 0.0
+    assert rate["provenance"]["rate_value_status"] == "finite"
     enhancement = rate["provenance"]["enhancement"]
     expected = bare["provenance"]["log10_rate_per_m3_s"] + math.log10(enhancement)
     assert math.isclose(rate["provenance"]["log10_rate_per_m3_s"], expected, abs_tol=1e-9)
@@ -107,3 +112,17 @@ def test_bubble_lattice_point_uses_the_enhancement_directly() -> None:
     assert block["rate"]["provenance"]["enhancement"] == block["inputs"]["enhancement"]
     assert block["rate"]["provenance"]["log10_rate_per_m3_s"] is not None
     assert block["uncertainty"]["reason"] == "no_case_specific_priors"
+
+
+def test_legacy_observable_reaction_rate_reports_its_model() -> None:
+    body = _simulate_full(include_uncertainty=False)
+    observed = body["observables"]["reaction_rate"]
+    model = body["observables_provenance"]["reaction_rate"]
+    assert model["observable"] == "observables.reaction_rate"
+    assert model["rate_per_m3_s"] == observed
+    assert model["energy_distribution"] == "maxwellian_sigmav"
+    assert "factors=legacy_enhancement_ex_screening" in model["model_id"]
+    assert model["model_id"].endswith("|dag=flagged")
+    assert [d["name"] for d in model["model"]["dag_duplicates"]] == ["interface_field"]
+    assert math.isclose(model["log10_rate_per_m3_s"], math.log10(observed), abs_tol=1e-9)
+    assert model["model_id"] != body["reaction_rate_engine"]["rate"]["model_id"]

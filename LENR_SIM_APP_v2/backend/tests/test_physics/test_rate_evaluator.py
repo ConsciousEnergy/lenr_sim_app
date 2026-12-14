@@ -1,4 +1,4 @@
-"""Review 03 P0-01: one pure rate evaluator, model IDs and DAG factor rejection."""
+"""Review 03 P0-01 / P1-06: one pure rate evaluator, model IDs, DAG rejection, thermal ⟨σv⟩."""
 
 import math
 from dataclasses import replace
@@ -6,12 +6,13 @@ from dataclasses import replace
 import pytest
 
 from app.physics_engine.unified_lenr_model.config import ReactantProperties, SimulationConfig
-from app.physics_engine.unified_lenr_model.cross_sections import (
-    calculate_reaction_rate,
-    calculate_tunneling_probability,
-)
+from app.physics_engine.unified_lenr_model.cross_sections import calculate_reaction_rate
 from app.physics_engine.unified_lenr_model.rate_evaluator import (
     COMPOSED_ENHANCEMENT,
+    DAG_FLAG,
+    ENERGY_MAXWELLIAN,
+    ENERGY_SINGLE_KT_PROXY,
+    LEGACY_ENHANCEMENT,
     SCENARIO_CLASS_BARE,
     SCENARIO_CLASS_ENHANCED,
     SCREENING_CONSTANT_SHIFT,
@@ -22,6 +23,7 @@ from app.physics_engine.unified_lenr_model.rate_evaluator import (
     build_rate_point,
     evaluate_point,
     evaluate_rate,
+    legacy_observable_point,
 )
 from app.physics_engine.unified_lenr_model.reaction_rate_engine import compute_reaction_rate
 
@@ -47,17 +49,22 @@ def test_bare_reference_is_zero_shift_and_unity_multiplier() -> None:
     assert len({bare.model.model_id, enhanced.model.model_id, shifted_model.model_id}) == 3
 
 
-def test_point_keeps_log_rate_where_the_diagnostic_path_rounded_to_zero() -> None:
-    """380 K, D/Pd 0.9, f = 40.3: the clamped diagnostic route returned 0 with no log."""
+def test_point_log_rate_is_bare_plus_log_f_finite_or_underflowed() -> None:
+    """380 K, D/Pd 0.9, f = 40.3: the Maxwellian point is finite (the kT proxy underflowed)."""
     cfg = _cfg()
-    diagnostic = compute_reaction_rate(cfg, calculate_tunneling_probability(cfg, 40.3))
-    assert diagnostic.rate_per_m3_s == 0.0
     point = evaluate_point(cfg, build_rate_point(cfg, enhancement=40.3))
     bare = evaluate_point(cfg, bare_reference_point(cfg))
-    assert point.rate_per_m3_s == 0.0
-    assert point.provenance["rate_value_status"] == "underflow"
+    assert point.provenance["rate_value_status"] == "finite"
+    assert point.rate_per_m3_s == compute_reaction_rate(cfg, 40.3).rate_per_m3_s
     assert _log10(point) == pytest.approx(_log10(bare) + math.log10(40.3), abs=1e-9)
     assert point.model["scenario_class"] == SCENARIO_CLASS_ENHANCED
+    cold = _cfg(100.0)
+    cold_point = evaluate_point(cold, build_rate_point(cold, enhancement=40.3))
+    assert cold_point.rate_per_m3_s == 0.0
+    assert cold_point.provenance["rate_value_status"] == "underflow"
+    assert _log10(cold_point) == pytest.approx(
+        _log10(evaluate_point(cold, bare_reference_point(cold))) + math.log10(40.3), abs=1e-9
+    )
 
 
 @pytest.mark.parametrize("temperature", [300.0, 1e5, 1e7])
@@ -146,4 +153,39 @@ def test_unsupported_channel_is_not_computed_with_no_log_rate() -> None:
     result = evaluate_point(cfg, build_rate_point(cfg))
     assert result.rate_status != "computed"
     assert result.provenance["log10_rate_per_m3_s"] is None
-    assert result.provenance["rate_value_status"] == "not_computed"
+    assert result.provenance["rate_value_status"] == "unsupported"
+
+
+def test_two_body_default_is_maxwellian_and_the_kt_proxy_is_a_separate_model() -> None:
+    cfg = _cfg(320.0)
+    bare = bare_reference_point(cfg)
+    assert bare.model.energy_distribution == ENERGY_MAXWELLIAN
+    proxy_model = replace(bare.model, energy_distribution=ENERGY_SINGLE_KT_PROXY)
+    assert proxy_model.model_id != bare.model.model_id
+    thermal = evaluate_point(cfg, bare)
+    proxy = evaluate_rate(cfg, proxy_model, {})
+    assert thermal.provenance["energy_distribution"] == ENERGY_MAXWELLIAN
+    assert proxy.provenance["energy_distribution"] == ENERGY_SINGLE_KT_PROXY
+    assert thermal.provenance["single_energy_proxy"]["log10_rate_per_m3_s"] == pytest.approx(_log10(proxy), abs=1e-12)
+    # σ(kT)·v̄ misses the Gamow peak at ~200 kT by more than two thousand decades.
+    assert _log10(thermal) - _log10(proxy) > 2000.0
+    with pytest.raises(ValueError):
+        replace(build_rate_point(cfg, mode="trapped_state").model, energy_distribution=ENERGY_MAXWELLIAN)
+
+
+def test_legacy_observable_point_has_a_model_id_and_flags_its_dag_duplicate() -> None:
+    cfg = _cfg(320.0)
+    point = legacy_observable_point(cfg, enhancement=2.04, screening_shift_ev=313.0, pipeline=False)
+    assert point.model.dag_policy == DAG_FLAG
+    assert point.model.factors == (LEGACY_ENHANCEMENT,)
+    assert point.model.model_id.endswith("|dag=flagged")
+    model = point.model.as_dict()
+    assert [d["name"] for d in model["dag_duplicates"]] == ["interface_field"]
+    with pytest.raises(DuplicatedFactorError):
+        replace(point.model, dag_policy="reject")
+    expected = calculate_reaction_rate(cfg, 2.04, screening_energy_keV=0.313)
+    assert evaluate_point(cfg, point).rate_per_m3_s == pytest.approx(expected, rel=1e-12)
+    unshifted = legacy_observable_point(cfg, enhancement=2.04, screening_shift_ev=0.0, pipeline=False)
+    assert unshifted.model.as_dict()["dag_duplicates"] == []
+    pipeline = legacy_observable_point(cfg, enhancement=1e5, screening_shift_ev=313.0, pipeline=True)
+    assert pipeline.model.model_id == build_rate_point(cfg).model.model_id

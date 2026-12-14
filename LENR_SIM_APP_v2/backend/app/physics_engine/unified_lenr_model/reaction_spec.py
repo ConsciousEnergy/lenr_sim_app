@@ -50,6 +50,10 @@ DEPOSITION_DD_HE4_SCENARIO = "scenario_dd_to_he4_23p8_mev_lattice"
 DEPOSITION_DD_HE4_Q_MEV = 23.8
 DEPOSITION_NOT_APPLICABLE = "not_applicable_rate_not_computed"
 
+#: Centre-of-mass window (keV) over which data constrain the D(d,n)3He S-factor
+#: (Bosch & Hale 1992 fit range). Outside it S(E) is extrapolated.
+DD_N_HE3_S_FACTOR_RANGE_KEV: Tuple[float, float] = (0.5, 4900.0)
+
 #: AME2020 neutral-atom mass of ¹H in u (Wang et al. 2021, Chin. Phys. C 45,
 #: 030003, doi:10.1088/1674-1137/abddaf).
 H1_ATOMIC_MASS_AMU = 1.00782503223
@@ -99,6 +103,7 @@ class ReactionSpec:
     status_reason: str
     s_factor_source: Optional[str] = None
     s_factor_energy_range_kev: Optional[Tuple[float, float]] = None
+    s_factor_energy_range_source: Optional[str] = None
     q_value_mev: Optional[float] = None
     deposition_model: str = DEPOSITION_NOT_APPLICABLE
     deposition_q_value_mev: Optional[float] = None
@@ -174,6 +179,7 @@ class ReactionSpec:
             "s_factor_source": self.s_factor_source,
             "s_factor_energy_range_kev": list(energy_range) if energy_range else None,
             "s_factor_energy_range_status": "declared" if energy_range else "undeclared",
+            "s_factor_energy_range_source": self.s_factor_energy_range_source,
             "q_value_mev": self.q_value_mev,
             "deposition_model": self.deposition_model,
             "deposition_q_value_mev": self.deposition_q_value_mev,
@@ -189,6 +195,8 @@ def _tabulated_spec(
     status_reason: str,
     deposition_model: str = DEPOSITION_NOT_APPLICABLE,
     deposition_q_value_mev: Optional[float] = None,
+    s_factor_energy_range_kev: Optional[Tuple[float, float]] = None,
+    s_factor_energy_range_source: Optional[str] = None,
 ) -> ReactionSpec:
     params = get_sfactor_parameters(reaction_id) or {}
     s0 = params.get("S_0")
@@ -206,6 +214,8 @@ def _tabulated_spec(
         status=status,
         status_reason=status_reason,
         s_factor_source=source,
+        s_factor_energy_range_kev=s_factor_energy_range_kev,
+        s_factor_energy_range_source=s_factor_energy_range_source,
         q_value_mev=params.get("Q_value_MeV"),
         deposition_model=deposition_model,
         deposition_q_value_mev=deposition_q_value_mev,
@@ -223,6 +233,13 @@ DD_SPEC = _tabulated_spec(
     ),
     deposition_model=DEPOSITION_DD_HE4_SCENARIO,
     deposition_q_value_mev=DEPOSITION_DD_HE4_Q_MEV,
+    s_factor_energy_range_kev=DD_N_HE3_S_FACTOR_RANGE_KEV,
+    s_factor_energy_range_source=(
+        "Centre-of-mass window of the D(d,n)3He R-matrix S-factor fit, Bosch & Hale (1992), "
+        "Nucl. Fusion 32, 611, doi:10.1088/0029-5515/32/4/I07. The constant S0 used here is a "
+        "low-energy value, not the Bosch-Hale shape inside that window (model assumption). "
+        "A Maxwellian integrand below 0.5 keV is an extrapolation of S(E)."
+    ),
 )
 
 PP_SPEC = ReactionSpec(
@@ -304,6 +321,7 @@ __all__ = [
     "CHANNEL_POPULATION_UNKNOWN",
     "CHANNEL_SUPPORTED",
     "CHANNEL_UNSUPPORTED",
+    "DD_N_HE3_S_FACTOR_RANGE_KEV",
     "DD_SPEC",
     "DEUTERON",
     "MASS_CONVENTION_NEUTRAL_ATOM",

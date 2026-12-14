@@ -10,7 +10,9 @@ mechanism, or mechanisms sharing a latent, in the #595 rate-factor DAG is
 rejected when it is constructed.
 
 The bare two-body reference is the model with no shift and no factor (zero
-shift, unity multiplier).
+shift, unity multiplier). Its energy distribution is a Maxwellian ⟨σv⟩
+(Review 03 P1-06); the single-energy σ(kT)·v̄ proxy is a separate, labelled
+energy distribution with its own model ID.
 """
 from __future__ import annotations
 
@@ -21,11 +23,6 @@ from typing import Any, Dict, List, Mapping, Optional, Tuple
 from app.physics_engine.rate_factor_dag import PAPER_FACTOR_LOG10_RANGES, SHARED_LATENTS
 
 from .config import SimulationConfig
-from .cross_sections import (
-    RATE_VALUE_NOT_COMPUTED,
-    calculate_tunneling_probability,
-    two_body_rate_terms,
-)
 from .reaction_identity import ReactionIdentity, resolve_reaction_identity
 from .reaction_rate_engine import (
     DEFAULT_CLUSTER_LIFETIME_S,
@@ -40,17 +37,29 @@ from .reaction_rate_engine import (
     compute_three_body_rate,
     compute_trapped_state_rate,
 )
+from .thermal_sigmav import (
+    ENERGY_MAXWELLIAN,
+    ENERGY_SINGLE_KT_PROXY,
+    VALUE_EXACT_ZERO,
+    VALUE_FINITE,
+    value_status_for_rate_status,
+)
+from .two_body_reference import TWO_BODY_ENERGY_DISTRIBUTIONS, two_body_result
 
 RATE_MODEL_SCHEMA = "rate-model-v1"
 RATE_UNITS = "reactions_per_m3_per_s"
 
-ENERGY_SINGLE_KT_PROXY = "single_energy_kT_proxy"
 ENERGY_TRAP_WKB = "localized_trap_wkb"
 ENERGY_FIXED_WEAK_SCENARIO = "fixed_1MeV_weak_scenario"
 _ENERGY_BY_MODE = {
-    RateMode.TWO_BODY.value: ENERGY_SINGLE_KT_PROXY,
+    RateMode.TWO_BODY.value: ENERGY_MAXWELLIAN,
     RateMode.TRAPPED_STATE.value: ENERGY_TRAP_WKB,
     RateMode.THREE_BODY.value: ENERGY_FIXED_WEAK_SCENARIO,
+}
+_ALLOWED_ENERGY: Dict[str, Tuple[str, ...]] = {
+    RateMode.TWO_BODY.value: TWO_BODY_ENERGY_DISTRIBUTIONS,
+    RateMode.TRAPPED_STATE.value: (ENERGY_TRAP_WKB,),
+    RateMode.THREE_BODY.value: (ENERGY_FIXED_WEAK_SCENARIO,),
 }
 THREE_BODY_CHAIN = "p+e->n+nu_e;n+d->products"
 
@@ -64,6 +73,11 @@ _SCREENING_CLAIMS: Dict[str, Tuple[str, ...]] = {
 SCENARIO_CLASS_BARE = "bare_reference"
 SCENARIO_CLASS_ENHANCED = "enhanced_scenario"
 SCENARIO_CLASS_SPECULATIVE = "speculative_mode"
+
+# ``flag`` builds a model the DAG would reject and records its duplicates; only
+# the legacy ``observables.reaction_rate`` uses it. Scenarios always reject.
+DAG_REJECT = "reject"
+DAG_FLAG = "flag"
 
 SEPARATION_EXPLICIT = "explicit"
 _NAMED_GEOMETRIES = {GeometryMode.FCC_TETRAHEDRAL.value, GeometryMode.TRAP_25PM.value}
@@ -112,7 +126,20 @@ COMPOSED_ENHANCEMENT = RateFactor(
         "MAX_ENHANCEMENT_FACTOR). May contain screening, field, coherence and phonon."
     ),
 )
-RATE_FACTORS: Dict[str, RateFactor] = {COMPOSED_ENHANCEMENT.factor_id: COMPOSED_ENHANCEMENT}
+LEGACY_ENHANCEMENT = RateFactor(
+    factor_id="legacy_enhancement_ex_screening",
+    parameter="legacy_enhancement",
+    claims=("field", "coherence", "phonon"),
+    source=(
+        "Legacy UnifiedLENRModel product without Electron Screening and Bubble Collapse: "
+        "Double-Layer QED (interface field), Quantum Coherence (coherence, phonon factor), "
+        "Casimir and Rydberg (geometric mean) and the electrolyte multiplier; capped at "
+        "MAX_ENHANCEMENT_FACTOR."
+    ),
+)
+RATE_FACTORS: Dict[str, RateFactor] = {
+    f.factor_id: f for f in (COMPOSED_ENHANCEMENT, LEGACY_ENHANCEMENT)
+}
 
 
 def dag_duplicates(screening: str, factors: Tuple[RateFactor, ...]) -> List[Dict[str, Any]]:
@@ -147,26 +174,32 @@ class RateModel:
     factors: Tuple[RateFactor, ...] = ()
     structure: Tuple[Tuple[str, str], ...] = ()
     units: str = RATE_UNITS
+    dag_policy: str = DAG_REJECT
 
     def __post_init__(self) -> None:
         if self.rate_mode not in _ENERGY_BY_MODE:
             raise ValueError(f"unknown rate_mode {self.rate_mode!r}")
+        if self.energy_distribution not in _ALLOWED_ENERGY[self.rate_mode]:
+            raise ValueError(f"energy distribution {self.energy_distribution!r} is not defined for {self.rate_mode}")
+        if self.dag_policy not in (DAG_REJECT, DAG_FLAG):
+            raise ValueError(f"unknown dag_policy {self.dag_policy!r}")
         if self.screening not in _SCREENING_CLAIMS:
             raise ValueError(f"unknown screening prescription {self.screening!r}")
         is_two_body = self.rate_mode == RateMode.TWO_BODY.value
         if not is_two_body and (self.screening != SCREENING_NONE or self.factors):
             raise ValueError("screening prescriptions and factors apply to the two-body kernel only")
         duplicates = dag_duplicates(self.screening, self.factors)
-        if duplicates:
+        if duplicates and self.dag_policy == DAG_REJECT:
             raise DuplicatedFactorError(duplicates)
 
     @property
     def model_id(self) -> str:
         factor_ids = "+".join(f.factor_id for f in self.factors) or "none"
         structure = ";".join(f"{k}={v}" for k, v in self.structure) or "none"
+        dag = "|dag=flagged" if self.dag_policy == DAG_FLAG else ""
         return (
             f"{RATE_MODEL_SCHEMA}|{self.rate_mode}|{self.reaction}|{self.energy_distribution}"
-            f"|screening={self.screening}|factors={factor_ids}|structure={structure}|units={self.units}"
+            f"|screening={self.screening}|factors={factor_ids}|structure={structure}|units={self.units}{dag}"
         )
 
     @property
@@ -206,6 +239,8 @@ class RateModel:
             "units": self.units,
             "scenario_class": self.scenario_class,
             "parameters": list(self.parameter_names),
+            "dag_policy": self.dag_policy,
+            "dag_duplicates": dag_duplicates(self.screening, self.factors),
         }
 
 
@@ -277,6 +312,31 @@ def build_rate_point(
     return RatePoint(model, params)
 
 
+def legacy_observable_point(
+    config: SimulationConfig, *, enhancement: float, screening_shift_ev: float, pipeline: bool
+) -> RatePoint:
+    """Model of ``UnifiedLENRModel``'s ``observables.reaction_rate``.
+
+    The theory-pipeline route uses the composed f with no shift, which is the
+    route point model. The legacy route uses σ(E + U_e) at the cited material
+    U_e and the legacy product without Electron Screening; with U_e > 0 the
+    DAG finds the shared ``interface_field`` latent (shift and Double-Layer
+    QED), so that model is built with ``dag_policy="flag"`` and carries its
+    duplicates instead of being rejected.
+    """
+    if pipeline:
+        return build_rate_point(config, enhancement=enhancement)
+    shift_ev = float(screening_shift_ev)
+    if shift_ev <= 0.0:
+        model = _model(config, RateMode.TWO_BODY.value, factors=(LEGACY_ENHANCEMENT,))
+        return RatePoint(model, {"legacy_enhancement": float(enhancement)})
+    model = _model(
+        config, RateMode.TWO_BODY.value,
+        screening=SCREENING_CONSTANT_SHIFT, factors=(LEGACY_ENHANCEMENT,), dag_policy=DAG_FLAG,
+    )
+    return RatePoint(model, {"screening_shift_ev": shift_ev, "legacy_enhancement": float(enhancement)})
+
+
 def _validated_params(model: RateModel, params: Mapping[str, float]) -> Dict[str, float]:
     expected = set(model.parameter_names)
     missing = sorted(expected - set(params))
@@ -295,44 +355,13 @@ def _validated_params(model: RateModel, params: Mapping[str, float]) -> Dict[str
 
 
 def _two_body_result(config: SimulationConfig, model: RateModel, values: Dict[str, float]) -> ReactionRateResult:
-    identity = resolve_reaction_identity(config)
-    shift_ev = values.get("screening_shift_ev", 0.0)
-    terms = two_body_rate_terms(
-        identity,
-        config.temperature,
-        enhancement=values.get("enhancement", 1.0),
-        screening_shift_keV=shift_ev / 1000.0,
-    )
-    notes = (
-        "Free-particle two-body reference rate at the single energy E = kT "
-        "(σ(E)·v̄ proxy, not a Maxwellian ⟨σv⟩). Not a validated lattice-LENR "
-        "mechanism; see paper §5A.3."
-    )
-    if not identity.is_rate_computable:
-        notes += f" Rate not computed for {identity.spec.reaction_id}: {identity.spec.status_reason}"
-    is_reference_form = model.screening == SCREENING_NONE
-    return ReactionRateResult(
-        rate_per_m3_s=terms.rate_per_m3_s,
-        mode=RateMode.TWO_BODY.value,
-        claim_tier="established_reference" if is_reference_form else "speculative_exploratory",
-        collective_factor=1.0,
-        references=["gamow1928", "standard thermonuclear <sigma v>"],
-        provenance={
-            "enhancement": terms.enhancement,
-            "tunneling_probability": calculate_tunneling_probability(config, terms.enhancement),
-            "screening_shift_eV": float(shift_ev),
-            "e_cm_keV": terms.e_cm_keV,
-            "e_eff_keV": terms.e_eff_keV,
-            "sommerfeld_eta": terms.sommerfeld_eta,
-            "cross_section_m2": terms.sigma_m2,
-            "log10_cross_section_m2": terms.log10_sigma_m2,
-            "v_mean_m_s": terms.v_mean_m_s,
-            "log10_rate_per_m3_s": terms.log10_rate_per_m3_s,
-            "rate_value_status": terms.rate_value_status,
-        },
-        notes=notes,
-        rate_status=identity.rate_status,
-        reaction=identity.as_dict(),
+    enhancement = math.prod(values[f.parameter] for f in model.factors)
+    return two_body_result(
+        config,
+        energy_distribution=model.energy_distribution,
+        enhancement=enhancement,
+        screening_shift_ev=values.get("screening_shift_ev", 0.0),
+        is_reference_form=model.screening == SCREENING_NONE,
     )
 
 
@@ -341,11 +370,11 @@ def _with_log10(result: ReactionRateResult) -> ReactionRateResult:
         return result
     rate = float(result.rate_per_m3_s)
     if result.rate_status != "computed":
-        log10_rate, status = None, RATE_VALUE_NOT_COMPUTED
+        log10_rate, status = None, value_status_for_rate_status(result.rate_status)
     elif rate > 0.0 and math.isfinite(rate):
-        log10_rate, status = math.log10(rate), "finite"
+        log10_rate, status = math.log10(rate), VALUE_FINITE
     else:
-        log10_rate, status = None, "exact_zero"
+        log10_rate, status = None, VALUE_EXACT_ZERO
     provenance = {**result.provenance, "log10_rate_per_m3_s": log10_rate, "rate_value_status": status}
     return replace(result, provenance=provenance)
 
@@ -382,6 +411,11 @@ def evaluate_point(config: SimulationConfig, point: RatePoint) -> ReactionRateRe
 
 __all__ = [
     "RATE_MODEL_SCHEMA",
+    "DAG_FLAG",
+    "DAG_REJECT",
+    "ENERGY_MAXWELLIAN",
+    "ENERGY_SINGLE_KT_PROXY",
+    "LEGACY_ENHANCEMENT",
     "SCREENING_NONE",
     "SCREENING_CONSTANT_SHIFT",
     "SCENARIO_CLASS_BARE",
@@ -398,6 +432,7 @@ __all__ = [
     "normalize_rate_mode",
     "bare_reference_point",
     "build_rate_point",
+    "legacy_observable_point",
     "evaluate_rate",
     "evaluate_point",
 ]
