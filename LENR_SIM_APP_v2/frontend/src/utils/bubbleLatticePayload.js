@@ -106,6 +106,14 @@ export function buildBubbleLatticePayload(parameters, options = {}) {
   if (options.pipelineScores && typeof options.pipelineScores === 'object') {
     payload.pipeline_scores = options.pipelineScores;
   }
+  const volume = Number(options.activeVolumeM3);
+  if (Number.isFinite(volume) && volume > 0) {
+    payload.active_volume_m3 = volume;
+  }
+  const duty = Number(options.dutyFraction);
+  if (options.dutyFraction !== '' && options.dutyFraction != null && Number.isFinite(duty) && duty >= 0 && duty <= 1) {
+    payload.duty_fraction = duty;
+  }
 
   return payload;
 }

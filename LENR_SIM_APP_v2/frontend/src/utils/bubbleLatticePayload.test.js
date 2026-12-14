@@ -52,6 +52,21 @@ describe('buildBubbleLatticePayload', () => {
     expect(payload.bubble.initial_radius_um).toBe(10.0);
   });
 
+  it('sends active volume and duty only when the event basis is supplied', () => {
+    const omitted = buildBubbleLatticePayload(parameters, {
+      activeVolumeM3: '',
+      dutyFraction: '',
+    });
+    expect(omitted.active_volume_m3).toBeUndefined();
+    expect(omitted.duty_fraction).toBeUndefined();
+    const supplied = buildBubbleLatticePayload(parameters, {
+      activeVolumeM3: '1e-6',
+      dutyFraction: '0.5',
+    });
+    expect(supplied.active_volume_m3).toBe(1e-6);
+    expect(supplied.duty_fraction).toBe(0.5);
+  });
+
   it('forwards optional accelerator and radiant protocol fields', () => {
     const payload = buildBubbleLatticePayload({
       ...parameters,

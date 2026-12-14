@@ -19,6 +19,12 @@ from app.physics_engine.decision_oracle import (
     evaluate_determination,
     occurrence_anchored,
 )
+from app.physics_engine.paper_benchmark_budget import (
+    PAPER_BENCHMARK_LABEL,
+    active_expected_events,
+    paper_benchmark_payload,
+    rate_includes_duty,
+)
 from app.physics_engine.many_body.branching_model import (
     BRANCHING_INCONSISTENT_WITH_NEUTRON_INTERPRETATION,
     DETECTOR_UL_HONESTY_CLASS,
@@ -178,6 +184,7 @@ def build_open_questions(
     geometry_mode: Optional[str] = None,
     stimulation: Optional[Mapping[str, Any]] = None,
     active_volume_m3: Optional[float] = None,
+    time_basis_supplied: bool = False,
     kgrp_locked: bool = False,
 ) -> Dict[str, Any]:
     """Assemble the additive open_questions object."""
@@ -221,6 +228,8 @@ def build_open_questions(
     if obs.get("gamma_cps_ul") is not None:
         emp_gates.append("gamma_ul_ingest")
 
+    # Calorimetric threshold bookkeeping keeps the named 1 cm³ reference when
+    # volume is omitted. Active expected events do not inherit that default.
     vol = float(active_volume_m3 or NOMINAL_ACTIVE_VOLUME_M3)
     duty = float(duty_fraction) if duty_fraction is not None else 1.0
     duty = max(0.0, min(duty, 1.0))
@@ -232,7 +241,16 @@ def build_open_questions(
     hagelstein_enabled = "hagelstein_phonon" in enabled
 
     rate_per_m3 = float(rate.get("rate_per_m3_s") or 0.0)
-    active_log10_n = _log10_n_events(rate_per_m3, vol, total_time * duty)
+    # Fixed paper benchmark stays TWO_BODY_LOG10_N_EVENTS. Active N is separate
+    # and is computed only when volume, exposure and time basis are supplied.
+    active_events = active_expected_events(
+        rate_per_m3_s=rate_per_m3,
+        volume_m3=active_volume_m3,
+        time_s=float(total_time) if time_basis_supplied else None,
+        duty_fraction=duty_fraction,
+        cycle_averaged=rate_includes_duty(provenance),
+    )
+    active_log10_n = active_events["log10_n_events"]
     threshold_crossed: Optional[bool] = None
     power = obs.get("excess_power_W")
     if power is not None and float(power) > 0:
@@ -330,9 +348,16 @@ def build_open_questions(
     trapped_ref = dict((rate_block or {}).get("two_body_reference") or {})
     trapped_log10 = None
     if trapped_ref:
-        trapped_log10 = _log10_n_events(
-            float(trapped_ref.get("rate_per_m3_s") or 0.0), vol, total_time * duty
+        trapped_events = active_expected_events(
+            rate_per_m3_s=float(trapped_ref.get("rate_per_m3_s") or 0.0),
+            volume_m3=active_volume_m3,
+            time_s=float(total_time) if time_basis_supplied else None,
+            duty_fraction=duty_fraction,
+            cycle_averaged=rate_includes_duty(
+                dict(trapped_ref.get("provenance") or {})
+            ),
         )
+        trapped_log10 = trapped_events["log10_n_events"]
 
     occurrence = {
         "anchored": anchored,
@@ -354,6 +379,9 @@ def build_open_questions(
             "bubble_drive": bubble_drive,
         },
         "two_body_reference_log10_n": TWO_BODY_LOG10_N_EVENTS,
+        "paper_benchmark_label": PAPER_BENCHMARK_LABEL,
+        "paper_benchmark": paper_benchmark_payload(),
+        "active_expected_events": active_events,
         "active_mode_log10_n": active_log10_n,
         "trapped_state_log10_n": trapped_log10 if mode != "trapped_state" else active_log10_n,
         "three_body_log10_n": active_log10_n if mode == "three_body" else None,
@@ -443,6 +471,9 @@ def build_open_questions(
         "claim_tier": "established_reference" if mode == "two_body" else "speculative_exploratory",
         "rate_mode": mode,
         "n_events_log10_two_body": TWO_BODY_LOG10_N_EVENTS,
+        "paper_benchmark_label": PAPER_BENCHMARK_LABEL,
+        "paper_benchmark": paper_benchmark_payload(),
+        "active_expected_events": active_events,
         "sobol_is_not_calorimetry": True,
         "two_body_reference": dict(
             two_body_reference
