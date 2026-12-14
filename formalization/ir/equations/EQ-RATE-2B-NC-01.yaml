@@ -17,6 +17,9 @@ lean_decls:
   - "LenrFormal.RateBudget.log10NEvents"
   - "LenrFormal.RateBudget.two_body_budget_does_not_close"
   - "LenrFormal.RateBudget.two_body_log10_value"
+  - "LenrFormal.RateBudget.paper_budget_monotone"
+  - "LenrFormal.RateBudget.paper_benchmark_specializes_to_log10NEvents"
+  - "LenrFormal.RateBudget.paper_benchmark_log10N_is_minus_40"
 adopted_value:
   log10NEvents: -40
-notes: "Two-body budget does not close under f<=1e5. Does not flip EQ-OPEN-RATE-01."
+notes: "Two-body budget does not close under f<=1e5. Paper example is the five-term specialization 23+12+5-80. Does not flip EQ-OPEN-RATE-01."

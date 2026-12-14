@@ -69,7 +69,49 @@ test.describe('Open-questions virtual lab', () => {
     await expect(page.getByTestId('open-questions-virtual-lab')).toBeVisible();
     await expect(page.getByText(/Oracle A \/ B status:\s*RATE BUDGET DOES NOT CLOSE/i)).toBeVisible();
     await expect(page.getByText(/Two-body rate budget does not close/i)).toBeVisible();
+    await expect(page.getByTestId('paper-benchmark-value')).toContainText('Paper benchmark');
+    await expect(page.getByTestId('active-expected-events-withheld')).toBeVisible();
     await expect(page.getByText('EQ-RATE-2B-NC-01')).toBeVisible();
+    await expect(page.getByText('LENR_PROVED', { exact: true })).toHaveCount(0);
+  });
+
+  test('shows active expected events when volume, exposure and duration are supplied', async ({
+    page,
+    unifiedTheoryPage,
+  }) => {
+    const supplied = {
+      ...VIRTUAL_LAB_RESPONSE,
+      open_questions: {
+        ...VIRTUAL_LAB_RESPONSE.open_questions,
+        when: {
+          active_expected_events: {
+            status: 'computed',
+            n_events: 2.5e-18,
+            log10_n_events: -17.6,
+            volume_m3: 1e-6,
+            time_s: 4,
+            duty_fraction: 0.5,
+          },
+          active_mode_log10_n: -17.6,
+          two_body_reference_log10_n: -40,
+        },
+        q_statistical: {
+          ...VIRTUAL_LAB_RESPONSE.open_questions.q_statistical,
+          n_events_log10_two_body: -40,
+        },
+      },
+    };
+    await page.route('**/api/unified/bubble-lattice', async (route) => {
+      await route.fulfill({ json: supplied });
+    });
+    await page.route('**/api/physics/theories', async (route) => {
+      await route.fulfill({ json: [] });
+    });
+    await unifiedTheoryPage.goto();
+    await unifiedTheoryPage.runSimulationButton().click();
+    await unifiedTheoryPage.openResults();
+    await expect(page.getByTestId('paper-benchmark-value')).toContainText('Paper benchmark');
+    await expect(page.getByTestId('active-expected-events')).toContainText('Active expected events N =');
     await expect(page.getByText('LENR_PROVED', { exact: true })).toHaveCount(0);
   });
 });

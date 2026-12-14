@@ -4,11 +4,11 @@
  "root_module": "LenrFormal",
  "lenr_proved": false,
  "summary": {
-  "public_theorems": 879,
+  "public_theorems": 892,
   "custom_axiom_theorems": 13,
   "sorry_theorems": 0,
   "native_decide_theorems": 0,
-  "axiom_free_theorems": 690
+  "axiom_free_theorems": 696
  },
  "declared_custom_axioms": [
   {
@@ -451,6 +451,16 @@
   {"name":"LenrFormal.RateBudget.free_cap_rate_closure_does_not_flip_lenr","module":"LenrFormal.RateBudget","foundational":[],"custom":[],"sorry":[],"native_decide":[]},
   {"name":"LenrFormal.RateBudget.free_collective_cap_does_not_entail_free_cap_closure","module":"LenrFormal.RateBudget","foundational":[],"custom":[],"sorry":[],"native_decide":[]},
   {"name":"LenrFormal.RateBudget.free_collective_cap_is_not_experimental_constraint","module":"LenrFormal.RateBudget","foundational":[],"custom":[],"sorry":[],"native_decide":[]},
+  {"name":"LenrFormal.RateBudget.paper_benchmark_does_not_close_rate_open","module":"LenrFormal.RateBudget","foundational":[],"custom":[],"sorry":[],"native_decide":[]},
+  {"name":"LenrFormal.RateBudget.paper_benchmark_enhanced_prob_is_minus_80","module":"LenrFormal.RateBudget","foundational":[],"custom":[],"sorry":[],"native_decide":[]},
+  {"name":"LenrFormal.RateBudget.paper_benchmark_log10N_is_minus_40","module":"LenrFormal.RateBudget","foundational":[],"custom":[],"sorry":[],"native_decide":[]},
+  {"name":"LenrFormal.RateBudget.paper_benchmark_specializes_to_log10NEvents","module":"LenrFormal.RateBudget","foundational":[],"custom":[],"sorry":[],"native_decide":[]},
+  {"name":"LenrFormal.RateBudget.paper_budget_monotone","module":"LenrFormal.RateBudget","foundational":["Quot.sound","propext"],"custom":[],"sorry":[],"native_decide":[]},
+  {"name":"LenrFormal.RateBudget.paper_budget_monotone_attemptHz","module":"LenrFormal.RateBudget","foundational":["Quot.sound","propext"],"custom":[],"sorry":[],"native_decide":[]},
+  {"name":"LenrFormal.RateBudget.paper_budget_monotone_enhancement","module":"LenrFormal.RateBudget","foundational":["Quot.sound","propext"],"custom":[],"sorry":[],"native_decide":[]},
+  {"name":"LenrFormal.RateBudget.paper_budget_monotone_nAtoms","module":"LenrFormal.RateBudget","foundational":["Quot.sound","propext"],"custom":[],"sorry":[],"native_decide":[]},
+  {"name":"LenrFormal.RateBudget.paper_budget_monotone_pBare","module":"LenrFormal.RateBudget","foundational":["Quot.sound","propext"],"custom":[],"sorry":[],"native_decide":[]},
+  {"name":"LenrFormal.RateBudget.paper_budget_monotone_timeS","module":"LenrFormal.RateBudget","foundational":["Quot.sound","propext"],"custom":[],"sorry":[],"native_decide":[]},
   {"name":"LenrFormal.RateBudget.planned_ara_daq_collective_does_not_entail_free_cap_closure","module":"LenrFormal.RateBudget","foundational":[],"custom":[],"sorry":[],"native_decide":[]},
   {"name":"LenrFormal.RateBudget.planned_ara_daq_is_not_free_cap_rate_closure","module":"LenrFormal.RateBudget","foundational":[],"custom":[],"sorry":[],"native_decide":[]},
   {"name":"LenrFormal.RateBudget.planned_ara_daq_occupancy_does_not_entail_free_cap_closure","module":"LenrFormal.RateBudget","foundational":[],"custom":[],"sorry":[],"native_decide":[]},
@@ -859,6 +869,9 @@
   {"name":"LenrFormal.RadiationBounds.TrackEtchEvidenceKind.cr39PitUnderElectrolyticCavitation.sizeOf_spec","module":"LenrFormal.RadiationBounds","foundational":[],"custom":[],"sorry":[],"native_decide":[]},
   {"name":"LenrFormal.RadiationBounds.TrackEtchEvidenceKind.shallowPolymerPit.sizeOf_spec","module":"LenrFormal.RadiationBounds","foundational":[],"custom":[],"sorry":[],"native_decide":[]},
   {"name":"LenrFormal.RadiationBounds.TrackEtchEvidenceKind.spaWarClassPitEqualsNuclear.sizeOf_spec","module":"LenrFormal.RadiationBounds","foundational":[],"custom":[],"sorry":[],"native_decide":[]},
+  {"name":"LenrFormal.RateBudget.PaperBudgetLogTerms.mk.inj","module":"LenrFormal.RateBudget","foundational":[],"custom":[],"sorry":[],"native_decide":[]},
+  {"name":"LenrFormal.RateBudget.PaperBudgetLogTerms.mk.injEq","module":"LenrFormal.RateBudget","foundational":["propext"],"custom":[],"sorry":[],"native_decide":[]},
+  {"name":"LenrFormal.RateBudget.PaperBudgetLogTerms.mk.sizeOf_spec","module":"LenrFormal.RateBudget","foundational":[],"custom":[],"sorry":[],"native_decide":[]},
   {"name":"LenrFormal.RateBudget.RateOccupancyUnderwrite.mk.inj","module":"LenrFormal.RateBudget","foundational":[],"custom":[],"sorry":[],"native_decide":[]},
   {"name":"LenrFormal.RateBudget.RateOccupancyUnderwrite.mk.injEq","module":"LenrFormal.RateBudget","foundational":["propext"],"custom":[],"sorry":[],"native_decide":[]},
   {"name":"LenrFormal.RateBudget.RateOccupancyUnderwrite.mk.sizeOf_spec","module":"LenrFormal.RateBudget","foundational":[],"custom":[],"sorry":[],"native_decide":[]},

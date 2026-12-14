@@ -540,6 +540,11 @@ function UnifiedTheoryPage() {
   // backend: conservative two_body mode, no UQ. uncertaintySamples is capped to
   // keep the additive request within deployment timeout budgets.
   const [rateMode, setRateMode] = useState('two_body');
+  const [eventBasis, setEventBasis] = useState({
+    volumeM3: '',
+    dutyFraction: '',
+    duration: '',
+  });
   const [includeUncertainty, setIncludeUncertainty] = useState(false);
   const [uncertaintySamples, setUncertaintySamples] = useState(256);
   const [randomSeed, setRandomSeed] = useState('');
@@ -572,8 +577,16 @@ function UnifiedTheoryPage() {
   const maintenanceHideRun = useMaintenanceHideRun();
   const derivedState = deriveSimulationHeadlineState({ simulationData, theoryResult });
   const streamPayload = React.useMemo(
-    () => buildBubbleLatticePayload(parameters),
-    [parameters],
+    () => buildBubbleLatticePayload(
+      eventBasis.duration !== '' && Number.isFinite(Number(eventBasis.duration))
+        ? { ...parameters, numCycles: Number(eventBasis.duration) }
+        : parameters,
+      {
+        activeVolumeM3: eventBasis.volumeM3,
+        dutyFraction: eventBasis.dutyFraction,
+      },
+    ),
+    [parameters, eventBasis],
   );
   const {
     status: streamStatus,
@@ -759,13 +772,20 @@ function UnifiedTheoryPage() {
       
       // Try real physics API via canonical endpoint (dev proxy / explicit prod base)
       const apiUrl = resolveApiUrl(BUBBLE_LATTICE_ENDPOINT);
-      const requestPayload = buildBubbleLatticePayload(parameters, {
-        rateMode,
-        includeUncertainty,
-        uncertaintySamples,
-        randomSeed,
-        theoryResult,
-      });
+      const requestPayload = buildBubbleLatticePayload(
+        eventBasis.duration !== '' && Number.isFinite(Number(eventBasis.duration))
+          ? { ...parameters, numCycles: Number(eventBasis.duration) }
+          : parameters,
+        {
+          rateMode,
+          includeUncertainty,
+          uncertaintySamples,
+          randomSeed,
+          theoryResult,
+          activeVolumeM3: eventBasis.volumeM3,
+          dutyFraction: eventBasis.dutyFraction,
+        },
+      );
 
       const response = await fetch(apiUrl, {
         method: 'POST',
@@ -906,7 +926,7 @@ function UnifiedTheoryPage() {
         setAlertOpen(true);
       }
     }
-  }, [parameters, setSimulationResult, rateMode, includeUncertainty, uncertaintySamples, randomSeed, theoryResult, maintenanceHideRun]);
+  }, [parameters, setSimulationResult, rateMode, includeUncertainty, uncertaintySamples, randomSeed, theoryResult, maintenanceHideRun, eventBasis]);
 
   // Quiet prefer-engine: if /api/health OK, one auto Run so HUD defaults to Engine samples.
   const preferEngineBootstrappedRef = useRef(false);
@@ -2037,6 +2057,14 @@ function UnifiedTheoryPage() {
                   simulationData={simulationData}
                   parameters={parameters}
                   onOpenGlossary={() => setGlossaryOpen(true)}
+                  eventBasis={{
+                    ...eventBasis,
+                    duration: eventBasis.duration !== ''
+                      ? eventBasis.duration
+                      : String(parameters.numCycles || ''),
+                  }}
+                  onEventBasisChange={setEventBasis}
+                  onRecomputeEvents={() => runSimulation()}
                 />
               )}
 

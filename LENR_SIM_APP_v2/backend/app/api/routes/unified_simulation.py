@@ -351,6 +351,14 @@ class SimulationRequest(BaseModel):
         default=None, ge=0, le=1,
         description="Fraction of total_time with active stimulation (when block).",
     )
+    active_volume_m3: Optional[float] = Field(
+        default=None,
+        gt=0,
+        description=(
+            "Active volume (m^3) for expected-event bookkeeping. "
+            "Required, with duty and duration, before N is estimated."
+        ),
+    )
     geometry_mode: Optional[str] = Field(
         default=None,
         description="Trap geometry rival: 'fcc_tetrahedral' or 'trap_25pm'.",
@@ -826,6 +834,8 @@ def _build_simulate_open_questions(
         loading_ratio=float(request.lattice.loading_ratio),
         total_time=float(request.total_time),
         duty_fraction=request.duty_fraction,
+        active_volume_m3=request.active_volume_m3,
+        time_basis_supplied=True,
         geometry_mode=request.geometry_mode,
         stimulation=(
             request.stimulation.model_dump() if request.stimulation else None
@@ -1425,6 +1435,14 @@ class BubbleLatticeRequest(BaseModel):
     gamma_efficiency: Optional[float] = Field(default=None, ge=0, le=1)
     p_4_occupation: Optional[float] = Field(default=None, ge=0, le=1)
     duty_fraction: Optional[float] = Field(default=None, ge=0, le=1)
+    active_volume_m3: Optional[float] = Field(
+        default=None,
+        gt=0,
+        description=(
+            "Active volume (m^3) for expected-event bookkeeping. "
+            "Required, with duty and num_cycles, before N is estimated."
+        ),
+    )
     geometry_mode: Optional[str] = Field(default=None)
     stimulation: Optional[StimulationConfig] = Field(default=None)
     persist_session_id: Optional[str] = Field(
@@ -2174,6 +2192,8 @@ def _compute_bubble_lattice_simulation(request: BubbleLatticeRequest) -> BubbleL
             loading_ratio=float(request.lattice.loading_ratio),
             total_time=float(request.num_cycles),
             duty_fraction=request.duty_fraction,
+            active_volume_m3=request.active_volume_m3,
+            time_basis_supplied=True,
             geometry_mode=request.geometry_mode,
             stimulation=(
                 {**(request.stimulation.model_dump() if request.stimulation else {}),

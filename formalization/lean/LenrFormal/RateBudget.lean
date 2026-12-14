@@ -8,6 +8,10 @@ EQ-RATE-CAP-NC-01 / EQ-RATE-CAP-NC-02 / EQ-RATE-CAP-GAP-01 /
 EQ-RATE-DAQ-OCC-NC-01 / EQ-RATE-WITNESS-NC-01
 
 Paper §5A.3 bookkeeping: log10 N_events = 23+12+5-80 = -40 < 0.
+Review 03 L03: that compact sum is the specialization of five log terms
+(`N_atoms`, attempt rate, exposure time, enhancement, bare probability).
+Monotonicity is proved for the parameterized budget. The paper value is a
+named benchmark, not the active-run expected-event count.
 Would-close-if: if n_occ ≥ n0 and f ≥ f0 then n*f ≥ n0*f0.
 Rival rate modes are alternatives, not factors of one product.
 
@@ -32,14 +36,124 @@ namespace LenrFormal.RateBudget
 open LenrFormal.Composition
 open LenrFormal.CollapseBounds
 
+/-- Five integer log10 terms of the §5A.3 two-body event budget.
+    Review 03 L03: the paper example is one specialization of this sum,
+    not a recalculation of the selected experiment. -/
+structure PaperBudgetLogTerms where
+  /-- `log10 N_atoms`. Paper example: `23`. -/
+  nAtoms : Int
+  /-- `log10` attempt rate (Hz). Paper example: `12`. -/
+  attemptHz : Int
+  /-- `log10` exposure time (s). Paper example: `5`. -/
+  timeS : Int
+  /-- `log10 f_total` (enhancement). Paper example: `5` (`f ≤ 10^5`). -/
+  enhancement : Int
+  /-- `log10 P_bare`. Paper example: `-85`. -/
+  pBare : Int
+
+/-- `log10 N = log10 N_atoms + log10 attempt + log10 t + log10 f + log10 P_bare`. -/
+def PaperBudgetLogTerms.log10N (t : PaperBudgetLogTerms) : Int :=
+  t.nAtoms + t.attemptHz + t.timeS + t.enhancement + t.pBare
+
+/-- Combined enhanced-probability log10. The manuscript writes `P_bare × f = 10^{-80}`. -/
+def PaperBudgetLogTerms.enhancedProbLog10 (t : PaperBudgetLogTerms) : Int :=
+  t.pBare + t.enhancement
+
+/-- Review 03 L03 monotonicity: raising any one log term cannot decrease `log10 N`. -/
+theorem paper_budget_monotone
+    {a b : PaperBudgetLogTerms}
+    (hn : a.nAtoms ≤ b.nAtoms)
+    (ha : a.attemptHz ≤ b.attemptHz)
+    (ht : a.timeS ≤ b.timeS)
+    (hf : a.enhancement ≤ b.enhancement)
+    (hp : a.pBare ≤ b.pBare) :
+    a.log10N ≤ b.log10N := by
+  unfold PaperBudgetLogTerms.log10N
+  omega
+
+/-- Each coordinate is independently monotone, holding the other four fixed. -/
+theorem paper_budget_monotone_nAtoms
+    (t : PaperBudgetLogTerms) {nAtoms : Int} (h : t.nAtoms ≤ nAtoms) :
+    t.log10N ≤ ({ t with nAtoms := nAtoms }).log10N := by
+  apply paper_budget_monotone h
+  · exact Int.le_refl _
+  · exact Int.le_refl _
+  · exact Int.le_refl _
+  · exact Int.le_refl _
+
+theorem paper_budget_monotone_attemptHz
+    (t : PaperBudgetLogTerms) {attemptHz : Int} (h : t.attemptHz ≤ attemptHz) :
+    t.log10N ≤ ({ t with attemptHz := attemptHz }).log10N := by
+  apply paper_budget_monotone
+  · exact Int.le_refl _
+  · exact h
+  · exact Int.le_refl _
+  · exact Int.le_refl _
+  · exact Int.le_refl _
+
+theorem paper_budget_monotone_timeS
+    (t : PaperBudgetLogTerms) {timeS : Int} (h : t.timeS ≤ timeS) :
+    t.log10N ≤ ({ t with timeS := timeS }).log10N := by
+  apply paper_budget_monotone
+  · exact Int.le_refl _
+  · exact Int.le_refl _
+  · exact h
+  · exact Int.le_refl _
+  · exact Int.le_refl _
+
+theorem paper_budget_monotone_enhancement
+    (t : PaperBudgetLogTerms) {enhancement : Int} (h : t.enhancement ≤ enhancement) :
+    t.log10N ≤ ({ t with enhancement := enhancement }).log10N := by
+  apply paper_budget_monotone
+  · exact Int.le_refl _
+  · exact Int.le_refl _
+  · exact Int.le_refl _
+  · exact h
+  · exact Int.le_refl _
+
+theorem paper_budget_monotone_pBare
+    (t : PaperBudgetLogTerms) {pBare : Int} (h : t.pBare ≤ pBare) :
+    t.log10N ≤ ({ t with pBare := pBare }).log10N := by
+  apply paper_budget_monotone
+  · exact Int.le_refl _
+  · exact Int.le_refl _
+  · exact Int.le_refl _
+  · exact Int.le_refl _
+  · exact h
+
+/-- Paper §5A.3 example: `10^{23}` atoms, `10^{12}` attempts/s, `10^5` s,
+    `f = 10^5`, `P_bare = 10^{-85}`. -/
+def paperBenchmarkTerms : PaperBudgetLogTerms :=
+  { nAtoms := 23, attemptHz := 12, timeS := 5, enhancement := 5, pBare := -85 }
+
+theorem paper_benchmark_enhanced_prob_is_minus_80 :
+    paperBenchmarkTerms.enhancedProbLog10 = (-80 : Int) := by
+  decide
+
 /-- log10 N_events under P_bare ~ 10^{-85}, f ≤ 10^5, N_atoms 10^{23},
-    attempt 10^{12} Hz, t = 10^5 s. -/
+    attempt 10^{12} Hz, t = 10^5 s. Kept as the compact integer expression
+    so Python agreement can still evaluate the RHS. Equals `23+12+5+5-85`. -/
 def log10NEvents : Int := (23 : Int) + 12 + 5 - 80
+
+/-- Specialize the five-term budget to the manuscript example. -/
+theorem paper_benchmark_specializes_to_log10NEvents :
+    paperBenchmarkTerms.log10N = log10NEvents := by
+  decide
+
+theorem paper_benchmark_log10N_is_minus_40 :
+    paperBenchmarkTerms.log10N = (-40 : Int) := by
+  decide
 
 theorem two_body_budget_does_not_close : log10NEvents < 0 := by
   decide
 
 theorem two_body_log10_value : log10NEvents = (-40 : Int) := by
+  decide
+
+/-- Paper benchmark non-closure is a determination for that named example.
+    It does not close EQ-OPEN-RATE-01. -/
+theorem paper_benchmark_does_not_close_rate_open :
+    paperBenchmarkTerms.log10N < 0 := by
   decide
 
 def rateProduct (nOcc fNuc : Nat) : Nat := nOcc * fNuc

@@ -28,6 +28,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   assumed end-state lifetime and an unresolved weak-capture threshold (272 keV vs 0.782 MeV).
 
 ### Science
+- Review 03 L03 paper benchmark (`p1-l03-paper-benchmark-budget`): the §5A.3
+  comparator is the five-term sum `23+12+5+5−85`, specialized as
+  `23+12+5−80 = −40`. Lean `PaperBudgetLogTerms` proves the sum is monotone in
+  each log term. The UI labels that fixed value **Paper benchmark**. Active
+  expected events `N = ∫ R dV dt` (or `R·V·Δt·d`) appear only when volume,
+  exposure and time basis are supplied. A cycle-averaged rate already includes
+  duty. EQ-OPEN-RATE-01 stays OPEN. Markers stay `0.4.3-beta`.
 - Review 03 §4 / M07 consistency calculator (`p1-m07-consistency-calculator`): forward
   model from a named channel rate to deposited energy, product inventory, detector
   response and residuals; inverse required rate `P / (ε Q)` with an explicit deposited

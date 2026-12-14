@@ -18,8 +18,10 @@ import {
   TableCell,
   TableHead,
   TableRow,
+  TextField,
   Tooltip,
   Typography,
+  Button,
 } from '@mui/material';
 import MechanismPathDiagram from './MechanismPathDiagram';
 import OpenQuestionsCharts from './OpenQuestionsCharts';
@@ -457,7 +459,9 @@ function WhenHowRow({ occurrence, when, how }) {
         <Typography variant="caption" color="text.secondary" display="block">
           FGR: P_occ={String(how.fgr_parameters.P_occ ?? '—')}
           {' · '}Γ_tun={String(how.fgr_parameters.Gamma_tun ?? '—')}
-          {' · '}log10 N={String(how.fgr_parameters.log10_n_events ?? when?.active_mode_log10_n ?? '—')}
+          {' · '}active log10 N={
+            how.fgr_parameters.log10_n_events ?? when?.active_mode_log10_n ?? 'basis not supplied'
+          }
         </Typography>
       )}
     </Box>
@@ -478,7 +482,84 @@ function NextMeasurementPanel({ items }) {
   );
 }
 
-export default function OpenQuestionsVirtualLab({ simulationData, openQuestions }) {
+function formatActiveN(events) {
+  if (!events || events.status !== 'computed') return null;
+  if (events.n_events == null) return null;
+  return Number(events.n_events);
+}
+
+function PaperBenchmarkPanel({ oq, basis, onBasisChange, onRecompute }) {
+  const paper = oq?.when?.paper_benchmark || oq?.q_statistical?.paper_benchmark || {};
+  const paperLog = oq?.q_statistical?.n_events_log10_two_body
+    ?? oq?.when?.two_body_reference_log10_n
+    ?? -40;
+  const events = oq?.when?.active_expected_events;
+  const activeN = formatActiveN(events);
+  const computed = events?.status === 'computed' && activeN != null;
+  return (
+    <Box sx={{ mb: 2 }} data-testid="paper-benchmark-panel">
+      <Typography variant="subtitle2">Paper benchmark</Typography>
+      <Typography variant="body2" data-testid="paper-benchmark-value">
+        Paper benchmark log10 N_events = {paperLog}
+        {paper.compact_sum ? ` (${paper.compact_sum})` : ' (23+12+5−80)'}.
+        Fixed §5A.3 exposure. Not the active-run expected-event count.
+        EQ-OPEN-RATE-01 stays OPEN.
+      </Typography>
+      {computed ? (
+        <Typography variant="body2" data-testid="active-expected-events">
+          Active expected events N = {activeN}
+          {events.log10_n_events != null ? ` (log10 N = ${events.log10_n_events})` : ''}
+          {events.volume_m3 != null ? `; V = ${events.volume_m3} m³` : ''}
+          {events.time_s != null ? `; Δt = ${events.time_s}` : ''}
+          {events.duty_fraction != null ? `; exposure d = ${events.duty_fraction}` : ''}
+          . Formula: N = ∫ R dV dt, or R·V·Δt·d for a uniform on-state rate.
+        </Typography>
+      ) : (
+        <Typography variant="body2" data-testid="active-expected-events-withheld">
+          Supply active volume, exposure and duration to estimate events for this run.
+        </Typography>
+      )}
+      {onBasisChange && (
+        <Stack direction="row" spacing={1} flexWrap="wrap" useFlexGap sx={{ mt: 1 }}>
+          <TextField
+            size="small"
+            label="Active volume (m³)"
+            value={basis?.volumeM3 ?? ''}
+            onChange={(event) => onBasisChange({ ...basis, volumeM3: event.target.value })}
+            inputProps={{ 'data-testid': 'active-volume-m3' }}
+          />
+          <TextField
+            size="small"
+            label="Exposure (duty 0–1)"
+            value={basis?.dutyFraction ?? ''}
+            onChange={(event) => onBasisChange({ ...basis, dutyFraction: event.target.value })}
+            inputProps={{ 'data-testid': 'exposure-duty-fraction' }}
+          />
+          <TextField
+            size="small"
+            label="Duration (num_cycles)"
+            value={basis?.duration ?? ''}
+            onChange={(event) => onBasisChange({ ...basis, duration: event.target.value })}
+            inputProps={{ 'data-testid': 'time-basis-duration' }}
+          />
+          {onRecompute && (
+            <Button size="small" variant="outlined" onClick={onRecompute} data-testid="recompute-expected-events">
+              Recompute expected events
+            </Button>
+          )}
+        </Stack>
+      )}
+    </Box>
+  );
+}
+
+export default function OpenQuestionsVirtualLab({
+  simulationData,
+  openQuestions,
+  eventBasis,
+  onEventBasisChange,
+  onRecomputeEvents,
+}) {
   const [oracleView, setOracleView] = useState('table');
   const routeMode = simulationData?.validation?.route_mode;
   const raw = openQuestions || simulationData?.open_questions;
@@ -559,8 +640,8 @@ export default function OpenQuestionsVirtualLab({ simulationData, openQuestions 
         </Typography>
         {status === 'RATE_BUDGET_DOES_NOT_CLOSE' && (
           <Typography variant="body2">
-            Two-body rate budget does not close under f ≤ 10^5
-            (log10 N_events = −40). Occurrence EMP is separate from this reference.
+            Two-body rate budget does not close under f ≤ 10^5.
+            Paper benchmark log10 N_events = −40. Occurrence EMP is separate from this reference.
             Even a hypothetical log₁₀(N)≥0 / one expected event would not by itself
             establish detectability, watt-level energy, or empirical inference (F05).
           </Typography>
@@ -576,6 +657,13 @@ export default function OpenQuestionsVirtualLab({ simulationData, openQuestions 
           </Typography>
         )}
       </Alert>
+
+      <PaperBenchmarkPanel
+        oq={oq}
+        basis={eventBasis}
+        onBasisChange={onEventBasisChange}
+        onRecompute={onRecomputeEvents}
+      />
 
       <WhenHowRow occurrence={oq.occurrence} when={oq.when} how={oq.how} />
 

@@ -55,6 +55,9 @@ export default function ResultsPanel({
   simulationData,
   parameters,
   onOpenGlossary,
+  eventBasis,
+  onEventBasisChange,
+  onRecomputeEvents,
 }) {
   const fanData = getUncertaintyFanData(simulationData);
   const mechanismFanData = getMechanismUncertaintyFanData(simulationData);
@@ -71,7 +74,12 @@ export default function ResultsPanel({
     </Grid>
   )}
   <Grid size={12}>
-    <OpenQuestionsVirtualLab simulationData={simulationData} />
+    <OpenQuestionsVirtualLab
+      simulationData={simulationData}
+      eventBasis={eventBasis}
+      onEventBasisChange={onEventBasisChange}
+      onRecomputeEvents={onRecomputeEvents}
+    />
   </Grid>
   <Grid size={{ xs: 12, md: 6 }}>
     <Paper sx={{ p: 2 }} variant="outlined">
