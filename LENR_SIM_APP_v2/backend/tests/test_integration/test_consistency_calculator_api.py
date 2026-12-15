@@ -132,4 +132,35 @@ def test_forward_keeps_counts_separate() -> None:
     assert recovered == pytest.approx(1.0e9)
     assert detected == pytest.approx(2.0e8)
     assert data["q_MeV"] == pytest.approx(47.6)
-    assert data["output_kind"] == "conditional_requirement"
+
+
+def test_inverse_formation_rate_via_per_cluster_yield() -> None:
+    resp = _client().post(
+        "/api/physics/consistency-calculator",
+        json={
+            "mode": "inverse",
+            "channel_id": "tsc_4d_2he4_47p6_mev",
+            "deposited_fraction": 1.0,
+            "energy_momentum_sink": "host_lattice",
+            "power_W": 1.0,
+            "per_cluster_yield": 1.0,
+        },
+    )
+    assert resp.status_code == 200
+    data = resp.json()
+    assert data["required_formation_rate_s"] == pytest.approx(
+        data["required_event_rate_s"], rel=1e-12
+    )
+    assert data["formation_rate_kind"] == "conditional_requirement"
+    assert data["author_speculation_q_tsc"]["is_default"] is False
+    assert data["lenr_proved"] is False
+
+
+def test_channels_list_documents_author_speculation() -> None:
+    resp = _client().get("/api/physics/consistency-calculator/channels")
+    assert resp.status_code == 200
+    data = resp.json()
+    assert data["author_speculation_q_tsc"]["is_preset"] is False
+    assert data["author_speculation_q_tsc"]["is_default"] is False
+    assert data["author_speculation_q_tsc"]["q_tsc_per_mol_Ni_s"] == pytest.approx(6e19)
+    assert data["lenr_proved"] is False

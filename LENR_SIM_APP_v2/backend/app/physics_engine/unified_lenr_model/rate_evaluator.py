@@ -37,6 +37,13 @@ from .reaction_rate_engine import (
     compute_three_body_rate,
     compute_trapped_state_rate,
 )
+from .tsc_formation_yield import (
+    FORMATION_LEGACY,
+    FORMATION_Q_TSC_ETA,
+    YIELD_LEGACY_WKB,
+    normalize_formation_model,
+    normalize_yield_model,
+)
 from .thermal_sigmav import (
     ENERGY_MAXWELLIAN,
     ENERGY_SINGLE_KT_PROXY,
@@ -83,8 +90,11 @@ SEPARATION_EXPLICIT = "explicit"
 _NAMED_GEOMETRIES = {GeometryMode.FCC_TETRAHEDRAL.value, GeometryMode.TRAP_25PM.value}
 P_OCC_UNITY_DEFAULT = "unity_default"
 P_OCC_SUPPLIED = "supplied"
+Q_TSC_SUPPLIED = "supplied"
+Q_TSC_MISSING = "missing"
 
 _POSITIVE_PARAMS = {"cluster_lifetime_s", "trap_separation_m"}
+_NONNEGATIVE_PARAMS = {"q_tsc_m3_s"}
 
 
 class DuplicatedFactorError(ValueError):
@@ -219,6 +229,11 @@ class RateModel:
                 names.append("trap_separation_m")
             if structure.get("p_occ") == P_OCC_SUPPLIED:
                 names.append("p4_occupation")
+            if (
+                structure.get("formation") == FORMATION_Q_TSC_ETA
+                and structure.get("q_tsc") == Q_TSC_SUPPLIED
+            ):
+                names.append("q_tsc_m3_s")
             return tuple(names)
         if self.rate_mode == RateMode.THREE_BODY.value:
             return ("compression_ratio", "proton_fraction", "conversion_probability",
@@ -283,6 +298,9 @@ def build_rate_point(
     geometry_mode: Optional[str] = None,
     p4_occupation: Optional[float] = None,
     n_coherent: float = 1.0,
+    formation_model: Optional[str] = None,
+    q_tsc_m3_s: Optional[float] = None,
+    yield_model: Optional[str] = None,
 ) -> RatePoint:
     """The point model for a run: the composed enhancement for two-body, case inputs otherwise."""
     mode_value = normalize_rate_mode(mode)
@@ -299,6 +317,13 @@ def build_rate_point(
         })
     separation = geometry_mode if geometry_mode in _NAMED_GEOMETRIES else SEPARATION_EXPLICIT
     p_occ = P_OCC_UNITY_DEFAULT if p4_occupation is None else P_OCC_SUPPLIED
+    # Supplying Q_tsc selects the paper-faithful split; otherwise the named legacy mode.
+    if formation_model is None and q_tsc_m3_s is not None:
+        formation = FORMATION_Q_TSC_ETA
+    else:
+        formation = normalize_formation_model(formation_model or FORMATION_LEGACY)
+    yield_id = normalize_yield_model(yield_model or YIELD_LEGACY_WKB)
+    q_tsc_state = Q_TSC_SUPPLIED if q_tsc_m3_s is not None else Q_TSC_MISSING
     params = {
         "cluster_lifetime_s": DEFAULT_CLUSTER_LIFETIME_S,
         "fusion_probability": 1.0,
@@ -308,7 +333,19 @@ def build_rate_point(
         params["trap_separation_m"] = DEFAULT_TRAP_SEPARATION_M
     if p4_occupation is not None:
         params["p4_occupation"] = float(p4_occupation)
-    model = _model(config, mode_value, structure=(("separation", separation), ("p_occ", p_occ)))
+    if formation == FORMATION_Q_TSC_ETA and q_tsc_m3_s is not None:
+        params["q_tsc_m3_s"] = float(q_tsc_m3_s)
+    model = _model(
+        config,
+        mode_value,
+        structure=(
+            ("separation", separation),
+            ("p_occ", p_occ),
+            ("formation", formation),
+            ("yield", yield_id),
+            ("q_tsc", q_tsc_state),
+        ),
+    )
     return RatePoint(model, params)
 
 
@@ -350,6 +387,8 @@ def _validated_params(model: RateModel, params: Mapping[str, float]) -> Dict[str
             raise RateInputError(f"{name} must be finite and non-negative, got {value!r}")
         if name in _POSITIVE_PARAMS and value <= 0.0:
             raise RateInputError(f"{name} must be positive, got {value!r}")
+        if name in _NONNEGATIVE_PARAMS and value < 0.0:
+            raise RateInputError(f"{name} must be ≥ 0, got {value!r}")
         values[name] = value
     return values
 
@@ -390,7 +429,8 @@ def evaluate_rate(config: SimulationConfig, model: RateModel, params: Mapping[st
     if model.rate_mode == RateMode.TWO_BODY.value:
         result = _two_body_result(config, model, values)
     elif model.rate_mode == RateMode.TRAPPED_STATE.value:
-        separation = dict(model.structure).get("separation", SEPARATION_EXPLICIT)
+        structure = dict(model.structure)
+        separation = structure.get("separation", SEPARATION_EXPLICIT)
         result = compute_trapped_state_rate(
             config,
             trap_separation_m=values.get("trap_separation_m", DEFAULT_TRAP_SEPARATION_M),
@@ -399,6 +439,9 @@ def evaluate_rate(config: SimulationConfig, model: RateModel, params: Mapping[st
             n_coherent=values["n_coherent"],
             fusion_probability=values["fusion_probability"],
             p4_occupation=values.get("p4_occupation"),
+            formation_model=structure.get("formation", FORMATION_LEGACY),
+            q_tsc_m3_s=values.get("q_tsc_m3_s"),
+            yield_model=structure.get("yield", YIELD_LEGACY_WKB),
         )
     else:
         result = compute_three_body_rate(config, **values)

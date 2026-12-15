@@ -28,6 +28,20 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   assumed end-state lifetime and an unresolved weak-capture threshold (272 keV vs 0.782 MeV).
 
 ### Science
+- Review 03 p1-tsc-formation-yield-split (TSC scope option B, this slice only):
+  `trapped_state` is split into explicit formation-rate density `Q_tsc` (m⁻³ s⁻¹;
+  unconstrained model assumption — Takahashi 2014 gives no formula) times named
+  per-cluster yield `η`, `R = Q_tsc · η`. The legacy volumetric formula stays as the
+  named mode `legacy_n_sites_p_occ_inv_tau` and reports implied
+  `Q_tsc = n_sites · P_occ / τ` (≈3.06e48 m⁻³ s⁻¹ at post-P0-03 defaults; the plan's
+  6.65e46 figure was pre-density-fix). `q_tsc_times_eta` has no default Q_tsc:
+  status `not_computable` until one is supplied. Inverse
+  `Q_tsc,req = P/(ε·Q_4D·η)` is available on the consistency calculator (47.6 MeV
+  per 4D event). Author speculation ≈6×10¹⁹ TSC s⁻¹ mol⁻¹ Ni is documentation
+  only — not a default or preset. Does not feed scoring, EQ-OPEN discharge, claim
+  tiers or `lenr_proved`. EQPET / Langevin / Paper benchmark panel are out of this
+  PR. Markers stay `0.4.3-beta`. Diff note:
+  `LENR_SIM_APP_v2/docs/v0.4.3-beta/REVIEW03_P1_TSC_FORMATION_YIELD_SPLIT_DIFF.md`.
 - Review 03 §3 / M09 progressive disclosure (`p2-m09-progressive-disclosure`): Unified
   Theory now leads with a scientific conclusion. Explorer, Researcher and Developer
   detail levels keep AFFIRM, EQ-OPEN, formal IDs, provenance and schema diagnostics
