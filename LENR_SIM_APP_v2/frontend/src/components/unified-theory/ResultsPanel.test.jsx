@@ -30,4 +30,28 @@ describe('ResultsPanel epistemic posture', () => {
     expect(note).toHaveTextContent(/not proof of nuclear rates/);
     expect(note).toHaveTextContent(/lenr_proved stays false/);
   });
+
+  test('Explorer leads with the scientific conclusion and hides proton phases', () => {
+    render(<ResultsPanel simulationData={SIM} parameters={{}} onOpenGlossary={() => {}} />);
+    expect(screen.getByTestId('first-result-card')).toBeInTheDocument();
+    expect(screen.queryByText('Peak Proton Phases')).not.toBeInTheDocument();
+    expect(screen.getByTestId('formal-audit-details')).toBeInTheDocument();
+  });
+
+  test('Researcher shows proton phases and keeps formal IDs behind the expander', () => {
+    render(
+      <ResultsPanel
+        simulationData={{
+          ...SIM,
+          proton_phases: { FREE: 0.5, SCREENED: 0.3, CAPTURE_READY: 0.15, NUCLEAR: 0.05 },
+          open_questions: { schema: 'lenr-open-questions-v1', determination: { status: 'OPEN' } },
+        }}
+        parameters={{}}
+        onOpenGlossary={() => {}}
+        detailLevel="researcher"
+      />,
+    );
+    expect(screen.getByText('Peak Proton Phases')).toBeInTheDocument();
+    expect(screen.getByTestId('formal-audit-details')).toBeInTheDocument();
+  });
 });

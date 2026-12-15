@@ -89,11 +89,16 @@ test.describe('Results prediction waterfall', () => {
     await unifiedTheoryPage.goto();
     await unifiedTheoryPage.runSimulationButton().click();
     await unifiedTheoryPage.openResults();
+    await unifiedTheoryPage.selectDetailLevel('Researcher');
     await expect(unifiedTheoryPage.predictionReadoutPanel()).toBeVisible();
     await expect(unifiedTheoryPage.enhancementWaterfall()).toBeVisible();
     await expect(
       unifiedTheoryPage.enhancementWaterfall().getByText(/Constrained scenario estimate/),
     ).toBeVisible();
+    const provenance = page.getByTestId('provenance-schema-details').getByRole('button').first();
+    if (await provenance.getAttribute('aria-expanded') !== 'true') {
+      await provenance.click();
+    }
     await expect(page.getByTestId('screening-provenance-panel')).toBeVisible();
     await expect(page.getByText(/800/)).toBeVisible();
   });
@@ -102,6 +107,8 @@ test.describe('Results prediction waterfall', () => {
     await unifiedTheoryPage.goto();
     await unifiedTheoryPage.runSimulationButton().click();
     await unifiedTheoryPage.openResults();
+    await unifiedTheoryPage.selectDetailLevel('Researcher');
+    await unifiedTheoryPage.expandFormalAudit();
     await expect(unifiedTheoryPage.openQuestionsVirtualLab()).toBeVisible();
     await page.getByTestId('oracle-b-tab-diagram').click();
     await expect(page.getByTestId('mechanism-diagram-trapped_state')).toBeVisible();

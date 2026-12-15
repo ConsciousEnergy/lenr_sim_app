@@ -57,6 +57,9 @@ import TheoryDocumentationPanel from '../components/physics/TheoryDocumentationP
 import EnhancementTimelinePanel from '../components/unified-theory/EnhancementTimelinePanel';
 import ProtonPhasesPanel from '../components/unified-theory/ProtonPhasesPanel';
 import ResultsPanel from '../components/unified-theory/ResultsPanel';
+import DetailLevelToggle from '../components/unified-theory/DetailLevelToggle';
+import FirstResultCard from '../components/unified-theory/FirstResultCard';
+import { normalizeDetailLevel } from '../utils/review03ProgressiveDisclosure';
 import TheoryTestbedPanel from '../components/unified-theory/TheoryTestbedPanel';
 import { usePhysics } from '../contexts/PhysicsContext';
 import { resolveApiUrl } from '../config/api';
@@ -536,6 +539,7 @@ function UnifiedTheoryPage() {
   const [simulationData, setSimulationData] = useState(null);
   const [isLoading, setIsLoading] = useState(false);
   const [activeTab, setActiveTab] = useState(0);
+  const [detailLevel, setDetailLevel] = useState(() => normalizeDetailLevel(searchParams.get('detail')));
   // Reaction-rate engine / UQ controls (v0.3.6-beta). Defaults mirror the
   // backend: conservative two_body mode, no UQ. uncertaintySamples is capped to
   // keep the additive request within deployment timeout budgets.
@@ -565,7 +569,21 @@ function UnifiedTheoryPage() {
       setParameters(SYSTEM_PRESETS[systemParam]);
       applyAnalogHostUncertainty(systemParam, setIncludeUncertainty, setUncertaintySamples);
     }
+    const detailParam = searchParams.get('detail');
+    if (detailParam) {
+      setDetailLevel(normalizeDetailLevel(detailParam));
+    }
   }, [searchParams]);
+
+  const handleDetailLevelChange = useCallback((next) => {
+    const level = normalizeDetailLevel(next);
+    setDetailLevel(level);
+    setSearchParams((current) => {
+      const updated = new URLSearchParams(current);
+      updated.set('detail', level);
+      return updated;
+    }, { replace: true });
+  }, [setSearchParams]);
   const [alertOpen, setAlertOpen] = useState(false);
   const [alertMessage, setAlertMessage] = useState('');
   const [alertSeverity, setAlertSeverity] = useState('info');
@@ -1925,6 +1943,16 @@ function UnifiedTheoryPage() {
 
         {/* Right Column - Visualization */}
         <Grid size={{ xs: 12, md: 9 }}>
+          {simulationData && (
+            <Box sx={{ mb: 2 }}>
+              <DetailLevelToggle value={detailLevel} onChange={handleDetailLevelChange} />
+              <FirstResultCard
+                simulationData={simulationData}
+                parameters={parameters}
+                eventBasis={eventBasis}
+              />
+            </Box>
+          )}
           {/* Enhancement Progress Indicator */}
           {simulationData && (
             <EnhancementIndicator 
@@ -2056,6 +2084,8 @@ function UnifiedTheoryPage() {
                 <ResultsPanel
                   simulationData={simulationData}
                   parameters={parameters}
+                  detailLevel={detailLevel}
+                  showFirstResultCard={false}
                   onOpenGlossary={() => setGlossaryOpen(true)}
                   eventBasis={{
                     ...eventBasis,
