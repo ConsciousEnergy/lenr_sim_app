@@ -28,6 +28,23 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   assumed end-state lifetime and an unresolved weak-capture threshold (272 keV vs 0.782 MeV).
 
 ### Science
+- Review 03 p1-tsc-langevin-base-reproduction (TSC scope option B, this slice only):
+  standalone deterministic base-Langevin paper-reproduction benchmark in
+  `langevin_benchmark`, kept out of the 30-theory registry. The JCF14 BASIC
+  appendix was read from the public viXra copy 1401.0202v1. Modes
+  `listing_faithful` and `gradient_consistent` are always both reported, and
+  both face rules are shown side by side. Diadon tolerances are ±5% on times
+  and ±2% on lengths. Listing-faithful old face reaches 20 fm in 1.450 fs,
+  inside 5% of the JCF14 1.4 fs. New face 2.809 fs, muonic midpoint 0.700 pm,
+  D3+ midpoint 79.5 pm, and the z=1.41 shared-force rows (worst relative
+  error 0.317%, from 3-significant-figure print) are recorded and not retuned.
+  The BASIC DIM 2000 / 6000 caps are not stopping rules. Gates: step-halving,
+  DOP853, sensitivity over BA / R0 / V0 / face rule, and an explicit mass
+  convention. Every output is `paper_model_estimate` and `not_a_measurement`.
+  Does not feed scoring, EQ-OPEN discharge, claim tiers or `lenr_proved`.
+  Paper benchmark UI, DDL2 end-state reproduction, and screened-WKB are out
+  of this PR. Markers stay `0.4.3-beta`. Diff note:
+  `LENR_SIM_APP_v2/docs/v0.4.3-beta/REVIEW03_P1_TSC_LANGEVIN_BASE_REPRODUCTION_DIFF.md`.
 - Review 03 p1-tsc-eqpet-barrier-benchmark (TSC scope option B, this slice only):
   standalone EQPET / GWF2 / HMEQPET paper-reproduction benchmark in
   `eqpet_benchmark`, kept out of the 30-theory registry. Modes
