@@ -28,6 +28,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   assumed end-state lifetime and an unresolved weak-capture threshold (272 keV vs 0.782 MeV).
 
 ### Science
+- Review 06 item 1: additive per-sample pressure trace on the retained collapse
+  grid (`pressure_trace`), with `pressure_basis` and schedule provenance.
+  Solver gas-law pressure, the reporting proxy, and wall terms are exported
+  together; blank cells are JSON null. Enhancement still consumes the reporting
+  proxy. The production Keller-Miksis derivative is unchanged. Markers stay
+  `0.4.3-beta`. `lenr_proved` stays false; EQ-OPEN stay OPEN.
 - Review 03 docs sync (`docs-ledger-proof-matrix-sync`; docs only, no code, no numeric
   change): `PHYSICS_MATURITY_LEDGER.md` and `PROOF_MATRIX.md` gain a Review 03
   section covering #602–#627, and the equation-verification log gains §9E. **WolframAlpha

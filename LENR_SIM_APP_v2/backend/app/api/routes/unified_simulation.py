@@ -1580,6 +1580,28 @@ class BubbleLatticeResponse(BaseModel):
             "client could plot the actual collapse curve."
         ),
     )
+    pressure_trace: Dict[str, Any] = Field(
+        default_factory=dict,
+        description=(
+            "Additive per-sample pressure trace on the retained collapse grid "
+            "(Review 06): solver gas law, reporting proxy, and wall terms. "
+            "Blank cells are JSON null. Not an enhancement input."
+        ),
+    )
+    pressure_basis: Dict[str, Any] = Field(
+        default_factory=dict,
+        description=(
+            "Additive names and laws for each pressure series, including which "
+            "quantity enhancement currently consumes."
+        ),
+    )
+    schedule_provenance: Dict[str, Any] = Field(
+        default_factory=dict,
+        description=(
+            "Additive presentation-schedule provenance: phase names, MINIMUM "
+            "anchoring, and timeline seconds. Phase names are not motion labels."
+        ),
+    )
     collapse_uncertainty: Dict[str, Any] = Field(
         default_factory=dict,
         description=(
@@ -2043,6 +2065,7 @@ def _compute_bubble_lattice_simulation(request: BubbleLatticeRequest) -> BubbleL
             return sanitized
         
         timeline = []
+        timeline_duration_s = float(request.num_cycles) / float(bubble_params.frequency)
         for t in np.linspace(0, 1, 50):
             instant = model.calculate_instantaneous_enhancement(t)
             # Pressure comes from thermo-consistent conditions — never from
@@ -2086,6 +2109,8 @@ def _compute_bubble_lattice_simulation(request: BubbleLatticeRequest) -> BubbleL
             )
             timeline.append({
                 "normalized_time": sanitize_float(t, 0.0),
+                # Absolute seconds on the simulated span. Additive; normalized_time stays.
+                "time_s": sanitize_float(float(t) * timeline_duration_s, 0.0),
                 "reaction_id": reaction_identity.spec.reaction_id,
                 "phase": instant["phase"],
                 "enhancement": sanitize_float(capped_instant_enhancement, 1.0),
@@ -2256,6 +2281,27 @@ def _compute_bubble_lattice_simulation(request: BubbleLatticeRequest) -> BubbleL
             ),
         )
 
+        collapse_trajectory = model.get_collapse_trajectory()
+        pressure_trace: Dict[str, Any] = {}
+        pressure_basis: Dict[str, Any] = {}
+        schedule_provenance: Dict[str, Any] = {}
+        try:
+            from app.physics_engine.pressure_trace import (
+                build_pressure_basis,
+                build_pressure_trace,
+                build_schedule_provenance,
+            )
+
+            pressure_trace = build_pressure_trace(model, collapse_trajectory)
+            pressure_basis = build_pressure_basis()
+            schedule_provenance = build_schedule_provenance(
+                simulated_duration_s=float(time_basis["simulated_duration_s"]),
+                num_cycles=int(request.num_cycles),
+                frequency_hz=float(bubble_params.frequency),
+            )
+        except Exception:
+            logger.exception("Pressure trace build failed; continuing without it")
+
         # Sanitize all float values to ensure JSON compliance
         response = BubbleLatticeResponse(
             success=True,
@@ -2285,7 +2331,10 @@ def _compute_bubble_lattice_simulation(request: BubbleLatticeRequest) -> BubbleL
             spacetime_sample_buffer=spacetime_sample_buffer,
             viz_channels=viz_channels,
             # Additive: the integrated collapse curve behind the peak conditions.
-            collapse_trajectory=model.get_collapse_trajectory(),
+            collapse_trajectory=collapse_trajectory,
+            pressure_trace=pressure_trace,
+            pressure_basis=pressure_basis,
+            schedule_provenance=schedule_provenance,
             collapse_uncertainty=collapse_uncertainty,
             pressure_fields=sanitize_dict(
                 build_pressure_fields(
@@ -2490,6 +2539,7 @@ async def bubble_lattice_websocket(websocket: WebSocket):
         except (TypeError, ValueError):
             requested_cycles = 2
         num_cycles = max(1, min(MAX_WS_NUM_CYCLES, requested_cycles))
+        stream_duration_s = float(num_cycles) / float(bubble_params.frequency)
         
         for cycle in range(num_cycles):
             for i in range(num_points):
@@ -2538,6 +2588,7 @@ async def bubble_lattice_websocket(websocket: WebSocket):
                     "contract_version": CONTRACT_VERSION,
                     "cycle": cycle,
                     "normalized_time": normalized_time,
+                    "time_s": float(normalized_time) * stream_duration_s,
                     "reaction_id": stream_reaction.reaction_id,
                     "phase": instant["phase"],
                     "enhancement": float(claim_total),
