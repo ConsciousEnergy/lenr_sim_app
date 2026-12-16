@@ -980,6 +980,50 @@ E_F = (ħ²/2m_e)(3π² n_e)^(2/3): Pd 6.1 eV (n_e=6.8e28), Ni 7.4 eV (9.1e28), 
 - §4.2 Thomas-Fermi length: restored the factor 2 (λ_TF = sqrt(2ε₀E_F/(3n_e e²))), matching the code.
 - §4.5 Adiabatic limit: coefficient corrected to 13.6 eV (≈27.2 eV for D+D), matching the code; the log previously doubled it.
 
+## 9E. Review 03 constants check (2026-12-16)
+
+Constants and conversions that the Review 03 train relies on (ULM threshold,
+Gamow and rate prefactors in the Takahashi paper benchmarks, the Langevin mass
+factor, the Fermi coupling in `weak_interaction.py`).
+
+**WolframAlpha was not run.** No WolframAlpha tool was available in this
+session, so none of the rows below has a WolframAlpha result. Each row is a
+local arithmetic check from CODATA 2018 constants (the repo's scipy values),
+done by hand with plain Python. That is an independent recomputation, not the
+Wolfram oracle the verification skill asks for. Every row is therefore marked
+**WOLFRAM PENDING**. Re-run each query below when the WolframAlpha server is
+reachable, and replace the status only with what it returns.
+
+| # | Quantity | Value in the code or paper | Local CODATA 2018 recomputation | Gap | Status |
+|---|----------|----------------------------|----------------------------------|-----|--------|
+| 1 | ULM threshold `(m_n − m_p)/m_e` | 2.53098857 (Review 03, CODATA 2022); gate `abs_tol 1e-6` | 2.5309883 (CODATA 2018); 2.5309886 with CODATA 2022 masses | 2.8e−7 relative, a CODATA revision | ⚠️ WOLFRAM PENDING (local check agrees) |
+| 2 | Added-mass deficit `(m_n − m_p − m_e)c²` | 0.782 MeV | 0.78233 MeV (`m_n − m_p` = 1.29333 MeV) | rounding only | ⚠️ WOLFRAM PENDING (local check agrees) |
+| 3 | Gamow energy `E_G = 2μc²(παZ₁Z₂)²`, D+D | ≈ 985.8 keV (§9D.1) | 985.77 keV with the bare deuteron mass; 986.03 keV with the neutral-atom mass the repo's `ReactionSpec` uses | 0.03% between mass conventions | ⚠️ WOLFRAM PENDING (local check agrees; mass convention named) |
+| 4 | Rate prefactor in `λ = 3.04e21·P·⟨W⟩` (`2/ħ`, s⁻¹ MeV⁻¹) | 3.04e21 (EQPET listing) | 3.0385e21 | 0.05%, print rounding | ⚠️ WOLFRAM PENDING (local check agrees) |
+| 5 | Gamow coefficient `√(2μc²)/(ħc)` at μ = 1 amu (MeV, fm) | 0.218 (EQPET listing) | 0.21874 | 0.34%, three-figure print | ⚠️ WOLFRAM PENDING (local check agrees within print rounding) |
+| 6 | `fmrev` = c²/(m_d c²), c in pm/fs and m_d c² in keV (so `ED = V²/(2·fmrev)` is in keV) | 4.77e4 (Langevin listing) | 4.7918e4 (bare deuteron); 4.7905e4 (neutral atom) | **−0.45%**, larger than print rounding of a 3-figure constant | ⚠️ WOLFRAM PENDING. **Local check disagrees slightly with the listing.** The benchmark keeps the listing value and does not retune it. |
+| 7 | Kinetic constant `ħ²/(2μ)` at μ = 1 amu | 2.090e-2 keV·pm² (corrected mode) | 2.0901e-2 keV·pm² | rounding only | ⚠️ WOLFRAM PENDING (local check agrees) |
+| 8 | GWF2 `HPM = 1.059e-4/μ` (listing) vs row 7 | 1.059e-4 | `ħc/(2μc²)` at μ = 1 amu = 1.0592e-4 pm. Times `ħc` = 197.327 keV·pm this gives 2.0901e-2 keV·pm². | The listing constant has units of length (pm), not keV·pm². Its ratio to row 7 is `ħc` = 197.3, not 1. | ⚠️ WOLFRAM PENDING. The listing number reproduces the printed GWF2 outputs (`RGS 76.69`, `EGS −3.51406375627276e-2`) only in the listing's own units; the corrected mode uses row 7. |
+| 9 | `G_F (ħc)³` | ≈ 89.6 eV·fm³ (plan) | 89.62 eV·fm³ with `G_F` = 1.1663788e-5 GeV⁻²; 89.59 with the repo's 1.166e-5 | 0.03% from the repo's 3-figure `G_F` | ⚠️ WOLFRAM PENDING (local check agrees) |
+
+The repo's `weak_interaction.py` carries `G_F` = 1.166e-5 GeV⁻² (three figures).
+Nothing here changes a code constant, a scored rate or a claim tier. Rows 1–2
+extend §9D.6; rows 4–8 back the benchmark modules `eqpet_benchmark` and
+`langevin_benchmark`, whose outputs stay tagged `paper_model_estimate` and
+`not_a_measurement`.
+
+Suggested Wolfram queries (not yet run):
+
+- row 1: `(neutron mass - proton mass)/electron mass`
+- row 2: `(neutron mass - proton mass - electron mass) c^2 in MeV`
+- row 3: `2 * (deuteron mass/2) c^2 * (pi * fine-structure constant)^2 in keV`
+- row 4: `2/(reduced Planck constant) in 1/(MeV s)`
+- row 5: `sqrt(2 * atomic mass unit c^2) / (reduced Planck constant * speed of light) in 1/(sqrt(MeV) fm)`
+- row 6: `(speed of light in pm/fs)^2 / (deuteron mass c^2 in keV)` (units: (pm/fs)² per keV)
+- row 7: `(reduced Planck constant * speed of light)^2 / (2 atomic mass unit c^2) in keV pm^2`
+- row 8: `reduced Planck constant * speed of light / (2 atomic mass unit c^2) in pm`
+- row 9: `1.1663788e-5 GeV^-2 * (reduced Planck constant * speed of light)^3 in eV fm^3`
+
 ## 10. Known Limitations
 
 1. **WKB Approximation**: Valid only for slowly varying potentials

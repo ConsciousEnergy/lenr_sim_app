@@ -28,6 +28,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   assumed end-state lifetime and an unresolved weak-capture threshold (272 keV vs 0.782 MeV).
 
 ### Science
+- Review 03 docs sync (`docs-ledger-proof-matrix-sync`; docs only, no code, no numeric
+  change): `PHYSICS_MATURITY_LEDGER.md` and `PROOF_MATRIX.md` gain a Review 03
+  section covering #602–#627, and the equation-verification log gains §9E. **WolframAlpha
+  was not run** (no tool available): the nine constants are checked only by a local
+  CODATA 2018 recomputation and are marked WOLFRAM PENDING. One listing constant,
+  `fmrev` = 4.77e4, is 0.45% below the recomputed 4.79e4; it is recorded, not retuned.
+  No claim tier raised; all five `EQ-OPEN-*` stay OPEN; `lenr_proved` stays false;
+  RH/theta stay out of scoring; recorded Langevin tolerance misses stay labelled misses.
+  Markers stay `0.4.3-beta`.
 - Review 03 p2-m11-screened-wkb (M11 / P0-05 tail): standalone screened-WKB
   comparison harness `physics_engine/screened_wkb/`, reusing the EQPET
   benchmark integrator on a geometric radius mesh. Bare-Coulomb limit,
@@ -239,6 +248,42 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   numerical enclosure / empirical input. RealShim ordering-proxy quarantine
   unchanged; no mathlib migration / marker bump / `EQ-OPEN-*` close /
   `lenr_proved` flip.
+- Review 03 M12 holdout split (`p2-m12-holdout-datasets`, #609): the 19 literature
+  baseline rows are frozen into a lab-level train/holdout split (predeclared hash rule,
+  predeclared exclusions, `assignments_sha256`). Guards refuse a fit that touches a
+  holdout or excluded row, or a validation set that shares a row or lab with the fit.
+  Null residuals are against the chemical/thermal null. The current holdout has 0
+  computable residuals, so the verdict is `insufficient_holdout_data`. Not experimental
+  proof; independent reproduction stays a human gate. Diff note:
+  `LENR_SIM_APP_v2/docs/v0.4.3-beta/REVIEW03_HOLDOUT_SPLIT.md`.
+- Review 03 M06 RP vs KM (`p1-m06-rp-km-comparison`, #610): Rayleigh–Plesset and
+  Keller–Miksis run on identical inputs at three refinement levels, each extremum with
+  its own time. The KG-RP block's time basis is fixed (frequency was `num_cycles` times
+  too high; Pd-D `is_locked` true → false; phonon hypothesis log-evidence −1.0 → −1.5).
+  Open finding, not fixed: production minimum radius comes from a 1000-points-per-cycle
+  grid and misses the collapse (Pd-D RP 8.21 µm vs 0.077 µm resolved), and both models
+  leave their validity band at their own resolved peak Mach. Diff note:
+  `LENR_SIM_APP_v2/docs/v0.4.3-beta/REVIEW03_M06_RP_KM_DIFF.md`.
+- Review 03 M05 pressure fields (`p1-m05-pressure-fields`, #608): the bubble-lattice
+  response adds a `pressure_fields` block. Static absolute, acoustic amplitude, internal
+  gas and vapor pressure are separate and never summed. Phase stays `unknown` unless a
+  static pressure and temperature scope are declared; the declared value is never fed
+  to the solver. Additive only.
+- Review 03 badge truth and 2-D fallback (`p0-ui-badge-truth` #606, `p2-m10-2d-fallback`
+  #605): Unified Theory chips are renamed to the predicate they test (for example
+  "validated" → electrolyte concentration within configured range; "Screening
+  enhanced" unavailable when unlicensed). With WebGL unavailable, synchronized 2-D plots
+  of the collapse are shown. Wording and layout only; no physics value changes.
+- Review 03 P0-02 reaction identity (`p0-r3-02-reaction-spec`, #613): an immutable
+  `ReactionSpec` derives μ, η and pair density once. Host and loaded isotope are
+  separate, so a host label alone never selects a nuclear process. Protium no longer
+  defaults to p(d,γ): it is `unsupported_channel`, and the D inventory of an H-loaded
+  host is `population_unknown` (not zero). Diff note:
+  `LENR_SIM_APP_v2/docs/v0.4.3-beta/REVIEW03_P0_02_REACTION_SPEC_DIFF.md`.
+- Review 03 independent fixtures and baselines (`p0-independent-fixtures` #612,
+  `p0-baseline-freeze` #602): first-principles reference values written without
+  importing the implementation, and pre-Review 03 baselines and goldens frozen under
+  `LENR_SIM_APP_v2/docs/v0.4.4-beta/baseline-2026-12-12/`. Tests and docs only.
 - Review 02 F07 accuracy-aware Assenbaum approximation
   (`science/review02-accuracy-approx`): `EQ-ASSEN-ACC-01` licenses physical
   Assenbaum output only when \(U_e/E \le \varepsilon\) (ε=0.1 model
