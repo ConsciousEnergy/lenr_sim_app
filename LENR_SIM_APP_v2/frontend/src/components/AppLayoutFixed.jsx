@@ -170,6 +170,12 @@ const menuItems = [
         title: 'Consistency Calculator',
         path: '/consistency-calculator',
         icon: <ScienceIcon />
+      },
+      {
+        id: 'paper-benchmark-tsc',
+        title: 'TSC Paper Benchmark',
+        path: '/paper-benchmark-tsc',
+        icon: <ScienceIcon />
       }
     ]
   },

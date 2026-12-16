@@ -88,5 +88,9 @@ describe('LaboratoryExperimentsPage (HIP-03)', () => {
       'href',
       '/consistency-calculator',
     );
+    expect(screen.getByTestId('lab-experiments-tsc-benchmark-link')).toHaveAttribute(
+      'href',
+      '/paper-benchmark-tsc',
+    );
   });
 });

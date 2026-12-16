@@ -28,6 +28,17 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   assumed end-state lifetime and an unresolved weak-capture threshold (272 keV vs 0.782 MeV).
 
 ### Science
+- Review 03 p2-tsc-paper-benchmark-panel (TSC scope option B, this slice only):
+  interactive `Paper benchmark — Takahashi TSC` panel at `/paper-benchmark-tsc`
+  with 2-D `Rdd(t)` and `ED(t)` plots (M10-style Recharts, no WebGL), both
+  face rules side by side, a `Q_tsc` input with no default, and the
+  required-rate calculator `Q_tsc,req = P/(ε·Q·η)` on the 47.6 MeV channel.
+  Chips: Paper model estimate — not a measurement; Formation rate unconstrained;
+  Does not affect scoring or EQ-OPEN. Listing-faithful new-face time, muonic
+  length, and D3+ length stay recorded misses against ±5% / ±2%. Public
+  `models/takahashi_tsc.html` describes the panel. DDL2 stays parked. Markers
+  stay `0.4.3-beta`. Diff note:
+  `LENR_SIM_APP_v2/docs/v0.4.3-beta/REVIEW03_P2_TSC_PAPER_BENCHMARK_PANEL_DIFF.md`.
 - Review 03 p1-tsc-langevin-base-reproduction (TSC scope option B, this slice only):
   standalone deterministic base-Langevin paper-reproduction benchmark in
   `langevin_benchmark`, kept out of the 30-theory registry. The JCF14 BASIC
