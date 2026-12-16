@@ -28,6 +28,20 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   assumed end-state lifetime and an unresolved weak-capture threshold (272 keV vs 0.782 MeV).
 
 ### Science
+- Review 03 p1-tsc-eqpet-barrier-benchmark (TSC scope option B, this slice only):
+  standalone EQPET / GWF2 / HMEQPET paper-reproduction benchmark in
+  `eqpet_benchmark`, kept out of the 30-theory registry. Modes
+  `listing_faithful` and `corrected` are always both reported. Fixtures lock
+  the printed listings (ddee −259 eV mesh point, GWF2 D₂ and muonic dd with
+  the listing kinetic constant, cluster Vexpect). Mismatches are recorded,
+  not tuned: scaled dde*(2,2) −180 eV vs R-6 −259 eV; HMEQPET BF4 ≈ 7.4e-2
+  vs the 2008 1.98e-3; BF2 ≈ 4.3e-18 vs 1.30e-46; bare (0,0) log10 ≈ −915
+  vs the printed 1e-1685. Gates: bare-Coulomb limit, turning points, mesh
+  convergence. Every output is `paper_model_estimate` and `not_a_measurement`.
+  Does not feed scoring, EQ-OPEN discharge, claim tiers or `lenr_proved`.
+  Langevin, Paper benchmark UI, DDL2, and screened-WKB vs Thomas–Fermi /
+  Yukawa / dielectric are out of this PR. Markers stay `0.4.3-beta`. Diff note:
+  `LENR_SIM_APP_v2/docs/v0.4.3-beta/REVIEW03_P1_TSC_EQPET_BARRIER_BENCHMARK_DIFF.md`.
 - Review 03 p1-tsc-formation-yield-split (TSC scope option B, this slice only):
   `trapped_state` is split into explicit formation-rate density `Q_tsc` (m⁻³ s⁻¹;
   unconstrained model assumption — Takahashi 2014 gives no formula) times named
