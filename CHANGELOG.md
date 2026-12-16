@@ -7,6 +7,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Docs
+- Review 03 manuscript wording (`p2-manuscript-wording`): scientific title and abstract follow the adopted Review 03 §4 proposal; `exp[−√(E_G/E)]` uses explicit parentheses; ideal Rayleigh collapse defines ΔP; implemented equations, sensitivity scenarios, and planned continuum solvers are listed separately; *Coupling is all you need* moves to outreach. No claim-tier raise; `lenr_proved` false; five `EQ-OPEN-*` remain OPEN; markers stay `0.4.3-beta`.
+
 ### Notes
 - Tip-`dev` markers are **`0.4.3-beta`** after this bump. Tip-`main` /
   live Path B remain **`0.4.2-beta`** (`0d49b66` / #567) until Diadon

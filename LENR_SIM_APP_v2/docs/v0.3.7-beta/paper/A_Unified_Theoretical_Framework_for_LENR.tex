@@ -54,7 +54,7 @@
   linkcolor=black,
   citecolor=black,
   urlcolor=blue,
-  pdftitle={A Unified Theoretical and Mathematical Framework for LENR},
+  pdftitle={A Computational Framework for Evaluating Proposed LENR Mechanisms},
   pdfauthor={Diadon Acs}
 }
 
@@ -74,13 +74,13 @@
 \providecommand{\tightlist}{%
   \setlength{\itemsep}{0pt}\setlength{\parskip}{0pt}}
 
-\title{A Unified Theoretical and Mathematical Framework for Low-Energy
-Nuclear Reactions (LENR)\\\large\textit{Coupling is all you need}}
+\title{A Computational Framework for Evaluating Proposed Low-Energy
+Nuclear Reaction Mechanisms in Hydrogen-Loaded Condensed Matter}
 \author{Diadon Acs (lead, Conscious Energies)}
-\date{2026-02-14 (revised 2026-12-10, Review 02 paper/UX
-supplementary-methods split / companion software 0.4.3-beta heading
-unchanged;~scientific tip 2026-12-09 units/channels --- full
-release/governance chronology in Supplementary Methods)}
+\date{2026-02-14 (revised 2026-12-16, Review 03 manuscript wording /
+companion software 0.4.3-beta heading unchanged;~scientific tip
+2026-12-10 R2-08/F12 rate-factor DAG --- full release/governance
+chronology in Supplementary Methods)}
 
 \begin{document}
 \maketitle
@@ -101,37 +101,13 @@ Grok 4.6, Composer (Cursor)\\[0.35em]
 
 
 \begin{abstract}
-Low-Energy Nuclear Reactions (LENR) are investigated as a contested but
-potentially consequential pathway toward clean and sustainable energy.
-Despite decades of experimental findings indicating anomalous heat
-generation, isotopic transmutations, and minimal radiation, the field
-lacks a comprehensive theoretical and mathematical framework. This paper
-aims to unify major theoretical elements---including Rydberg Matter
-(RM), delocalized interface electrons, double-layer Quantum
-Electrodynamics (QED) effects, Casimir effect, the Oppenheimer-Phillips
-process, and quantum tunneling enhancements---under a single model.
-Lattice-bubble interaction physics (heterogeneous nucleation at
-surfaces, bubble--surface coupling, thermal and diffusion boundary
-layers, and acoustic/ultrasonic forcing) is integrated as a
-\textbf{modelled enhancement / contested hydro} candidate environment
-for cavitation-assisted interfacial conditions---not as proof of nuclear
-rates, and not as a claim that laboratory cavitation establishes LENR.
-In tandem, we detail mathematical tools and simulations that quantify
-these LENR hypotheses under explicit claim tiers. Computational
-explorations in the companion LENR\_SIM software implement a
-phenomenological tunneling-enhancement band of \(10^{3}\)--\(10^{5}\)
-(revised downward from earlier \(10^{8}\) estimates; see Section 5.1);
-this band is a software sensitivity envelope, not a first-principles
-prediction. Reported isotopic shifts, neutron signals, and excess heat
-remain disputed empirical correlations that motivate---but do not
-validate---the framework. A companion Lean 4 formalization (no mathlib;
-no \texttt{sorry}; two labelled RealShim axioms
-(\texttt{expZ\_strict\_mono}, \texttt{expZ\_zero})) records identities,
-DEF clamps, and negative/bound results under stated assumptions; it does
-\textbf{not} prove LENR ({\ttfamily lenr\_\allowbreak{}proved\ =\allowbreak{}\ false}). All five
-\texttt{EQ-OPEN-*} obligations remain open: affirmative closure requires
-governed experimental evidence with calibration and provenance, not Lean
-alone.
+We present an open computational framework for evaluating proposed LENR
+mechanisms. It compares bubble dynamics, screening assumptions and
+nuclear transition models against reaction-rate requirements and
+experimental observables. The calculations identify assumptions that
+require independent tests. The current models have yet to demonstrate a
+mechanism that quantitatively accounts for reported anomalous heat under
+ordinary lattice conditions.
 \end{abstract}
 
 \noindent\textit{Keywords:} LENR; electron--neutron--proton
@@ -901,23 +877,39 @@ P_{\text{tunnel}} = \exp\left(-\frac{2}{\hbar}\int_{a}^{b}\sqrt{2m\bigl(V(x)-E\b
 \textbf{Overall Enhancement}\\
 The reported \(10^{3}\)--\(10^{5}\) range is a \textbf{bounded
 phenomenological sensitivity band} implemented in the current LENR\_SIM
-software (independent mechanism multipliers with a hard composition
-cap), \textbf{not} a first-principles prediction of a coupled
-electron--lattice--nuclear Hamiltonian. Factorization into electron
-screening (\(f_{\text{screening}} \sim 10^{1-2}\)), interface electric
-fields (\(f_{\text{field}} \sim 10^{0.5-1}\)), lattice coherence
+software as deliberate \textbf{scenario policy} (governance floor/cap),
+\textbf{not} a first-principles prediction of a coupled
+electron--lattice--nuclear Hamiltonian, \textbf{not} a measured
+confidence interval, and \textbf{not} a physics upper bound (Review 02
+R2-08). Factorization into electron screening
+(\(f_{\text{screening}} \sim 10^{1-2}\)), interface electric fields
+(\(f_{\text{field}} \sim 10^{0.5-1}\)), lattice coherence
 (\(f_{\text{coherence}} \sim 10^{1-2}\)), and phonon coupling
-(\(f_{\text{phonon}} \sim 10^{0-0.5}\)) is a bookkeeping device:
-\(f_{\text{total}} = f_{\text{screening}} \times f_{\text{field}} \times f_{\text{coherence}} \times f_{\text{phonon}} \sim 10^{3} \text{ to } 10^{5}\),
-subject to software caps and claim-tier labels.\footnote{Software
-  composition is \textbf{not} this four-factor product. The theory
-  pipeline uses grouped-max then a \(10^{5}\) cap (\texttt{EQ-COMP-01},
-  \texttt{EQ-COMP-02}); multiplying that total by the bubble-lattice
-  peak (or the legacy geometric-mean path) is an illegal product
-  (\texttt{EQ-COMP-03}). See
-  {\ttfamily LENR\_\allowbreak{}SIM\_\allowbreak{}APP\_\allowbreak{}v2/\allowbreak{}docs/\allowbreak{}v0.\allowbreak{}3.\allowbreak{}6-\allowbreak{}beta/\allowbreak{}THEORY\_\allowbreak{}COMPOSITION\_\allowbreak{}CONTRACT.\allowbreak{}md}.}
-Monte Carlo / Sobol runs in the companion app explore this band; they do
-not by themselves validate microscopic mechanisms.
+(\(f_{\text{phonon}} \sim 10^{0-0.5}\)) is a bookkeeping device. The
+unconstrained endpoint products of those component ranges are
+\(\sim 10^{2.5}\)--\(10^{5.5}\)
+(\(\approx 316\)--\(3.16\times 10^{5}\)), which is \textbf{not}
+identical to the adopted \(10^{3}\)--\(10^{5}\) band --- the latter is a
+chosen scenario floor/cap, not a mathematical consequence of the factor
+ranges.\footnote{Software composition is \textbf{not} an unconstrained
+  four-factor product. Claim-bearing totals use the rate-factor DAG
+  (shared-latent max-within-group) then a \(10^{5}\) governance cap
+  (\texttt{EQ-COMP-01}, \texttt{EQ-COMP-02}, \texttt{EQ-TUN-BAND-01});
+  the theory pipeline likewise uses grouped-max. Multiplying a pipeline
+  total by the bubble-lattice peak (or the legacy geometric-mean path)
+  is an illegal product (\texttt{EQ-COMP-03}). See
+  {\ttfamily LENR\_\allowbreak{}SIM\_\allowbreak{}APP\_\allowbreak{}v2/\allowbreak{}docs/\allowbreak{}v0.\allowbreak{}3.\allowbreak{}6-\allowbreak{}beta/\allowbreak{}THEORY\_\allowbreak{}COMPOSITION\_\allowbreak{}CONTRACT.\allowbreak{}md}
+  and {\ttfamily backend/\allowbreak{}app/\allowbreak{}physics\_\allowbreak{}engine/\allowbreak{}rate\_\allowbreak{}factor\_\allowbreak{}dag.\allowbreak{}py}.} Field,
+screening, lattice order, and phonon occupation may share underlying
+material-state latents; a silent four-factor product would double-count
+those causes. Companion software therefore builds a \textbf{rate-factor
+DAG} (controlled inputs → measured material state → model-specific
+interaction → named reaction kernel → shared observation operators) and
+composes with shared-latent grouped-max before the policy cap
+(\texttt{rate\_factor\_dag}; F12). Monte Carlo / Sobol runs explore the
+policy band and may report the fraction of draws below floor / above
+cap; cap-hit samples are scenario bookkeeping, not independent evidence
+of a real maximum.
 
 \hypertarget{phonon-nuclear-coupling-strength}{%
 \paragraph{2.8.1 Phonon-Nuclear Coupling
@@ -1099,6 +1091,32 @@ domain, and non-deployment honesty only; they do \textbf{not} prove LENR
 or close any \texttt{EQ-OPEN-*}.
 \end{quote}
 
+\textbf{Equation classes (manuscript wording).} Three classes are kept
+distinct in this section:
+
+\begin{enumerate}
+\def\labelenumi{\arabic{enumi}.}
+\tightlist
+\item
+  \textbf{Implemented equations} --- expressions evaluated by the
+  companion LENR\_SIM software on the public beta, including the
+  WKB/Gamow tunneling reference (\texttt{ENG-WKB-01}) and
+  Rayleigh--Plesset / Keller--Miksis ordinary-differential solvers
+  (\texttt{ENG-RP-KM-01}). A software evaluation is not a laboratory
+  measurement and does not close any \texttt{EQ-OPEN-*}.
+\item
+  \textbf{Sensitivity scenarios} --- named exploratory envelopes,
+  including screening prescriptions, the tunneling-enhancement policy
+  band \(10^{3}\)--\(10^{5}\), collapse uncertainty percentiles, and
+  speculative trapped-state rates. Scenario outputs are not predicted
+  yields.
+\item
+  \textbf{Planned continuum solvers} --- self-consistent
+  Poisson--Schrödinger coupling, COMSOL-class finite-element analysis,
+  and coupled continuum solvers ({\ttfamily ENG-\allowbreak{}ASPIRATIONAL-\allowbreak{}FEM-\allowbreak{}01}).
+  These remain research targets. They are not live public-beta numerics.
+\end{enumerate}
+
 \hypertarget{poissonschruxf6dinger-coupled-dynamics}{%
 \subsubsection{3.1 Poisson--Schrödinger Coupled
 Dynamics}\label{poissonschruxf6dinger-coupled-dynamics}}
@@ -1220,6 +1238,17 @@ grids that stress cavitation/collapse cells remain model output only
   This term primarily influences bubble initiation and early-stage
   dynamics rather than peak collapse conditions. Rayleigh--Plesset is
   \textbf{domain-limited} when peak Mach numbers are not \(\ll 1\).
+
+  \textbf{Ideal Rayleigh collapse time} (empty cavity, incompressible
+  liquid; Rayleigh 1917 comparator, not a nuclear-rate proof): \[
+  t_R = 0.915\, R_0 \sqrt{\rho / \Delta P},
+  \] where \(R_0\) is the initial cavity radius, \(\rho\) is the liquid
+  density, and \(\Delta P = P_{\infty} - P_{\text{cavity}}\) is the
+  pressure difference that drives collapse: far-field liquid pressure
+  minus cavity-interior pressure under the ideal Rayleigh assumptions.
+  Companion Rayleigh--Plesset / Keller--Miksis trajectories remain the
+  implemented bubble solvers; this ideal expression is a reference
+  comparator only.
 \item
   \textbf{Keller--Miksis compressibility correction (companion software,
   v0.3.7-beta):} When liquid compressibility / acoustic radiation
@@ -1902,7 +1931,7 @@ energy-dependent cross-section.
 For tunneling-dominated reactions:
 
 \[
-\sigma(E) \propto \frac{1}{E} \exp\left(-\sqrt{\frac{E_G}{E}}\right)
+\sigma(E) \propto \frac{S(E)}{E}\,\exp\left[-\sqrt{(E_G/E)}\right]
 \]
 
 where \(E_G = 2\mu c^2 (\pi \alpha Z_1 Z_2)^2\) is the Gamow energy (in
@@ -1912,14 +1941,20 @@ for D+D, \(E_G \approx 986\ \text{keV}\)).
 
 \textbf{Enhancement Factor Decomposition:}
 
-The total enhancement factor combines multiple mechanisms:
+A phenomenological bookkeeping product is sometimes written:
 
 \[
-f_{\text{enhancement}} = f_{\text{screening}} \times f_{\text{field}} \times f_{\text{coherence}} \times f_{\text{phonon}}
+f_{\text{enhancement}}^{\text{(naive)}} = f_{\text{screening}} \times f_{\text{field}} \times f_{\text{coherence}} \times f_{\text{phonon}}
 \]
 
-Each factor has associated uncertainties that propagate through the
-calculation.
+That naive product is \textbf{disclosure-only} when factors share
+material-state latents (R2-08 / F12). Claim-bearing composition follows
+the rate-factor DAG: max within a shared-cause group (electronic
+interface vs lattice collective), multiply across groups, then apply the
+scenario-policy cap \(10^{5}\) --- without lifting small mechanism
+products to the sensitivity floor \(10^{3}\) (floor apply would invent
+enhancement). Each factor has associated uncertainties that propagate
+through the calculation.
 
 \textbf{Error Propagation (covariance-aware):}
 
@@ -3242,9 +3277,10 @@ this paper:
   reaction threshold conditions, dimensionless (§5.1.1).
 \item
   \(\boldsymbol{f_{\text{enhancement}}}\): Cumulative
-  tunneling-enhancement factor, dimensionless;
-  \(f_{\text{enhancement}} = f_{\text{screening}} \times f_{\text{field}} \times f_{\text{coherence}} \times f_{\text{phonon}}\)
-  (§2.8, §5.1.1).
+  tunneling-enhancement factor, dimensionless; naive four-factor product
+  is disclosure-only when latents are shared --- claim-bearing total
+  uses the rate-factor DAG then scenario-policy cap (§2.8, §5.1.1;
+  R2-08/F12).
 \item
   \(\boldsymbol{Q_{\text{nuclear}}, Q_{\text{input}}, Q_{\text{excess}}}\):
   Energy quantities in calorimetry \([\text{J}]\).
@@ -3271,16 +3307,19 @@ and to \textbf{established mechanisms} used in the equations (tunneling,
 Casimir, Oppenheimer--Phillips, phonon--nuclear coupling). Speculative
 mechanisms remain claim-tiered in the body text even when cited.
 
-\hypertarget{subtitle-homage}{%
-\subsubsection{Subtitle homage}\label{subtitle-homage}}
+\hypertarget{methodological-citation-outreach-phrase-lives-outside-this-scientific-manuscript}{%
+\subsubsection{Methodological citation (outreach phrase lives outside
+this scientific
+manuscript)}\label{methodological-citation-outreach-phrase-lives-outside-this-scientific-manuscript}}
 
 \textbf{{[}vaswani2017{]}} Vaswani, A., Shazeer, N., Parmar, N.,
 Uszkoreit, J., Jones, L., Gomez, A. N., Kaiser, Ł., \& Polosukhin, I.
 (2017). Attention Is All You Need. \emph{Advances in Neural Information
 Processing Systems} 30.\\
 \emph{Methodological metaphor only---not a LENR physics source.} The
-subtitle ``Coupling is all you need'' deliberately echoes this work's
-framing of coupled multi-agent representations.\\
+outreach phrase ``Coupling is all you need'' echoes this work's framing
+of coupled multi-agent representations. It is not a scientific subtitle
+of this manuscript.\\
 \textbf{Link:} \url{https://arxiv.org/abs/1706.03762} ·
 \href{https://papers.nips.cc/paper_files/paper/2017/hash/3f5ee243547dee91fbd053c1c4a845aa-Abstract.html}{NeurIPS
 2017}
@@ -3381,10 +3420,11 @@ screening / heat--helium constraints used by the companion simulation.
   of Condensed Matter Nuclear Science}, 15, 1--24.\\
   \textbf{Link:} \url{http://www.iscmns.org/CMNS/JCMNS-Vol15.pdf}
 \item
-  Takahashi, A. (2004). Tetrahedral symmetric condensate fusion model
-  and multi-body fusion in deuterated metal. \emph{Journal of Condensed
-  Matter Nuclear Science}, 1, 4--17.\\
-  \textbf{Link:} \url{http://www.iscmns.org/CMNS/JCMNS-Vol1.pdf}
+  Takahashi, A. (2003). Mechanism of deuteron cluster fusion by EQPET
+  model. \emph{Proceedings of the 10th International Conference on Cold
+  Fusion (ICCF-10)}, 809--818 (key \texttt{takahashi2004} retained).
+  EQPET multi-body barrier model estimate, not a measurement.\\
+  \textbf{Link:} \url{https://doi.org/10.1142/9789812701510_0074}
 \item
   Takahashi, A. (2016). Fundamental of rate theory for CMNS.
   \emph{Journal of Condensed Matter Nuclear Science}, 19, 298--315.
@@ -3489,6 +3529,34 @@ These \texttt{AuthorYear} keys resolve claims in the companion app and
   \textbf{{[}miles1993{]}} → entry 7 above\\
 \item
   \textbf{{[}takahashi2016{]}} → entry 20 above\\
+\item
+  \textbf{{[}takahashi2007bosonized{]}} Takahashi, A. (2007). Fusion
+  rates of bosonized condensates. \emph{Journal of Condensed Matter
+  Nuclear Science}, 1, 106--128. doi:10.70923/001c.72106. (JCMNS volume
+  1 is 2007.)
+\item
+  \textbf{{[}takahashi2008langevin{]}} Takahashi, A., \& Yabuuchi, N.
+  (2008). Study on 4D/TSC condensation motion by non-linear Langevin
+  equation. \emph{ACS Symposium Series 998} (Low-Energy Nuclear
+  Reactions Sourcebook, vol.~1), ch.~4, 57--83.
+  doi:10.1021/bk-2008-0998.ch004.
+\item
+  \textbf{{[}takahashi2009langevin{]}} Takahashi, A. (2009). The basics
+  of deuteron-cluster dynamics as shown by a Langevin equation.
+  \emph{ACS Symposium Series 1029} (Low-Energy Nuclear Reactions
+  Sourcebook, vol.~2), ch.~11, 193--217. doi:10.1021/bk-2009-1029.ch011.
+\item
+  \textbf{{[}takahashi2014{]}} Takahashi, A. (2014). Physics of cold
+  fusion by TSC theory. \emph{Journal of Condensed Matter Nuclear
+  Science}, 13, 565--578. doi:10.70923/001c.72286.
+\item
+  \textbf{{[}takahashirocha2014{]}} Takahashi, A., \& Rocha, D. (2014).
+  D(H)-cluster Langevin code and some calculated results.
+  \emph{Proceedings of JCF-14}, 113--140.
+\item
+  \textbf{{[}takahashi2016jcf16{]}} Takahashi, A. (2016). Chaotic
+  end-state oscillation of 4H/TSC and WS fusion. \emph{Proceedings of
+  JCF16} (Kyoto, 11--12 December 2015), 41--65.
 \item
   \textbf{{[}hagelstein2010{]}} Hagelstein, P. L. (2010).
   Lattice-induced nuclear excitation and energy release.

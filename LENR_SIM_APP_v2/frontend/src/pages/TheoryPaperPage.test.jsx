@@ -10,16 +10,23 @@ import TheoryPaperPage from './TheoryPaperPage';
 import { APP_VERSION } from '../config/version';
 
 describe('TheoryPaperPage', () => {
-  test('renders page header with unified framework title', () => {
+  test('renders page header with Review 03 computational-framework title', () => {
     render(<TheoryPaperPage />);
-    expect(screen.getByText(/A Unified Theoretical and Mathematical Framework for Low-Energy Nuclear Reactions/)).toBeInTheDocument();
+    expect(screen.getByText(/A Computational Framework for Evaluating Proposed Low-Energy Nuclear Reaction Mechanisms in Hydrogen-Loaded Condensed Matter/)).toBeInTheDocument();
   });
 
-  test('renders Transformer-inspired subtitle without front-matter homage', () => {
+  test('does not use the outreach phrase as a scientific subtitle', () => {
     render(<TheoryPaperPage />);
-    expect(screen.getByText(/Coupling is all you need/)).toBeInTheDocument();
+    expect(screen.queryByText(/Coupling is all you need/)).not.toBeInTheDocument();
     // Vaswani homage lives in References only (not the hero / title block).
     expect(screen.queryByText(/Attention Is All You Need/)).not.toBeInTheDocument();
+  });
+
+  test('abstract uses the Review 03 proposal wording', () => {
+    render(<TheoryPaperPage />);
+    fireEvent.click(screen.getByText('Abstract'));
+    expect(screen.getByText(/We present an open computational framework for evaluating proposed LENR mechanisms/)).toBeInTheDocument();
+    expect(screen.getByText(/have yet to demonstrate a mechanism that quantitatively accounts for reported anomalous heat/)).toBeInTheDocument();
   });
 
   test('lists Composer and xAI/Grok among AI contributors', () => {
@@ -184,7 +191,7 @@ describe('TheoryPaperPage', () => {
       APP_VERSION,
     );
     expect(screen.getByTestId('app-manuscript-version-map')).toHaveTextContent(
-      `v${APP_VERSION} (revised 2026-12-10, Review 02 paper/UX appendix)`,
+      `v${APP_VERSION} (revised 2026-12-16, Review 03 manuscript wording)`,
     );
     expect(screen.getByTestId('app-manuscript-version-map')).toHaveTextContent(
       /Supplementary Methods|BUDGET_DOES_NOT_CLOSE|readable scientific no-result/i,

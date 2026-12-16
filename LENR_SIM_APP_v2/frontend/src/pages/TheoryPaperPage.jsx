@@ -100,10 +100,7 @@ const TheoryPaperPage = () => {
               WebkitTextFillColor: 'transparent'
             }}
           >
-            A Unified Theoretical and Mathematical Framework for Low-Energy Nuclear Reactions (LENR)
-          </Typography>
-          <Typography variant="h6" color="text.secondary" paragraph sx={{ fontStyle: 'italic' }}>
-            Coupling is all you need
+            A Computational Framework for Evaluating Proposed Low-Energy Nuclear Reaction Mechanisms in Hydrogen-Loaded Condensed Matter
           </Typography>
           
           <Box sx={{ mt: 3, mb: 2, textAlign: 'center', maxWidth: 760, mx: 'auto' }}>
@@ -121,7 +118,7 @@ const TheoryPaperPage = () => {
                 variant="outlined"
               />
               <Chip
-                label={`Date: 2026-02-14 (revised 2026-12-10, Review 02 paper/UX appendix, v${APP_VERSION})`}
+                label={`Date: 2026-02-14 (revised 2026-12-16, Review 03 manuscript wording, v${APP_VERSION})`}
                 size="small"
                 variant="outlined"
                 data-testid="manuscript-revision-chip"
@@ -154,7 +151,7 @@ const TheoryPaperPage = () => {
             <AlertTitle><strong>App / manuscript version map</strong></AlertTitle>
             <Typography variant="body2">
               Hosted application build: <strong>{APP_VERSION}</strong>. This manuscript revision
-              label is <strong>v{APP_VERSION} (revised 2026-12-10, Review 02 paper/UX appendix)</strong> —
+              label is <strong>v{APP_VERSION} (revised 2026-12-16, Review 03 manuscript wording)</strong> —
               cite the build and revision date when reporting results. Markers are{' '}
               <strong>{APP_VERSION}</strong> (heading unchanged; not bumped here); no speculative→EMP upgrades; all{' '}
               <code>EQ-OPEN-*</code> remain OPEN; <code>lenr_proved</code> stays false; AFFIRM Eligible is bookkeeping only.
@@ -308,10 +305,10 @@ const TheoryPaperPage = () => {
                     Rayleigh Collapse Time
                   </Typography>
                   <Box sx={{ p: 1.5, bgcolor: 'background.default', borderRadius: 1, mb: 1, fontFamily: 'monospace', fontSize: '0.85rem' }}>
-                    tᵣ = 0.915·r₀√(ρ/P)
+                    tᵣ = 0.915·R₀√(ρ/ΔP)
                   </Box>
                   <Typography variant="caption" color="text.secondary" display="block" sx={{ mb: 1 }}>
-                    r₀ = initial radius, ρ = liquid density, P = pressure
+                    R₀ = initial cavity radius, ρ = liquid density, ΔP = P∞ − P_cavity (far-field liquid pressure minus cavity-interior pressure)
                   </Typography>
                   <Button 
                     size="small" 
@@ -356,7 +353,7 @@ const TheoryPaperPage = () => {
                     Thermal Cross Section
                   </Typography>
                   <Box sx={{ p: 1.5, bgcolor: 'background.default', borderRadius: 1, mb: 1, fontFamily: 'monospace', fontSize: '0.85rem' }}>
-                    σ(E) = S(E)/E·exp(-√Eɢ/E)
+                    σ(E) = S(E)/E·exp[−√(E_G/E)]
                   </Box>
                   <Typography variant="caption" color="text.secondary" display="block" sx={{ mb: 1 }}>
                     S(E) = astrophysical S-factor (keV·barn)
@@ -415,28 +412,17 @@ const TheoryPaperPage = () => {
             </AccordionSummary>
             <AccordionDetails>
               <Typography variant="body1" paragraph>
-                Low-Energy Nuclear Reactions (LENR) are investigated as a contested but potentially consequential
-                pathway toward clean and sustainable energy. Despite decades of experimental findings indicating
-                anomalous heat generation, isotopic transmutations, and minimal radiation, the field lacks a
-                comprehensive theoretical and mathematical framework. This paper aims to unify major theoretical
-                elements—including Rydberg Matter (RM), delocalized interface electrons, double-layer Quantum
-                Electrodynamics (QED) effects, Casimir effect, the Oppenheimer-Phillips process, and quantum
-                tunneling enhancements—under a single model. Lattice-bubble interaction physics is integrated as
-                a <strong>modelled enhancement / contested hydro</strong> candidate environment—not as proof of
-                nuclear rates. Lean records non-closure / bounds under stated assumptions; it does{' '}
-                <strong>not</strong> prove LENR (<code>lenr_proved = false</code>). All five{' '}
-                <code>EQ-OPEN-*</code> obligations remain open.
+                We present an open computational framework for evaluating proposed LENR mechanisms. It compares
+                bubble dynamics, screening assumptions and nuclear transition models against reaction-rate
+                requirements and experimental observables. The calculations identify assumptions that require
+                independent tests. The current models have yet to demonstrate a mechanism that quantitatively
+                accounts for reported anomalous heat under ordinary lattice conditions.
               </Typography>
-              <Typography variant="body1" paragraph>
-                In tandem, we detail mathematical tools under explicit claim tiers. Live public-beta numerics
-                center on WKB/Gamow tunneling and approximate Rayleigh–Plesset / Keller–Miksis collapse;
-                Poisson–Schrödinger coupling and finite-element continuum analysis remain{' '}
-                <strong>aspirational research methods</strong> (not deployed solvers). WKB-path model
-                results explore a tunneling-enhancement sensitivity band of 10³ to 10⁵ (not a first-principles
-                prediction), while experimental reports include isotopic shifts, neutron signals, and measurable
-                excess heat under disputed reproducibility. This work proposes a reproducible, claim-tiered
-                methodology for LENR research; practical energy applications remain a permanent non-goal until
-                independent experimental validation closes the OPEN obligations.
+              <Typography variant="body2" color="text.secondary" paragraph>
+                Honesty locks retained outside the abstract: Lean records non-closure / bounds under stated
+                assumptions; it does <strong>not</strong> prove LENR (<code>lenr_proved = false</code>). All five{' '}
+                <code>EQ-OPEN-*</code> obligations remain open. Implemented equations, sensitivity scenarios, and
+                planned continuum solvers are listed separately in §3.
               </Typography>
             </AccordionDetails>
           </Accordion>
@@ -804,10 +790,13 @@ const TheoryPaperPage = () => {
             </AccordionSummary>
             <AccordionDetails>
               <Typography variant="body1" paragraph>
-                This section separates live public-beta numerics (WKB/Gamow, approximate RP/KM, thermodynamic
-                and statistical helpers) from <strong>aspirational</strong> continuum methods —
-                Poisson–Schrödinger coupling and COMSOL-class FEM — which are research formulations
-                documented for honesty, not solvers running on this beta. EQ-OPEN-* remain OPEN.
+                This section keeps three equation classes distinct: <strong>implemented equations</strong> (public-beta
+                WKB/Gamow tunneling and approximate Rayleigh–Plesset / Keller–Miksis solvers),{' '}
+                <strong>sensitivity scenarios</strong> (named exploratory envelopes such as screening prescriptions
+                and the 10³–10⁵ tunneling-enhancement policy band), and <strong>planned continuum solvers</strong>{' '}
+                (Poisson–Schrödinger coupling and COMSOL-class FEM). Planned continuum solvers remain{' '}
+                <strong>aspirational research methods</strong> — research formulations, not solvers running on this
+                beta. EQ-OPEN-* remain OPEN.
               </Typography>
 
               <Alert severity="warning" sx={{ mt: 2 }} data-testid="theory-paper-methods-aspirational">

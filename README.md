@@ -249,10 +249,10 @@ If you use the software or framework in academic writing, please cite the theory
 }
 @article{unified_lenr_framework,
   author       = {Conscious Energy and Diadon},
-  title        = {A Unified Theoretical Framework for Low-Energy Nuclear Reactions},
+  title        = {A Computational Framework for Evaluating Proposed Low-Energy Nuclear Reaction Mechanisms in Hydrogen-Loaded Condensed Matter},
   year         = {2026},
   howpublished = {In-repo path \texttt{docs/A\_Unified\_Theoretical\_Framework\_for\_LENR.md}},
-  note         = {Companion to LENR Simulation Application 0.4.3-beta.}
+  note         = {Companion to LENR Simulation Application 0.4.3-beta. Outreach phrase (not a scientific subtitle): Coupling is all you need.}
 }
 ```
 

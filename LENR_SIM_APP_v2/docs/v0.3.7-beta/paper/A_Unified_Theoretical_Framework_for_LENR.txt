@@ -1,14 +1,12 @@
-# **A Unified Theoretical and Mathematical Framework for Low-Energy Nuclear Reactions (LENR)**
-
-**Subtitle:** Coupling is all you need
+# **A Computational Framework for Evaluating Proposed Low-Energy Nuclear Reaction Mechanisms in Hydrogen-Loaded Condensed Matter**
 
 **Authors:** Diadon Acs (lead, Conscious Energies); contributing Autonomous Intelligences: LENR-ARA/GPT-4, GPT-5.2, Sonnet 4.5, Sonnet 4.6, Opus 4.5, Opus 4.6, Opus 4.8, Gemini 2.5, Gemini 3.0, Grok 4.6, Composer (Cursor)
 
-Date: 2026-02-14 (revised 2026-12-10, Review 02 paper/UX supplementary-methods split / companion software 0.4.3-beta heading unchanged; scientific tip 2026-12-09 units/channels — full release/governance chronology in Supplementary Methods)
+Date: 2026-02-14 (revised 2026-12-16, Review 03 manuscript wording / companion software 0.4.3-beta heading unchanged; scientific tip 2026-12-10 R2-08/F12 rate-factor DAG — full release/governance chronology in Supplementary Methods)
 Organization: Conscious Energies | www.conscious.energy
 
 
-**Supplementary methods and verification.** Release changelog, Prefer-merge / Path B governance chronology, and multi-format rebuild notes live in the versioned companion [`SUPPLEMENTARY_METHODS_AND_VERIFICATION.md`](./SUPPLEMENTARY_METHODS_AND_VERIFICATION.md) (paper-pack twin: `LENR_SIM_APP_v2/docs/v0.3.7-beta/paper/SUPPLEMENTARY_METHODS_AND_VERIFICATION.md`). The core manuscript below keeps the scientific argument (scope → reference physics → candidate couplings → numerical methods → conditional predictions → observation/inference → falsification gaps → limitations). Latest scientific tip retained in the body: Review 02 paper units/channels (2026-12-09). All five `EQ-OPEN-*` remain **OPEN**; `lenr_proved` remains false; no Path B / marker bump from this split.
+**Supplementary methods and verification.** Release changelog, Prefer-merge / Path B governance chronology, and multi-format rebuild notes live in the versioned companion [`SUPPLEMENTARY_METHODS_AND_VERIFICATION.md`](./SUPPLEMENTARY_METHODS_AND_VERIFICATION.md) (paper-pack twin: `LENR_SIM_APP_v2/docs/v0.3.7-beta/paper/SUPPLEMENTARY_METHODS_AND_VERIFICATION.md`). The core manuscript below keeps the scientific argument (scope → reference physics → candidate couplings → numerical methods → conditional predictions → observation/inference → falsification gaps → limitations). Latest scientific tips retained in the body: Review 02 paper units/channels (2026-12-09), R2-08/F12 rate-factor DAG / scenario-policy band (2026-12-10), and Review 03 manuscript title/abstract wording (2026-12-16). All five `EQ-OPEN-*` remain **OPEN**; `lenr_proved` remains false; no Path B / marker bump from this wording revision.
 
 **Keywords:** LENR; electron–neutron–proton coupling; Rydberg Matter; quantum tunneling; Casimir; claim tiers; condensed-matter nuclear hypotheses
 
@@ -17,7 +15,7 @@ Organization: Conscious Energies | www.conscious.energy
 **Epistemic posture.** Multi-body lattice–bubble constructions in this framework are **exploratory models**, not empirically validated nuclear-engineering predictions. Cavitation–collapse hydrodynamics is treated throughout as **modelled enhancement / contested hydro**: companion-software ODEs, clamps, and UQ explore interfacial conditions; they do not establish nuclear rates or close `EQ-OPEN-*` (`EQ-BBL-NR-01`: hydro enhancement ≠ nuclear-rate proof). All five open obligations (`EQ-OPEN-MEV-01`, `EQ-OPEN-RAD-01`, `EQ-OPEN-RATE-01`, `EQ-OPEN-EC-01`, `EQ-OPEN-YIELD-01`) remain **OPEN**; none is claimed closed. Lean 4 (without mathlib; no `sorry`; two labelled bridge axioms `RealShim.expZ_strict_mono` / `expZ_zero`) establishes internal consistency and **non-closure / bounds under stated bookkeeping**—it does **not** prove that LENR occurs (`lenr_proved = false`). Formal postures BOUNDED, form-/class-DISPROVEN, or proved GAP narrow mechanism *forms*; they do not discharge obligations and cannot flip `lenr_proved`. Experimental correlations and speculative mechanisms are labeled separately. Where the companion software reports enhancement bands or scenario rates, those outputs are claim-tiered sensitivity explorations unless an independent experimental constraint is cited. Quantitative honesty bands retained in this core manuscript: tunneling \(10^{3}\)–\(10^{5}\); Casimir \(-1.3\,\mathrm{mN}\); Miles \(24\pm4\,\mathrm{MeV}\).
 
 **Abstract**
-Low-Energy Nuclear Reactions (LENR) are investigated as a contested but potentially consequential pathway toward clean and sustainable energy. Despite decades of experimental findings indicating anomalous heat generation, isotopic transmutations, and minimal radiation, the field lacks a comprehensive theoretical and mathematical framework. This paper aims to unify major theoretical elements—including Rydberg Matter (RM), delocalized interface electrons, double-layer Quantum Electrodynamics (QED) effects, Casimir effect, the Oppenheimer-Phillips process, and quantum tunneling enhancements—under a single model. Lattice-bubble interaction physics (heterogeneous nucleation at surfaces, bubble–surface coupling, thermal and diffusion boundary layers, and acoustic/ultrasonic forcing) is integrated as a **modelled enhancement / contested hydro** candidate environment for cavitation-assisted interfacial conditions—not as proof of nuclear rates, and not as a claim that laboratory cavitation establishes LENR. In tandem, we detail mathematical tools and simulations that quantify these LENR hypotheses under explicit claim tiers. Computational explorations in the companion LENR_SIM software implement a phenomenological tunneling-enhancement band of \(10^{3}\)–\(10^{5}\) (revised downward from earlier \(10^{8}\) estimates; see Section 5.1); this band is a software sensitivity envelope, not a first-principles prediction. Reported isotopic shifts, neutron signals, and excess heat remain disputed empirical correlations that motivate—but do not validate—the framework. A companion Lean 4 formalization (no mathlib; no `sorry`; two labelled RealShim axioms (`expZ_strict_mono`, `expZ_zero`)) records identities, DEF clamps, and negative/bound results under stated assumptions; it does **not** prove LENR (`lenr_proved = false`). All five `EQ-OPEN-*` obligations remain open: affirmative closure requires governed experimental evidence with calibration and provenance, not Lean alone.
+We present an open computational framework for evaluating proposed LENR mechanisms. It compares bubble dynamics, screening assumptions and nuclear transition models against reaction-rate requirements and experimental observables. The calculations identify assumptions that require independent tests. The current models have yet to demonstrate a mechanism that quantitatively accounts for reported anomalous heat under ordinary lattice conditions.
 
 ---
 
@@ -388,9 +386,9 @@ P_{\text{tunnel}} = \exp\left(-\frac{2}{\hbar}\int_{a}^{b}\sqrt{2m\bigl(V(x)-E\b
 * **Enhanced Particle Energy:** Localized heating and lattice phonon interactions can further increase effective particle energies.
 
 **Overall Enhancement**  
- The reported \(10^{3}\)–\(10^{5}\) range is a **bounded phenomenological sensitivity band** implemented in the current LENR_SIM software (independent mechanism multipliers with a hard composition cap), **not** a first-principles prediction of a coupled electron–lattice–nuclear Hamiltonian. Factorization into electron screening (\( f_{\text{screening}} \sim 10^{1-2} \)), interface electric fields (\( f_{\text{field}} \sim 10^{0.5-1} \)), lattice coherence (\( f_{\text{coherence}} \sim 10^{1-2} \)), and phonon coupling (\( f_{\text{phonon}} \sim 10^{0-0.5} \)) is a bookkeeping device: \( f_{\text{total}} = f_{\text{screening}} \times f_{\text{field}} \times f_{\text{coherence}} \times f_{\text{phonon}} \sim 10^{3} \text{ to } 10^{5} \), subject to software caps and claim-tier labels.[^comp-eq] Monte Carlo / Sobol runs in the companion app explore this band; they do not by themselves validate microscopic mechanisms.
+ The reported \(10^{3}\)–\(10^{5}\) range is a **bounded phenomenological sensitivity band** implemented in the current LENR_SIM software as deliberate **scenario policy** (governance floor/cap), **not** a first-principles prediction of a coupled electron–lattice–nuclear Hamiltonian, **not** a measured confidence interval, and **not** a physics upper bound (Review 02 R2-08). Factorization into electron screening (\( f_{\text{screening}} \sim 10^{1-2} \)), interface electric fields (\( f_{\text{field}} \sim 10^{0.5-1} \)), lattice coherence (\( f_{\text{coherence}} \sim 10^{1-2} \)), and phonon coupling (\( f_{\text{phonon}} \sim 10^{0-0.5} \)) is a bookkeeping device. The unconstrained endpoint products of those component ranges are \(\sim 10^{2.5}\)–\(10^{5.5}\) (\(\approx 316\)–\(3.16\times 10^{5}\)), which is **not** identical to the adopted \(10^{3}\)–\(10^{5}\) band — the latter is a chosen scenario floor/cap, not a mathematical consequence of the factor ranges.[^comp-eq] Field, screening, lattice order, and phonon occupation may share underlying material-state latents; a silent four-factor product would double-count those causes. Companion software therefore builds a **rate-factor DAG** (controlled inputs → measured material state → model-specific interaction → named reaction kernel → shared observation operators) and composes with shared-latent grouped-max before the policy cap (`rate_factor_dag`; F12). Monte Carlo / Sobol runs explore the policy band and may report the fraction of draws below floor / above cap; cap-hit samples are scenario bookkeeping, not independent evidence of a real maximum.
 
-[^comp-eq]: Software composition is **not** this four-factor product. The theory pipeline uses grouped-max then a \(10^{5}\) cap (`EQ-COMP-01`, `EQ-COMP-02`); multiplying that total by the bubble-lattice peak (or the legacy geometric-mean path) is an illegal product (`EQ-COMP-03`). See `LENR_SIM_APP_v2/docs/v0.3.6-beta/THEORY_COMPOSITION_CONTRACT.md`.
+[^comp-eq]: Software composition is **not** an unconstrained four-factor product. Claim-bearing totals use the rate-factor DAG (shared-latent max-within-group) then a \(10^{5}\) governance cap (`EQ-COMP-01`, `EQ-COMP-02`, `EQ-TUN-BAND-01`); the theory pipeline likewise uses grouped-max. Multiplying a pipeline total by the bubble-lattice peak (or the legacy geometric-mean path) is an illegal product (`EQ-COMP-03`). See `LENR_SIM_APP_v2/docs/v0.3.6-beta/THEORY_COMPOSITION_CONTRACT.md` and `backend/app/physics_engine/rate_factor_dag.py`.
 
 #### **2.8.1 Phonon-Nuclear Coupling Strength**
 
@@ -488,6 +486,11 @@ The resolution of the MeV energy gap through lattice-nuclear coupling remains th
 > Lean `PoissonSchrodinger` / IR `EQ-PS-*` encode residual, domain, and non-deployment
 > honesty only; they do **not** prove LENR or close any `EQ-OPEN-*`.
 
+**Equation classes (manuscript wording).** Three classes are kept distinct in this section:
+
+1. **Implemented equations** — expressions evaluated by the companion LENR_SIM software on the public beta, including the WKB/Gamow tunneling reference (`ENG-WKB-01`) and Rayleigh–Plesset / Keller–Miksis ordinary-differential solvers (`ENG-RP-KM-01`). A software evaluation is not a laboratory measurement and does not close any `EQ-OPEN-*`.
+2. **Sensitivity scenarios** — named exploratory envelopes, including screening prescriptions, the tunneling-enhancement policy band \(10^{3}\)–\(10^{5}\), collapse uncertainty percentiles, and speculative trapped-state rates. Scenario outputs are not predicted yields.
+3. **Planned continuum solvers** — self-consistent Poisson–Schrödinger coupling, COMSOL-class finite-element analysis, and coupled continuum solvers (`ENG-ASPIRATIONAL-FEM-01`). These remain research targets. They are not live public-beta numerics.
 
 ### **3.1 Poisson–Schrödinger Coupled Dynamics**
 
@@ -545,6 +548,12 @@ R\,\ddot{R} + \frac{3}{2}\dot{R}^{2} = \frac{1}{\rho}\left(P_{\text{bubble}} - P
 where \( R \) is bubble radius, \( \rho \) fluid density, \( \sigma_{\text{surf}} \) surface tension, \( \mu \) viscosity, and \( E \) external electric field.
 
     *Note:* The electric pressure term \( \epsilon_0 E^2 / 2 \approx 4.4 \times 10^4 \) Pa at \( E = 10^8 \) V/m is negligible compared to collapse pressures of ~GPa. This term primarily influences bubble initiation and early-stage dynamics rather than peak collapse conditions. Rayleigh–Plesset is **domain-limited** when peak Mach numbers are not \(\ll 1\).
+
+    **Ideal Rayleigh collapse time** (empty cavity, incompressible liquid; Rayleigh 1917 comparator, not a nuclear-rate proof):
+\[
+t_R = 0.915\, R_0 \sqrt{\rho / \Delta P},
+\]
+where \( R_0 \) is the initial cavity radius, \( \rho \) is the liquid density, and \( \Delta P = P_{\infty} - P_{\text{cavity}} \) is the pressure difference that drives collapse: far-field liquid pressure minus cavity-interior pressure under the ideal Rayleigh assumptions. Companion Rayleigh–Plesset / Keller–Miksis trajectories remain the implemented bubble solvers; this ideal expression is a reference comparator only.
 
 2. **Keller–Miksis compressibility correction (companion software, v0.3.7-beta):** When liquid compressibility / acoustic radiation matters, the Unified and Bubble Fusion paths may use `dynamics_mode=auto` and select Keller–Miksis when peak Mach \(\ge 0.3\). Explicit overrides (`legacy` / `rayleigh_plesset` / `keller_miksis`) remain available. Making KM the unconditional default, real-gas EOS, and FEM remain deferred (`DEFERRED_MULTIPHYSICS_FIDELITY.md`). LaTeX stub: `docs/v0.3.7-beta/latex/eng_rp_km_01.tex`.
 
@@ -823,20 +832,20 @@ where \( \mu \) is the reduced mass and \( \sigma(E) \) is the energy-dependent 
 For tunneling-dominated reactions:
 
 \[
-\sigma(E) \propto \frac{1}{E} \exp\left(-\sqrt{\frac{E_G}{E}}\right)
+\sigma(E) \propto \frac{S(E)}{E}\,\exp\left[-\sqrt{(E_G/E)}\right]
 \]
 
 where \( E_G = 2\mu c^2 (\pi \alpha Z_1 Z_2)^2 \) is the Gamow energy (in SI, \( E_G = 2\mu \left[\pi Z_1 Z_2 e^2/(4\pi\varepsilon_0 \hbar)\right]^2 \); for D+D, \( E_G \approx 986\ \text{keV} \)).
 
 **Enhancement Factor Decomposition:**
 
-The total enhancement factor combines multiple mechanisms:
+A phenomenological bookkeeping product is sometimes written:
 
 \[
-f_{\text{enhancement}} = f_{\text{screening}} \times f_{\text{field}} \times f_{\text{coherence}} \times f_{\text{phonon}}
+f_{\text{enhancement}}^{\text{(naive)}} = f_{\text{screening}} \times f_{\text{field}} \times f_{\text{coherence}} \times f_{\text{phonon}}
 \]
 
-Each factor has associated uncertainties that propagate through the calculation.
+That naive product is **disclosure-only** when factors share material-state latents (R2-08 / F12). Claim-bearing composition follows the rate-factor DAG: max within a shared-cause group (electronic interface vs lattice collective), multiply across groups, then apply the scenario-policy cap \(10^{5}\) — without lifting small mechanism products to the sensitivity floor \(10^{3}\) (floor apply would invent enhancement). Each factor has associated uncertainties that propagate through the calculation.
 
 **Error Propagation (covariance-aware):**
 
@@ -1218,7 +1227,7 @@ Below is a reference list defining the primary symbols and terms used in this pa
 * **rate_mode**: Named software/paper comparator — `two_body` (free-scattering thermal reference), `trapped_state` (confined-pair), or unlicensed scenario (§5A.3).
 * \( \boldsymbol{P_{\text{tunnel}}} \): Quantum tunneling (Gamow) probability, dimensionless.
 * \( \boldsymbol{P_{\text{threshold}}} \): Probability of exceeding reaction threshold conditions, dimensionless (§5.1.1).
-* \( \boldsymbol{f_{\text{enhancement}}} \): Cumulative tunneling-enhancement factor, dimensionless; \( f_{\text{enhancement}} = f_{\text{screening}} \times f_{\text{field}} \times f_{\text{coherence}} \times f_{\text{phonon}} \) (§2.8, §5.1.1).
+* \( \boldsymbol{f_{\text{enhancement}}} \): Cumulative tunneling-enhancement factor, dimensionless; naive four-factor product is disclosure-only when latents are shared — claim-bearing total uses the rate-factor DAG then scenario-policy cap (§2.8, §5.1.1; R2-08/F12).
 * \( \boldsymbol{Q_{\text{nuclear}}, Q_{\text{input}}, Q_{\text{excess}}} \): Energy quantities in calorimetry \([\text{J}]\).
 * \( \boldsymbol{\zeta} \): Generic variable for partition functions or the Riemann zeta function, as context requires.
 
@@ -1230,10 +1239,10 @@ Below is a reference list defining the primary symbols and terms used in this pa
 
 Citations below support the mathematical modeling in this paper. Preference is given to sources tied to **replicable experimental reports** (calorimetry, helium/isotope assays, screening measurements) and to **established mechanisms** used in the equations (tunneling, Casimir, Oppenheimer–Phillips, phonon–nuclear coupling). Speculative mechanisms remain claim-tiered in the body text even when cited.
 
-### Subtitle homage
+### Methodological citation (outreach phrase lives outside this scientific manuscript)
 
 **[vaswani2017]** Vaswani, A., Shazeer, N., Parmar, N., Uszkoreit, J., Jones, L., Gomez, A. N., Kaiser, Ł., & Polosukhin, I. (2017). Attention Is All You Need. *Advances in Neural Information Processing Systems* 30.  
-*Methodological metaphor only—not a LENR physics source.* The subtitle "Coupling is all you need" deliberately echoes this work's framing of coupled multi-agent representations.  
+*Methodological metaphor only—not a LENR physics source.* The outreach phrase "Coupling is all you need" echoes this work's framing of coupled multi-agent representations. It is not a scientific subtitle of this manuscript.  
 **Link:** [https://arxiv.org/abs/1706.03762](https://arxiv.org/abs/1706.03762) · [NeurIPS 2017](https://papers.nips.cc/paper_files/paper/2017/hash/3f5ee243547dee91fbd053c1c4a845aa-Abstract.html)
 
 ### Primary sources for mathematical modeling (replicable evidence & established mechanisms)
@@ -1294,8 +1303,8 @@ Drawn from the project's evidence-base bibliography (`Unified_LENR_Theory_D.Acs.
 18. Hagelstein, P. L., & Chaudhary, I. U. (2015). Coherent energy exchange between lattice and nuclear degrees of freedom. *Journal of Condensed Matter Nuclear Science*, 15, 1–24.  
     **Link:** [http://www.iscmns.org/CMNS/JCMNS-Vol15.pdf](http://www.iscmns.org/CMNS/JCMNS-Vol15.pdf)
 
-19. Takahashi, A. (2004). Tetrahedral symmetric condensate fusion model and multi-body fusion in deuterated metal. *Journal of Condensed Matter Nuclear Science*, 1, 4–17.  
-    **Link:** [http://www.iscmns.org/CMNS/JCMNS-Vol1.pdf](http://www.iscmns.org/CMNS/JCMNS-Vol1.pdf)
+19. Takahashi, A. (2003). Mechanism of deuteron cluster fusion by EQPET model. *Proceedings of the 10th International Conference on Cold Fusion (ICCF-10)*, 809–818 (key `takahashi2004` retained). EQPET multi-body barrier model estimate, not a measurement.  
+    **Link:** [https://doi.org/10.1142/9789812701510_0074](https://doi.org/10.1142/9789812701510_0074)
 
 20. Takahashi, A. (2016). Fundamental of rate theory for CMNS. *Journal of Condensed Matter Nuclear Science*, 19, 298–315. (Basis for the software `trapped_state` rate mode.)
 
@@ -1353,6 +1362,12 @@ These `AuthorYear` keys resolve claims in the companion app and `docs/REVIEW_202
 - **[czerski2023]** → entry 12 above  
 - **[miles1993]** → entry 7 above  
 - **[takahashi2016]** → entry 20 above  
+- **[takahashi2007bosonized]** Takahashi, A. (2007). Fusion rates of bosonized condensates. *Journal of Condensed Matter Nuclear Science*, 1, 106–128. doi:10.70923/001c.72106. (JCMNS volume 1 is 2007.)
+- **[takahashi2008langevin]** Takahashi, A., & Yabuuchi, N. (2008). Study on 4D/TSC condensation motion by non-linear Langevin equation. *ACS Symposium Series 998* (Low-Energy Nuclear Reactions Sourcebook, vol. 1), ch. 4, 57–83. doi:10.1021/bk-2008-0998.ch004.
+- **[takahashi2009langevin]** Takahashi, A. (2009). The basics of deuteron-cluster dynamics as shown by a Langevin equation. *ACS Symposium Series 1029* (Low-Energy Nuclear Reactions Sourcebook, vol. 2), ch. 11, 193–217. doi:10.1021/bk-2009-1029.ch011.
+- **[takahashi2014]** Takahashi, A. (2014). Physics of cold fusion by TSC theory. *Journal of Condensed Matter Nuclear Science*, 13, 565–578. doi:10.70923/001c.72286.
+- **[takahashirocha2014]** Takahashi, A., & Rocha, D. (2014). D(H)-cluster Langevin code and some calculated results. *Proceedings of JCF-14*, 113–140.
+- **[takahashi2016jcf16]** Takahashi, A. (2016). Chaotic end-state oscillation of 4H/TSC and WS fusion. *Proceedings of JCF16* (Kyoto, 11–12 December 2015), 41–65.
 - **[hagelstein2010]** Hagelstein, P. L. (2010). Lattice-induced nuclear excitation and energy release. *Naturwissenschaften*, 97, 345–352.
 - **[hagelstein2012]** Hagelstein, P. L. (2012). Phonon-nuclear coupling. *Journal of Condensed Matter Nuclear Science*, 12, 18–40.
 - **[hagelstein2015]** Hagelstein, P. L., & Chaudhary, I. U. (2015). Phonon-nuclear coupling for anomalies in condensed matter nuclear science. *Journal of Condensed Matter Nuclear Science*, 16, 46–63.
