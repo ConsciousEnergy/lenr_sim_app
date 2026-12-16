@@ -5,6 +5,10 @@
  * reaction identity round trip can be tested without a DOM download.
  */
 import { reactionIdentityFromRun } from './reactionIdentity';
+import {
+  REPORTING_PROXY_EXPLANATION,
+  TIMELINE_SUMMARY_NOTE,
+} from './pressureReportingLabels';
 
 export const TIMELINE_CSV_HEADERS = [
   'normalized_time',
@@ -84,6 +88,9 @@ export function buildTimelineCsv({ simulationData, parameters, systemName, gener
     `# Peak Enhancement: ${simulationData.peak_conditions?.enhancement_factor?.toExponential(2) || 'N/A'}`,
     `# Min Radius: ${simulationData.collapse_results?.min_radius_um?.toFixed(2) || 'N/A'} μm`,
     `# Max Temperature: ${simulationData.collapse_results?.max_temperature_k?.toFixed(0) || 'N/A'} K`,
+    `# Max reporting-proxy pressure: ${simulationData.collapse_results?.max_pressure_bar?.toFixed(0) || 'N/A'} bar`,
+    `# Timeline summary: ${TIMELINE_SUMMARY_NOTE}`,
+    `# Column pressure_bar: ${REPORTING_PROXY_EXPLANATION}`,
     '#',
   ].join('\n');
 

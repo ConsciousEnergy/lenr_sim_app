@@ -26,6 +26,10 @@ import {
   buildSynchronizedCollapse2DData,
   nearestRowForFraction,
 } from '../../utils/synchronizedCollapse2DPlots';
+import {
+  REPORTING_PROXY_EXPLANATION,
+  REPORTING_PROXY_SERIES_NAME,
+} from '../../utils/pressureReportingLabels';
 
 function MiniSyncChart({
   title,
@@ -101,7 +105,7 @@ export default function SynchronizedCollapse2DPlots({
       <Alert severity="info" data-testid="viz-webgl-2d-fallback" sx={{ minHeight: height }}>
         <Typography variant="subtitle2">2-D visualization fallback</Typography>
         <Typography variant="body2">
-          {reason || 'WebGL is not available; run a physics simulation to populate synchronized plots.'}
+          {reason || 'WebGL is not available; run a physics simulation to populate synchronized plots. Timeline pressure_bar is the reporting proxy, not solver gas-law pressure.'}
         </Typography>
       </Alert>
     );
@@ -146,7 +150,7 @@ export default function SynchronizedCollapse2DPlots({
           Scrub {scrubSample.cycleLabel}
           {' · '}R={scrubSample.radiusUm?.toExponential(2) ?? '—'} μm
           {' · '}T={scrubSample.temperatureK?.toFixed(0) ?? '—'} K
-          {' · '}P={scrubSample.pressureBar?.toExponential(2) ?? '—'} bar
+          {' · '}P_proxy={scrubSample.pressureBar?.toExponential(2) ?? '—'} bar
           {' · '}Ṙ={scrubSample.wallSpeedMs?.toFixed(0) ?? '—'} m/s
           {' · '}domain={scrubSample.domainValid == null ? '—' : scrubSample.domainValid ? 'ok' : 'gap'}
           {' · '}log₁₀~{scrubSample.logRate?.toFixed(2) ?? '—'}
@@ -169,13 +173,22 @@ export default function SynchronizedCollapse2DPlots({
         stroke="#ef5350"
       />
       <MiniSyncChart
-        title="Pressure"
+        title={REPORTING_PROXY_SERIES_NAME}
         dataKey="pressureBar"
         unit="bar"
         data={rows}
         cycleFraction={cycleFraction}
         stroke="#ab47bc"
+        name={REPORTING_PROXY_SERIES_NAME}
       />
+      <Typography
+        variant="caption"
+        display="block"
+        sx={{ mb: 1, color: 'rgba(255,255,255,0.7)' }}
+        data-testid="viz-webgl-2d-pressure-proxy-note"
+      >
+        {REPORTING_PROXY_EXPLANATION}
+      </Typography>
       <MiniSyncChart
         title="Wall speed"
         dataKey="wallSpeedMs"

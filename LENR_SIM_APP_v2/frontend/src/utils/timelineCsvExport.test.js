@@ -61,6 +61,24 @@ describe('timeline CSV reaction identity (Review 03 P0-02)', () => {
   test('empty timeline returns null', () => {
     expect(buildTimelineCsv({ simulationData: {}, parameters: PARAMS.pd_d, systemName: 'x', generatedAt: 'now' })).toBeNull();
   });
+
+  test('labels the 50-row summary and names pressure_bar as the reporting proxy', () => {
+    const csv = buildTimelineCsv({
+      simulationData: {
+        ...RUNS.pd_d,
+        collapse_results: { min_radius_um: 8.205203, max_temperature_k: 300, max_pressure_bar: 2324 },
+      },
+      parameters: PARAMS.pd_d,
+      systemName: 'pd_d',
+      generatedAt: 'now',
+    });
+    expect(csv).toContain('# Timeline summary: 50-row enhancement-timeline summary');
+    expect(csv).toContain('fitted minimum radius can sit between these rows');
+    expect(csv).toContain('# Column pressure_bar:');
+    expect(csv).toContain('not the solver gas-law pressure');
+    expect(csv).toContain('# Max reporting-proxy pressure: 2324 bar');
+    expect(TIMELINE_CSV_HEADERS).toContain('pressure_bar');
+  });
 });
 
 describe('reaction identity formatting', () => {

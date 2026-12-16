@@ -1281,7 +1281,9 @@ function UnifiedTheoryPage() {
     document.body.removeChild(a);
     URL.revokeObjectURL(url);
     
-    setAlertMessage('Timeline data exported as CSV successfully');
+    setAlertMessage(
+      '50-row timeline summary exported as CSV. pressure_bar is the reporting proxy; the fitted minimum can sit between those rows.',
+    );
     setAlertSeverity('success');
     setAlertOpen(true);
   }, [simulationData, parameters, selectedSystem]);
@@ -1875,7 +1877,7 @@ function UnifiedTheoryPage() {
                   </Button>
                 </span>
               </Tooltip>
-              <Tooltip title="Download timeline data as CSV (spreadsheet compatible)">
+              <Tooltip title="Download the 50-row enhancement-timeline summary. Column pressure_bar is the reporting proxy, not solver gas-law pressure. The fitted minimum can sit between those rows.">
                 <span style={{ flex: 1, minWidth: 80 }}>
                   <Button
                     variant="outlined"

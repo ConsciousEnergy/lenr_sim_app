@@ -23,6 +23,17 @@ describe('ResultsPanel epistemic posture', () => {
     ).toBeInTheDocument();
   });
 
+  test('labels the collapse peak as the reporting proxy, not solver gas-law pressure', () => {
+    render(<ResultsPanel simulationData={SIM} parameters={{}} onOpenGlossary={() => {}} />);
+    expect(screen.getByTestId('max-reporting-proxy-pressure')).toHaveTextContent(
+      /Max reporting-proxy pressure: 1000 bar/,
+    );
+    expect(screen.getByTestId('reporting-proxy-explanation')).toHaveTextContent(
+      /not the solver gas-law pressure/i,
+    );
+    expect(screen.queryByText(/^Max Pressure:/)).not.toBeInTheDocument();
+  });
+
   test('frames the force-regime narrative as an exploratory model', () => {
     render(<ResultsPanel simulationData={SIM} parameters={{}} onOpenGlossary={() => {}} />);
     const note = screen.getByTestId('results-exploratory-model-note');

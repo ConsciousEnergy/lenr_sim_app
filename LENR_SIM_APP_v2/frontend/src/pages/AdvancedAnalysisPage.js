@@ -436,8 +436,8 @@ const AdvancedAnalysisPage = () => {
             <Typography variant="body1">
               Max Temperature: {formatNumber(collapseData.maxTemperatureK, 'fixed', 0)} K
             </Typography>
-            <Typography variant="body1">
-              Max Pressure: {formatNumber(collapseData.maxPressureBar, 'fixed', 0)} bar
+            <Typography variant="body1" data-testid="advanced-max-reporting-proxy-pressure">
+              Max reporting-proxy pressure: {formatNumber(collapseData.maxPressureBar, 'fixed', 0)} bar
             </Typography>
             <Typography variant="body1">
               Compression Ratio: {formatNumber(collapseData.compressionRatio, 'fixed', 1)}x
@@ -469,7 +469,7 @@ const AdvancedAnalysisPage = () => {
                 const label = key === 'temperature_k'
                   ? 'Temperature'
                   : key === 'pressure_pa'
-                    ? 'Pressure'
+                    ? 'Reporting-proxy pressure'
                     : 'Compression';
                 const unit = key === 'temperature_k' ? 'K' : key === 'pressure_pa' ? 'Pa' : 'x';
                 const calculatedBound = key === 'temperature_k'
@@ -543,7 +543,7 @@ const AdvancedAnalysisPage = () => {
                 )}
                 {peakConditions.pressure_gpa != null && (
                   <Grid size={{ xs: 6, md: 3 }}>
-                    <Typography variant="body2" color="text.secondary">Pressure</Typography>
+                    <Typography variant="body2" color="text.secondary">Reporting-proxy pressure</Typography>
                     <Typography variant="body1">{formatNumber(peakConditions.pressure_gpa, 'fixed', 2)} GPa</Typography>
                   </Grid>
                 )}
