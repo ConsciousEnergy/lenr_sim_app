@@ -28,6 +28,18 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   assumed end-state lifetime and an unresolved weak-capture threshold (272 keV vs 0.782 MeV).
 
 ### Science
+- Review 03 p2-m11-screened-wkb (M11 / P0-05 tail): standalone screened-WKB
+  comparison harness `physics_engine/screened_wkb/`, reusing the EQPET
+  benchmark integrator on a geometric radius mesh. Bare-Coulomb limit,
+  turning points and mesh convergence run first; Thomas–Fermi, Yukawa,
+  constant-shift, static-dielectric and EQPET rows are compared only when
+  every gate passes (otherwise `blocked_by_gates`). EQPET Vs1 enters as a
+  labelled hypothesis potential (`author_hypothesis_unconfirmed`). The
+  dielectric row has no default ε_r. It reproduces the documented 0.4011
+  Assenbaum truncation probe. D+D only; barrier factors at fixed energy, not
+  rates. Not in the 30-theory registry and imported by nothing in `app/`.
+  Markers stay `0.4.3-beta`. Diff note:
+  `LENR_SIM_APP_v2/docs/v0.4.3-beta/REVIEW03_P2_M11_SCREENED_WKB_DIFF.md`.
 - Review 03 p2-tsc-paper-benchmark-panel (TSC scope option B, this slice only):
   interactive `Paper benchmark — Takahashi TSC` panel at `/paper-benchmark-tsc`
   with 2-D `Rdd(t)` and `ED(t)` plots (M10-style Recharts, no WebGL), both
