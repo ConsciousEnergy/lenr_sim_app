@@ -102,10 +102,12 @@ def outer_turning_point_fm(
     return crossing
 
 
-def bare_coulomb_potential_mev(radius_fm: float, z1z2: float = 1.0) -> float:
-    """e²/R with the listing Coulomb constant, converted to MeV and fm."""
+def bare_coulomb_potential_mev(
+    radius_fm: float, z1z2: float = 1.0, coulomb_mev_fm: float = LISTING_E2_KEV_PM
+) -> float:
+    """e²/R in MeV and fm; the default is the listing Coulomb constant."""
     # 1.44 keV·pm = 1.44e-3 MeV * 1000 fm = 1.44 MeV·fm.
-    return (LISTING_E2_KEV_PM * z1z2) / radius_fm
+    return (coulomb_mev_fm * z1z2) / radius_fm
 
 
 def analytic_bare_coulomb_gamma(
@@ -114,8 +116,9 @@ def analytic_bare_coulomb_gamma(
     reduced_mass_amu: float,
     mode: str,
     z1z2: float = 1.0,
+    coulomb_mev_fm: float = LISTING_E2_KEV_PM,
 ) -> Dict[str, float]:
-    k = LISTING_E2_KEV_PM * z1z2
+    k = coulomb_mev_fm * z1z2
     if energy_mev <= 0.0:
         raise ValueError("bare-Coulomb energy must be positive")
     b_fm = k / energy_mev
