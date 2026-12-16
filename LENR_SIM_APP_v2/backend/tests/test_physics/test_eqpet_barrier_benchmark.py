@@ -67,8 +67,13 @@ def test_report_always_returns_both_modes_and_honesty_tags() -> None:
     assert report["listing_faithful"]["listing_mode"] == LISTING_FAITHFUL
     assert report["corrected"]["listing_mode"] == CORRECTED
     _walk_tags(report)
-    assert report["transcription"]["exists"] is True
+    # CI does not mount the Project store. The recorded notes must still be present.
     assert report["transcription"]["reconciled"] is True
+    assert report["transcription"]["exists"] is report["transcription"]["runtime_file_readable"]
+    assert "33.8 pm" in " ".join(report["transcription"]["unread_not_reconstructed"])
+    missing = eqpet_barrier_benchmark_report(transcription_path="/tmp/eqpet-transcription-absent.md")
+    assert missing["transcription"]["exists"] is False
+    assert missing["transcription"]["reconciled"] is True
     assert report["printed_tokens"]["nhfe_ddee_vs1"] == "-2.59E+02"
     assert report["plan_review_not_printed"]["bare_00_log10"] == pytest.approx(-1685.0)
 
