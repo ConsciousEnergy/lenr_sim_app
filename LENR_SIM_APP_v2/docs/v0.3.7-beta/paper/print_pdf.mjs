@@ -66,7 +66,7 @@ try {
     headerTemplate: `
       <div style="width:100%;font-size:8px;color:#005490;padding:0 16mm;font-family:DejaVu Sans,sans-serif;display:flex;justify-content:space-between;">
         <span>Conscious Energies · www.conscious.energy</span>
-        <span>Unified Theoretical Framework for LENR</span>
+        <span>Computational Framework for LENR Mechanisms</span>
       </div>`,
     footerTemplate: `
       <div style="width:100%;font-size:8px;color:#3d5266;padding:0 16mm;font-family:DejaVu Sans,sans-serif;display:flex;justify-content:space-between;">

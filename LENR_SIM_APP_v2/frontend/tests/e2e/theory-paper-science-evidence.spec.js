@@ -11,7 +11,7 @@ test.describe('Theory Paper science evidence', () => {
     await theoryPaperPage.goto();
     await expect(
       theoryPaperPage.page.getByText(
-        /A Unified Theoretical and Mathematical Framework/i,
+        /A Computational Framework for Evaluating Proposed Low-Energy Nuclear Reaction Mechanisms/i,
       ),
     ).toBeVisible();
 

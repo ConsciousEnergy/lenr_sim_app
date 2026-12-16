@@ -33,7 +33,17 @@ describe('AboutPage honesty copy', () => {
     const versionMap = screen.getByText(/Version map:/i);
     expect(versionMap).toHaveTextContent(APP_VERSION);
     expect(versionMap).toHaveTextContent(
-      `v${APP_VERSION} (revised 2026-12-10, Review 02 paper/UX appendix)`,
+      `v${APP_VERSION} (revised 2026-12-16, Review 03 manuscript wording)`,
+    );
+  });
+
+  it('keeps the coupling phrase as outreach, not a scientific subtitle', () => {
+    render(<AboutPage />);
+    expect(screen.getByTestId('about-outreach-coupling-phrase')).toHaveTextContent(
+      /Outreach phrase, not a scientific subtitle/i,
+    );
+    expect(screen.getByTestId('about-outreach-coupling-phrase')).toHaveTextContent(
+      /Coupling is all you need/,
     );
   });
 

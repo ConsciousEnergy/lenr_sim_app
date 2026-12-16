@@ -5,6 +5,8 @@
 **Version label:** `v0.3.7-beta-2026-12-10-r2-paper-ux-appendix`  
 **Companion software train:** 0.4.3-beta (markers unchanged; no Path B from this document alone)
 
+**Revision note (2026-12-16, Review 03 manuscript wording).** Diadon adopted the Review 03 §4 title and abstract on 2026-12-16 PT. Canonical MD now uses the title *A Computational Framework for Evaluating Proposed Low-Energy Nuclear Reaction Mechanisms in Hydrogen-Loaded Condensed Matter* and the Review 03 abstract. The phrase *Coupling is all you need* is outreach copy, not a scientific subtitle. Gamow notation is written \(\exp[-\sqrt{(E_G/E)}]\). The ideal Rayleigh collapse expression defines \(\Delta P = P_{\infty} - P_{\text{cavity}}\). Implemented equations, sensitivity scenarios, and planned continuum solvers are listed separately in §3. No claim-tier raise; `lenr_proved` remains false; all five `EQ-OPEN-*` stay OPEN; markers stay 0.4.3-beta.
+
 ## Purpose
 
 Review 02 §11 asked that release notes, governance vocabulary, and implementation chronology not obscure the scientific argument. This versioned supplementary methods / verification document preserves that chronology. It is **not** a claim-tier upgrade, an `EQ-OPEN-*` closure, a `lenr_proved` flip, or a Path B / promote authorization.

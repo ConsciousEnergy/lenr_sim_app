@@ -23,8 +23,8 @@ def grab(label: str, text: str) -> str:
     m = re.search(rf"\*\*{re.escape(label)}:\*\*\s*(.+)", text)
     return m.group(1).strip() if m else ""
 
-title = "A Unified Theoretical and Mathematical Framework for Low-Energy Nuclear Reactions (LENR)"
-subtitle = grab("Subtitle", part1) or "Coupling is all you need"
+title = "A Computational Framework for Evaluating Proposed Low-Energy Nuclear Reaction Mechanisms in Hydrogen-Loaded Condensed Matter"
+subtitle = grab("Subtitle", part1)
 date_m = re.search(r"^Date:\s*(.+)$", part1, re.M)
 org_m = re.search(r"^Organization:\s*(.+)$", part1, re.M)
 date = date_m.group(1).strip() if date_m else "2026-02-14"

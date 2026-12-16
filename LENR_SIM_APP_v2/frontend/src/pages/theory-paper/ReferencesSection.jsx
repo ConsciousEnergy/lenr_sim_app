@@ -57,8 +57,8 @@ export default function ReferencesSection() {
               </Typography>
               <Typography variant="body2" paragraph>
                 Attention Is All You Need. <em>Advances in Neural Information Processing Systems</em> 30.
-                Methodological metaphor only—not a LENR physics source. The subtitle &quot;Coupling is all you need&quot;
-                deliberately echoes this framing of coupled multi-agent representations.
+                Methodological metaphor only—not a LENR physics source. The outreach phrase &quot;Coupling is all you need&quot;
+                echoes this framing of coupled multi-agent representations. It is not a scientific subtitle of the manuscript.
               </Typography>
               <MuiLink
                 href="https://arxiv.org/abs/1706.03762"
@@ -329,9 +329,8 @@ export default function ReferencesSection() {
                 [18] Acs, D. et al. (2025–2026)
               </Typography>
               <Typography variant="body2" paragraph>
-                A Unified Theoretical Framework for Low-Energy Nuclear Reactions:
-                Coupling is all you need.
-                <em> Conscious Energies</em> (v0.3.6-beta, revised 2026-07-22).
+                A Computational Framework for Evaluating Proposed Low-Energy Nuclear Reaction Mechanisms in Hydrogen-Loaded Condensed Matter.
+                <em> Conscious Energies</em> (manuscript wording revised 2026-12-16; companion software 0.4.3-beta).
               </Typography>
               <MuiLink
                 href={PUBLIC_GITHUB_MAIN}
