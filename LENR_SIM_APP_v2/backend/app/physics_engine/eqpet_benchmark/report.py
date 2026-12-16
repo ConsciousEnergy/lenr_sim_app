@@ -10,7 +10,7 @@ import math
 from pathlib import Path
 from typing import Dict, List, Optional
 
-from .cluster_potential import cluster_potential_both_modes
+from .cluster_potential import cluster_expectation, cluster_potential_both_modes
 from .constants import (
     CORRECTED,
     LISTING_FAITHFUL,
@@ -41,20 +41,38 @@ TRANSCRIPTION_PATH = Path(
     "eqpet-double-entry-transcription.md"
 )
 
-# Printed paper-table values. These are comparison targets for RECORD rows,
-# never pass/fail locks that the implementation is tuned to hit.
-PAPER_TABLES = {
-    "r6_dde22_vsmin_ev": -259.0,
-    "r6_dde22_rgs_pm": 33.8,
-    "acs2008_dde22_vsmin_kev": -0.1804,
-    "acs2008_dde22_rgs_pm": 21.82,
-    "acs2008_d2_rgs_pm": 76.69,
-    "acs2008_d2_egs_kev": -0.0351,
-    "acs2008_mu_rgs_pm": 0.805,
-    "acs2008_mu_egs_kev": -3.005,
-    "acs2008_tsc_min_bf4": 1.98e-3,
-    "acs2008_dde22_bf2": 1.30e-46,
-    "jcmns_bare_00_log10_bf_at_0p22_ev": -1685.0,
+# Tokens that are on the uploaded PDFs. Comparison targets for RECORD rows.
+# Nothing here is retuned to hit a table.
+PRINTED_TOKENS = {
+    "nhfe_ddee_vs1": "-2.59E+02",
+    "nhfe_ddee_r_nm": "3.38E-02",
+    "nhfe_ddee_vs2": "-4.46E+02",
+    "nhfe_gwf2_d2_rgs": "76.69",
+    "nhfe_gwf2_d2_egs": "-3.51406375627276E-2",
+    "nhfe_gwf2_hpm": "HPM=(1.059E-4)/mu",
+    "nhfe_cluster_rdd1_vexpect": "-4.47576559663592",
+    "nhfe_cluster_rdd2_vexpect": "-2.31945974025212",
+    "galley_fig6_7_mu_rgs_pm": "0.805",
+    "galley_fig6_7_mu_egs_kev": "-3.005",
+    "galley_fig10_vsmin_kev": "-0.1804",
+    "galley_fig10_rvmin_pm": "19.0",
+    "galley_table_ii_tsc_p4d": "1.98E-3",
+    "galley_table_ii_dde22_p2d": "1.30E-46",
+    "galley_table_ii_tsc_rdd_pm": "0.0206",
+}
+
+# Plan-review numbers that the double-entry transcription says are not printed
+# on the uploaded pages. Kept only as labelled plan comparisons.
+PLAN_REVIEW_NOT_PRINTED = {
+    "r6_token_minus_259": -259.0,
+    "r6_33p8_pm": 33.8,
+    "scaled_vsmin_ev": -180.3,
+    "scaled_radius_pm": 19.1,
+    "hme_listing_bf4_approx": 7.4e-2,
+    "hme_listing_bf2_approx": 4.2e-18,
+    "corrected_muonic_rgs_pm": 0.856,
+    "corrected_kinetic_kev_pm2": 2.090e-2,
+    "bare_00_log10": -1685.0,
 }
 
 
@@ -83,7 +101,15 @@ def _scaled_vs_min(mode: str) -> Dict[str, float]:
     return {"radius_pm": float(best_r), "vs1_kev": float(best_v), "vs1_ev": float(best_v) * 1000.0}
 
 
-def _record(name: str, paper_value: object, computed: object, note: str) -> Dict[str, object]:
+def _record(
+    name: str,
+    paper_value: object,
+    computed: object,
+    note: str,
+    *,
+    source_kind: str,
+    printed_in_uploads: bool,
+) -> Dict[str, object]:
     matched = paper_value == computed
     if isinstance(paper_value, float) and isinstance(computed, float):
         matched = math.isclose(paper_value, computed, rel_tol=0.02, abs_tol=0.0)
@@ -93,6 +119,8 @@ def _record(name: str, paper_value: object, computed: object, note: str) -> Dict
         "computed": computed,
         "matched_within_2pct": matched,
         "tuned_to_paper": False,
+        "source_kind": source_kind,
+        "printed_in_uploads": printed_in_uploads,
         "note": note,
         "paper_model_estimate": True,
         "not_a_measurement": True,
@@ -107,7 +135,8 @@ def _bare_paper_compare() -> Dict[str, object]:
         "energy_ev": 0.22,
         "gamma": analytic["gamma"],
         "bf2": prob,
-        "paper_log10_bf": PAPER_TABLES["jcmns_bare_00_log10_bf_at_0p22_ev"],
+        "plan_review_log10_bf": PLAN_REVIEW_NOT_PRINTED["bare_00_log10"],
+        "plan_review_printed_in_uploads": False,
     }
 
 
@@ -120,19 +149,49 @@ def _transcription_status(path: Optional[Path] = None) -> Dict[str, object]:
             "reconciled": False,
             "note": (
                 "Independent double-entry transcription was not present. "
-                "This port was taken from the NHFE listings, JCF14 appendix, "
-                "JCMNS 1 Eqs. 36–43, and the ACS 2008 galley. Unread listings "
-                "were not invented."
+                "This port was taken from the uploaded NHFE listings and the "
+                "ACS 2008 galley. JCF14, JCMNS 1, and R-5/R-6 were not "
+                "reconstructed."
             ),
         }
     text = target.read_text(encoding="utf-8")
     return {
         "path": str(target),
         "exists": True,
-        "reconciled": False,
+        "reconciled": True,
         "bytes": len(text.encode("utf-8")),
-        "note": "Transcription file was present; caller must reconcile before merge.",
-        "excerpt_head": text[:400],
+        "note": (
+            "Reconciled against the independent transcription and the uploaded PDFs. "
+            "Printed tokens and plan-review numbers are separated. Unread sources "
+            "were not reconstructed."
+        ),
+        "unread_not_reconstructed": [
+            "JCF14 listing as a JCF14 document",
+            "JCMNS 1 Eqs. 36-43",
+            "R-5 and R-6 PDFs; the string 33.8 pm is not in these uploads",
+            "HMEQPET console BF/RAM table",
+        ],
+        "agreements": [
+            "NHFE ddee line 24) prints VS1 -2.59E+02 at R=3.38E-02 nm. The token -259.0 is not on that page.",
+            "NHFE GWF2 D2 prints RGS 76.69 and EGS -3.51406375627276E-2 after format-overflow asterisks. Line 1115 prints HPM=(1.059E-4)/mu.",
+            "Muonic 0.805 pm / -3.005 keV is 2008 galley Figs. 6-7, not an NHFE dump.",
+            "HMEQPET has no numeric printout. Galley Table II P4d at 0.0206 pm is 1.98E-3; P2d at 21.8 pm is 1.30E-46.",
+            "Cluster run prints RDD=1.000E+00 Vexpect -4.47576559663592 and RDD=2.000E+00 Vexpect -2.31945974025212.",
+            "2009 Eqs. (36)-(37) are the Langevin equation and Vtsc, not JCMNS 1.",
+        ],
+        "recorded_disagreements": [
+            "Plan token -259.0 is the rounded reading of printed -2.59E+02, not the printed token.",
+            "33.8 pm is not in the uploads. The printed ddee radius is 3.38E-02 nm.",
+            "Plan -180.3 eV at 19.1 pm is not printed. Galley Fig. 10 prints Vs-min=-0.1804 keV and RVs-min=19.0 pm. Table I prints Rmin 19.3 pm. The substring -180.3 occurs only inside Table I -180.39.",
+            "Plan BF4≈7.4e-2 and BF2≈4.2e-18 are listing-port computations. They are not NHFE prints.",
+            "Corrected muonic 0.856 pm and 2.090e-2 are plan-review / CODATA computations, not source prints.",
+            "Bare (0,0) 1e-1685 was not found in the uploaded text layers. It is a plan-review token, not a source print from these PDFs.",
+            "Galley Fig. 5 prints Rgs=0.58 pm for dd-muon. Figs. 6-7 print 0.805 pm. Unresolved figure conflict; the port was not retuned to 0.58.",
+            "Galley Fig. 10 Egs=-0.1720 keV disagrees with Table I Egs -0.1702 keV for dde*(2,2). Recorded, not tuned.",
+            "Transcription section 3.3 quotes the RDD=2 overflow and does not quote RDD=1. The NHFE page prints both. Resolved against the PDF; the RDD=1 fixture stays.",
+            "2009 Table-2 image reads disagree on P2d at 0.0412 (1.06E-2 vs 1.05E-2). The 2008 text layer prints 1.06E-2. Not used as a fixture lock.",
+            "Uploaded K-sign note is the DDL2 erratum on galley (A-4)/(A-9). JCMNS 1 and the JCF14 document were unread.",
+        ],
     }
 
 
@@ -204,46 +263,68 @@ def eqpet_barrier_benchmark_report(
 
     mismatches: List[Dict[str, object]] = [
         _record(
-            "r6_vs_scaled_dde22_depth",
-            PAPER_TABLES["r6_dde22_vsmin_ev"],
-            scaled_corrected["vs1_ev"],
-            "R-6 −259 eV matches unscaled ddee. Scaled y = m·Z·R/a0 gives the 2008 depth near −180 eV.",
+            "printed_ddee_token_vs_plan_minus_259",
+            PRINTED_TOKENS["nhfe_ddee_vs1"],
+            ddee_listing["vs1_ev"],
+            "NHFE line 24) prints VS1 -2.59E+02 eV at R=3.38E-02 nm. The plan token -259.0 is a rounded reading, not the printed token. Port mesh value is the unrounded listing evaluation.",
+            source_kind="nhfe_printed_token",
+            printed_in_uploads=True,
         ),
         _record(
-            "r6_33p8_pm_vs_mesh",
-            PAPER_TABLES["r6_dde22_rgs_pm"],
+            "plan_r6_33p8_pm_not_in_uploads",
+            PLAN_REVIEW_NOT_PRINTED["r6_33p8_pm"],
             ddee_listing["radius_pm"],
-            "R-6 33.8 pm is the nearest ddee cubic-mesh point, not the continuous minimum.",
+            "The string 33.8 pm is not in these uploads. Printed radius is 3.38E-02 nm. R-6 PDF was unread.",
+            source_kind="plan_review_not_printed",
+            printed_in_uploads=False,
+        ),
+        _record(
+            "scaled_depth_vs_galley_fig10",
+            float(PRINTED_TOKENS["galley_fig10_vsmin_kev"]) * 1000.0,
+            scaled_corrected["vs1_ev"],
+            "Galley Fig. 10 prints Vs-min=-0.1804 keV at RVs-min=19.0 pm. Plan -180.3 eV at 19.1 pm is a plan-review computation, not a printed token.",
+            source_kind="galley_printed_figure",
+            printed_in_uploads=True,
         ),
         _record(
             "gwf2_kinetic_vs_listing",
             LISTING_GWF2_HPM,
             corrected_hbar2_over_2mu_kev_pm2(1.0),
-            "Listing HPM is a length, ħc/(2μc²). Corrected kinetic coefficient is (ħc)²/(2μc²).",
+            "Listing prints HPM=(1.059E-4)/mu. The identification with ħc/(2μc²) and the corrected (ħc)²/(2μc²) ≈ 2.090e-2 are plan-review / CODATA, not printed next to HPM.",
+            source_kind="nhfe_printed_listing_plus_plan_review_identification",
+            printed_in_uploads=True,
         ),
         _record(
             "hmeqpet_tsc_min_bf4_vs_2008",
-            PAPER_TABLES["acs2008_tsc_min_bf4"],
-            hme_tsc["listing_faithful"]["bf4"]["value"],
-            "Listing HMEQPET at Rgs ≈ 21 fm does not reproduce the 2008 TSC-min 4d barrier factor.",
+            1.98e-3,
+            hme_tsc_table_radius["listing_faithful"]["bf4"]["value"],
+            "Table II prints P4d 1.98E-3 at Rdd=0.0206 pm. The listing has no numeric printout. Plan 21 fm and BF4≈7.4e-2 are not printed tokens. Listing-port BF4 is a computation.",
+            source_kind="galley_table_ii_vs_listing_port_computation",
+            printed_in_uploads=True,
         ),
         _record(
             "hmeqpet_dde22_bf2_vs_2008",
-            PAPER_TABLES["acs2008_dde22_bf2"],
+            1.30e-46,
             hme_dde["listing_faithful"]["bf2"]["value"],
-            "Listing HMEQPET BF2 for dde*(2,2) does not reproduce the 2008 1.30e-46 table value.",
+            "Table II prints P2d 1.30E-46 at 21.8 pm. Plan BF2≈4.2e-18 is a listing-port computation, not an NHFE print.",
+            source_kind="galley_table_ii_vs_listing_port_computation",
+            printed_in_uploads=True,
         ),
         _record(
-            "bare_00_table_vs_standard_gamow",
-            PAPER_TABLES["jcmns_bare_00_log10_bf_at_0p22_ev"],
+            "bare_00_plan_review_vs_standard_gamow",
+            PLAN_REVIEW_NOT_PRINTED["bare_00_log10"],
             bare["bf2"]["log10"],
-            "JCMNS (0,0) 1e-1685 at 0.22 eV is not the standard bare d–d Gamow factor. Compared in log10 because the probability underflows.",
+            "Plan-review (0,0) 1e-1685 was not found in the uploaded PDFs. Compared in log10 with the standard bare d-d Gamow factor. Not a source print from these uploads.",
+            source_kind="plan_review_not_printed",
+            printed_in_uploads=False,
         ),
         _record(
             "hmeqpet_corrected_tsc_min_bf4",
-            PAPER_TABLES["acs2008_tsc_min_bf4"],
+            1.98e-3,
             hme_tsc["corrected"]["bf4"]["value"],
-            "Corrected r0-to-turning integral at E = 0: TSC-min turning point lies inside r0, so the barrier vanishes.",
+            "Corrected r0-to-turning integral: the port finds the TSC-min barrier vanishes. That vanishing sentence is not printed in the PDFs. Table II P4d remains 1.98E-3.",
+            source_kind="galley_table_ii_vs_corrected_port",
+            printed_in_uploads=True,
         ),
     ]
 
@@ -267,7 +348,11 @@ def eqpet_barrier_benchmark_report(
             "corrected_hbar2_over_2mu_kev_pm2": corrected_hbar2_over_2mu_kev_pm2(1.0),
             "listing_rate_prefactor": LISTING_RATE_PREFACTOR,
             "codata_two_over_hbar": rate_prefactor_per_mev_s(),
-            "jcmns_k_eq41_without_minus_at_20pm": jcmns_k_without_listing_minus(20.0, 1.0, 1.0),
+            "galley_a4_k_without_minus_at_20pm": jcmns_k_without_listing_minus(20.0, 1.0, 1.0),
+            "k_sign_source": (
+                "Uploaded erratum is DDL2 line 5 on galley (A-4)/(A-9). "
+                "JCMNS 1 Eqs. 36-43 and the JCF14 document were unread."
+            ),
         },
         "listing_faithful": {
             **honesty_tags(LISTING_FAITHFUL),
@@ -294,6 +379,11 @@ def eqpet_barrier_benchmark_report(
             "cluster_potential": cluster["corrected"],
         },
         "cluster_listing_defaults": cluster["listing_defaults_not_used"],
+        "printed_tokens": PRINTED_TOKENS,
+        "plan_review_not_printed": PLAN_REVIEW_NOT_PRINTED,
+        "cluster_printed_rdd2": cluster_expectation(
+            2.0, 1.0, 1.0, mode=LISTING_FAITHFUL, ek_kev_pm=11.85, n_faces=4.0, bias=0.85
+        ),
         "gates": gates,
         "mismatches": mismatches,
         "transcription": _transcription_status(path),

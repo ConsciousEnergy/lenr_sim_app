@@ -65,7 +65,11 @@ def corrected_hbar2_over_2mu_kev_pm2(reduced_mass_amu: float) -> float:
 
 
 def listing_kinetic_length_pm(reduced_mass_amu: float) -> float:
-    """ħc / (2 μ c²) in pm. Matches the printed GWF2 HPM = 1.059e-4/μ."""
+    """CODATA ħc / (2 μ c²) in pm.
+
+    The listing prints HPM=(1.059E-4)/mu. The identification with ħc/(2μc²)
+    is plan-review, not a phrase printed next to HPM.
+    """
     mu = float(reduced_mass_amu)
     if mu <= 0.0 or not math.isfinite(mu):
         raise ValueError("reduced_mass_amu must be positive and finite")

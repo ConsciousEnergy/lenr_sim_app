@@ -67,11 +67,13 @@ def test_report_always_returns_both_modes_and_honesty_tags() -> None:
     assert report["listing_faithful"]["listing_mode"] == LISTING_FAITHFUL
     assert report["corrected"]["listing_mode"] == CORRECTED
     _walk_tags(report)
-    assert report["transcription"]["exists"] is False
-    assert "not present" in report["transcription"]["note"]
+    assert report["transcription"]["exists"] is True
+    assert report["transcription"]["reconciled"] is True
+    assert report["printed_tokens"]["nhfe_ddee_vs1"] == "-2.59E+02"
+    assert report["plan_review_not_printed"]["bare_00_log10"] == pytest.approx(-1685.0)
 
 
-def test_ddee_unscaled_mesh_matches_printed_r6_depth() -> None:
+def test_ddee_unscaled_mesh_matches_printed_nhfe_token() -> None:
     radius_nm = 10.0e-6 * (15 ** 3)
     listing = vs1(radius_nm, 2.0, 2.0, mode=LISTING_FAITHFUL, program="ddee", units="ev_nm")
     vs2 = vs2_listing(radius_nm, 2.0, 2.0, mode=LISTING_FAITHFUL, program="ddee", units="ev_nm")
@@ -80,18 +82,24 @@ def test_ddee_unscaled_mesh_matches_printed_r6_depth() -> None:
     assert vs2["vs2"] == pytest.approx(-445.60, abs=0.05)
     assert vs2["fdd_read_before_set"] == 0.0
     report = eqpet_barrier_benchmark_report()
+    # Printed token is -2.59E+02, not the plan token -259.0. Radius token is 3.38E-02 nm.
     assert report["listing_faithful"]["ddee_mesh_min"]["vs1_ev"] == pytest.approx(-259.0, abs=0.3)
-    assert report["listing_faithful"]["ddee_mesh_min"]["radius_pm"] == pytest.approx(33.75)
+    assert report["listing_faithful"]["ddee_mesh_min"]["radius_nm"] == pytest.approx(0.03375)
+    row = next(item for item in report["mismatches"] if item["id"] == "printed_ddee_token_vs_plan_minus_259")
+    assert row["paper_value"] == "-2.59E+02"
+    assert row["printed_in_uploads"] is True
 
 
 def test_scaled_dde22_depth_is_recorded_not_tuned() -> None:
     report = eqpet_barrier_benchmark_report()
     scaled = report["corrected"]["scaled_vs_min"]
+    # Galley Fig. 10 prints -0.1804 keV at 19.0 pm. Plan -180.3 eV at 19.1 pm is not a source print.
     assert scaled["vs1_ev"] == pytest.approx(-180.4, abs=0.2)
     assert scaled["radius_pm"] == pytest.approx(19.1, abs=0.05)
-    row = next(item for item in report["mismatches"] if item["id"] == "r6_vs_scaled_dde22_depth")
+    row = next(item for item in report["mismatches"] if item["id"] == "scaled_depth_vs_galley_fig10")
     assert row["tuned_to_paper"] is False
-    assert row["matched_within_2pct"] is False
+    assert row["printed_in_uploads"] is True
+    assert "plan-review" in row["note"]
 
 
 def test_gwf2_listing_fixtures_require_listing_kinetic() -> None:
@@ -101,6 +109,7 @@ def test_gwf2_listing_fixtures_require_listing_kinetic() -> None:
     assert d2["uses_vs2"] is True
     assert d2["rgs_pm"] == pytest.approx(76.69)
     assert d2["egs_kev"] == pytest.approx(-3.51406375627276e-2, rel=1e-12)
+    # 0.805 pm / -3.005 keV are galley Figs. 6-7, not an NHFE dump.
     assert muonic["rgs_pm"] == pytest.approx(0.805, abs=5e-4)
     assert muonic["egs_kev"] == pytest.approx(-3.005, abs=5e-4)
     assert dde["rgs_pm"] == pytest.approx(21.82, abs=0.01)
@@ -109,6 +118,7 @@ def test_gwf2_listing_fixtures_require_listing_kinetic() -> None:
     # Listing muonic-dd example keeps μ = 1 amu for the d–d pair; ms = 207 is the quasi-particle mass.
     corrected_mu = gwf2_search(207.0, 1.0, 1.0, mode=CORRECTED)
     assert corrected_mu["reduced_mass_amu"] == pytest.approx(1.0)
+    # 0.856 pm is a corrected-port computation, not a source print.
     assert corrected_mu["rgs_pm"] == pytest.approx(0.856, abs=5e-4)
     assert corrected_mu["kinetic_coefficient"] == pytest.approx(
         corrected_hbar2_over_2mu_kev_pm2(1.0), rel=1e-12
@@ -118,6 +128,7 @@ def test_gwf2_listing_fixtures_require_listing_kinetic() -> None:
 
 def test_kinetic_constants_are_length_versus_energy_length_squared() -> None:
     assert listing_kinetic_length_pm(1.0) == pytest.approx(1.0592e-4, rel=2e-4)
+    # 2.090e-2 is CODATA / plan-review, not a printed paper token.
     assert corrected_hbar2_over_2mu_kev_pm2(1.0) == pytest.approx(2.0901e-2, rel=2e-4)
     assert corrected_gamow_coeff() == pytest.approx(0.21874, rel=2e-4)
 
@@ -126,6 +137,7 @@ def test_hmeqpet_listing_does_not_match_2008_table() -> None:
     tsc = hmeqpet_listing_faithful(21.0)
     dde = hmeqpet_listing_faithful(21800.0)
     assert tsc["mass"] == pytest.approx(43689.0 / 21.0)
+    # Listing-port computations. The NHFE HMEQPET listing has no numeric printout.
     assert tsc["bf4"]["value"] == pytest.approx(7.41e-2, rel=0.02)
     assert dde["bf2"]["value"] == pytest.approx(4.27e-18, rel=0.05)
     report = eqpet_barrier_benchmark_report()
@@ -133,6 +145,8 @@ def test_hmeqpet_listing_does_not_match_2008_table() -> None:
     miss_dde = next(item for item in report["mismatches"] if item["id"] == "hmeqpet_dde22_bf2_vs_2008")
     assert miss_tsc["paper_value"] == pytest.approx(1.98e-3)
     assert miss_tsc["matched_within_2pct"] is False
+    assert miss_tsc["printed_in_uploads"] is True
+    assert "21 fm" in miss_tsc["note"]
     assert miss_dde["paper_value"] == pytest.approx(1.30e-46)
     assert miss_dde["matched_within_2pct"] is False
     assert miss_tsc["tuned_to_paper"] is False
@@ -150,8 +164,10 @@ def test_corrected_hmeqpet_tsc_min_barrier_vanishes_and_dde_is_recorded() -> Non
 
 def test_bare_coulomb_table_mismatch_is_recorded_in_log10() -> None:
     report = eqpet_barrier_benchmark_report()
-    row = next(item for item in report["mismatches"] if item["id"] == "bare_00_table_vs_standard_gamow")
+    row = next(item for item in report["mismatches"] if item["id"] == "bare_00_plan_review_vs_standard_gamow")
     assert row["paper_value"] == pytest.approx(-1685.0)
+    assert row["printed_in_uploads"] is False
+    assert row["source_kind"] == "plan_review_not_printed"
     assert row["computed"] == pytest.approx(-915.2, abs=1.0)
     assert row["matched_within_2pct"] is False
     analytic = analytic_bare_coulomb_gamma(0.22e-6, 5.0, 1.0, CORRECTED)
@@ -164,6 +180,7 @@ def test_cluster_printed_expectation_potential() -> None:
     listing = report["listing_faithful"]["cluster_potential"]
     assert listing["vs1_kev"] == pytest.approx(1.40, abs=0.01)
     assert listing["vexpect_kev"] == pytest.approx(-4.47576559663592, rel=1e-12)
+    assert report["cluster_printed_rdd2"]["vexpect_kev"] == pytest.approx(-2.31945974025212, rel=1e-12)
     assert report["cluster_listing_defaults"]["ek"] == pytest.approx(6.13)
 
 

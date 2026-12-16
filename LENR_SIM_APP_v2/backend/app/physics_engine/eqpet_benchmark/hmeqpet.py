@@ -1,8 +1,10 @@
 """HMEQPET barrier factors from the NHFE listing and the 2008 galley.
 
-listing_faithful follows the printed program: E = 0, b0 = Rgs,
-m = 43689/b0, R(I) = I·DR from DR to b0 − r0, negative Vs clipped to 0,
-and the hard-coded RAM prefactors.
+listing_faithful follows the printed program: the Gamow loop has no E
+symbol, b0 = Rgs, m = 43689/b0, R(I) = I·DR from DR to b0 − r0, negative
+Vs clipped to 0, and the hard-coded RAM prefactors. ``E = 0`` is the
+plan's paraphrase of that missing energy term. The listing has no numeric
+BF/RAM printout.
 
 corrected integrates from r0 = 5 fm to the classical turning point at the
 supplied energy, with the same HME mass rule so the comparison is about

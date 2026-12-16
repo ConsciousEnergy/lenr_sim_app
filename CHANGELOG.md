@@ -31,12 +31,17 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Review 03 p1-tsc-eqpet-barrier-benchmark (TSC scope option B, this slice only):
   standalone EQPET / GWF2 / HMEQPET paper-reproduction benchmark in
   `eqpet_benchmark`, kept out of the 30-theory registry. Modes
-  `listing_faithful` and `corrected` are always both reported. Fixtures lock
-  the printed listings (ddee −259 eV mesh point, GWF2 D₂ and muonic dd with
-  the listing kinetic constant, cluster Vexpect). Mismatches are recorded,
-  not tuned: scaled dde*(2,2) −180 eV vs R-6 −259 eV; HMEQPET BF4 ≈ 7.4e-2
-  vs the 2008 1.98e-3; BF2 ≈ 4.3e-18 vs 1.30e-46; bare (0,0) log10 ≈ −915
-  vs the printed 1e-1685. Gates: bare-Coulomb limit, turning points, mesh
+  `listing_faithful` and `corrected` are always both reported. Printed
+  tokens are locked separately from plan-review numbers. NHFE ddee line 24)
+  prints `VS1 -2.59E+02` at `R=3.38E-02` nm. GWF2 D₂ prints `RGS 76.69` and
+  `EGS -3.51406375627276E-2`. Muonic `0.805` pm / `-3.005` keV is galley
+  Figs. 6–7, not an NHFE dump. HMEQPET has no numeric printout; Table II
+  prints `P4d 1.98E-3` at `0.0206` pm and `P2d 1.30E-46` at `21.8` pm.
+  Plan-review numbers that are not on the uploaded pages (`-180.3 eV` at
+  `19.1 pm`, listing `BF4≈7.4e-2`, `BF2≈4.2e-18`, corrected `0.856` pm,
+  `2.090e-2`, bare `(0,0) 1e-1685`, R-6 `33.8 pm`) are labelled as such.
+  JCF14, JCMNS 1 Eqs. 36–43, and R-5/R-6 PDFs were unread. 2009 Eqs. (36)–(37)
+  are Langevin/`Vtsc`, not JCMNS 1. Gates: bare-Coulomb limit, turning points, mesh
   convergence. Every output is `paper_model_estimate` and `not_a_measurement`.
   Does not feed scoring, EQ-OPEN discharge, claim tiers or `lenr_proved`.
   Langevin, Paper benchmark UI, DDL2, and screened-WKB vs Thomas–Fermi /

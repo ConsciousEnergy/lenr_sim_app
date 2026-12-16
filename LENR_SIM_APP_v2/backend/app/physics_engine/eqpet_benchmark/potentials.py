@@ -1,8 +1,12 @@
-"""EQPET screened potentials from the NHFE listings and JCMNS 1 Eqs. 36–43.
+"""EQPET screened potentials from the uploaded NHFE listings and the 2008 galley appendix.
+
+JCMNS 1 Eqs. 36–43 and the JCF14 document were unread. The uploaded sign note
+is the DDL2 erratum on galley (A-4)/(A-9). 2009 Eqs. (36)–(37) are Langevin
+and Vtsc, not those unread JCMNS equations.
 
 ``listing_faithful`` copies each program's printed conventions:
-ddee uses y = R/a0 and eV/nm; GWF2, the cluster-potential program, HMEQPET
-and the JCF14 listing use y = m·Z·R/a0.
+ddee uses y = R/a0 and eV/nm; GWF2, the cluster-potential program, and
+HMEQPET use y = m·Z·R/a0.
 
 ``corrected`` uses y = m·Z·R/a0 for every caller.
 
@@ -57,7 +61,8 @@ def _ei_listing(dx: float) -> float:
 def _jk_delta(y: float, charge: float, a_scale: float, e2: float) -> Tuple[float, float, float]:
     coulomb = charge * (e2 / a_scale)
     fj = coulomb * (-1.0 / y + (1.0 + 1.0 / y) * math.exp(-2.0 * y))
-    # Listings and the JCF14 K erratum: K carries the minus sign.
+    # NHFE listings print the minus on K. The uploaded DDL2 erratum says
+    # galley (A-4) is missing that minus. JCMNS 1 was unread.
     fk = -coulomb * (1.0 + y) * math.exp(-y)
     delta = (1.0 + y + y * y / 3.0) * math.exp(-y)
     return fj, fk, delta
@@ -166,7 +171,11 @@ def vs2_listing(
 
 
 def jcmns_k_without_listing_minus(radius_pm: float, mass: float, charge: float) -> float:
-    """JCMNS 1 Eq. 41 as printed: K = +(Z e²/a) (1+y) exp(−y)."""
+    """Galley (A-4) as printed: K without a minus.
+
+    The plan attributed the same formula to unread JCMNS 1 Eq. 41. That page
+    was not in the uploads and was not reconstructed.
+    """
     y = radius_pm * charge * mass / LISTING_A0_PM
     a_scale = LISTING_A0_PM / charge / mass
     return charge * (LISTING_E2_KEV_PM / a_scale) * (1.0 + y) * math.exp(-y)
