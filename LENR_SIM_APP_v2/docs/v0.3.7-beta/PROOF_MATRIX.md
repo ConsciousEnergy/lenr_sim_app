@@ -92,6 +92,28 @@ Axiom dependencies for every public theorem are in the CI-generated
 RealShim results remain ordering-proxy statements with no coercion into
 `Probability`; a real-valued `exp` module stays parked.
 
+## Review 03 crosswalk (tip-`dev` #602–#627; honesty only)
+
+What each Review 03 item is backed by. "Python test" means a pytest gate; it
+checks the code against stated numbers, not against nature. None of these rows
+closes an `EQ-OPEN-*` row, raises a tier or sets `lenr_proved`.
+
+| Surface | NL claim (do / do not) | Backing | Kind |
+|---------|------------------------|---------|------|
+| Assenbaum accuracy license (L01, #604, #611) | Do **not** license a physical screening value at E_kin = 0; sub-meV energies are rejected | Lean `Assenbaum.accuracyLicensed` (requires E_kin > 0), `accuracy_licensed_implies_applicable`; one boundary table `formalization/ir/boundary/assenbaum_accuracy.json` generates the Lean module and drives the Python test; `check_ir` fails if the generated module is stale | Definition + conditional inequality. eV → meV rounds U_e up and E_kin down. |
+| Axiom manifest (L02, #603) | Do **not** read "PROVED" without the axiom list | CI-generated `axiom_manifest.json`; custom axioms limited to the two RealShim bridges; 0 compiler-trusted (`native_decide`) theorems; every module imported by the build root | Manifest of axioms. RealShim stays an ordering proxy with no coercion into `Probability`. |
+| Paper-benchmark rate budget (L03, #621) | The −40 figure is a fixed literature comparator (`23+12+5−80`), not an active rate; do **not** compare it to a simulated rate without a stated time basis | Lean `PaperBudgetLogTerms` (five log terms, monotone in each); `decision_oracle.py` and `open_questions.py` keep fixed and active values separate | Definition + numerical enclosure on integer-scaled constants. `EQ-OPEN-RATE-01` stays **OPEN**. |
+| Shared ULM threshold (P0-04, #615) | `(m_n − m_p)/m_e = 2.531` opens a channel in the code only; it is **not** evidence the channel operates | Python test `test_review03_ulm_threshold.py`; Lean `WeakInteraction` fixtures unchanged; independent fixture value 2.53098857 (CODATA 2022) with gate 1e-6 | Empirical input (constants). Constants check: `PHYSICS_EQUATION_VERIFICATION.md` §9E, **WOLFRAM PENDING**. |
+| Screening fields (P0-05, #616) | Physical value, presentation ceiling and scenario constraint are separate; unlicensed screening is omitted, not 1.0 | Python tests; Lean boundary table above | Definition. |
+| Unified rate evaluator, ⟨σv⟩, UQ audit (P0-01, P1-06, P1-07; #617–#619) | A model ID says which prescription made a number; an interval is attached only to the same model ID; an all-invalid draw set is "unavailable" | Python tests including an independent mpmath reference for ⟨σv⟩ (agrees to 2e−13 dex); Sobol check on the Ishigami function | Numerical reference. No Lean statement. |
+| Consistency calculator `P/(εQ)` (M07, #620) | Outputs are conditional requirements, not predicted yields; ε has no default | Python tests; the §4 table reproduced as a named ε = 1 case | Definition. |
+| EQPET / GWF2 / HMEQPET benchmark (#624) | Reproduces what the listings print, in two modes; a mismatch is recorded, never retuned | Python tests against printed tokens; gates: bare-Coulomb limit, turning points, mesh convergence | Empirical input (author listings). No Lean statement. Tagged `paper_model_estimate`. |
+| Base Langevin benchmark (#625) | **Recorded misses stay misses:** new face 2.809 fs vs 3.6 fs, muonic 0.700 pm vs 0.79 pm and D3+ 79.5 pm vs 85 pm miss ±5% / ±2%; only the old face (1.450 fs vs 1.4 fs) is inside tolerance. The z=1.41 rows test the shared force only | Python tests; step-halving and DOP853 cross-check gates | Empirical input. No Lean statement. |
+| Paper benchmark panel (#626) | A drawing of the paper models plus a calculator; formation rate `Q_tsc` has no default | Python and Playwright tests; chips "Paper model estimate — not a measurement", "Formation rate unconstrained", "Does not affect scoring or EQ-OPEN" | UI over the two benchmarks above. |
+| Screened-WKB harness (M11, #627) | Compares screening potentials only after the gates pass; barrier factors at fixed energy, not rates; EQPET potential is an unconfirmed author hypothesis | Python tests; gates reuse the EQPET integrator; reproduces the 0.4011 Assenbaum truncation probe | Numerical reference. No Lean statement. D+D only. |
+| RP vs KM comparison (M06, #610) | Production extrema come from a 1000-point output grid and can miss the collapse; both models leave their validity band at their own resolved peak Mach | Python tests at three refinement levels; energy residual shown (KM includes radiation loss) | Numerical reference. `ENG-RP-KM-01` stays **Approximate**. |
+| Holdout split (M12, #609) | A frozen split guards leakage; with 0 computable holdout residuals the verdict is `insufficient_holdout_data` | Python tests; `assignments_sha256` hash check | Empirical input (literature rows). Not a proof of anything about nature. |
+
 ## Honesty rule
 
 If Lean status is “PROVED” for an identity or non-closure lemma, UI claim_tier
