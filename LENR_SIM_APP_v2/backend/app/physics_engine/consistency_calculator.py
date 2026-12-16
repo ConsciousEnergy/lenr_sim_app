@@ -29,6 +29,11 @@ from .consistency_channels import (
     list_consistency_channels,
     resolve_consistency_channel,
 )
+from .unified_lenr_model.tsc_formation_yield import (
+    AUTHOR_SPECULATION_Q_TSC_PER_MOL_NI_S,
+    author_speculation_documentation,
+    require_per_cluster_yield,
+)
 
 SCHEMA_VERSION = "consistency-calculator-v1"
 OUTPUT_KIND = "conditional_requirement"
@@ -102,8 +107,14 @@ def inverse_required_rate(
     channel_id: str,
     deposited_fraction: float,
     energy_momentum_sink: str,
+    per_cluster_yield: Optional[float] = None,
 ) -> Dict[str, object]:
-    """Events/s needed to supply ``power_w``: P / (ε Q)."""
+    """Events/s needed to supply ``power_w``: P / (ε Q).
+
+    When ``per_cluster_yield`` (η) is supplied, also return the conditional
+    formation-rate requirement ``Q_tsc,req = P / (ε · Q · η)`` in s⁻¹. For the
+    4D/TSC channel Q = 47.6 MeV per event. η has no default.
+    """
     channel = resolve_consistency_channel(channel_id)
     epsilon = require_deposited_fraction(deposited_fraction)
     sink = require_named_sink(energy_momentum_sink)
@@ -112,7 +123,7 @@ def inverse_required_rate(
         raise ValueError("power_W must be ≥ 0")
     rate = power / (epsilon * channel.q_joules)
     he4_day = rate * channel.he4_per_event * SECONDS_PER_DAY
-    return {
+    result: Dict[str, object] = {
         **_honesty(channel, sink, epsilon),
         "mode": "inverse",
         "power_W": power,
@@ -123,6 +134,44 @@ def inverse_required_rate(
             for product, multiplicity in channel.products.items()
         },
     }
+    if per_cluster_yield is not None:
+        eta = require_per_cluster_yield(per_cluster_yield)
+        result.update(
+            {
+                "per_cluster_yield": eta,
+                "required_formation_rate_s": rate / eta,
+                "formation_rate_basis": "Q_tsc_req = P/(ε·Q·η)",
+                "formation_rate_units": "s^-1",
+                "formation_rate_kind": "conditional_requirement",
+                "author_speculation_q_tsc": author_speculation_documentation(),
+                "formation_rate_notes": (
+                    "Conditional cluster-formation requirement for the named "
+                    "channel, ε and η. Not a predicted yield. The author's "
+                    f"speculated ≈{AUTHOR_SPECULATION_Q_TSC_PER_MOL_NI_S:.0e} "
+                    "TSC s⁻¹ mol⁻¹ Ni is documentation only and is not used here."
+                ),
+            }
+        )
+    return result
+
+
+def inverse_required_formation_rate(
+    power_w: float,
+    *,
+    channel_id: str,
+    deposited_fraction: float,
+    energy_momentum_sink: str,
+    per_cluster_yield: float,
+) -> Dict[str, object]:
+    """``Q_tsc,req = P/(ε·Q·η)`` via the consistency calculator (s⁻¹)."""
+    eta = require_per_cluster_yield(per_cluster_yield)
+    return inverse_required_rate(
+        power_w,
+        channel_id=channel_id,
+        deposited_fraction=deposited_fraction,
+        energy_momentum_sink=energy_momentum_sink,
+        per_cluster_yield=eta,
+    )
 
 
 def _efficiency_map(
@@ -279,6 +328,7 @@ __all__ = [
     "OUTPUT_KIND",
     "SCHEMA_VERSION",
     "forward_consistency",
+    "inverse_required_formation_rate",
     "inverse_required_rate",
     "reproduce_section4_table",
     "require_deposited_fraction",

@@ -57,6 +57,16 @@ from .power_q_channel import (
 )
 from .reaction_identity import resolve_reaction_identity
 from .reaction_spec import CHANNEL_POPULATION_UNKNOWN, RATE_COMPUTED
+from .tsc_formation_yield import (
+    FORMATION_LEGACY,
+    RATE_NOT_COMPUTABLE,
+    YIELD_LEGACY_WKB,
+    assemble_trapped_state_decomposition,
+    author_speculation_documentation,
+    formation_provenance_scalars,
+    normalize_formation_model,
+    normalize_yield_model,
+)
 from app.physics_engine.many_body.fgr_model import (
     GeometryMode,
     MAX_COLLECTIVE_FACTOR,
@@ -247,13 +257,26 @@ def compute_trapped_state_rate(
     fusion_probability: float = 1.0,
     p4_occupation: Optional[float] = None,
     power_q_channel: str = DEFAULT_POWER_Q_CHANNEL,
+    formation_model: str = FORMATION_LEGACY,
+    q_tsc_m3_s: Optional[float] = None,
+    yield_model: str = YIELD_LEGACY_WKB,
 ) -> ReactionRateResult:
     """Trapped-state (TSC / Fermi-golden-rule) rate. Speculative claim tier.
 
-    Uses shared FGR bookkeeping (EQ-NBODY-FGR-01). Default ``P_occ=1`` preserves
-    legacy numerics; pass ``p4_occupation`` or ``geometry_mode`` to explore rivals.
-    ``power_q_channel`` names the energy per event used by the power falsifier.
+    Formation × yield split (Review 03 p1-tsc-formation-yield-split):
+
+    - ``formation_model=legacy_n_sites_p_occ_inv_tau`` (default): the named
+      legacy volumetric formula; provenance reports the implied
+      ``Q_tsc = n_sites · P_occ / τ``.
+    - ``formation_model=q_tsc_times_eta``: ``R = Q_tsc · η``. ``Q_tsc`` has no
+      default; status is ``not_computable`` until ``q_tsc_m3_s`` is supplied.
+
+    ``η`` comes from ``yield_model`` (legacy WKB rectangle bookkeeping, or the
+    paper unit-yield estimate). Never feeds scoring, EQ-OPEN, claim tiers or
+    ``lenr_proved``.
     """
+    formation = normalize_formation_model(formation_model)
+    yield_id = normalize_yield_model(yield_model)
     q_channel = resolve_power_q_channel(power_q_channel)
     n_reactant = _reactant_number_density(config)
     if n_reactant is None:
@@ -277,11 +300,34 @@ def compute_trapped_state_rate(
         cluster_lifetime_s=cluster_lifetime_s,
         n_coherent=n_coherent,
     )
-    rate = fgr["rate_per_m3_s"]
     collective = fgr["C_lin"]
+    split = assemble_trapped_state_decomposition(
+        formation_model=formation,
+        yield_model=yield_id,
+        n_sites_m3=fgr["n_sites"],
+        p_occ=fgr["P_occ"],
+        cluster_lifetime_s=fgr["cluster_lifetime_s"],
+        gamma_tun=fgr["Gamma_tun"],
+        f_nuc=fgr["f_nuc"],
+        c_lin=collective,
+        q_tsc_m3_s=q_tsc_m3_s,
+    )
+    rate = float(split["rate_per_m3_s"])
+    rate_status = str(split["rate_status"])
     power = power_falsifier_provenance(rate, q_channel, MAX_PHYSICAL_POWER_DENSITY_W_M3)
+    speculation = author_speculation_documentation()
+    notes = (
+        "Trapped-state rate with explicit formation × yield bookkeeping "
+        "(EQ-NBODY-FGR-01; Review 03 p1-tsc-formation-yield-split). Speculative: "
+        "magnitude depends on trap geometry, occupation and Q_tsc. "
+        "fusion_probability defaults to 1.0 (MeV-gap / nuclear matrix element "
+        "unresolved). P_occ defaults to 1.0 for backward compatibility. "
+        f"formation_model={formation}; yield_model={yield_id}."
+    )
+    if rate_status == RATE_NOT_COMPUTABLE:
+        notes += " Rate not computable: Q_tsc was not supplied."
     return ReactionRateResult(
-        rate_per_m3_s=float(rate),
+        rate_per_m3_s=rate,
         mode=RateMode.TRAPPED_STATE.value,
         claim_tier="speculative_exploratory",
         collective_factor=collective,
@@ -298,16 +344,22 @@ def compute_trapped_state_rate(
             "n_sites_m3": fgr["n_sites"],
             "occupied_interstitial_density_m3": float(n_reactant),
             "n_coherent": float(n_coherent),
+            "formation_model_id": formation,
+            "yield_model_id": yield_id,
+            "q_tsc_source_id": str(split.get("q_tsc_source") or "missing"),
+            "eta_basis": str(split.get("eta_basis") or ""),
+            "paper_decomposition": str(split.get("paper_decomposition") or ""),
+            "legacy_decomposition": str(split.get("legacy_decomposition") or ""),
+            "author_speculation_scenario_id": str(speculation["scenario_id"]),
+            "author_speculation_source": str(speculation["source"]),
+            "not_computable_reason": str(split.get("not_computable_reason") or ""),
+            **formation_provenance_scalars(split),
             **power,
             "fgr_Gamma_tun": fgr["Gamma_tun"],
             "fgr_C_lin": fgr["C_lin"],
         },
-        notes=(
-            "Trapped-state FGR rate (EQ-NBODY-FGR-01). Speculative: magnitude "
-            "depends on trap geometry and occupation. fusion_probability defaults "
-            "to 1.0 (MeV-gap / nuclear matrix element unresolved). "
-            "P_occ defaults to 1.0 for backward compatibility."
-        ),
+        notes=notes,
+        rate_status=RATE_COMPUTED if rate_status == "computed" else rate_status,
     )
 
 
@@ -435,6 +487,9 @@ def compute_reaction_rate(
     conversion_probability: float = DEFAULT_THREE_BODY_CONVERSION,
     mass_renormalization: float = DEFAULT_MASS_RENORMALIZATION,
     power_q_channel: str = DEFAULT_POWER_Q_CHANNEL,
+    formation_model: str = FORMATION_LEGACY,
+    q_tsc_m3_s: Optional[float] = None,
+    yield_model: str = YIELD_LEGACY_WKB,
 ) -> ReactionRateResult:
     """Dispatch to the requested rate formalism (RORO).
 
@@ -453,6 +508,9 @@ def compute_reaction_rate(
             fusion_probability=fusion_probability,
             p4_occupation=p4_occupation,
             power_q_channel=power_q_channel,
+            formation_model=formation_model,
+            q_tsc_m3_s=q_tsc_m3_s,
+            yield_model=yield_model,
         )
     if mode_value == RateMode.THREE_BODY.value:
         return compute_three_body_rate(

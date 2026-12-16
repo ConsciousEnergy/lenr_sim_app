@@ -363,6 +363,30 @@ class SimulationRequest(BaseModel):
         default=None,
         description="Trap geometry rival: 'fcc_tetrahedral' or 'trap_25pm'.",
     )
+    formation_model: Optional[str] = Field(
+        default=None,
+        description=(
+            "Trapped-state formation model: 'legacy_n_sites_p_occ_inv_tau' "
+            "(named legacy default) or 'q_tsc_times_eta' (R = Q_tsc · η; "
+            "not_computable until q_tsc_m3_s is supplied)."
+        ),
+    )
+    q_tsc_m3_s: Optional[float] = Field(
+        default=None,
+        ge=0,
+        description=(
+            "Explicit TSC formation-rate density Q_tsc (m⁻³ s⁻¹). Unconstrained "
+            "model assumption; no default. Selecting this (or formation_model="
+            "q_tsc_times_eta) uses R = Q_tsc · η."
+        ),
+    )
+    yield_model: Optional[str] = Field(
+        default=None,
+        description=(
+            "Per-cluster yield η model: 'legacy_wkb_rectangle' (default "
+            "bookkeeping) or 'unit_yield_paper_estimate' (η = 1 paper estimate)."
+        ),
+    )
     stimulation: Optional[StimulationConfig] = Field(
         default=None,
         description="Optional laser/acoustic stimulation flags for when block.",
@@ -858,6 +882,9 @@ def _compose_rate_block(
     p4_occupation: Optional[float] = None,
     uncertainty_scenario: Optional[str] = None,
     uncertainty_vary: Optional[List[str]] = None,
+    formation_model: Optional[str] = None,
+    q_tsc_m3_s: Optional[float] = None,
+    yield_model: Optional[str] = None,
 ) -> Dict[str, Any]:
     """Shared reaction-rate engine core (RORO), reused by /simulate and /bubble-lattice.
 
@@ -882,6 +909,9 @@ def _compose_rate_block(
         p4_occupation=p4_occupation,
         uncertainty_scenario=uncertainty_scenario,
         uncertainty_vary=uncertainty_vary,
+        formation_model=formation_model,
+        q_tsc_m3_s=q_tsc_m3_s,
+        yield_model=yield_model,
     )
 
     # Shell-pairing branching prior over the matched transmutation products.
@@ -917,6 +947,9 @@ def _build_rate_engine_block(
             p4_occupation=request.p_4_occupation,
             uncertainty_scenario=request.uncertainty_scenario,
             uncertainty_vary=request.uncertainty_vary,
+            formation_model=request.formation_model,
+            q_tsc_m3_s=request.q_tsc_m3_s,
+            yield_model=request.yield_model,
         )
     except Exception as exc:  # pragma: no cover - defensive, must not break core
         logger.warning("Reaction-rate engine block skipped: %s", exc)
@@ -1051,6 +1084,9 @@ def build_bubble_rate_engine_block(
             p4_occupation=request.p_4_occupation,
             uncertainty_scenario=request.uncertainty_scenario,
             uncertainty_vary=request.uncertainty_vary,
+            formation_model=request.formation_model,
+            q_tsc_m3_s=request.q_tsc_m3_s,
+            yield_model=request.yield_model,
         )
 
         # Transparency: record the collapse-instant inputs used for the rate.
@@ -1444,6 +1480,22 @@ class BubbleLatticeRequest(BaseModel):
         ),
     )
     geometry_mode: Optional[str] = Field(default=None)
+    formation_model: Optional[str] = Field(
+        default=None,
+        description=(
+            "Trapped-state formation model: 'legacy_n_sites_p_occ_inv_tau' or "
+            "'q_tsc_times_eta' (not_computable until q_tsc_m3_s is supplied)."
+        ),
+    )
+    q_tsc_m3_s: Optional[float] = Field(
+        default=None,
+        ge=0,
+        description="Explicit TSC formation-rate density Q_tsc (m⁻³ s⁻¹); no default.",
+    )
+    yield_model: Optional[str] = Field(
+        default=None,
+        description="Per-cluster yield η model: legacy_wkb_rectangle or unit_yield_paper_estimate.",
+    )
     stimulation: Optional[StimulationConfig] = Field(default=None)
     persist_session_id: Optional[str] = Field(
         default=None,

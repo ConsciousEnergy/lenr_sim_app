@@ -44,6 +44,7 @@ from .reaction_spec import (
     CHANNEL_UNSUPPORTED,
     ReactionSpec,
 )
+from .tsc_formation_yield import RATE_NOT_COMPUTABLE
 
 ENERGY_MAXWELLIAN = "maxwellian_sigmav"
 ENERGY_SINGLE_KT_PROXY = "single_energy_kT_proxy"
@@ -65,6 +66,7 @@ _VALUE_BY_RATE_STATUS = {
     CHANNEL_UNSUPPORTED: VALUE_UNSUPPORTED,
     CHANNEL_POPULATION_UNKNOWN: VALUE_MISSING,
     CHANNEL_LOADED_ISOTOPE_UNKNOWN: VALUE_MISSING,
+    RATE_NOT_COMPUTABLE: VALUE_MISSING,
 }
 
 S_RANGE_WITHIN = "within_declared_range"

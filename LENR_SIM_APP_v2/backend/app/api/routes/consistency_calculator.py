@@ -16,6 +16,9 @@ from app.physics_engine.consistency_calculator import (
     list_consistency_channels,
     section4_payload,
 )
+from app.physics_engine.unified_lenr_model.tsc_formation_yield import (
+    author_speculation_documentation,
+)
 
 router = APIRouter(prefix="/physics", tags=["Consistency calculator"])
 
@@ -34,6 +37,13 @@ class ConsistencyCalculatorRequest(BaseModel):
     detection_efficiency: Optional[Dict[str, float]] = None
     observed_power_W: Optional[float] = None
     observed_counts: Optional[Dict[str, float]] = None
+    per_cluster_yield: Optional[float] = Field(
+        default=None,
+        description=(
+            "Optional per-cluster yield η for inverse Q_tsc,req = P/(ε·Q·η). "
+            "No default; required only when the formation-rate requirement is requested."
+        ),
+    )
 
     @field_validator("deposited_fraction")
     @classmethod
@@ -50,6 +60,16 @@ class ConsistencyCalculatorRequest(BaseModel):
             raise ValueError("energy_momentum_sink must be named")
         return sink
 
+    @field_validator("per_cluster_yield")
+    @classmethod
+    def _eta_positive(cls, value: Optional[float]) -> Optional[float]:
+        if value is None:
+            return None
+        eta = float(value)
+        if not (eta > 0.0):
+            raise ValueError("per_cluster_yield must be > 0")
+        return eta
+
 
 @router.get("/consistency-calculator/channels")
 def get_consistency_channels() -> dict:
@@ -57,6 +77,7 @@ def get_consistency_channels() -> dict:
         "schema_version": "consistency-calculator-v1",
         "lenr_proved": False,
         "channels": list(list_consistency_channels()),
+        "author_speculation_q_tsc": author_speculation_documentation(),
     }
 
 
@@ -76,6 +97,7 @@ def post_consistency_calculator(body: ConsistencyCalculatorRequest) -> dict:
                 channel_id=body.channel_id,
                 deposited_fraction=body.deposited_fraction,
                 energy_momentum_sink=body.energy_momentum_sink,
+                per_cluster_yield=body.per_cluster_yield,
             )
         if body.event_rate_s is None:
             raise ValueError("event_rate_s is required for forward mode")

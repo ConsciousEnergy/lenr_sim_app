@@ -120,6 +120,9 @@ def build_rate_block(
     p4_occupation: Optional[float] = None,
     uncertainty_scenario: Optional[str] = None,
     uncertainty_vary: Optional[Sequence[str]] = None,
+    formation_model: Optional[str] = None,
+    q_tsc_m3_s: Optional[float] = None,
+    yield_model: Optional[str] = None,
 ) -> Dict[str, Any]:
     """Point rate, bare reference, two-body reference and optional uncertainty (RORO)."""
     mode_value = normalize_rate_mode(mode)
@@ -129,6 +132,9 @@ def build_rate_block(
         enhancement=enhancement,
         geometry_mode=geometry_mode,
         p4_occupation=p4_occupation,
+        formation_model=formation_model,
+        q_tsc_m3_s=q_tsc_m3_s,
+        yield_model=yield_model,
     )
     point_result = evaluate_point(config, point)
     block: Dict[str, Any] = {
