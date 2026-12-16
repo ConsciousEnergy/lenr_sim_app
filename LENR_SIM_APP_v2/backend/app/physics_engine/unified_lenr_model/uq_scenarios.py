@@ -50,11 +50,13 @@ EXPLORATORY_DEFAULT_SCENARIO: Dict[str, str] = {
     RateMode.TRAPPED_STATE.value: TRAPPED_STATE_SCAN,
     RateMode.THREE_BODY.value: THREE_BODY_SCAN,
 }
-# API default: two-body has no case-specific priors, so no interval is run.
+# API default when ``uncertainty_scenario`` is omitted: no case-specific priors,
+# so routes report ``no_case_specific_priors`` until the client names a scenario
+# (exploratory scans stay opt-in via ``EXPLORATORY_DEFAULT_SCENARIO``).
 ROUTE_DEFAULT_SCENARIO: Dict[str, Optional[str]] = {
     RateMode.TWO_BODY.value: None,
-    RateMode.TRAPPED_STATE.value: TRAPPED_STATE_SCAN,
-    RateMode.THREE_BODY.value: THREE_BODY_SCAN,
+    RateMode.TRAPPED_STATE.value: None,
+    RateMode.THREE_BODY.value: None,
 }
 
 UNIFORM = "uniform"

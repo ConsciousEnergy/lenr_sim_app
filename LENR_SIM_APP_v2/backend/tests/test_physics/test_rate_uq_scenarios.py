@@ -161,6 +161,16 @@ def test_no_interval_is_reported_for_a_stale_model() -> None:
     assert default["uncertainty"]["reason"] == "no_case_specific_priors"
     assert "exploratory_uncertainty" not in default
 
+    trapped = build_rate_point(cfg, mode="trapped_state")
+    trapped_default = _uncertainty(cfg, trapped, None)
+    assert trapped_default["uncertainty"]["reason"] == "no_case_specific_priors"
+    assert "exploratory_uncertainty" not in trapped_default
+
+    three = build_rate_point(cfg, mode="three_body")
+    three_default = _uncertainty(cfg, three, None)
+    assert three_default["uncertainty"]["reason"] == "no_case_specific_priors"
+    assert "exploratory_uncertainty" not in three_default
+
     shifted = _uncertainty(cfg, point, TWO_BODY_SHIFT_SCAN)
     assert shifted["uncertainty"]["status"] == "unavailable"
     assert shifted["uncertainty"]["reason"] == "scenario_model_differs_from_point"
