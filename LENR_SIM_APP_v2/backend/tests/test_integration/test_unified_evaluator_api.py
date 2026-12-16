@@ -79,8 +79,28 @@ def test_legacy_broad_scan_request_is_rejected() -> None:
     assert "screening" in names
 
 
+def test_trapped_state_default_uncertainty_is_not_run_without_case_priors() -> None:
+    block = _simulate(rate_mode="trapped_state")
+    uq = block["uncertainty"]
+    assert uq["reason"] == "no_case_specific_priors"
+    assert "exploratory_uncertainty" not in block
+    assert "trapped_state_exploratory_scan_v1" in uq["available_scenarios"]
+
+
+def test_three_body_default_uncertainty_is_not_run_without_case_priors() -> None:
+    block = _simulate(rate_mode="three_body")
+    uq = block["uncertainty"]
+    assert uq["reason"] == "no_case_specific_priors"
+    assert "exploratory_uncertainty" not in block
+
+
 def test_trapped_state_uncertainty_uses_case_inputs() -> None:
-    block = _simulate(rate_mode="trapped_state", geometry_mode="fcc_tetrahedral", p_4_occupation=0.05)
+    block = _simulate(
+        rate_mode="trapped_state",
+        geometry_mode="fcc_tetrahedral",
+        p_4_occupation=0.05,
+        uncertainty_scenario="trapped_state_exploratory_scan_v1",
+    )
     uq = block["uncertainty"]
     assert uq["model_id"] == block["rate"]["model_id"]
     assert "separation=fcc_tetrahedral" in uq["model_id"] and "p_occ=supplied" in uq["model_id"]
@@ -89,14 +109,22 @@ def test_trapped_state_uncertainty_uses_case_inputs() -> None:
 
 
 def test_uncertainty_vary_holds_other_priors_at_the_point() -> None:
-    block = _simulate(rate_mode="trapped_state", uncertainty_vary=["fusion_probability"])
+    block = _simulate(
+        rate_mode="trapped_state",
+        uncertainty_scenario="trapped_state_exploratory_scan_v1",
+        uncertainty_vary=["fusion_probability"],
+    )
     uq = block["uncertainty"]
     assert uq["varied_parameters"] == ["fusion_probability"]
     assert set(uq["held_parameters"]) == {"trap_separation_m", "cluster_lifetime_s"}
 
 
 def test_uncertainty_payload_carries_the_p1_07_audit() -> None:
-    uq = _simulate(rate_mode="trapped_state", experimental_band=[1e10, 1e12])["uncertainty"]
+    uq = _simulate(
+        rate_mode="trapped_state",
+        uncertainty_scenario="trapped_state_exploratory_scan_v1",
+        experimental_band=[1e10, 1e12],
+    )["uncertainty"]
     assert uq["status"] == "computed"
     assert uq["counts"]["attempted"] == uq["counts"]["valid"] == uq["n_samples"] == 32
     assert uq["likelihood"]["status"] == "applied" and uq["likelihood"]["effective_sample_size"] >= 1.0

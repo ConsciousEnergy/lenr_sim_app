@@ -38,6 +38,7 @@ def test_trapped_state_mode_with_uncertainty_is_speculative_and_seeded() -> None
         **_base_payload(),
         "rate_mode": "trapped_state",
         "include_uncertainty": True,
+        "uncertainty_scenario": "trapped_state_exploratory_scan_v1",
         "uncertainty_samples": 64,
         "random_seed": 11,
     }
@@ -66,6 +67,7 @@ def test_export_endpoint_returns_reproducible_envelope() -> None:
         **_base_payload(),
         "rate_mode": "trapped_state",
         "include_uncertainty": True,
+        "uncertainty_scenario": "trapped_state_exploratory_scan_v1",
         "uncertainty_samples": 32,
         "random_seed": 5,
     }
@@ -143,6 +145,7 @@ def test_bubble_lattice_trapped_state_with_uncertainty() -> None:
         **_bubble_payload(),
         "rate_mode": "trapped_state",
         "include_uncertainty": True,
+        "uncertainty_scenario": "trapped_state_exploratory_scan_v1",
         "uncertainty_samples": 64,
         "random_seed": 7,
     }
