@@ -31,6 +31,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   assumed end-state lifetime and an unresolved weak-capture threshold (272 keV vs 0.782 MeV).
 
 ### Science
+- Review 06 item 4: additive physical inspector beside the research-preview
+  bubble scene. It shows stored radius, absolute seconds, signed wall
+  velocity, presentation phase, and the aligned pressure-trace terms. Sample
+  steps advance one stored index. A time-uniform request interpolates between
+  the bracketing stored samples and says so. Phase names stay presentation
+  cues; a disagreement with signed wall velocity is flagged. The animated
+  scene stays labelled presentation, including emission. Enhancement still
+  consumes the reporting proxy. Markers stay `0.4.3-beta`. `lenr_proved`
+  stays false; EQ-OPEN stay OPEN.
 - Review 06 item 3: additive retained-grid trajectory CSV, separate from the
   50-row enhancement-timeline summary. Columns are stored seconds, sample
   index, radius, signed wall velocity, phase as a presentation cue, and the
