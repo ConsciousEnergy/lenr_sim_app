@@ -15,6 +15,7 @@ import {
   getCollapseTrajectoryData,
   getEnhancementChartData,
 } from '../../utils/unifiedTheoryCharts';
+import { TIMELINE_SUMMARY_NOTE } from '../../utils/pressureReportingLabels';
 
 export default function EnhancementTimelinePanel({ simulationData, parameters }) {
   const chartData = getEnhancementChartData(simulationData, parameters);
@@ -28,6 +29,16 @@ export default function EnhancementTimelinePanel({ simulationData, parameters })
     <Box>
       <Typography variant="subtitle2" gutterBottom>
         Enhancement Factor During Collapse Cycle (log10 scale)
+      </Typography>
+      <Typography
+        variant="caption"
+        color="text.secondary"
+        display="block"
+        sx={{ mb: 1 }}
+        data-testid="timeline-summary-note"
+      >
+        {TIMELINE_SUMMARY_NOTE} Timeline pressure_bar, when exported, is the
+        reporting proxy, not solver gas-law pressure.
       </Typography>
       {saturatedPoints > 0 && (
         <Alert severity="info" sx={{ mb: 1, py: 0 }}>

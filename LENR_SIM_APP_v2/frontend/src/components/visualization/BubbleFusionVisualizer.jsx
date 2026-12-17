@@ -430,7 +430,7 @@ const BubbleFusionVisualizer = ({
               <strong>Max Temperature:</strong> {physicsData.collapse_results.max_temperature_k?.toFixed(0) ?? 'N/A'} K
             </Typography>
             <Typography variant="body2">
-              <strong>Max Pressure:</strong>{' '}
+              <strong>Max reporting-proxy pressure:</strong>{' '}
               {physicsData.collapse_results.max_pressure_gpa != null
                 ? `${Number(physicsData.collapse_results.max_pressure_gpa).toFixed(2)} GPa`
                 : 'N/A'}

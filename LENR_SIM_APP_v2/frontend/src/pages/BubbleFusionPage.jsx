@@ -382,7 +382,7 @@ const BubbleFusionPage = () => {
               
               <Box sx={{ mb: 1 }}>
                 <Typography variant="body2" color="textSecondary">
-                  Maximum Pressure:
+                  Max reporting-proxy pressure:
                 </Typography>
                 <Typography variant="h6" color="primary">
                   {results.maxPressureGpa != null

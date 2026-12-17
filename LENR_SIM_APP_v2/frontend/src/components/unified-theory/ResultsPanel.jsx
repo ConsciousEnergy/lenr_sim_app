@@ -43,6 +43,8 @@ import {
 } from '../../utils/review03BadgeLabels';
 import { missingReactantName, normalizeDetailLevel } from '../../utils/review03ProgressiveDisclosure';
 import FirstResultCard from './FirstResultCard';
+import PressureIdentificationPanel from './PressureIdentificationPanel';
+import { REPORTING_PROXY_PEAK_LABEL } from '../../utils/pressureReportingLabels';
 
 const REGIME_MAX_TEMPERATURE_K = 2.0e6;
 
@@ -156,7 +158,10 @@ export default function ResultsPanel({
             );
           })()}
         </Typography>
-        <Typography>Max Pressure: <strong>{simulationData.collapse_results?.max_pressure_bar?.toFixed(0)} bar</strong></Typography>
+        <Typography data-testid="max-reporting-proxy-pressure">
+          {REPORTING_PROXY_PEAK_LABEL}: <strong>{simulationData.collapse_results?.max_pressure_bar?.toFixed(0)} bar</strong>
+        </Typography>
+        <PressureIdentificationPanel simulationData={simulationData} />
         <Typography>Compression Ratio: <strong>{simulationData.collapse_results?.compression_ratio?.toFixed(1)}x</strong></Typography>
         {simulationData.collapse_results?.bubble_dynamics?.peak_mach != null && (
           <Typography>

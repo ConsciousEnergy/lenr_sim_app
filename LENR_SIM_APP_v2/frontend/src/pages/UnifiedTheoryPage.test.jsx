@@ -486,6 +486,18 @@ describe('UnifiedTheoryPage collapse uncertainty', () => {
     });
     expect(screen.queryByText('Collapse Uncertainty')).not.toBeInTheDocument();
   });
+
+  test('results name the collapse peak as the reporting proxy', async () => {
+    await openResults();
+    await waitFor(() => {
+      expect(screen.getByTestId('max-reporting-proxy-pressure')).toHaveTextContent(
+        /Max reporting-proxy pressure: 100000 bar/,
+      );
+    });
+    expect(screen.getByTestId('reporting-proxy-explanation')).toHaveTextContent(
+      /not the solver gas-law pressure/i,
+    );
+  });
 });
 
 describe('UnifiedTheoryPage server export honesty gate', () => {

@@ -1,0 +1,40 @@
+import {
+  GAS_LAW_EXPLANATION,
+  PRESSURE_FIELDS_NOTE,
+  REPORTING_PROXY_EXPLANATION,
+  REPORTING_PROXY_PEAK_LABEL,
+  TIMELINE_SUMMARY_NOTE,
+  formatPa,
+  peakFinite,
+  sampleAtIndex,
+} from './pressureReportingLabels';
+
+describe('pressureReportingLabels', () => {
+  test('peak label names the reporting proxy', () => {
+    expect(REPORTING_PROXY_PEAK_LABEL).toMatch(/reporting-proxy pressure/i);
+  });
+
+  test('explanations keep the proxy and the gas law distinct', () => {
+    expect(REPORTING_PROXY_EXPLANATION).toMatch(/not the solver gas-law pressure/i);
+    expect(GAS_LAW_EXPLANATION).toMatch(/not the enhancement input/i);
+    expect(TIMELINE_SUMMARY_NOTE).toMatch(/fitted minimum radius can sit between these rows/i);
+    expect(PRESSURE_FIELDS_NOTE).toMatch(/not summed/i);
+  });
+
+  test('peakFinite skips blanks and keeps the largest finite sample', () => {
+    expect(peakFinite([101325, null, 232425.44, undefined])).toBe(232425.44);
+    expect(peakFinite([])).toBeNull();
+    expect(peakFinite(null)).toBeNull();
+  });
+
+  test('sampleAtIndex returns a finite sample or null', () => {
+    expect(sampleAtIndex([115885, 265824.05], 1)).toBe(265824.05);
+    expect(sampleAtIndex([115885, null], 1)).toBeNull();
+    expect(sampleAtIndex([115885], 4)).toBeNull();
+  });
+
+  test('formatPa does not invent a number for a missing value', () => {
+    expect(formatPa(115885)).toBe('115,885 Pa');
+    expect(formatPa(null)).toBe('not reported');
+  });
+});

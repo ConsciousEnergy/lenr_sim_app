@@ -1,0 +1,58 @@
+import React from 'react';
+import { render, screen } from '../../tests/test-utils';
+import PressureIdentificationPanel from './PressureIdentificationPanel';
+
+const TRACE = {
+  min_radius_sample_index: 1,
+  gas_law_pa: [115885, 265824.05],
+  reporting_proxy_pa: [101325, 232425.44],
+};
+
+const FIELDS = {
+  static_absolute: { solver_pa: 101325 },
+  acoustic_amplitude: { pa: 150000 },
+  internal_gas: { initial_pa: 115885 },
+  vapor: { value_pa: null, status: 'solvent_isotope_not_modelled:d2o' },
+  phase: { classification: 'unknown' },
+};
+
+describe('PressureIdentificationPanel', () => {
+  test('names the reporting proxy and the solver gas law', () => {
+    render(<PressureIdentificationPanel simulationData={{}} />);
+    expect(screen.getByTestId('reporting-proxy-explanation')).toHaveTextContent(
+      /not the solver gas-law pressure/i,
+    );
+    expect(screen.getByTestId('gas-law-explanation')).toHaveTextContent(
+      /not the enhancement input/i,
+    );
+    expect(screen.queryByTestId('pressure-fields-block')).not.toBeInTheDocument();
+  });
+
+  test('shows gas-law and reporting-proxy samples from the retained grid', () => {
+    render(
+      <PressureIdentificationPanel
+        simulationData={{ pressure_trace: TRACE }}
+      />,
+    );
+    expect(screen.getByTestId('gas-law-peak')).toHaveTextContent('265,824.05 Pa');
+    expect(screen.getByTestId('reporting-proxy-peak')).toHaveTextContent('232,425.44 Pa');
+    expect(screen.getByTestId('gas-law-at-minimum')).toHaveTextContent('265,824.05 Pa');
+    expect(screen.getByTestId('reporting-proxy-at-minimum')).toHaveTextContent('232,425.44 Pa');
+  });
+
+  test('surfaces pressure_fields without summing them', () => {
+    render(
+      <PressureIdentificationPanel
+        simulationData={{ pressure_fields: FIELDS }}
+      />,
+    );
+    expect(screen.getByTestId('pressure-fields-block')).toHaveTextContent(/not summed/i);
+    expect(screen.getByTestId('pressure-fields-static')).toHaveTextContent('101,325 Pa');
+    expect(screen.getByTestId('pressure-fields-acoustic')).toHaveTextContent('150,000 Pa');
+    expect(screen.getByTestId('pressure-fields-gas')).toHaveTextContent('115,885 Pa');
+    expect(screen.getByTestId('pressure-fields-vapor')).toHaveTextContent(
+      /not modelled \(solvent_isotope_not_modelled:d2o\)/i,
+    );
+    expect(screen.getByTestId('pressure-fields-phase')).toHaveTextContent('unknown');
+  });
+});

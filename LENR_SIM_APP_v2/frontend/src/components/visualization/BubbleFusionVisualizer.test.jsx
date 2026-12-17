@@ -54,6 +54,7 @@ describe('BubbleFusionVisualizer Phase A provenance', () => {
     });
     expect(api.post).not.toHaveBeenCalled();
     expect(screen.queryByTestId('bubble-fusion-visualizer-idle')).not.toBeInTheDocument();
+    expect(screen.getByText(/Max reporting-proxy pressure/i)).toBeInTheDocument();
   });
 
   it('renders schematic_fallback provenance without POSTing', async () => {
