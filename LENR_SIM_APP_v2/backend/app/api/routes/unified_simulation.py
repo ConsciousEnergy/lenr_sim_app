@@ -1458,6 +1458,16 @@ class BubbleLatticeRequest(BaseModel):
             "seconds; diagnostic only."
         ),
     )
+    include_km_wall_term_study: bool = Field(
+        default=False,
+        description=(
+            "If true, run the Review 06 opt-in Keller–Miksis wall-term derivative "
+            "sensitivity on these inputs (gas-only vs wall-term local troughs, "
+            "central-difference check, high-c limit, |M|>=0.1 rejection). "
+            "Does not change the production KM derivative. Labelled sensitivity only; "
+            "cannot choose a physically superior model without data."
+        ),
+    )
     uncertainty_samples: int = Field(default=256, ge=16, le=MAX_UNCERTAINTY_SAMPLES)
     random_seed: Optional[int] = Field(default=None, description="Deterministic UQ seed.")
     experimental_band: Optional[List[float]] = Field(
@@ -1619,6 +1629,14 @@ class BubbleLatticeResponse(BaseModel):
             "times, refinement table, energy residual, solver-switch check and a "
             "synchronized rate timeline. Populated only when "
             "include_dynamics_comparison is true."
+        ),
+    )
+    km_wall_term_study: Dict[str, Any] = Field(
+        default_factory=dict,
+        description=(
+            "Additive, opt-in Keller–Miksis wall-term derivative study "
+            "(km-wall-term-study-v1, Review 06 §03). Populated only when "
+            "include_km_wall_term_study is true. Production KM stays gas-term only."
         ),
     )
     peak_conditions: Dict[str, Any]  # Changed from Dict[str, float] to allow enhancement_breakdown dict
@@ -2213,6 +2231,17 @@ def _compute_bubble_lattice_simulation(request: BubbleLatticeRequest) -> BubbleL
             except Exception:
                 logger.exception("RP/KM comparison failed; continuing without it")
 
+        km_wall_term_study: Dict[str, Any] = {}
+        if request.include_km_wall_term_study:
+            try:
+                from app.physics_engine.km_wall_term_study import run_km_wall_term_study
+
+                km_wall_term_study = run_km_wall_term_study(
+                    bubble_params, lattice_params, num_cycles=request.num_cycles
+                )
+            except Exception:
+                logger.exception("KM wall-term study failed; continuing without it")
+
         drive_period_s = 1.0 / bubble_params.frequency
         time_basis = {
             "simulated_duration_s": sanitize_float(request.num_cycles * drive_period_s, 0.0),
@@ -2359,6 +2388,7 @@ def _compute_bubble_lattice_simulation(request: BubbleLatticeRequest) -> BubbleL
                 0.0,
             ),
             dynamics_comparison=dynamics_comparison,
+            km_wall_term_study=km_wall_term_study,
             peak_conditions={
                 "temperature_k": sanitize_float(collapse_result.max_temperature, 300.0),
                 "pressure_gpa": sanitize_float(collapse_result.max_pressure / 1e9, 0.0001),
