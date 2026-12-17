@@ -1,0 +1,73 @@
+import React from 'react';
+import { fireEvent, render, screen } from '../../tests/test-utils';
+import MetricReplay from './MetricReplay';
+
+const RUN = {
+  collapse_trajectory: {
+    time_s: [0, 1.2064007e-5, 2.5e-5],
+    radius_um: [10, 8.205203, 11.2],
+    wall_velocity_m_s: [-1.2, 0, 4.1],
+    min_radius_sample_index: 1,
+    sample_count: 3,
+  },
+  pressure_trace: {
+    schema: 'lenr-pressure-trace-v1',
+    sample_count: 3,
+    min_radius_sample_index: 1,
+    time_s: [0, 1.2064007e-5, 2.5e-5],
+    radius_um: [10, 8.205203, 11.2],
+    gas_law_pa: [115885, 265824.05, 140000],
+    reporting_proxy_raw_pa: [101325, 232425.44, 90000],
+    reporting_proxy_pa: [101325, 232425.44, 90000],
+    far_field_pa: [101325, 251325, 80000],
+    surface_pa: [14560, 17744, 13000],
+    viscous_pa: [0, 0, -12.3],
+    electric_pa: [44270.94, 97780, 30000],
+    net_drive_pa: [44270.94, 94649.34, 20000],
+    gas_over_proxy_raw: [1.1437, 1.1437, 1.2],
+  },
+  schedule_provenance: {
+    frequency_hz: 20000,
+    phase_names_are_motion_labels: false,
+  },
+};
+
+describe('MetricReplay physical inspector', () => {
+  test('asks for a run when no retained grid is present', () => {
+    render(<MetricReplay simulationData={null} parameters={{ frequency: 20 }} />);
+    expect(screen.getByTestId('physical-inspector-empty')).toBeInTheDocument();
+  });
+
+  test('shows stored sample values and flags a phase/velocity disagreement', () => {
+    render(<MetricReplay simulationData={RUN} parameters={{ frequency: 20 }} />);
+    expect(screen.getByTestId('physical-inspector-index')).toHaveTextContent('0 of 2');
+    expect(screen.getByTestId('physical-inspector-radius')).toHaveTextContent('10.000000 µm');
+    expect(screen.getByTestId('physical-inspector-velocity')).toHaveTextContent('-1.200000 m/s (inward)');
+    expect(screen.getByTestId('physical-inspector-phase')).toHaveTextContent('EXPANSION');
+    expect(screen.getByTestId('physical-inspector-disagreement')).toHaveTextContent(/inward/i);
+    expect(screen.getByTestId('physical-inspector-gas_law_pa')).toHaveTextContent('115,885 Pa');
+    expect(screen.getByTestId('physical-inspector-reporting_proxy_pa')).toHaveTextContent('101,325 Pa');
+  });
+
+  test('steps to the fitted minimum by sample index', () => {
+    render(<MetricReplay simulationData={RUN} parameters={{ frequency: 20 }} />);
+    fireEvent.click(screen.getByTestId('physical-inspector-min'));
+    expect(screen.getByTestId('physical-inspector-index')).toHaveTextContent('1 of 2');
+    expect(screen.getByTestId('physical-inspector-radius')).toHaveTextContent('8.205203 µm');
+    expect(screen.getByTestId('physical-inspector-time')).toHaveTextContent('12.064007 µs');
+    expect(screen.getByTestId('physical-inspector-phase')).toHaveTextContent('MINIMUM');
+    expect(screen.getByTestId('physical-inspector-fitted-min')).toBeInTheDocument();
+    expect(screen.getByTestId('physical-inspector-gas_law_pa')).toHaveTextContent('265,824.05 Pa');
+    expect(screen.getByTestId('physical-inspector-reporting_proxy_pa')).toHaveTextContent('232,425.44 Pa');
+  });
+
+  test('labels time-uniform interpolation between stored samples', () => {
+    render(<MetricReplay simulationData={RUN} parameters={{ frequency: 20 }} />);
+    const slider = screen.getByTestId('physical-inspector-time-slider').querySelector('input');
+    fireEvent.change(slider, { target: { value: '0.2' } });
+    expect(screen.getByTestId('physical-inspector-interpolation')).toHaveTextContent(
+      /Time-uniform interpolation between stored samples/,
+    );
+    expect(screen.getByTestId('physical-inspector-index')).toHaveTextContent('interpolated');
+  });
+});

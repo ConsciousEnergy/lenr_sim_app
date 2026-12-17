@@ -20,6 +20,7 @@ import {
 } from '../controls/TouchControls';
 
 import BubbleLatticeTimelineControls from '../visualizations/BubbleLatticeTimelineControls';
+import MetricReplay from '../visualizations/MetricReplay';
 import {
   detectWebGL,
   SynchronizedCollapse2DPlots,
@@ -154,78 +155,104 @@ export default function VisualizationPanel({
 
         <Box
           sx={{
+            display: 'flex',
+            flexDirection: { xs: 'column', md: 'row' },
+            gap: 2,
+            alignItems: 'stretch',
             width: '100%',
             minWidth: 0,
-            minHeight: canvasHeight,
-            // Keep horizontal containment from M1, but allow vertical overflow so
-            // the #409 M4 sticky scrubber is not clipped under this shell.
-            overflowX: 'hidden',
-            overflowY: 'visible',
-            position: 'relative',
           }}
         >
-          {!webglAvailable ? (
-            <>
-              <SynchronizedCollapse2DPlots
-                simulationData={simulationData}
-                parameters={parameters}
-                cycleFraction={cycleProgress}
-                height={canvasHeight}
-                reason="WebGL is not available in this browser; the bubble–lattice 3D scene is replaced by synchronized 2-D plots of radius, temperature, pressure, wall speed, continuum-domain validity, and log₁₀ enhancement (rate proxy)."
-              />
-              <BubbleLatticeTimelineControls
-                isPlaying={isPlaying}
-                onPlayPause={() => setIsPlaying((prev) => !prev)}
-                onRestart={() => {
-                  setCycleProgress(0);
-                  setIsPlaying(false);
-                }}
-                onStepBackward={() => {
-                  setCycleProgress((prev) => Math.max(0, prev - 0.02));
-                  setIsPlaying(false);
-                }}
-                onStepForward={() => {
-                  setCycleProgress((prev) => Math.min(1, prev + 0.02));
-                  setIsPlaying(false);
-                }}
-                cycleFraction={cycleProgress}
-                onScrub={(val) => {
-                  setCycleProgress(Math.min(1, Math.max(0, Number(val) || 0)));
-                  setIsPlaying(false);
-                }}
-                animationSpeed={animationSpeed}
-                onSpeedChange={setAnimationSpeed}
-                frequencyKhz={frequencyKhz}
-                streamLocked={streamStatus === 'streaming'}
-                bufferSampleCount={simulationData?.spacetime_sample_buffer?.sample_count || 0}
-              />
-            </>
-          ) : (
-            <Suspense
-              fallback={
-                <Box
-                  sx={{
-                    display: 'flex',
-                    alignItems: 'center',
-                    justifyContent: 'center',
-                    minHeight: canvasHeight,
-                  }}
-                >
-                  <CircularProgress aria-label="Loading 3D visualization" />
-                </Box>
-              }
+          <Box
+            sx={{
+              flex: 1,
+              minWidth: 0,
+              minHeight: canvasHeight,
+              // Keep horizontal containment from M1, but allow vertical overflow so
+              // the #409 M4 sticky scrubber is not clipped under this shell.
+              overflowX: 'hidden',
+              overflowY: 'visible',
+              position: 'relative',
+            }}
+          >
+            <Typography
+              variant="caption"
+              color="text.secondary"
+              display="block"
+              sx={{ mb: 1 }}
+              data-testid="animated-scene-presentation-note"
             >
-              <UnifiedBubbleLatticeVisualization
-                parameters={parameters}
-                simulationData={simulationData}
-                streamLatest={streamLatest}
-                streamStatus={streamStatus}
-                onPhaseChange={onPhaseChange}
-                onCollapseEvent={onCollapseEvent}
-                height={canvasHeight}
-              />
-            </Suspense>
-          )}
+              Animated scene: research-preview presentation. Phase names, occupancy
+              glow, and illustrative emission are explanatory cues. They are not
+              motion labels. Read direction from signed wall velocity in the
+              physical inspector.
+            </Typography>
+            {!webglAvailable ? (
+              <>
+                <SynchronizedCollapse2DPlots
+                  simulationData={simulationData}
+                  parameters={parameters}
+                  cycleFraction={cycleProgress}
+                  height={canvasHeight}
+                  reason="WebGL is not available in this browser; the bubble–lattice 3D scene is replaced by synchronized 2-D plots of radius, temperature, pressure, wall speed, continuum-domain validity, and log₁₀ enhancement (rate proxy)."
+                />
+                <BubbleLatticeTimelineControls
+                  isPlaying={isPlaying}
+                  onPlayPause={() => setIsPlaying((prev) => !prev)}
+                  onRestart={() => {
+                    setCycleProgress(0);
+                    setIsPlaying(false);
+                  }}
+                  onStepBackward={() => {
+                    setCycleProgress((prev) => Math.max(0, prev - 0.02));
+                    setIsPlaying(false);
+                  }}
+                  onStepForward={() => {
+                    setCycleProgress((prev) => Math.min(1, prev + 0.02));
+                    setIsPlaying(false);
+                  }}
+                  cycleFraction={cycleProgress}
+                  onScrub={(val) => {
+                    setCycleProgress(Math.min(1, Math.max(0, Number(val) || 0)));
+                    setIsPlaying(false);
+                  }}
+                  animationSpeed={animationSpeed}
+                  onSpeedChange={setAnimationSpeed}
+                  frequencyKhz={frequencyKhz}
+                  streamLocked={streamStatus === 'streaming'}
+                  bufferSampleCount={simulationData?.spacetime_sample_buffer?.sample_count || 0}
+                />
+              </>
+            ) : (
+              <Suspense
+                fallback={
+                  <Box
+                    sx={{
+                      display: 'flex',
+                      alignItems: 'center',
+                      justifyContent: 'center',
+                      minHeight: canvasHeight,
+                    }}
+                  >
+                    <CircularProgress aria-label="Loading 3D visualization" />
+                  </Box>
+                }
+              >
+                <UnifiedBubbleLatticeVisualization
+                  parameters={parameters}
+                  simulationData={simulationData}
+                  streamLatest={streamLatest}
+                  streamStatus={streamStatus}
+                  onPhaseChange={onPhaseChange}
+                  onCollapseEvent={onCollapseEvent}
+                  height={canvasHeight}
+                />
+              </Suspense>
+            )}
+          </Box>
+          <Box sx={{ width: { xs: '100%', md: 380 }, flexShrink: 0 }}>
+            <MetricReplay simulationData={simulationData} parameters={parameters} />
+          </Box>
         </Box>
       </Box>
     </ErrorBoundary>

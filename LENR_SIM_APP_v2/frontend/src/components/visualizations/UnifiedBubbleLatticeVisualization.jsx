@@ -5309,12 +5309,14 @@ const UnifiedBubbleLatticeVisualization = ({
                   }}
                 />
               </Tooltip>
-              <Chip
-                label={currentPhase}
-                color={getPhaseColor(currentPhase)}
-                size="small"
-                data-testid="ublv-phase-chip"
-              />
+              <Tooltip title="Presentation cue from the remapped schedule. Signed wall velocity is the motion direction. Illustrative emission stays on this animated scene.">
+                <Chip
+                  label={currentPhase}
+                  color={getPhaseColor(currentPhase)}
+                  size="small"
+                  data-testid="ublv-phase-chip"
+                />
+              </Tooltip>
               <Tooltip title="Soft Points peak near min-R. Peer: Flannigan–Suslick SBSL plasma (optical / n_e). Plasma ≠ fusion; does not flip lenr_proved or close EQ-OPEN.">
                 <Chip
                   label="Soft plasma · Flannigan–Suslick peer"

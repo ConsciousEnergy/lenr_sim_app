@@ -49,7 +49,7 @@ function sameFiniteSeries(left, right) {
   return left.every((value, index) => finiteNumber(value) === finiteNumber(right[index]));
 }
 
-function frequencyHzFromRun(simulationData, parameters) {
+export function frequencyHzFromRun(simulationData, parameters) {
   const scheduled = finiteNumber(simulationData?.schedule_provenance?.frequency_hz);
   if (scheduled != null && scheduled > 0) return scheduled;
   const khz = finiteNumber(parameters?.frequency);
