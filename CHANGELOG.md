@@ -31,6 +31,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   assumed end-state lifetime and an unresolved weak-capture threshold (272 keV vs 0.782 MeV).
 
 ### Science
+- Review 06 item 3: additive retained-grid trajectory CSV, separate from the
+  50-row enhancement-timeline summary. Columns are stored seconds, sample
+  index, radius, signed wall velocity, phase as a presentation cue, and the
+  aligned pressure-trace terms. Misaligned rows refuse the export. The 50-row
+  summary CSV is unchanged. Enhancement still consumes the reporting proxy.
+  Markers stay `0.4.3-beta`. `lenr_proved` stays false; EQ-OPEN stay OPEN.
 - Review 06 item 2: UI labels the collapse peak, 50-row timeline `pressure_bar`,
   CSV summary, and 2-D fallback pressure plot as the reporting proxy, and names
   solver gas-law pressure as a different quantity. The Results panel surfaces

@@ -545,4 +545,16 @@ describe('UnifiedTheoryPage server export honesty gate', () => {
     fireEvent.click(screen.getByTestId('unified-benchmark-pack-download'));
     expect(screen.getByTestId('unified-export-honesty-dialog')).toBeInTheDocument();
   });
+
+  test('trajectory CSV button appears with the 50-row summary CSV after a run', async () => {
+    render(<UnifiedTheoryPage />);
+    fireEvent.click(screen.getByRole('button', { name: /Run Physics Simulation/i }));
+    await waitFor(() => expect(global.fetch).toHaveBeenCalled());
+    await waitFor(() => {
+      expect(screen.getByTestId('unified-export-csv-summary')).not.toBeDisabled();
+      expect(screen.getByTestId('unified-export-csv-trajectory')).not.toBeDisabled();
+    });
+    expect(screen.getByRole('button', { name: /^CSV$/ })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: /Trajectory CSV/i })).toBeInTheDocument();
+  });
 });
