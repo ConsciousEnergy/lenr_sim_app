@@ -21,6 +21,7 @@ import {
 
 import BubbleLatticeTimelineControls from '../visualizations/BubbleLatticeTimelineControls';
 import MetricReplay from '../visualizations/MetricReplay';
+import StaticFccReference from '../visualizations/StaticFccReference';
 import {
   detectWebGL,
   SynchronizedCollapse2DPlots,
@@ -185,7 +186,8 @@ export default function VisualizationPanel({
               Animated scene: research-preview presentation. Phase names, occupancy
               glow, and illustrative emission are explanatory cues. They are not
               motion labels. Read direction from signed wall velocity in the
-              physical inspector.
+              physical inspector. Ideal FCC spacing belongs on the static geometric
+              FCC reference — not this animated lattice.
             </Typography>
             {!webglAvailable ? (
               <>
@@ -251,7 +253,10 @@ export default function VisualizationPanel({
             )}
           </Box>
           <Box sx={{ width: { xs: '100%', md: 380 }, flexShrink: 0 }}>
-            <MetricReplay simulationData={simulationData} parameters={parameters} />
+            <Stack spacing={2}>
+              <MetricReplay simulationData={simulationData} parameters={parameters} />
+              <StaticFccReference parameters={parameters} />
+            </Stack>
           </Box>
         </Box>
       </Box>
