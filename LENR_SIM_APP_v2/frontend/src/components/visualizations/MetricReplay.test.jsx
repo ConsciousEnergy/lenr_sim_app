@@ -70,4 +70,56 @@ describe('MetricReplay physical inspector', () => {
     );
     expect(screen.getByTestId('physical-inspector-index')).toHaveTextContent('interpolated');
   });
+
+  test('shows an orthographic scale panel with shared ruler and numeric radius', () => {
+    render(<MetricReplay simulationData={RUN} parameters={{ frequency: 20 }} />);
+    expect(screen.getByTestId('physical-inspector-ortho')).toBeInTheDocument();
+    expect(screen.getByTestId('physical-inspector-ortho-radius')).toHaveTextContent('10.000000 µm');
+    expect(screen.getByTestId('physical-inspector-ortho-scale')).toHaveTextContent(/µm\/CSS-px/);
+    expect(screen.getByTestId('physical-inspector-ortho-ruler-label')).toHaveTextContent(/Shared ruler/);
+    expect(screen.queryByTestId('physical-inspector-subpixel-warning')).not.toBeInTheDocument();
+  });
+
+  test('warns when projected diameter falls below one CSS pixel and keeps radius visible', () => {
+    const tiny = {
+      ...RUN,
+      collapse_trajectory: {
+        ...RUN.collapse_trajectory,
+        radius_um: [150, 0.1, 120],
+        time_s: [0, 1e-5, 2e-5],
+        wall_velocity_m_s: [0, 0, 1],
+        min_radius_sample_index: 1,
+      },
+      pressure_trace: {
+        ...RUN.pressure_trace,
+        radius_um: [150, 0.1, 120],
+        time_s: [0, 1e-5, 2e-5],
+      },
+    };
+    // Force a known CSS size so ResizeObserver is not required for the worked example.
+    const originalRO = global.ResizeObserver;
+    global.ResizeObserver = class {
+      constructor(callback) {
+        this.callback = callback;
+      }
+      observe(node) {
+        Object.defineProperty(node, 'clientWidth', { configurable: true, value: 240 });
+        Object.defineProperty(node, 'clientHeight', { configurable: true, value: 240 });
+        this.callback([{ contentRect: { width: 240, height: 240 } }]);
+      }
+      disconnect() {}
+      unobserve() {}
+    };
+
+    render(<MetricReplay simulationData={tiny} parameters={{ frequency: 20 }} />);
+    fireEvent.click(screen.getByTestId('physical-inspector-min'));
+    expect(screen.getByTestId('physical-inspector-radius')).toHaveTextContent('0.100000 µm');
+    expect(screen.getByTestId('physical-inspector-ortho-radius')).toHaveTextContent('0.100000 µm');
+    expect(screen.getByTestId('physical-inspector-subpixel-warning')).toHaveTextContent(
+      /below one CSS pixel/i,
+    );
+    expect(screen.getByTestId('physical-inspector-ortho-scale')).toHaveTextContent(/0\.123/);
+
+    global.ResizeObserver = originalRO;
+  });
 });

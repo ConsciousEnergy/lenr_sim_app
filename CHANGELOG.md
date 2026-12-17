@@ -31,6 +31,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   assumed end-state lifetime and an unresolved weak-capture threshold (272 keV vs 0.782 MeV).
 
 ### Science
+- Review 06 item 5: orthographic scale and subpixel warning on the physical
+  inspector only. Extent uses `s = 2.6 R_max / min(W, H)`; the ruler and
+  projected diameter share that scale; diameters below one CSS pixel warn
+  while the numeric radius stays visible. Glow and flashes stay off the
+  quantitative panel. The animated research-preview scene is unchanged.
+  Enhancement still consumes the reporting proxy. Markers stay `0.4.3-beta`.
+  `lenr_proved` stays false; EQ-OPEN stay OPEN.
 - Review 06 item 4: additive physical inspector beside the research-preview
   bubble scene. It shows stored radius, absolute seconds, signed wall
   velocity, presentation phase, and the aligned pressure-trace terms. Sample
