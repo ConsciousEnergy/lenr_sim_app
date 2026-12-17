@@ -1,9 +1,11 @@
 /**
  * Physical inspector for the retained collapse grid.
  *
- * Review 06 item 4. Shows stored radius, absolute seconds, signed wall
+ * Review 06 items 4–5. Shows stored radius, absolute seconds, signed wall
  * velocity, and aligned model pressures. Sample stepping is by index.
- * Time-uniform requests interpolate and say so. The animated scene stays
+ * Time-uniform requests interpolate and say so. The orthographic panel uses
+ * s = 2.6 R_max / min(W, H), shares that scale with the ruler, and warns when
+ * the projected diameter falls below one CSS pixel. The animated scene stays
  * a presentation surface; glow and flashes stay off this panel.
  */
 import React, { useEffect, useMemo, useState } from 'react';
@@ -31,6 +33,7 @@ import {
   inspectorPressureLines,
   interpolateRetainedAtTime,
 } from '../../utils/metricReplayInspect';
+import OrthographicScalePanel from './OrthographicScalePanel';
 
 const RADIUS_TIER = CLAIM_TIERS.empirical_lenr_correlation;
 
@@ -214,6 +217,12 @@ export default function MetricReplay({ simulationData, parameters }) {
             value={formatRadiusUm(sample.radius_um)}
             testId="physical-inspector-radius"
           />
+
+          <OrthographicScalePanel
+            samples={inspected.samples}
+            radiusUm={sample.radius_um}
+          />
+
           <Readout
             label="Signed wall velocity"
             value={`${formatSignedVelocity(sample.wall_velocity_m_s)} (${sample.direction})`}
