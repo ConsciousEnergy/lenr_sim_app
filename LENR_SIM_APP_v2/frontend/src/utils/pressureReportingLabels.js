@@ -25,6 +25,15 @@ export const TIMELINE_SUMMARY_NOTE =
   '50-row enhancement-timeline summary, not the retained collapse trajectory. '
   + 'The fitted minimum radius can sit between these rows.';
 
+export const TRAJECTORY_CSV_TOOLTIP =
+  'Download the retained collapse trajectory: stored seconds, sample index, '
+  + 'radius, signed wall velocity, phase as a presentation cue, and the aligned '
+  + 'pressure terms. This is not the 50-row summary CSV. Misaligned rows are refused.';
+
+export const TRAJECTORY_CSV_SUCCESS =
+  'Retained collapse trajectory exported as CSV. Phase names are presentation cues. '
+  + 'Pressure terms are the solver gas law, the reporting proxy, and the wall terms.';
+
 export const PRESSURE_FIELDS_NOTE =
   'Static absolute pressure, acoustic amplitude, initial internal gas pressure, '
   + 'and vapor pressure are distinct quantities and are not summed.';

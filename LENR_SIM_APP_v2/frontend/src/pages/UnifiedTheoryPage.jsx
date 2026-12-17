@@ -96,6 +96,11 @@ import { apiClient } from '../api/client';
 import ExportHonestyModal from '../components/ExportHonestyModal';
 import { downloadBlob } from '../utils/downloadBlob';
 import { buildTimelineCsv } from '../utils/timelineCsvExport';
+import { buildTrajectoryCsv } from '../utils/metricReplay';
+import {
+  TRAJECTORY_CSV_SUCCESS,
+  TRAJECTORY_CSV_TOOLTIP,
+} from '../utils/pressureReportingLabels';
 import { formatReactionIdentity, reactionIdentityFromRun } from '../utils/reactionIdentity';
 import {
   BENCHMARK_PACK_DOWNLOAD_PATH,
@@ -1288,6 +1293,35 @@ function UnifiedTheoryPage() {
     setAlertOpen(true);
   }, [simulationData, parameters, selectedSystem]);
 
+  const exportTrajectoryCsv = useCallback(() => {
+    if (!simulationData) {
+      setAlertMessage('No simulation data to export. Run a simulation first.');
+      setAlertSeverity('warning');
+      setAlertOpen(true);
+      return;
+    }
+
+    const csvContent = buildTrajectoryCsv({
+      simulationData,
+      parameters,
+      systemName: SYSTEM_PRESETS[selectedSystem]?.name || selectedSystem,
+      generatedAt: new Date().toISOString(),
+    });
+    if (!csvContent) {
+      setAlertMessage(
+        'Trajectory CSV refused: the retained collapse grid is missing or misaligned with the pressure trace.',
+      );
+      setAlertSeverity('warning');
+      setAlertOpen(true);
+      return;
+    }
+
+    downloadBlob(csvContent, `lenr_trajectory_${selectedSystem}_${Date.now()}.csv`, 'text/csv');
+    setAlertMessage(TRAJECTORY_CSV_SUCCESS);
+    setAlertSeverity('success');
+    setAlertOpen(true);
+  }, [simulationData, parameters, selectedSystem]);
+
   // Generate shareable URL with encoded parameters
   const generateShareableURL = useCallback(() => {
     const params = new URLSearchParams({
@@ -1886,8 +1920,24 @@ function UnifiedTheoryPage() {
                     onClick={exportAsCSV}
                     disabled={!simulationData}
                     fullWidth
+                    data-testid="unified-export-csv-summary"
                   >
                     CSV
+                  </Button>
+                </span>
+              </Tooltip>
+              <Tooltip title={TRAJECTORY_CSV_TOOLTIP}>
+                <span style={{ flex: 1, minWidth: 80 }}>
+                  <Button
+                    variant="outlined"
+                    size="small"
+                    startIcon={<DownloadIcon />}
+                    onClick={exportTrajectoryCsv}
+                    disabled={!simulationData}
+                    fullWidth
+                    data-testid="unified-export-csv-trajectory"
+                  >
+                    Trajectory CSV
                   </Button>
                 </span>
               </Tooltip>

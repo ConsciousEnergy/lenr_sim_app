@@ -4,6 +4,7 @@ import {
   REPORTING_PROXY_EXPLANATION,
   REPORTING_PROXY_PEAK_LABEL,
   TIMELINE_SUMMARY_NOTE,
+  TRAJECTORY_CSV_TOOLTIP,
   formatPa,
   peakFinite,
   sampleAtIndex,
@@ -18,6 +19,7 @@ describe('pressureReportingLabels', () => {
     expect(REPORTING_PROXY_EXPLANATION).toMatch(/not the solver gas-law pressure/i);
     expect(GAS_LAW_EXPLANATION).toMatch(/not the enhancement input/i);
     expect(TIMELINE_SUMMARY_NOTE).toMatch(/fitted minimum radius can sit between these rows/i);
+    expect(TRAJECTORY_CSV_TOOLTIP).toMatch(/not the 50-row summary CSV/i);
     expect(PRESSURE_FIELDS_NOTE).toMatch(/not summed/i);
   });
 
