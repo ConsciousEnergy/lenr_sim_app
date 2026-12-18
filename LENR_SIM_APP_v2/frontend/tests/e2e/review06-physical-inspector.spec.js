@@ -74,6 +74,9 @@ test.describe('Review 06 physical inspector', () => {
     page,
     unifiedTheoryPage,
   }) => {
+    // Default Playwright test timeout is 30s; 45s chip wait needs a longer budget.
+    test.setTimeout(90_000);
+
     await unifiedTheoryPage.gotoVisualization();
     await unifiedTheoryPage.runSimulationButton().click();
 
@@ -81,9 +84,12 @@ test.describe('Review 06 physical inspector', () => {
       /illustrative emission are explanatory cues/i,
     );
     await expect(page.getByTestId('physical-inspector')).toBeVisible();
-    await expect(page.getByTestId('physical-clock-scene-chip')).toContainText('Fitted minimum');
-    await expect(page.getByTestId('physical-clock-scene-chip')).toContainText('12.064');
-    await expect(page.getByTestId('physical-clock-scene-chip')).toContainText('8.205');
+    const sceneChip = page.getByTestId('physical-clock-scene-chip');
+    // Chip mounts with lazy UBLV timeline controls; CI UBLV waits use 45s.
+    await expect(sceneChip).toBeVisible({ timeout: 45_000 });
+    await expect(sceneChip).toContainText('Fitted minimum');
+    await expect(sceneChip).toContainText('12.064');
+    await expect(sceneChip).toContainText('8.205');
     await expect(page.getByTestId('physical-inspector-radius')).toContainText('8.205203 µm');
     await expect(page.getByTestId('physical-inspector-time')).toContainText('12.064007 µs');
     await expect(page.getByTestId('physical-inspector-index')).toContainText('1 of 2');
