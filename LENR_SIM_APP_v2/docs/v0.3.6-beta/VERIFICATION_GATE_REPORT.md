@@ -1,5 +1,50 @@
 # Verification Gate Report (v0.3.6-beta)
 
+## v0.4.4-beta tip-`dev` marker bump RQG (2026-12-18)
+
+Train: Prefer-merge into `dev` from freeze `19df945` (#649). Four markers
+`0.4.3-beta` → **`0.4.4-beta`**. tip-`main` / live Path B remain **`0.4.3-beta`**
+(`3349e9c` / #599). This section is local gate evidence for the bump PR, **not**
+a promote or Path B arm. No numeric physics change; no claim-tier raise.
+
+### Version consistency
+- Four markers: `config.py`, `frontend/package.json`, `version.js`,
+  `Dockerfile.backend` → all `0.4.4-beta`
+- Status: **PASS**
+
+### Backend dependency audit
+- Command: `pip-audit -r requirements.txt` (unignored and with the `test.yml`
+  vtk ignore list)
+- Result: `No known vulnerabilities found`
+- Status: **PASS**
+
+### Release-blocking science gates
+- `test_physics_benchmark_gates.py`: **3 passed**
+- Experiment-anchored set: **61 passed**
+- Status: **PASS**
+
+### Backend unit
+- Command: `pytest tests/ app/tests/ -q -o addopts=`
+- Result: **2212 passed, 9 skipped**
+- Status: **PASS**
+
+### Frontend
+- `npm audit --audit-level=high`: **exit 0** (29 moderate residuals)
+- `npm run lint`: **0 errors** (505 pre-existing warnings)
+- `npm test -- --watchAll=false --passWithNoTests --runInBand`: **151 suites, 772 tests passed**
+- `npm run build`: Vite build succeeds
+- Status: **PASS**
+
+### Honesty locks
+- `lenr_proved` remains **false**; all five `EQ-OPEN-*` remain **OPEN**
+- Live campaign packs (read-only probe): `lenr_proved: false`, `eq_open_status: OPEN`
+- Status: **PASS**
+
+### Not run locally (CI / later ship)
+- Playwright `frontend-e2e`, Lean `lake build`, compose-config, and GitHub
+  Actions on the bump SHA
+- Governance rubric scores unchanged (no scientific-core or UI-claim slice)
+
 ## v0.3.9-beta pre-launch RQG (2026-10-26) — H2c promote pack
 
 Train: `dev` tip `64d0157` (markers **`0.3.9-beta`**). Live Compose share /

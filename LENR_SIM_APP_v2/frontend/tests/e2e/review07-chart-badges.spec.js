@@ -6,7 +6,7 @@ import { test, expect } from './fixtures.js';
 
 const TRAJECTORY_RESPONSE = {
   success: true,
-  contract_version: 'v0.4.3-beta-science-gate-1',
+  contract_version: 'v0.4.4-beta-science-gate-1',
   collapse_results: {
     min_radius_um: 6.0,
     bubble_dynamics: {

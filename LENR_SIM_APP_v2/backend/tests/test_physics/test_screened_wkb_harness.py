@@ -228,8 +228,8 @@ def test_markers_and_open_questions_unchanged() -> None:
     )
     for path in markers:
         text = path.read_text(encoding="utf-8")
-        assert "0.4.3-beta" in text
-        assert "0.4.4" not in text
+        assert "0.4.4-beta" in text
+        assert "0.4.5" not in text
     block = build_open_questions(route_mode="legacy_unified_model")
     assert block["lenr_proved"] is False
     assert block["open_ids"] == [

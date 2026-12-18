@@ -7,6 +7,41 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Notes
+- Tip-`dev` markers are **`0.4.4-beta`** after this bump. Tip-`main` /
+  live Path B remain **`0.4.3-beta`** (`3349e9c` / #599) until Diadon
+  Approve promote + Path B. Revert path = Swarm **v0.3.9-beta**. Honesty
+  locks unchanged (`lenr_proved` false; all `EQ-OPEN-*` OPEN; RH/theta
+  not into scoring).
+
+## [v0.4.4-beta] - 2026-12-18
+
+Controlled four-marker bump on tip-`dev`: **`0.4.3-beta` → `0.4.4-beta`**
+after Prefer-merge freeze through #649 (`19df945`), restacked onto tip-`dev`
+after theory-paper honesty sync #650 (`3540c76`). Promote tip-`dev` →
+`main` is Diadon Approve only; Path B only after Approve. No
+`CONFIRM_SWARM_*` from this bump alone. Live share is **not** shipped by
+this PR.
+
+### Changed
+- Four version markers (`config.py`, `package.json`, `version.js`,
+  `Dockerfile.backend`) → **`0.4.4-beta`**
+- Contract / campaign / e2e pins aligned to `v0.4.4-beta-science-gate-1`
+- Runtime manifest lock `app_version` / `frontend_artifact_id` aligned;
+  paper hash kept from #650; dataset-manifest hash refreshed after
+  campaign-pack pin updates
+- AGENTS.md / LIVE_SHARE_STATUS.md / BRANCHING.md / CONTRIBUTING tip-`dev`
+  train tables. Live Path B pointer synced to verified **0.4.3-beta**
+  (`3349e9c` / #599); `EXPECT_VERSION` for the public share stays
+  **0.4.3-beta** until a later Path B
+
+### Honesty locks (binding)
+- `lenr_proved` remains **false**
+- All `EQ-OPEN-*` remain **OPEN**
+- Claim tiers unchanged
+- RH / theta-lift stay appendix-only — **never** into discovery scoring
+- No Path B / promote / `CONFIRM_SWARM_*` from this bump alone
+
 ### Docs
 - Theory paper Review 03/07 honesty sync (2026-12-18): canonical MD + pack
   formats record host-site densities, Maxwellian ⟨σv⟩, Assenbaum accuracy
