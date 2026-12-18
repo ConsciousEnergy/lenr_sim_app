@@ -114,6 +114,20 @@ closes an `EQ-OPEN-*` row, raises a tier or sets `lenr_proved`.
 | RP vs KM comparison (M06, #610) | Production extrema come from a 1000-point output grid and can miss the collapse; both models leave their validity band at their own resolved peak Mach | Python tests at three refinement levels; energy residual shown (KM includes radiation loss) | Numerical reference. `ENG-RP-KM-01` stays **Approximate**. |
 | Holdout split (M12, #609) | A frozen split guards leakage; with 0 computable holdout residuals the verdict is `insufficient_holdout_data` | Python tests; `assignments_sha256` hash check | Empirical input (literature rows). Not a proof of anything about nature. |
 
+## Review 06/07 crosswalk (tip-`dev` #638–#647; honesty only)
+
+None of these rows closes an `EQ-OPEN-*` row, raises a tier or sets `lenr_proved`.
+There is no Lean statement for any of them; they are display and contract checks.
+
+| Surface | NL claim (do / do not) | Backing | Kind |
+|---------|------------------------|---------|------|
+| Extrema/endpoint retention (#640) | The retained curve keeps the true ends and extrema; do **not** read a strided sample as the peak | Python tests on `lenr-trajectory-retention-v1` (max |U| 324.253 m/s, end 100 µs at 1.5 bar) | Numerical check against the solver's own full output. |
+| Zero-drive diagnostic (#638) | Net drive at zero field is about 0; the shipped field alone pushes outward (about 44,270.94 Pa); field scaling is an assumption | Python tests; recomputed by hand: ε0·E0²/2 = 8.854e-12 × 1e16 / 2 = 44,270.9 Pa (`PHYSICS_EQUATION_VERIFICATION.md` §9F) | Definition + arithmetic. Not a device claim. |
+| Pressure choice (#639) | Default stays the reporting proxy; `gas_law` is opt-in and shown pressure does not change | Python tests that default output is unchanged | Definition. |
+| Shared clock, Illustration vs Inspect, run identity, preview boundaries (#641–#644) | One stored-sample time; illustration is not a measurement; a frozen run keeps its ID; previews never enter scientific exports | Vitest and Playwright tests | UI contract. |
+| Data contract and CSV quoting (#645) | Commas are quoted; missing is "unavailable", not 0 | Python/Vitest tests with an independent RFC 4180 parser | Contract check. |
+| Chart/source badges, mobile, capture, a11y (#646, #647) | Output is simulated model output, not laboratory observation; blank captures are refused | Playwright viewport checks 320–1440 px | UI contract. |
+
 ## Honesty rule
 
 If Lean status is “PROVED” for an identity or non-closure lemma, UI claim_tier

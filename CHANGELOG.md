@@ -8,6 +8,46 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 ### Docs
+- Review 07 docs sync (`r07-06-docs-sync`; docs only, no code, no numeric change):
+  `PHYSICS_MATURITY_LEDGER.md` and `PROOF_MATRIX.md` gain a Review 06/07 section
+  covering #638–#647, and the equation-verification log gains §9F. No claim tier
+  raised; all five `EQ-OPEN-*` stay OPEN; `lenr_proved` stays false; RH/theta stay
+  out of scoring; markers stay `0.4.3-beta`.
+
+### Review 06/07 in plain language (#638–#647; display and honesty only)
+- **Zero-drive check (#638, opt-in).** An optional diagnostic asks "what pushes the
+  bubble when the outside drive is zero?" It compares no electric field, the shipped
+  field (about 44,271 Pa of electric stress, enough to push the bubble outward) and
+  a made-up gas fill that cancels that push. The field's scaling and sign are
+  labelled code assumptions. Off by default; the 0.1 bar drive floor is unchanged.
+- **Pressure choice (#639, opt-in).** Enhancement can be told to use the solver's
+  gas pressure instead of the older reporting proxy. The default is still the
+  proxy, so no stored number changes, and the pressure shown on screen is still
+  the proxy either way.
+- **Peaks are no longer missed (#640).** The saved 200-point collapse curve now
+  always keeps the first and last moments, the smallest and largest radius and the
+  fastest wall speeds. At the default drive the fastest speed shown is 324 m/s,
+  not 81 m/s, and the curve ends at the real 100 µs.
+- **One clock (#641).** The scene, replay, chart cursor and trajectory CSV all read
+  the same stored sample time instead of each keeping its own.
+- **Illustration vs Inspect (#642).** A toggle separates the decorative 3-D picture
+  (scales are for show) from fixed-scale readouts that follow the shared clock.
+- **Run identity (#643).** A finished run is frozen under a run ID. Editing the
+  form afterwards no longer relabels its CSVs, saved results, share links or model
+  JSON; the page says which run you are looking at and offers Run again / Restore.
+- **Preview vs real run (#644).** The schematic fallback and the live-stream
+  estimate are labelled as previews everywhere, including CSV headers. Preview
+  pressure is withheld, and only a completed server run can be saved or exported.
+- **Data contract (#645).** CSV text containing commas is quoted correctly.
+  Fusion probability shows "unavailable" rather than 0 when it was not computed,
+  and small pressures print in MPa instead of rounding to 0 GPa.
+- **Chart and source badges (#646).** Chart titles come from the engine response;
+  time is a numeric µs axis and wall speed shows a scale through zero. Badges say
+  the output is simulated model output, not a laboratory observation.
+- **Mobile, capture, accessibility (#647).** One Export menu, picture capture that
+  refuses blank images, canvases that fit small screens (320–1440 px tested), and
+  clearer labels. A calculator warns when its inputs changed since it last ran.
+
 - Review 03 manuscript wording (`p2-manuscript-wording`): scientific title and abstract follow the adopted Review 03 §4 proposal; `exp[−√(E_G/E)]` uses explicit parentheses; ideal Rayleigh collapse defines ΔP; implemented equations, sensitivity scenarios, and planned continuum solvers are listed separately; *Coupling is all you need* moves to outreach. No claim-tier raise; `lenr_proved` false; five `EQ-OPEN-*` remain OPEN; markers stay `0.4.3-beta`.
 
 ### Notes
