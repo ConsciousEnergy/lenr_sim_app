@@ -195,9 +195,11 @@ def build_pressure_trace(model: Any, trajectory: Dict[str, Any]) -> Dict[str, An
     }
 
 
-def build_pressure_basis() -> Dict[str, Any]:
+def build_pressure_basis(enhancement_pressure_choice: Optional[str] = None) -> Dict[str, Any]:
     """Name each exported pressure so a client can tell which quantity it is."""
-    return {
+    from app.physics_engine.pressure_choice import apply_pressure_choice_to_basis
+
+    basis = {
         "schema": "lenr-pressure-basis-v1",
         "unit": "Pa",
         "gas_law": {
@@ -207,6 +209,11 @@ def build_pressure_basis() -> Dict[str, Any]:
                 "h = R0/1000"
             ),
             "source": "BubbleLatticeInteraction.pressure_terms.P_gas",
+            "enhancement_input": False,
+            "note": (
+                "Solver polytropic gas law with surface tension and a hard core. "
+                "Not the enhancement input under the legacy default."
+            ),
         },
         "reporting_proxy": {
             "series": "reporting_proxy_pa",
@@ -250,6 +257,7 @@ def build_pressure_basis() -> Dict[str, Any]:
         "blank_cell": "null when the radius is at the hard-core guard, the state is non-finite, wall velocity is missing, or the gas law fails a consistency check",
         "not_fed_to_enhancement": True,
     }
+    return apply_pressure_choice_to_basis(basis, enhancement_pressure_choice)
 
 
 def build_schedule_provenance(

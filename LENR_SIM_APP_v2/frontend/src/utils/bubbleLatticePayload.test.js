@@ -82,6 +82,15 @@ describe('buildBubbleLatticePayload', () => {
     expect(payload.lattice.radiant_calorimetry).toBe(true);
     expect(payload.lattice.h2_absorb_pressure_pa).toBe(250);
   });
+
+  it('forwards opt-in enhancement_pressure_choice without changing the default payload', () => {
+    const omitted = buildBubbleLatticePayload(parameters);
+    expect(omitted.enhancement_pressure_choice).toBeUndefined();
+    const supplied = buildBubbleLatticePayload(parameters, {
+      enhancementPressureChoice: 'gas_law',
+    });
+    expect(supplied.enhancement_pressure_choice).toBe('gas_law');
+  });
 });
 
 describe('framesToStreamPreview', () => {

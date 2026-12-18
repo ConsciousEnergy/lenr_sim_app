@@ -1468,6 +1468,17 @@ class BubbleLatticeRequest(BaseModel):
             "cannot choose a physically superior model without data."
         ),
     )
+    enhancement_pressure_choice: str = Field(
+        default="reporting_proxy",
+        description=(
+            "Versioned enhancement pressure choice (lenr-enhancement-pressure-choice-v1, "
+            "Review 06 item 9). 'reporting_proxy' (default) keeps the legacy ambient-"
+            "normalized proxy as the enhancement input. 'gas_law' opts into the solver "
+            "polytropic gas-law pressure for enhancement only. Displayed pressure_bar "
+            "and max_pressure_bar stay the reporting proxy. Does not replace the proxy "
+            "globally; unknown values fall back to the default."
+        ),
+    )
     include_zero_drive_diagnostic: bool = Field(
         default=False,
         description=(
@@ -1647,6 +1658,14 @@ class BubbleLatticeResponse(BaseModel):
             "Additive, opt-in Keller–Miksis wall-term derivative study "
             "(km-wall-term-study-v1, Review 06 §03). Populated only when "
             "include_km_wall_term_study is true. Production KM stays gas-term only."
+        ),
+    )
+    enhancement_pressure_choice: Dict[str, Any] = Field(
+        default_factory=dict,
+        description=(
+            "Additive versioned enhancement pressure-choice provenance "
+            "(lenr-enhancement-pressure-choice-v1, Review 06 item 9). Names the "
+            "active enhancement input; default remains reporting_proxy."
         ),
     )
     zero_drive_diagnostic: Dict[str, Any] = Field(
@@ -1958,12 +1977,35 @@ def _compute_bubble_lattice_simulation(request: BubbleLatticeRequest) -> BubbleL
             "ionic_strength_proxy": ionic_strength_proxy,
         })
 
+        from app.physics_engine.pressure_choice import (
+            build_enhancement_pressure_choice,
+            normalize_enhancement_pressure_choice,
+            resolve_enhancement_pressure_pa,
+        )
+
+        pressure_choice = normalize_enhancement_pressure_choice(
+            request.enhancement_pressure_choice
+        )
+        enhancement_pressure_choice_block = build_enhancement_pressure_choice(
+            pressure_choice
+        )
+        # Peak display pressure (max_pressure_bar) stays the reporting proxy.
+        # Enhancement may opt into the solver gas law via the versioned choice.
+        peak_conditions_for_choice = model.conditions_at_radius(
+            float(collapse_result.min_radius)
+        )
+        peak_enhancement_pressure_pa = resolve_enhancement_pressure_pa(
+            model, peak_conditions_for_choice, pressure_choice
+        )
+        if pressure_choice == "reporting_proxy":
+            peak_enhancement_pressure_pa = float(collapse_result.max_pressure)
+
         # Calculate enhancement breakdown at peak conditions. Fold the electrolyte
         # multiplier into the same product as the other mechanisms so
         # peak_conditions.enhancement_factor and enhancement_breakdown.total agree.
         peak_enhancement_breakdown = model._calculate_enhancement_breakdown(
             collapse_result.max_temperature,
-            collapse_result.max_pressure,
+            peak_enhancement_pressure_pa,
             collapse_result.double_layer_field_peak,
             collapse_result.compression_ratio
         )
@@ -2104,17 +2146,21 @@ def _compute_bubble_lattice_simulation(request: BubbleLatticeRequest) -> BubbleL
         timeline = []
         timeline_duration_s = float(request.num_cycles) / float(bubble_params.frequency)
         for t in np.linspace(0, 1, 50):
-            instant = model.calculate_instantaneous_enhancement(t)
-            # Pressure comes from thermo-consistent conditions — never from
-            # ambient_temperature_k (that bug overstated timeline pressure ~300x
-            # and corrupted Casimir on the chart).
-            pressure_pa = float(
+            instant = model.calculate_instantaneous_enhancement(
+                t, pressure_choice=pressure_choice
+            )
+            # Display pressure_bar stays the reporting proxy (Review 06 labels).
+            # Enhancement uses the versioned pressure choice (default: proxy).
+            display_pressure_pa = float(
                 instant["conditions"].get("pressure")
                 or (
                     bubble_params.ambient_pressure
                     * instant["conditions"]["compression"]
                     ** (3.0 * bubble_params.polytropic_index)
                 )
+            )
+            pressure_pa = float(
+                instant.get("enhancement_pressure_pa") or display_pressure_pa
             )
             instant_breakdown = model._calculate_enhancement_breakdown(
                 instant["conditions"]["temperature"],
@@ -2178,7 +2224,11 @@ def _compute_bubble_lattice_simulation(request: BubbleLatticeRequest) -> BubbleL
                 "temperature_k": sanitize_float(instant["conditions"]["temperature"], 300.0),
                 "electric_field": sanitize_float(instant["conditions"]["electric_field"], 0.0),
                 "electric_field_v_m": sanitize_float(instant["conditions"]["electric_field"], 0.0),
-                "pressure_bar": sanitize_float(pressure_pa / 1e5, 1.0),
+                # Always the reporting proxy for display / CSV honesty labels.
+                "pressure_bar": sanitize_float(display_pressure_pa / 1e5, 1.0),
+                # Additive: which pressure fed this row's enhancement product.
+                "enhancement_pressure_pa": sanitize_float(pressure_pa, 0.0),
+                "enhancement_pressure_choice": pressure_choice,
             })
 
         # Compact spacetime buffer for UBLV scrub/player (HIP-06 / VIZ-02).
@@ -2352,7 +2402,9 @@ def _compute_bubble_lattice_simulation(request: BubbleLatticeRequest) -> BubbleL
             )
 
             pressure_trace = build_pressure_trace(model, collapse_trajectory)
-            pressure_basis = build_pressure_basis()
+            pressure_basis = build_pressure_basis(
+                enhancement_pressure_choice=pressure_choice
+            )
             schedule_provenance = build_schedule_provenance(
                 simulated_duration_s=float(time_basis["simulated_duration_s"]),
                 num_cycles=int(request.num_cycles),
@@ -2419,12 +2471,17 @@ def _compute_bubble_lattice_simulation(request: BubbleLatticeRequest) -> BubbleL
             ),
             dynamics_comparison=dynamics_comparison,
             km_wall_term_study=km_wall_term_study,
+            enhancement_pressure_choice=enhancement_pressure_choice_block,
             zero_drive_diagnostic=zero_drive_diagnostic,
             peak_conditions={
                 "temperature_k": sanitize_float(collapse_result.max_temperature, 300.0),
                 "pressure_gpa": sanitize_float(collapse_result.max_pressure / 1e9, 0.0001),
                 "electric_field_v_m": sanitize_float(collapse_result.double_layer_field_peak, 0.0),
                 "enhancement_factor": sanitize_float(capped_enhancement, 1.0),
+                "enhancement_pressure_pa": sanitize_float(
+                    peak_enhancement_pressure_pa, 0.0
+                ),
+                "enhancement_pressure_choice": pressure_choice,
                 "enhancement_breakdown": sanitize_dict(
                     {**peak_enhancement_breakdown, "saturation": peak_saturation}, 1.0
                 ),

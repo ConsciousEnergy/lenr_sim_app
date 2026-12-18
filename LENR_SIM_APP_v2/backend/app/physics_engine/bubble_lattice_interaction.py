@@ -1432,7 +1432,12 @@ class BubbleLatticeInteraction:
             "pressure_raw": P_raw,
         }
     
-    def calculate_instantaneous_enhancement(self, normalized_time: float) -> Dict[str, Any]:
+    def calculate_instantaneous_enhancement(
+        self,
+        normalized_time: float,
+        *,
+        pressure_choice: Optional[str] = None,
+    ) -> Dict[str, Any]:
         """
         Calculate enhancement factor at a specific point in the cycle.
         For real-time visualization feedback.
@@ -1441,16 +1446,26 @@ class BubbleLatticeInteraction:
         flat across most of the cycle. ``enhancement_log10_raw`` carries the
         uncapped magnitude so a timeline plot still shows real variation instead of
         a horizontal line at the ceiling.
+
+        ``pressure_choice`` selects which pressure feeds the enhancement product
+        (Review 06 item 9). Default ``reporting_proxy`` keeps legacy numerics.
+        ``conditions["pressure"]`` always remains the reporting proxy for display.
         """
         from app.physics_engine.enhancement_saturation import build_saturation_report
+        from app.physics_engine.pressure_choice import (
+            normalize_enhancement_pressure_choice,
+            resolve_enhancement_pressure_pa,
+        )
 
         phase, conditions = self.get_collapse_phases(normalized_time)
+        active_choice = normalize_enhancement_pressure_choice(pressure_choice)
         # Prefer the thermo-consistent pressure from get_collapse_phases; never
-        # reconstruct pressure from ambient temperature (a prior bug).
-        pressure = float(conditions.get("pressure") or (
-            self.bubble.ambient_pressure
-            * conditions["compression"] ** (3.0 * self.bubble.polytropic_index)
-        ))
+        # reconstruct pressure from ambient temperature (a prior bug). The
+        # versioned choice may swap the enhancement input without rewriting
+        # conditions["pressure"] (display / timeline pressure_bar stay proxy).
+        pressure = resolve_enhancement_pressure_pa(
+            self, conditions, active_choice
+        )
 
         breakdown = self._calculate_enhancement_breakdown(
             conditions["temperature"],
@@ -1483,7 +1498,9 @@ class BubbleLatticeInteraction:
             "enhancement_is_saturated": total["is_saturated"],
             "screening": screening_annotation,
             "proton_distribution": proton_phases,
-            "conditions": conditions
+            "conditions": conditions,
+            "enhancement_pressure_pa": float(pressure),
+            "enhancement_pressure_choice": active_choice,
         }
 
 

@@ -1,9 +1,10 @@
 /**
- * Review 06 item 2 — shared copy that names the reporting proxy.
+ * Review 06 item 2 / item 9 — shared copy that names the reporting proxy and
+ * the versioned enhancement pressure choice.
  *
  * Timeline pressure_bar and collapse max_pressure_* are the ambient-normalized
- * reporting proxy. Solver gas-law pressure is a different quantity. These
- * labels do not change either law or the enhancement input.
+ * reporting proxy. Solver gas-law pressure is a different quantity. Enhancement
+ * defaults to the reporting proxy; enhancement_pressure_choice=gas_law is opt-in.
  */
 
 export const REPORTING_PROXY_PEAK_LABEL = 'Max reporting-proxy pressure';
@@ -11,15 +12,23 @@ export const REPORTING_PROXY_SERIES_NAME = 'Reporting-proxy pressure';
 export const GAS_LAW_PEAK_LABEL = 'Peak solver gas-law pressure';
 export const GAS_LAW_AT_MINIMUM_LABEL = 'Solver gas-law pressure at fitted minimum';
 export const PROXY_AT_MINIMUM_LABEL = 'Reporting-proxy pressure at fitted minimum';
+export const ENHANCEMENT_PRESSURE_CHOICE_LABEL = 'Enhancement pressure choice';
 
 export const REPORTING_PROXY_EXPLANATION =
   'The reporting proxy is the ambient-normalized power law min(p0 * (R0/R)^(3*gamma), 1e10 Pa). '
-  + 'Enhancement, the 50-row timeline, and max_pressure_bar use this proxy. '
+  + 'By default enhancement, the 50-row timeline pressure_bar, and max_pressure_bar use this proxy '
+  + '(enhancement_pressure_choice=reporting_proxy). '
   + 'It is not the solver gas-law pressure.';
 
 export const GAS_LAW_EXPLANATION =
   'Solver gas-law pressure is (p0 + 2*sigma/R0) * ((R0^3 - h^3)/(R^3 - h^3))^gamma '
-  + 'with hard core h = R0/1000. It is not the enhancement input.';
+  + 'with hard core h = R0/1000. By default it is not the enhancement input; '
+  + 'set enhancement_pressure_choice=gas_law to opt in. Displayed pressure_bar stays the proxy.';
+
+export const ENHANCEMENT_PRESSURE_CHOICE_NOTE =
+  'Versioned option lenr-enhancement-pressure-choice-v1. Default reporting_proxy keeps '
+  + 'archived comparisons. Opt-in gas_law feeds enhancement only; it does not replace the '
+  + 'proxy globally.';
 
 export const TIMELINE_SUMMARY_NOTE =
   '50-row enhancement-timeline summary, not the retained collapse trajectory. '

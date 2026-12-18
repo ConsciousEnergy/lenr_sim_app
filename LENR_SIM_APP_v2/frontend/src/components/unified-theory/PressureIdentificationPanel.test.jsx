@@ -25,7 +25,30 @@ describe('PressureIdentificationPanel', () => {
     expect(screen.getByTestId('gas-law-explanation')).toHaveTextContent(
       /not the enhancement input/i,
     );
+    expect(screen.getByTestId('enhancement-pressure-choice-note')).toHaveTextContent(
+      /lenr-enhancement-pressure-choice-v1/i,
+    );
+    expect(screen.getByTestId('enhancement-pressure-choice-active')).toHaveTextContent(
+      /reporting_proxy/i,
+    );
     expect(screen.queryByTestId('pressure-fields-block')).not.toBeInTheDocument();
+  });
+
+  test('surfaces an opt-in gas_law enhancement pressure choice', () => {
+    render(
+      <PressureIdentificationPanel
+        simulationData={{
+          enhancement_pressure_choice: {
+            schema: 'lenr-enhancement-pressure-choice-v1',
+            active: 'gas_law',
+            default: 'reporting_proxy',
+          },
+        }}
+      />,
+    );
+    expect(screen.getByTestId('enhancement-pressure-choice-active')).toHaveTextContent(
+      /gas_law/i,
+    );
   });
 
   test('shows gas-law and reporting-proxy samples from the retained grid', () => {
