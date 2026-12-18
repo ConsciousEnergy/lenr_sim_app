@@ -39,6 +39,11 @@ import {
   PHYSICAL_CLOCK_ANCHORS,
   PHYSICAL_CLOCK_LABELS,
 } from '../../utils/physicalClockSelector';
+import {
+  INSPECT_SAMPLES_NOTE,
+  VIZ_PRESENTATION_MODES,
+} from '../../utils/vizPresentationMode';
+import PhysicalClockInspectReadout from './PhysicalClockInspectReadout';
 
 const RADIUS_TIER = CLAIM_TIERS.empirical_lenr_correlation;
 
@@ -56,7 +61,12 @@ Readout.propTypes = {
   testId: PropTypes.string,
 };
 
-export default function MetricReplay({ simulationData, parameters }) {
+export default function MetricReplay({
+  simulationData,
+  parameters,
+  presentationMode = VIZ_PRESENTATION_MODES.inspect,
+}) {
+  const inspectMode = presentationMode === VIZ_PRESENTATION_MODES.inspect;
   const {
     selection,
     selectFittedMinimum,
@@ -124,11 +134,30 @@ export default function MetricReplay({ simulationData, parameters }) {
           data-testid="physical-inspector-hydro-chip"
         />
       </Stack>
-      <Typography variant="caption" color="text.secondary" display="block" sx={{ mt: 0.5 }}>
-        Stored radius, absolute seconds, signed wall velocity, and aligned model
-        pressures. Geometry and stored seconds stay unwarped. Select samples by
-        index. Glow and illustrative emission stay on the animated scene.
-      </Typography>
+      {inspectMode ? (
+        <>
+          <Typography variant="caption" color="text.secondary" display="block" sx={{ mt: 0.5 }}>
+            {INSPECT_SAMPLES_NOTE}
+          </Typography>
+          <Typography variant="caption" color="text.secondary" display="block" sx={{ mt: 0.5 }}>
+            Stored radius, absolute seconds, signed wall velocity, and aligned model
+            pressures stay on the retained grid. Glow and illustrative emission stay on
+            the animated scene.
+          </Typography>
+        </>
+      ) : (
+        <Typography variant="caption" color="text.secondary" display="block" sx={{ mt: 0.5 }}>
+          Switch to Inspect samples for the fixed-scale orthographic panel, ruler, and
+          subpixel warning. Sample readouts still follow the shared physical clock.
+        </Typography>
+      )}
+
+      {inspectMode && (
+        <PhysicalClockInspectReadout
+          simulationData={simulationData}
+          parameters={parameters}
+        />
+      )}
       <Typography variant="caption" color="text.secondary" display="block" sx={{ mt: 0.5 }}>
         {GAS_LAW_EXPLANATION} {REPORTING_PROXY_EXPLANATION}
       </Typography>
@@ -256,10 +285,12 @@ export default function MetricReplay({ simulationData, parameters }) {
             testId="physical-inspector-radius"
           />
 
-          <OrthographicScalePanel
-            samples={inspected.samples}
-            radiusUm={sample.radius_um}
-          />
+          {inspectMode && (
+            <OrthographicScalePanel
+              samples={inspected.samples}
+              radiusUm={sample.radius_um}
+            />
+          )}
 
           <Readout
             label="Signed wall velocity"
@@ -326,4 +357,5 @@ export default function MetricReplay({ simulationData, parameters }) {
 MetricReplay.propTypes = {
   simulationData: PropTypes.object,
   parameters: PropTypes.object,
+  presentationMode: PropTypes.oneOf(Object.values(VIZ_PRESENTATION_MODES)),
 };

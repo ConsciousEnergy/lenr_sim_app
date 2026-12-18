@@ -20,9 +20,15 @@ import {
 } from '../controls/TouchControls';
 
 import BubbleLatticeTimelineControls from '../visualizations/BubbleLatticeTimelineControls';
+import IllustrationIndependentScalesBanner from '../visualizations/IllustrationIndependentScalesBanner';
+import IllustrationInspectToggle from '../visualizations/IllustrationInspectToggle';
 import MetricReplay from '../visualizations/MetricReplay';
 import PhysicalClockSceneChip from '../visualizations/PhysicalClockSceneChip';
 import StaticFccReference from '../visualizations/StaticFccReference';
+import {
+  INSPECT_SAMPLES_NOTE,
+  VIZ_PRESENTATION_MODES,
+} from '../../utils/vizPresentationMode';
 import {
   detectWebGL,
   SynchronizedCollapse2DPlots,
@@ -66,7 +72,9 @@ export default function VisualizationPanel({
   const [cycleProgress, setCycleProgress] = useState(0);
   const [isPlaying, setIsPlaying] = useState(false);
   const [animationSpeed, setAnimationSpeed] = useState(1);
+  const [presentationMode, setPresentationMode] = useState(VIZ_PRESENTATION_MODES.illustration);
   const frequencyKhz = parameters?.frequency ?? 20;
+  const inspectMode = presentationMode === VIZ_PRESENTATION_MODES.inspect;
 
   const liveChips =
     streamStatus === 'streaming' && streamLatest ? (
@@ -155,10 +163,26 @@ export default function VisualizationPanel({
             <Box sx={{ mb: 1 }}>{diagnosticChips}</Box>
           ))}
 
+        <Stack
+          direction={{ xs: 'column', sm: 'row' }}
+          spacing={1}
+          alignItems={{ xs: 'stretch', sm: 'center' }}
+          justifyContent="space-between"
+          sx={{ mb: 1 }}
+        >
+          <IllustrationInspectToggle
+            mode={presentationMode}
+            onChange={setPresentationMode}
+          />
+          <Typography variant="caption" color="text.secondary" data-testid="viz-presentation-mode-caption">
+            {inspectMode ? INSPECT_SAMPLES_NOTE : 'Illustration keeps independent bubble and lattice scales.'}
+          </Typography>
+        </Stack>
+
         <Box
           sx={{
             display: 'flex',
-            flexDirection: { xs: 'column', md: 'row' },
+            flexDirection: { xs: 'column', md: inspectMode ? 'row-reverse' : 'row' },
             gap: 2,
             alignItems: 'stretch',
             width: '100%',
@@ -177,6 +201,9 @@ export default function VisualizationPanel({
               position: 'relative',
             }}
           >
+            {!inspectMode && (
+              <IllustrationIndependentScalesBanner parameters={parameters} />
+            )}
             <Typography
               variant="caption"
               color="text.secondary"
@@ -184,11 +211,21 @@ export default function VisualizationPanel({
               sx={{ mb: 1 }}
               data-testid="animated-scene-presentation-note"
             >
-              Animated scene: research-preview presentation. Phase names, occupancy
-              glow, and illustrative emission are explanatory cues. They are not
-              motion labels. Read direction from signed wall velocity in the
-              physical inspector. Ideal FCC spacing belongs on the static geometric
-              FCC reference — not this animated lattice.
+              {inspectMode ? (
+                <>
+                  Animated scene stays illustrative. Quantitative radius, absolute
+                  time, signed velocity, fixed-scale ruler, and subpixel warnings
+                  live in Inspect samples on the physical inspector.
+                </>
+              ) : (
+                <>
+                  Animated scene: research-preview presentation. Phase names, occupancy
+                  glow, and illustrative emission are explanatory cues. They are not
+                  motion labels. Read direction from signed wall velocity in the
+                  physical inspector. Ideal FCC spacing belongs on the static geometric
+                  FCC reference — not this animated lattice.
+                </>
+              )}
             </Typography>
             {!webglAvailable ? (
               <>
@@ -256,7 +293,11 @@ export default function VisualizationPanel({
           </Box>
           <Box sx={{ width: { xs: '100%', md: 380 }, flexShrink: 0 }}>
             <Stack spacing={2}>
-              <MetricReplay simulationData={simulationData} parameters={parameters} />
+              <MetricReplay
+                simulationData={simulationData}
+                parameters={parameters}
+                presentationMode={presentationMode}
+              />
               <StaticFccReference parameters={parameters} />
             </Stack>
           </Box>

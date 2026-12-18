@@ -2,6 +2,7 @@ import React from 'react';
 import { fireEvent, render, screen } from '../../tests/test-utils';
 import MetricReplay from './MetricReplay';
 import { PhysicalClockProvider } from '../../contexts/PhysicalClockContext';
+import { VIZ_PRESENTATION_MODES } from '../../utils/vizPresentationMode';
 
 function renderInspector(ui, { simulationData = RUN, parameters = { frequency: 20 } } = {}) {
   return render(
@@ -82,6 +83,18 @@ describe('MetricReplay physical inspector', () => {
       /Time-uniform interpolation between stored samples/,
     );
     expect(screen.getByTestId('physical-inspector-index')).toHaveTextContent('interpolated');
+  });
+
+  test('hides orthographic panel in illustration mode', () => {
+    renderInspector(
+      <MetricReplay
+        simulationData={RUN}
+        parameters={{ frequency: 20 }}
+        presentationMode={VIZ_PRESENTATION_MODES.illustration}
+      />,
+    );
+    expect(screen.queryByTestId('physical-inspector-ortho')).not.toBeInTheDocument();
+    expect(screen.queryByTestId('physical-clock-inspect-readout')).not.toBeInTheDocument();
   });
 
   test('shows an orthographic scale panel with shared ruler and numeric radius', () => {
