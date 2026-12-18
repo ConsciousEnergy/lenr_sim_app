@@ -579,6 +579,7 @@ describe('UnifiedTheoryPage run identity (Review 07)', () => {
       { normalized_time: 0, phase: 'EXPANSION', enhancement: 1, radius_factor: 1, temperature: 300 },
     ],
     peak_conditions: { enhancement_factor: 1 },
+    validation: { route_mode: 'bubble_lattice_legacy' },
   };
 
   beforeEach(() => {
@@ -596,9 +597,10 @@ describe('UnifiedTheoryPage run identity (Review 07)', () => {
   test('shows run id and save-this-run after integrated run', async () => {
     render(<UnifiedTheoryPage />);
     fireEvent.click(screen.getByRole('button', { name: /Run Physics Simulation/i }));
+    await waitFor(() => expect(global.fetch).toHaveBeenCalled());
     await waitFor(() => expect(screen.getByTestId('run-identity-id')).toBeInTheDocument());
     fireEvent.click(screen.getByTestId('unified-export-menu-button'));
     expect(screen.getByTestId('unified-export-save-run')).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: /^Unified model JSON$/ })).toBeInTheDocument();
+    expect(screen.getByTestId('unified-export-model-json')).toBeInTheDocument();
   });
 });
