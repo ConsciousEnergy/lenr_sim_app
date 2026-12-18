@@ -29,6 +29,7 @@ import {
   INSPECT_SAMPLES_NOTE,
   VIZ_PRESENTATION_MODES,
 } from '../../utils/vizPresentationMode';
+import PreviewProvenanceBanner from './PreviewProvenanceBanner';
 import {
   detectWebGL,
   SynchronizedCollapse2DPlots,
@@ -141,6 +142,7 @@ export default function VisualizationPanel({
           minWidth: 0,
         }}
       >
+        <PreviewProvenanceBanner simulationData={simulationData} sx={{ mb: 1 }} />
         {diagnosticChips &&
           (isCompact ? (
             <Accordion

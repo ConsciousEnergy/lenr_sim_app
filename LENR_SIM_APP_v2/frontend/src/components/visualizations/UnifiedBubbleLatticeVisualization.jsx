@@ -94,6 +94,13 @@ import {
   resolveOccupancyGlowPlan,
 } from '../../utils/occupancyGlow';
 import {
+  isLocalFallbackRoute,
+  isPreviewRoute,
+  isStreamPreviewRoute,
+  previewProvenanceLabel,
+  routeModeFromSimulation,
+} from '../../utils/previewBoundaries';
+import {
   SCHEMATIC_SHELL_LABEL,
   resolveSchematicShellSpec,
   schematicShellSiteOpacity,
@@ -644,13 +651,17 @@ const UnifiedBubbleLatticeVisualization = ({
   );
   // VIZ-05 — Mach / solver (+ ceiling meta) from collapse_results; R/T stay scrub-live below.
   // Prefer validation.route_mode so local_fallback timelines with buffers are not labeled solver.
+  const routeMode = routeModeFromSimulation(simulationData);
+  const previewRoute = isPreviewRoute(routeMode);
   const collapseHud = useMemo(
     () => buildCollapseHudChannels(simulationData?.collapse_results, {
-      sampleSource: simulationData?.validation?.route_mode === 'local_fallback'
+      sampleSource: isLocalFallbackRoute(routeMode)
         ? 'local_fallback'
-        : (usingAPIData ? 'solver' : 'local_fallback'),
+        : (isStreamPreviewRoute(routeMode)
+          ? 'schematic'
+          : (usingAPIData ? 'solver' : 'local_fallback')),
     }),
-    [simulationData?.collapse_results, simulationData?.validation?.route_mode, usingAPIData],
+    [simulationData?.collapse_results, routeMode, usingAPIData],
   );
   const collapseHudRef = useRef(collapseHud);
   useEffect(() => {
@@ -2992,8 +3003,10 @@ const UnifiedBubbleLatticeVisualization = ({
       ? interpolateFromAPITimeline(visualTimeline, normalizedTime)
       : null;
 
+    const animationRouteMode = simulationData?.validation?.route_mode;
+    const animationPreview = isPreviewRoute(animationRouteMode);
     // Track whether we're using API / engine samples (only update state if changed)
-    const nowUsingAPI = !!(bufferSample || apiData);
+    const nowUsingAPI = !animationPreview && !!(bufferSample || apiData);
     if (nowUsingAPI !== usingAPIDataRef.current) {
       setUsingAPIData(nowUsingAPI);
       usingAPIDataRef.current = nowUsingAPI;
@@ -3001,9 +3014,25 @@ const UnifiedBubbleLatticeVisualization = ({
 
     let radius, phase, compressionRatio, fieldStrength, temperature, pressure, enhancements;
     let sampleSource = 'local_fallback';
+    const schematicEnvelope = isStreamPreviewRoute(animationRouteMode);
 
-    if (bufferSample) {
-      sampleSource = bufferSample.source || 'solver';
+    if (isLocalFallbackRoute(animationRouteMode)) {
+      sampleSource = 'local_fallback';
+      const localPhysics = calculateBubbleRadius(normalizedTime, baseRadius);
+      radius = localPhysics.radius;
+      phase = normalizePhaseName(localPhysics.phase);
+      compressionRatio = localPhysics.compressionRatio;
+      fieldStrength = localPhysics.fieldStrength;
+      temperature = localPhysics.temperature;
+      pressure = localPhysics.pressure;
+      enhancements = calculateEnhancementFactors(
+        compressionRatio,
+        fieldStrength,
+        temperature,
+        pressure,
+      );
+    } else if (bufferSample) {
+      sampleSource = schematicEnvelope ? 'schematic' : (bufferSample.source || 'solver');
       radius = typeof bufferSample.radius_um === 'number'
         ? bufferSample.radius_um
         : baseRadius;
@@ -3023,7 +3052,7 @@ const UnifiedBubbleLatticeVisualization = ({
         loading: 1.0,
       };
     } else if (apiData) {
-      sampleSource = 'interpolated';
+      sampleSource = schematicEnvelope ? 'schematic' : 'interpolated';
       // Use API physics data for R(t) / T / E; phase names follow the visual
       // clock so Expansion → Collapse → Minimum → Rebound match HUD progress.
       radius = baseRadius * apiData.radius_factor;
@@ -3047,7 +3076,7 @@ const UnifiedBubbleLatticeVisualization = ({
       };
     } else {
       // Fall back to local physics calculations
-      sampleSource = 'local_fallback';
+      sampleSource = schematicEnvelope ? 'schematic' : 'local_fallback';
       const localPhysics = calculateBubbleRadius(normalizedTime, baseRadius);
       radius = localPhysics.radius;
       phase = normalizePhaseName(localPhysics.phase);
@@ -5298,15 +5327,28 @@ const UnifiedBubbleLatticeVisualization = ({
                 maxWidth: '100%',
               }}
             >
-              <Tooltip title={usingAPIData ? 'Playing engine samples / API timeline' : 'Local RAF fallback (schematic; limited accuracy)'}>
+              <Tooltip
+                title={
+                  previewProvenanceLabel(routeMode)
+                  || (usingAPIData
+                    ? 'Playing engine samples / API timeline'
+                    : 'Local RAF fallback (schematic; limited accuracy)')
+                }
+              >
                 <Chip
-                  label={usingAPIData ? 'Engine samples' : 'Local Calc'}
+                  label={
+                    previewProvenanceLabel(routeMode)
+                    || (usingAPIData ? 'Engine samples' : 'Local Calc')
+                  }
                   size="small"
+                  data-testid={previewProvenanceLabel(routeMode) ? 'preview-provenance-chip' : 'ublv-sample-source-chip'}
                   sx={{
-                    bgcolor: usingAPIData ? 'rgba(46, 125, 50, 0.9)' : 'rgba(237, 108, 2, 0.9)',
+                    bgcolor: previewProvenanceLabel(routeMode)
+                      ? 'rgba(237, 108, 2, 0.9)'
+                      : (usingAPIData ? 'rgba(46, 125, 50, 0.9)' : 'rgba(237, 108, 2, 0.9)'),
                     color: 'white',
                     fontWeight: 'bold',
-                    fontSize: '0.65rem'
+                    fontSize: '0.65rem',
                   }}
                 />
               </Tooltip>

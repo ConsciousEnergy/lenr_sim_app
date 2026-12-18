@@ -23,6 +23,26 @@ describe('ResultsPanel epistemic posture', () => {
     ).toBeInTheDocument();
   });
 
+  test('withholds quantitative proxy pressure on schematic preview', () => {
+    render(
+      <ResultsPanel
+        simulationData={{
+          ...SIM,
+          validation: { route_mode: 'local_fallback' },
+          collapse_results: { ...SIM.collapse_results, max_pressure_bar: null },
+        }}
+        parameters={{}}
+        onOpenGlossary={() => {}}
+      />,
+    );
+    expect(screen.getByTestId('preview-provenance-banner')).toHaveTextContent(
+      /Schematic preview · API unavailable/,
+    );
+    expect(screen.getByTestId('max-reporting-proxy-pressure')).toHaveTextContent(
+      /withheld on schematic preview/,
+    );
+  });
+
   test('labels the collapse peak as the reporting proxy, not solver gas-law pressure', () => {
     render(<ResultsPanel simulationData={SIM} parameters={{}} onOpenGlossary={() => {}} />);
     expect(screen.getByTestId('max-reporting-proxy-pressure')).toHaveTextContent(

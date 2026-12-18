@@ -130,4 +130,16 @@ describe('framesToStreamPreview', () => {
     expect(preview.spacetime_sample_buffer.schema).toBe('lenr-spacetime-sample-v1');
     expect(preview.spacetime_sample_buffer.sample_count).toBe(2);
   });
+
+  it('uses peak enhancement, not the last frame, with times on extrema', () => {
+    const preview = framesToStreamPreview([
+      { normalized_time: 0.1, enhancement: 10, radius_um: 9, temperature_k: 300, pressure_bar: 1 },
+      { normalized_time: 0.4, enhancement: 2582.95, radius_um: 2, temperature_k: 800, pressure_bar: 50 },
+      { normalized_time: 0.9, enhancement: 57.5, radius_um: 1.5, temperature_k: 1200, pressure_bar: 80 },
+    ]);
+    expect(preview.peak_conditions.enhancement_factor).toBe(2582.95);
+    expect(preview.stream_preview.last_frame_enhancement.value).toBe(57.5);
+    expect(preview.stream_preview.peak_enhancement.frame_index).toBe(1);
+    expect(preview.stream_preview.peak_enhancement.normalized_time).toBe(0.4);
+  });
 });

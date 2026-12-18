@@ -126,6 +126,14 @@ import {
   inputsChangedSinceCommit,
   restoreDraftFromSearchParams,
 } from '../utils/runIdentity';
+import PreviewProvenanceBanner from '../components/unified-theory/PreviewProvenanceBanner';
+import {
+  canCommitScientificRecord,
+  isPreviewRoute,
+  routeModeFromSimulation,
+  sanitizeFallbackCollapseResults,
+  scientificCommittedRun,
+} from '../utils/previewBoundaries';
 
 const VisualizationPanel = lazy(() => import('../components/unified-theory/VisualizationPanel'));
 
@@ -600,15 +608,18 @@ function UnifiedTheoryPage() {
 
   const inputsChanged = inputsChangedSinceCommit(currentDraftFingerprint, committedRun);
   const resultsParameters = committedRun?.ui_parameters ?? parameters;
-  const exportCommittedRun = committedRun?.response
-    ? committedRun
-    : null;
+  const exportCommittedRun = scientificCommittedRun(committedRun);
+  const displayRouteMode = routeModeFromSimulation(simulationData);
+  const showScientificRecordNote = isPreviewRoute(displayRouteMode) && exportCommittedRun != null;
 
   const commitIntegratedRun = useCallback(({
     simulationData: response,
     requestPayload,
     routeMode,
   }) => {
+    if (!canCommitScientificRecord(routeMode)) {
+      return null;
+    }
     const runId = createRunId();
     const snapshot = buildCommittedRunSnapshot({
       runId,
@@ -736,8 +747,11 @@ function UnifiedTheoryPage() {
     if (!preview) return;
     setSimulationData(preview);
     setSimulationResult(preview);
-    setAlertMessage(`Live stream complete (${streamFrames.length} frames). Run Physics Simulation for full collapse/UQ results.`);
-    setAlertSeverity('success');
+    setAlertMessage(
+      `Live stream complete (${streamFrames.length} frames) — analytic envelope preview only. `
+      + 'Scientific exports stay on the last integrated run; run Physics Simulation to refresh them.',
+    );
+    setAlertSeverity('info');
     setAlertOpen(true);
   }, [streamStatus, streamFrames, setSimulationResult]);
 
@@ -758,7 +772,9 @@ function UnifiedTheoryPage() {
   // Save simulation results to analytics database (v0.2.3-beta)
   const saveToAnalytics = useCallback(async () => {
     if (!exportCommittedRun) {
-      setAlertMessage('No committed run to save. Run Physics Simulation first.');
+      setAlertMessage(
+        'Scientific save requires a completed integrated run. Stream and schematic previews cannot be saved to Analytics.',
+      );
       setAlertSeverity('warning');
       setAlertOpen(true);
       return;
@@ -1025,13 +1041,6 @@ function UnifiedTheoryPage() {
         const mockData = generateLocalResults(parameters);
         setSimulationData(mockData);
         setSimulationResult(mockData);
-        if (requestPayload) {
-          commitIntegratedRun({
-            simulationData: mockData,
-            requestPayload,
-            routeMode: 'local_fallback',
-          });
-        }
         track.simulationCompleted({
           sim_type: 'bubble_lattice',
           success: true,
@@ -1173,15 +1182,16 @@ function UnifiedTheoryPage() {
     
     const rawTempK = params.temperature * compressionRatio ** 1.2;
     const cappedTempK = Math.min(rawTempK, REGIME_MAX_TEMPERATURE_K);
+    const rawCollapse = {
+      min_radius_um: params.initialBubbleRadius * 0.15,
+      max_temperature_k: cappedTempK,
+      max_pressure_bar: 101.325 * compressionRatio ** 4,
+      compression_ratio: compressionRatio,
+      peak_enhancement: baseEnhancement * tempFactor,
+    };
     return {
       success: true,
-      collapse_results: {
-        min_radius_um: params.initialBubbleRadius * 0.15,
-        max_temperature_k: cappedTempK,
-        max_pressure_bar: 101.325 * compressionRatio ** 4,
-        compression_ratio: compressionRatio,
-        peak_enhancement: baseEnhancement * tempFactor
-      },
+      collapse_results: sanitizeFallbackCollapseResults(rawCollapse),
       proton_phases: {
         FREE: 0.3,
         SCREENED: 0.35,
@@ -1554,12 +1564,23 @@ function UnifiedTheoryPage() {
       >
       <RunIdentityBanner
         inputsChanged={inputsChanged}
-        lastRunLabel={formatLastRunFrequencyKhz(committedRun)}
-        runId={committedRun?.run_id}
+        lastRunLabel={formatLastRunFrequencyKhz(exportCommittedRun || committedRun)}
+        runId={exportCommittedRun?.run_id || committedRun?.run_id}
         onRunAgain={() => runSimulation()}
         onRestoreInputs={restoreCommittedInputs}
         isLoading={isLoading}
       />
+      {simulationData && (
+        <PreviewProvenanceBanner simulationData={simulationData} sx={{ mb: 2 }} />
+      )}
+      {showScientificRecordNote && (
+        <Alert severity="info" sx={{ mb: 2 }} data-testid="scientific-record-separate-note">
+          On-screen results are a preview record ({displayRouteMode}). CSV, Analytics,
+          Share, and Save this run still use integrated run{' '}
+          <strong>{exportCommittedRun.run_id.slice(0, 8)}</strong> until a new integrated
+          simulation completes.
+        </Alert>
+      )}
       {/* Header */}
       <Box sx={{ mb: 3 }}>
         <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', flexWrap: 'wrap', gap: 2 }}>

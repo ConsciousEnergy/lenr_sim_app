@@ -9,6 +9,10 @@
 
 import { resolveElectrolyteSpecies } from './theoryConditions';
 import { buildSpacetimeSampleBuffer } from './spacetimeSampleBuffer';
+import {
+  extremaWithTime,
+  frameExtremum,
+} from './previewBoundaries';
 
 /**
  * @param {object} parameters UI parameter bag from UnifiedTheoryPage presets.
@@ -132,6 +136,18 @@ export function buildBubbleLatticePayload(parameters, options = {}) {
 export function framesToStreamPreview(frames) {
   if (!Array.isArray(frames) || frames.length === 0) return null;
   const latest = frames[frames.length - 1];
+  const peakEnhancement = frameExtremum(frames, (frame) => frame.enhancement);
+  const peakFrame = peakEnhancement?.frame || latest;
+  const minRadius = frameExtremum(frames, (frame) => {
+    const radius = Number(frame.radius_um);
+    return Number.isFinite(radius) ? -radius : null;
+  });
+  const minRadiusPositive = minRadius
+    ? { ...minRadius, value: -minRadius.value }
+    : null;
+  const maxTemperature = frameExtremum(frames, (frame) => frame.temperature_k);
+  const maxPressure = frameExtremum(frames, (frame) => frame.pressure_bar);
+
   const timeline = frames.map((frame) => ({
     normalized_time: frame.normalized_time,
     phase: frame.phase,
@@ -161,21 +177,39 @@ export function framesToStreamPreview(frames) {
     source: 'bubble_lattice_stream',
   });
 
+  const lastIndex = frames.length - 1;
   return {
     source: 'bubble_lattice_stream',
     peak_conditions: {
-      temperature_k: latest.temperature_k,
-      electric_field_v_m: latest.electric_field_v_m,
-      enhancement_factor: latest.enhancement,
-      enhancement_breakdown: latest.enhancement_breakdown || {},
+      temperature_k: peakFrame.temperature_k,
+      electric_field_v_m: peakFrame.electric_field_v_m,
+      enhancement_factor: peakFrame.enhancement,
+      enhancement_breakdown: peakFrame.enhancement_breakdown || {},
     },
-    proton_phases: latest.proton_distribution || {},
+    proton_phases: peakFrame.proton_distribution || latest.proton_distribution || {},
     enhancement_timeline: timeline,
     spacetime_sample_buffer,
     collapse_results: {
-      min_radius_um: Math.min(...frames.map((f) => Number(f.radius_um) || Infinity)),
-      max_temperature_k: Math.max(...frames.map((f) => Number(f.temperature_k) || 0)),
-      max_pressure_bar: Math.max(...frames.map((f) => Number(f.pressure_bar) || 0)),
+      min_radius_um: minRadiusPositive?.value
+        ?? Math.min(...frames.map((f) => Number(f.radius_um) || Infinity)),
+      max_temperature_k: maxTemperature?.value
+        ?? Math.max(...frames.map((f) => Number(f.temperature_k) || 0)),
+      max_pressure_bar: maxPressure?.value
+        ?? Math.max(...frames.map((f) => Number(f.pressure_bar) || 0)),
+    },
+    stream_preview: {
+      label: 'Analytic envelope · live stream preview',
+      frame_count: frames.length,
+      timeline_row_count: timeline.length,
+      peak_enhancement: extremaWithTime(peakEnhancement),
+      last_frame_enhancement: {
+        frame_index: lastIndex,
+        normalized_time: latest.normalized_time ?? null,
+        value: latest.enhancement ?? null,
+      },
+      min_radius_um: extremaWithTime(minRadiusPositive),
+      max_temperature_k: extremaWithTime(maxTemperature),
+      max_pressure_bar: extremaWithTime(maxPressure),
     },
     validation: { route_mode: 'bubble_lattice_stream', contradiction: false },
   };
