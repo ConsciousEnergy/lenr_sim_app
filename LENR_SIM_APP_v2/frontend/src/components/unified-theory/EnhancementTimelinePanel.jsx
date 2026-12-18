@@ -17,11 +17,12 @@ import {
   getEnhancementChartData,
 } from '../../utils/unifiedTheoryCharts';
 import { TIMELINE_SUMMARY_NOTE } from '../../utils/pressureReportingLabels';
-import { usePhysicalClock } from '../../contexts/PhysicalClockContext';
+import { usePhysicalClockOptional } from '../../contexts/PhysicalClockContext';
 import { formatPhysicalClockChip, timeUsFromResolved } from '../../utils/physicalClockSelector';
 
 export default function EnhancementTimelinePanel({ simulationData, parameters }) {
-  const { resolved } = usePhysicalClock();
+  const physicalClock = usePhysicalClockOptional();
+  const resolved = physicalClock?.resolved;
   const chartData = getEnhancementChartData(simulationData, parameters);
   const saturatedPoints = chartData.filter((point) => point.isSaturated).length;
   const trajectory = getCollapseTrajectoryData(simulationData);
@@ -112,17 +113,12 @@ export default function EnhancementTimelinePanel({ simulationData, parameters })
                 label={{ value: 'Radius (μm)', angle: -90, position: 'insideLeft' }}
               />
               <YAxis yAxisId="velocity" orientation="right" hide />
-              {cursorTimeUs != null && resolved.on_retained_grid && (
+              {cursorTimeUs != null && resolved?.ok && resolved.on_retained_grid && (
                 <ReferenceLine
                   x={cursorTimeUs}
+                  yAxisId="radius"
                   stroke="#ffb300"
                   strokeDasharray="4 4"
-                  label={{
-                    value: resolved.label,
-                    position: 'insideTopLeft',
-                    fill: '#ffb300',
-                    fontSize: 11,
-                  }}
                 />
               )}
               <RechartsTooltip />
