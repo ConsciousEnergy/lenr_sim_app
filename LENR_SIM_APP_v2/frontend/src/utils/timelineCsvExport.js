@@ -65,13 +65,20 @@ function timelineRow(entry, initialBubbleRadius, fallbackReactionId) {
   ].join(',');
 }
 
-export function buildTimelineCsv({ simulationData, parameters, systemName, generatedAt }) {
+export function buildTimelineCsv({
+  simulationData,
+  parameters,
+  systemName,
+  generatedAt,
+  runId = null,
+}) {
   const timeline = simulationData?.enhancement_timeline || [];
   if (timeline.length === 0) return null;
 
   const identity = reactionIdentityFromRun(simulationData, parameters);
   const header = [
     '# LENR Unified Theory Simulation Export',
+    runId ? `# Run ID: ${runId}` : '# Run ID: uncommitted',
     `# Generated: ${generatedAt}`,
     `# System: ${systemName}`,
     `# Host Material: ${parameters.hostMaterial}`,

@@ -528,7 +528,7 @@ describe('UnifiedTheoryPage server export honesty gate', () => {
     global.fetch = originalFetch;
   });
 
-  test('JSON export opens honesty modal instead of inventing client schema', async () => {
+  test('Unified model JSON export opens honesty modal instead of inventing client schema', async () => {
     render(<UnifiedTheoryPage />);
     fireEvent.click(screen.getByRole('button', { name: /Run Physics Simulation/i }));
     await waitFor(() => expect(global.fetch).toHaveBeenCalled());
@@ -554,7 +554,48 @@ describe('UnifiedTheoryPage server export honesty gate', () => {
       expect(screen.getByTestId('unified-export-csv-summary')).not.toBeDisabled();
       expect(screen.getByTestId('unified-export-csv-trajectory')).not.toBeDisabled();
     });
+    expect(screen.getByRole('button', { name: /^Unified model JSON$/ })).toBeInTheDocument();
     expect(screen.getByRole('button', { name: /^CSV$/ })).toBeInTheDocument();
     expect(screen.getByRole('button', { name: /Trajectory CSV/i })).toBeInTheDocument();
+  });
+});
+
+describe('UnifiedTheoryPage run identity (Review 07)', () => {
+  const originalFetch = global.fetch;
+  const runResponse = {
+    success: true,
+    collapse_results: {
+      max_temperature_k: 300,
+      compression_ratio: 2,
+      min_radius_um: 1,
+      max_pressure_bar: 100,
+      time_basis: { simulated_duration_s: 1e-4, num_cycles: 2 },
+    },
+    schedule_provenance: { frequency_hz: 20000 },
+    proton_phases: { FREE: 0.5, SCREENED: 0.3, CAPTURE_READY: 0.15, NUCLEAR: 0.05 },
+    enhancement_timeline: [
+      { normalized_time: 0, phase: 'EXPANSION', enhancement: 1, radius_factor: 1, temperature: 300 },
+    ],
+    peak_conditions: { enhancement_factor: 1 },
+  };
+
+  beforeEach(() => {
+    jest.clearAllMocks();
+    global.fetch = jest.fn().mockResolvedValue({
+      ok: true,
+      json: async () => runResponse,
+    });
+  });
+
+  afterEach(() => {
+    global.fetch = originalFetch;
+  });
+
+  test('shows run id and save-this-run after integrated run', async () => {
+    render(<UnifiedTheoryPage />);
+    fireEvent.click(screen.getByRole('button', { name: /Run Physics Simulation/i }));
+    await waitFor(() => expect(screen.getByTestId('run-identity-id')).toBeInTheDocument());
+    expect(screen.getByTestId('save-this-run')).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: /^Unified model JSON$/ })).toBeInTheDocument();
   });
 });
