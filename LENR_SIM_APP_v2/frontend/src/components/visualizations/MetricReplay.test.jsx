@@ -1,6 +1,15 @@
 import React from 'react';
 import { fireEvent, render, screen } from '../../tests/test-utils';
 import MetricReplay from './MetricReplay';
+import { PhysicalClockProvider } from '../../contexts/PhysicalClockContext';
+
+function renderInspector(ui, { simulationData = RUN, parameters = { frequency: 20 } } = {}) {
+  return render(
+    <PhysicalClockProvider simulationData={simulationData} parameters={parameters}>
+      {ui}
+    </PhysicalClockProvider>,
+  );
+}
 
 const RUN = {
   collapse_trajectory: {
@@ -34,14 +43,20 @@ const RUN = {
 
 describe('MetricReplay physical inspector', () => {
   test('asks for a run when no retained grid is present', () => {
-    render(<MetricReplay simulationData={null} parameters={{ frequency: 20 }} />);
+    renderInspector(<MetricReplay simulationData={null} parameters={{ frequency: 20 }} />, {
+      simulationData: null,
+    });
     expect(screen.getByTestId('physical-inspector-empty')).toBeInTheDocument();
   });
 
-  test('shows stored sample values and flags a phase/velocity disagreement', () => {
-    render(<MetricReplay simulationData={RUN} parameters={{ frequency: 20 }} />);
-    expect(screen.getByTestId('physical-inspector-index')).toHaveTextContent('0 of 2');
-    expect(screen.getByTestId('physical-inspector-radius')).toHaveTextContent('10.000000 µm');
+  test('loads the fitted minimum by default and flags disagreements on other samples', () => {
+    renderInspector(<MetricReplay simulationData={RUN} parameters={{ frequency: 20 }} />);
+    expect(screen.getByTestId('physical-inspector-index')).toHaveTextContent('1 of 2');
+    expect(screen.getByTestId('physical-inspector-radius')).toHaveTextContent('8.205203 µm');
+    expect(screen.getByTestId('physical-inspector-time')).toHaveTextContent('12.064007 µs');
+    expect(screen.getByTestId('physical-inspector-phase')).toHaveTextContent('MINIMUM');
+    expect(screen.getByTestId('physical-inspector-fitted-min')).toBeInTheDocument();
+    fireEvent.click(screen.getByTestId('physical-inspector-prev'));
     expect(screen.getByTestId('physical-inspector-velocity')).toHaveTextContent('-1.200000 m/s (inward)');
     expect(screen.getByTestId('physical-inspector-phase')).toHaveTextContent('EXPANSION');
     expect(screen.getByTestId('physical-inspector-disagreement')).toHaveTextContent(/inward/i);
@@ -49,20 +64,18 @@ describe('MetricReplay physical inspector', () => {
     expect(screen.getByTestId('physical-inspector-reporting_proxy_pa')).toHaveTextContent('101,325 Pa');
   });
 
-  test('steps to the fitted minimum by sample index', () => {
-    render(<MetricReplay simulationData={RUN} parameters={{ frequency: 20 }} />);
+  test('returns to the fitted minimum from another sample', () => {
+    renderInspector(<MetricReplay simulationData={RUN} parameters={{ frequency: 20 }} />);
+    fireEvent.click(screen.getByTestId('physical-inspector-next'));
+    expect(screen.getByTestId('physical-inspector-index')).toHaveTextContent('2 of 2');
     fireEvent.click(screen.getByTestId('physical-inspector-min'));
-    expect(screen.getByTestId('physical-inspector-index')).toHaveTextContent('1 of 2');
     expect(screen.getByTestId('physical-inspector-radius')).toHaveTextContent('8.205203 µm');
-    expect(screen.getByTestId('physical-inspector-time')).toHaveTextContent('12.064007 µs');
-    expect(screen.getByTestId('physical-inspector-phase')).toHaveTextContent('MINIMUM');
-    expect(screen.getByTestId('physical-inspector-fitted-min')).toBeInTheDocument();
     expect(screen.getByTestId('physical-inspector-gas_law_pa')).toHaveTextContent('265,824.05 Pa');
     expect(screen.getByTestId('physical-inspector-reporting_proxy_pa')).toHaveTextContent('232,425.44 Pa');
   });
 
   test('labels time-uniform interpolation between stored samples', () => {
-    render(<MetricReplay simulationData={RUN} parameters={{ frequency: 20 }} />);
+    renderInspector(<MetricReplay simulationData={RUN} parameters={{ frequency: 20 }} />);
     const slider = screen.getByTestId('physical-inspector-time-slider').querySelector('input');
     fireEvent.change(slider, { target: { value: '0.2' } });
     expect(screen.getByTestId('physical-inspector-interpolation')).toHaveTextContent(
@@ -72,9 +85,9 @@ describe('MetricReplay physical inspector', () => {
   });
 
   test('shows an orthographic scale panel with shared ruler and numeric radius', () => {
-    render(<MetricReplay simulationData={RUN} parameters={{ frequency: 20 }} />);
+    renderInspector(<MetricReplay simulationData={RUN} parameters={{ frequency: 20 }} />);
     expect(screen.getByTestId('physical-inspector-ortho')).toBeInTheDocument();
-    expect(screen.getByTestId('physical-inspector-ortho-radius')).toHaveTextContent('10.000000 µm');
+    expect(screen.getByTestId('physical-inspector-ortho-radius')).toHaveTextContent('8.205203 µm');
     expect(screen.getByTestId('physical-inspector-ortho-scale')).toHaveTextContent(/µm\/CSS-px/);
     expect(screen.getByTestId('physical-inspector-ortho-ruler-label')).toHaveTextContent(/Shared ruler/);
     expect(screen.queryByTestId('physical-inspector-subpixel-warning')).not.toBeInTheDocument();
@@ -111,7 +124,9 @@ describe('MetricReplay physical inspector', () => {
       unobserve() {}
     };
 
-    render(<MetricReplay simulationData={tiny} parameters={{ frequency: 20 }} />);
+    renderInspector(<MetricReplay simulationData={tiny} parameters={{ frequency: 20 }} />, {
+      simulationData: tiny,
+    });
     fireEvent.click(screen.getByTestId('physical-inspector-min'));
     expect(screen.getByTestId('physical-inspector-radius')).toHaveTextContent('0.100000 µm');
     expect(screen.getByTestId('physical-inspector-ortho-radius')).toHaveTextContent('0.100000 µm');

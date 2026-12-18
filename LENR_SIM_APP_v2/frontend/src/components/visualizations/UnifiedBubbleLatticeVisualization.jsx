@@ -58,6 +58,7 @@ import { ScaleBar } from './QuantumFluxVisualization';
 // Import VisualizationLegend for comprehensive display
 import VisualizationLegend from './VisualizationLegend';
 import BubbleLatticeTimelineControls from './BubbleLatticeTimelineControls';
+import PhysicalClockSceneChip from './PhysicalClockSceneChip';
 import VizHudReadouts from './VizHudReadouts';
 import EnhancementBreakdownDrawer from './EnhancementBreakdownDrawer';
 import { buildCollapseHudChannels } from '../../utils/vizChannelBindings';
@@ -5849,6 +5850,7 @@ const UnifiedBubbleLatticeVisualization = ({
         frequencyKhz={frequency}
         streamLocked={streamStatus === 'streaming'}
         bufferSampleCount={spacetimeBuffer?.sample_count || 0}
+        physicalClockChip={<PhysicalClockSceneChip />}
       >
         {/* Proton state legend */}
         <Stack direction="row" spacing={1} flexWrap="wrap" useFlexGap>

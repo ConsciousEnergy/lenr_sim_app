@@ -59,6 +59,7 @@ export default function BubbleLatticeTimelineControls({
   frequencyKhz,
   streamLocked = false,
   bufferSampleCount = 0,
+  physicalClockChip = null,
   children,
 }) {
   const isCompact =
@@ -171,6 +172,7 @@ export default function BubbleLatticeTimelineControls({
           sx={{ fontSize: '0.6rem', height: 20 }}
         />
       )}
+      {physicalClockChip}
     </Stack>
   );
 
@@ -290,5 +292,6 @@ BubbleLatticeTimelineControls.propTypes = {
   frequencyKhz: PropTypes.number.isRequired,
   streamLocked: PropTypes.bool,
   bufferSampleCount: PropTypes.number,
+  physicalClockChip: PropTypes.node,
   children: PropTypes.node,
 };
