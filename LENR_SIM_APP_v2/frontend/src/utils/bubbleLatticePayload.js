@@ -17,6 +17,7 @@ import { buildSpacetimeSampleBuffer } from './spacetimeSampleBuffer';
  * @param {boolean} [options.includeUncertainty]
  * @param {number} [options.uncertaintySamples]
  * @param {string|number|null} [options.randomSeed]
+ * @param {string} [options.enhancementPressureChoice] reporting_proxy (default) or gas_law
  * @returns {object} Nested request body matching BubbleLatticeRequest.
  */
 export function buildBubbleLatticePayload(parameters, options = {}) {
@@ -96,6 +97,9 @@ export function buildBubbleLatticePayload(parameters, options = {}) {
   if (options.randomSeed !== undefined) {
     const seed = options.randomSeed;
     payload.random_seed = seed === '' || seed === null ? null : Number(seed);
+  }
+  if (options.enhancementPressureChoice) {
+    payload.enhancement_pressure_choice = options.enhancementPressureChoice;
   }
   if (options.literatureId) {
     payload.literature_id = options.literatureId;

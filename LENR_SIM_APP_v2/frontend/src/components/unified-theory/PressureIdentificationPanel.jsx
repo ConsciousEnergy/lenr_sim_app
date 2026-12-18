@@ -2,6 +2,8 @@ import React from 'react';
 import PropTypes from 'prop-types';
 import { Box, Typography } from '@mui/material';
 import {
+  ENHANCEMENT_PRESSURE_CHOICE_LABEL,
+  ENHANCEMENT_PRESSURE_CHOICE_NOTE,
   GAS_LAW_AT_MINIMUM_LABEL,
   GAS_LAW_EXPLANATION,
   GAS_LAW_PEAK_LABEL,
@@ -41,6 +43,10 @@ export default function PressureIdentificationPanel({ simulationData }) {
   const proxyPeakPa = peakFinite(trace?.reporting_proxy_pa);
   const gasAtMin = sampleAtIndex(trace?.gas_law_pa, minIndex);
   const proxyAtMin = sampleAtIndex(trace?.reporting_proxy_pa, minIndex);
+  const choiceBlock = simulationData?.enhancement_pressure_choice;
+  const activeChoice = choiceBlock?.active
+    || simulationData?.peak_conditions?.enhancement_pressure_choice
+    || 'reporting_proxy';
 
   return (
     <Box sx={{ mt: 1.5 }} data-testid="pressure-identification-panel">
@@ -49,6 +55,22 @@ export default function PressureIdentificationPanel({ simulationData }) {
       </Typography>
       <Typography variant="caption" color="text.secondary" display="block" sx={{ mt: 0.5 }} data-testid="gas-law-explanation">
         {GAS_LAW_EXPLANATION}
+      </Typography>
+      <Typography
+        variant="caption"
+        color="text.secondary"
+        display="block"
+        sx={{ mt: 0.5 }}
+        data-testid="enhancement-pressure-choice-note"
+      >
+        {ENHANCEMENT_PRESSURE_CHOICE_NOTE}
+      </Typography>
+      <Typography
+        variant="body2"
+        sx={{ mt: 0.5 }}
+        data-testid="enhancement-pressure-choice-active"
+      >
+        {ENHANCEMENT_PRESSURE_CHOICE_LABEL}: <strong>{activeChoice}</strong>
       </Typography>
 
       {gasPeak != null && (
