@@ -92,6 +92,8 @@ test.describe('Enhancement timeline charts', () => {
     await unifiedTheoryPage.goto();
     await unifiedTheoryPage.runSimulationButton().click();
     await unifiedTheoryPage.openEnhancementTimeline();
+    await expect(page.getByTestId('timeline-summary-note')).toBeVisible({ timeout: 15000 });
+    await expect(page.getByTestId('trajectory-physical-clock-chip')).toContainText('Fitted minimum');
   });
 
   test('the enhancement chart actually renders', async ({ unifiedTheoryPage }) => {

@@ -21,6 +21,7 @@ import {
 
 import BubbleLatticeTimelineControls from '../visualizations/BubbleLatticeTimelineControls';
 import MetricReplay from '../visualizations/MetricReplay';
+import PhysicalClockSceneChip from '../visualizations/PhysicalClockSceneChip';
 import StaticFccReference from '../visualizations/StaticFccReference';
 import {
   detectWebGL,
@@ -223,6 +224,7 @@ export default function VisualizationPanel({
                   frequencyKhz={frequencyKhz}
                   streamLocked={streamStatus === 'streaming'}
                   bufferSampleCount={simulationData?.spacetime_sample_buffer?.sample_count || 0}
+                  physicalClockChip={<PhysicalClockSceneChip />}
                 />
               </>
             ) : (

@@ -113,6 +113,7 @@ import {
   shouldPreferEngineBootstrap,
 } from '../utils/preferEngineBootstrap';
 import UnifiedWayfinding from '../components/research/UnifiedWayfinding';
+import { PhysicalClockProvider } from '../contexts/PhysicalClockContext';
 
 const VisualizationPanel = lazy(() => import('../components/unified-theory/VisualizationPanel'));
 
@@ -558,6 +559,10 @@ function UnifiedTheoryPage() {
   const [uncertaintySamples, setUncertaintySamples] = useState(256);
   const [randomSeed, setRandomSeed] = useState('');
   const [glossaryOpen, setGlossaryOpen] = useState(false);
+  const physicalClockSelectionRef = useRef({
+    anchor: 'fitted_minimum',
+    sampleIndex: 0,
+  });
 
   // Sync active tab and system from URL params on mount and when searchParams change
   useEffect(() => {
@@ -1306,6 +1311,7 @@ function UnifiedTheoryPage() {
       parameters,
       systemName: SYSTEM_PRESETS[selectedSystem]?.name || selectedSystem,
       generatedAt: new Date().toISOString(),
+      physicalClockSelection: physicalClockSelectionRef.current,
     });
     if (!csvContent) {
       setAlertMessage(
@@ -1377,6 +1383,11 @@ function UnifiedTheoryPage() {
 
   return (
     <Container maxWidth="xl" sx={{ py: 3 }}>
+      <PhysicalClockProvider
+        simulationData={simulationData}
+        parameters={parameters}
+        registerSelectionRef={physicalClockSelectionRef}
+      >
       {/* Header */}
       <Box sx={{ mb: 3 }}>
         <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', flexWrap: 'wrap', gap: 2 }}>
@@ -2202,6 +2213,7 @@ function UnifiedTheoryPage() {
           {alertMessage}
         </Alert>
       </Snackbar>
+      </PhysicalClockProvider>
     </Container>
   );
 }

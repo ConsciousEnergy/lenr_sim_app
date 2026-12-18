@@ -1,10 +1,11 @@
 import React from 'react';
-import { Alert, Box, Typography } from '@mui/material';
+import { Alert, Box, Chip, Stack, Typography } from '@mui/material';
 import {
   CartesianGrid,
   Legend,
   Line,
   LineChart,
+  ReferenceLine,
   ResponsiveContainer,
   Tooltip as RechartsTooltip,
   XAxis,
@@ -16,14 +17,20 @@ import {
   getEnhancementChartData,
 } from '../../utils/unifiedTheoryCharts';
 import { TIMELINE_SUMMARY_NOTE } from '../../utils/pressureReportingLabels';
+import { usePhysicalClockOptional } from '../../contexts/PhysicalClockContext';
+import { formatPhysicalClockChip, timeUsFromResolved } from '../../utils/physicalClockSelector';
 
 export default function EnhancementTimelinePanel({ simulationData, parameters }) {
+  const physicalClock = usePhysicalClockOptional();
+  const resolved = physicalClock?.resolved;
   const chartData = getEnhancementChartData(simulationData, parameters);
   const saturatedPoints = chartData.filter((point) => point.isSaturated).length;
   const trajectory = getCollapseTrajectoryData(simulationData);
   const minRadius = trajectory.length
     ? Math.min(...trajectory.map((p) => p.radiusUm))
     : null;
+  const cursorTimeUs = timeUsFromResolved(resolved);
+  const cursorLabel = resolved?.ok ? formatPhysicalClockChip(resolved) : null;
 
   return (
     <Box>
@@ -67,6 +74,18 @@ export default function EnhancementTimelinePanel({ simulationData, parameters })
           <Line yAxisId="right2" type="monotone" dataKey="electrolyteMultiplier" stroke="#ff9800" name="Electrolyte Multiplier" strokeDasharray="5 4" dot={false} />
         </LineChart>
       </ResponsiveContainer>
+      {resolved?.ok && cursorLabel && (
+        <Stack direction="row" spacing={1} sx={{ mt: 1 }} flexWrap="wrap" useFlexGap>
+          <Chip
+            size="small"
+            color="primary"
+            variant="outlined"
+            label={`Physical clock: ${cursorLabel}`}
+            data-testid="trajectory-physical-clock-chip"
+          />
+        </Stack>
+      )}
+
       {trajectory.length > 0 && (
         <Box sx={{ mt: 4 }}>
           <Typography variant="subtitle2" gutterBottom>
@@ -85,6 +104,8 @@ export default function EnhancementTimelinePanel({ simulationData, parameters })
               <CartesianGrid strokeDasharray="3 3" />
               <XAxis
                 dataKey="timeUs"
+                type="number"
+                domain={['dataMin', 'dataMax']}
                 label={{ value: 'Time (μs)', position: 'insideBottom', offset: -4 }}
               />
               <YAxis
@@ -92,6 +113,14 @@ export default function EnhancementTimelinePanel({ simulationData, parameters })
                 label={{ value: 'Radius (μm)', angle: -90, position: 'insideLeft' }}
               />
               <YAxis yAxisId="velocity" orientation="right" hide />
+              {cursorTimeUs != null && resolved?.ok && resolved.on_retained_grid && (
+                <ReferenceLine
+                  x={cursorTimeUs}
+                  yAxisId="radius"
+                  stroke="#ffb300"
+                  strokeDasharray="4 4"
+                />
+              )}
               <RechartsTooltip />
               <Legend />
               <Line yAxisId="radius" type="monotone" dataKey="radiusUm" stroke="#29b6f6" name="Radius (μm)" strokeWidth={2} dot={false} />

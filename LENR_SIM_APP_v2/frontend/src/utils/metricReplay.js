@@ -11,6 +11,11 @@ import {
   phaseFromCycleFraction,
 } from './bubblePhaseSchedule';
 import { finiteNumber } from './pressureReportingLabels';
+import {
+  RETENTION_SCHEMA,
+  resolveFittedMinimum,
+  resolvePhysicalClock,
+} from './physicalClockSelector';
 
 export const PRESSURE_TRACE_SERIES = [
   'gas_law_pa',
@@ -149,14 +154,26 @@ function csvNumber(value) {
   return n == null ? '' : String(n);
 }
 
-export function buildTrajectoryCsv({ simulationData, parameters, systemName, generatedAt }) {
+export function buildTrajectoryCsv({
+  simulationData,
+  parameters,
+  systemName,
+  generatedAt,
+  physicalClockSelection,
+}) {
   const aligned = alignRetainedGrid(simulationData);
   if (!aligned.ok) return null;
 
   const frequencyHz = frequencyHzFromRun(simulationData, parameters);
-  const minIndex = aligned.minIndex;
-  const minTime = minIndex == null ? null : aligned.samples[minIndex]?.time_s;
+  const fitted = resolveFittedMinimum(simulationData, parameters);
+  const minIndex = fitted.ok ? fitted.sample_index : aligned.minIndex;
+  const minTime = fitted.ok ? fitted.time_s : (minIndex == null ? null : aligned.samples[minIndex]?.time_s);
+  const minRadius = fitted.ok ? fitted.radius_um : null;
+  const selected = physicalClockSelection
+    ? resolvePhysicalClock({ simulationData, parameters, selection: physicalClockSelection })
+  : fitted;
   const hasTrace = Boolean(simulationData?.pressure_trace?.schema);
+  const retentionSchema = simulationData?.collapse_trajectory?.retention?.schema ?? RETENTION_SCHEMA;
 
   const header = [
     '# LENR Unified Theory Trajectory Export',
@@ -164,7 +181,17 @@ export function buildTrajectoryCsv({ simulationData, parameters, systemName, gen
     `# System: ${systemName}`,
     `# ${TRAJECTORY_CSV_NOTE}`,
     '# Phase names are presentation cues. Signed wall velocity is the motion direction.',
+    `# Retention schema: ${retentionSchema}`,
     `# Fitted minimum sample index: ${minIndex == null ? 'unresolved' : minIndex}`,
+    minTime == null
+      ? '# Fitted minimum stored time: unresolved'
+      : `# Fitted minimum stored time_s: ${minTime} (${(minTime * 1e6).toFixed(6)} µs)`,
+    minRadius == null
+      ? '# Fitted minimum radius_um: unresolved'
+      : `# Fitted minimum radius_um: ${minRadius}`,
+    selected?.ok
+      ? `# Physical clock selection: ${selected.label} · sample ${selected.sample_index == null ? 'summary row' : selected.sample_index} · ${selected.time_s == null ? 'time n/a' : `${(selected.time_s * 1e6).toFixed(6)} µs`}`
+      : '# Physical clock selection: unresolved',
     `# Frequency: ${frequencyHz == null ? 'unresolved' : `${frequencyHz} Hz`}`,
     hasTrace
       ? '# Pressure terms: solver gas-law pressure, reporting proxy (raw and ceiling), far-field, surface, signed viscous, electric, net drive, and gas/proxy ratio.'

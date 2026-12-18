@@ -34,6 +34,11 @@ import {
   interpolateRetainedAtTime,
 } from '../../utils/metricReplayInspect';
 import OrthographicScalePanel from './OrthographicScalePanel';
+import { usePhysicalClock } from '../../contexts/PhysicalClockContext';
+import {
+  PHYSICAL_CLOCK_ANCHORS,
+  PHYSICAL_CLOCK_LABELS,
+} from '../../utils/physicalClockSelector';
 
 const RADIUS_TIER = CLAIM_TIERS.empirical_lenr_correlation;
 
@@ -52,19 +57,29 @@ Readout.propTypes = {
 };
 
 export default function MetricReplay({ simulationData, parameters }) {
+  const {
+    selection,
+    selectFittedMinimum,
+    selectSummaryMinimum,
+    selectSampleIndex,
+  } = usePhysicalClock();
   const inspected = useMemo(
     () => inspectRetainedGrid(simulationData, parameters),
     [simulationData, parameters],
   );
-  const [sampleIndex, setSampleIndex] = useState(0);
   const [timeFraction, setTimeFraction] = useState(null);
 
   useEffect(() => {
-    setSampleIndex(0);
     setTimeFraction(null);
-  }, [simulationData]);
+  }, [simulationData, selection.anchor, selection.sampleIndex]);
 
   const sampleCount = inspected.ok ? inspected.samples.length : 0;
+  const summaryOnly = selection.anchor === PHYSICAL_CLOCK_ANCHORS.summary_minimum;
+  const sampleIndex = summaryOnly
+    ? (inspected.minIndex ?? 0)
+    : (selection.anchor === PHYSICAL_CLOCK_ANCHORS.sample_index
+      ? selection.sampleIndex
+      : (inspected.minIndex ?? 0));
   const clampedIndex = sampleCount ? Math.min(sampleIndex, sampleCount - 1) : 0;
   const span = inspected.ok ? inspected.timeEndS - inspected.timeStartS : 0;
   const requestedTime = inspected.ok && timeFraction != null
@@ -81,7 +96,7 @@ export default function MetricReplay({ simulationData, parameters }) {
 
   const stepTo = (nextIndex) => {
     setTimeFraction(null);
-    setSampleIndex(Math.max(0, Math.min(sampleCount - 1, nextIndex)));
+    selectSampleIndex(Math.max(0, Math.min(sampleCount - 1, nextIndex)));
   };
 
   return (
@@ -160,14 +175,37 @@ export default function MetricReplay({ simulationData, parameters }) {
             </Button>
             <Button
               size="small"
-              variant="outlined"
-              onClick={() => stepTo(inspected.minIndex ?? 0)}
+              variant={selection.anchor === PHYSICAL_CLOCK_ANCHORS.fitted_minimum ? 'contained' : 'outlined'}
+              onClick={() => {
+                setTimeFraction(null);
+                selectFittedMinimum();
+              }}
               disabled={inspected.minIndex == null}
               data-testid="physical-inspector-min"
             >
-              Fitted minimum
+              {PHYSICAL_CLOCK_LABELS.fitted_minimum}
+            </Button>
+            <Button
+              size="small"
+              variant={selection.anchor === PHYSICAL_CLOCK_ANCHORS.summary_minimum ? 'contained' : 'outlined'}
+              onClick={() => {
+                setTimeFraction(null);
+                selectSummaryMinimum();
+              }}
+              disabled={!simulationData?.enhancement_timeline?.length}
+              data-testid="physical-inspector-summary-min"
+            >
+              {PHYSICAL_CLOCK_LABELS.summary_minimum}
             </Button>
           </Stack>
+
+          {summaryOnly && (
+            <Alert severity="info" data-testid="physical-inspector-summary-grid-note">
+              {PHYSICAL_CLOCK_LABELS.summary_minimum} uses the 50-row enhancement
+              timeline. Fitted minimum uses the retained collapse grid — times can
+              differ until both views share one sampler.
+            </Alert>
+          )}
 
           <Typography variant="caption" color="text.secondary">
             Sample steps advance one stored sample. Adjacent stored time gaps vary.

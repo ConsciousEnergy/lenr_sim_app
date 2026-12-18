@@ -81,14 +81,20 @@ test.describe('Review 06 physical inspector', () => {
       /illustrative emission are explanatory cues/i,
     );
     await expect(page.getByTestId('physical-inspector')).toBeVisible();
+    await expect(page.getByTestId('physical-clock-scene-chip')).toContainText('Fitted minimum');
+    await expect(page.getByTestId('physical-clock-scene-chip')).toContainText('12.064');
+    await expect(page.getByTestId('physical-clock-scene-chip')).toContainText('8.205');
+    await expect(page.getByTestId('physical-inspector-radius')).toContainText('8.205203 µm');
+    await expect(page.getByTestId('physical-inspector-time')).toContainText('12.064007 µs');
+    await expect(page.getByTestId('physical-inspector-index')).toContainText('1 of 2');
+
+    await page.getByTestId('physical-inspector-prev').click();
     await expect(page.getByTestId('physical-inspector-radius')).toContainText('10.000000 µm');
     await expect(page.getByTestId('physical-inspector-velocity')).toContainText('inward');
     await expect(page.getByTestId('physical-inspector-disagreement')).toBeVisible();
 
     await page.getByTestId('physical-inspector-min').click();
-    await expect(page.getByTestId('physical-inspector-index')).toContainText('1 of 2');
     await expect(page.getByTestId('physical-inspector-radius')).toContainText('8.205203 µm');
-    await expect(page.getByTestId('physical-inspector-time')).toContainText('12.064007 µs');
     await expect(page.getByTestId('physical-inspector-gas_law_pa')).toContainText('265,824.05 Pa');
     await expect(page.getByTestId('physical-inspector-reporting_proxy_pa')).toContainText('232,425.44 Pa');
 
