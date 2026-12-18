@@ -19,6 +19,12 @@ import {
 import { TIMELINE_SUMMARY_NOTE } from '../../utils/pressureReportingLabels';
 import { usePhysicalClockOptional } from '../../contexts/PhysicalClockContext';
 import { formatPhysicalClockChip, timeUsFromResolved } from '../../utils/physicalClockSelector';
+import {
+  collapseTrajectoryChartTitle,
+  formatTrajectoryTimeUsTick,
+  signedVelocityYAxisDomain,
+} from '../../utils/chartSourceBadges';
+import SimulationSourceBadges from '../visualizations/SimulationSourceBadges';
 
 export default function EnhancementTimelinePanel({ simulationData, parameters }) {
   const physicalClock = usePhysicalClockOptional();
@@ -31,6 +37,8 @@ export default function EnhancementTimelinePanel({ simulationData, parameters })
     : null;
   const cursorTimeUs = timeUsFromResolved(resolved);
   const cursorLabel = resolved?.ok ? formatPhysicalClockChip(resolved) : null;
+  const trajectoryTitle = collapseTrajectoryChartTitle(simulationData);
+  const velocityDomain = signedVelocityYAxisDomain(trajectory);
 
   return (
     <Box>
@@ -87,12 +95,22 @@ export default function EnhancementTimelinePanel({ simulationData, parameters })
       )}
 
       {trajectory.length > 0 && (
-        <Box sx={{ mt: 4 }}>
-          <Typography variant="subtitle2" gutterBottom>
-            Integrated Collapse Trajectory (Rayleigh-Plesset)
+        <Box sx={{ mt: 4 }} data-testid="collapse-trajectory-chart-panel">
+          <Typography
+            variant="subtitle2"
+            gutterBottom
+            data-testid="collapse-trajectory-heading"
+          >
+            {trajectoryTitle}
           </Typography>
+          <SimulationSourceBadges
+            simulationData={simulationData}
+            surface="chart"
+            sx={{ mb: 1 }}
+          />
           <Typography variant="caption" color="text.secondary" display="block" sx={{ mb: 1 }}>
-            Solved R(t) behind the reported peak conditions. Minimum radius{' '}
+            Solved R(t) on the retained grid (stored seconds → µs on axis). Signed wall
+            velocity includes zero — positive expansion, negative collapse. Minimum radius{' '}
             {minRadius.toExponential(2)} μm
             {simulationData.collapse_trajectory?.sample_count
               ? ` from ${simulationData.collapse_trajectory.sample_count} samples`
@@ -106,13 +124,29 @@ export default function EnhancementTimelinePanel({ simulationData, parameters })
                 dataKey="timeUs"
                 type="number"
                 domain={['dataMin', 'dataMax']}
-                label={{ value: 'Time (μs)', position: 'insideBottom', offset: -4 }}
+                tickFormatter={formatTrajectoryTimeUsTick}
+                label={{ value: 'Time (µs, from stored s)', position: 'insideBottom', offset: -4 }}
               />
               <YAxis
                 yAxisId="radius"
                 label={{ value: 'Radius (μm)', angle: -90, position: 'insideLeft' }}
               />
-              <YAxis yAxisId="velocity" orientation="right" hide />
+              <YAxis
+                yAxisId="velocity"
+                orientation="right"
+                domain={velocityDomain}
+                label={{
+                  value: 'Signed wall velocity (m/s)',
+                  angle: 90,
+                  position: 'insideRight',
+                }}
+              />
+              <ReferenceLine
+                y={0}
+                yAxisId="velocity"
+                stroke="#9e9e9e"
+                strokeDasharray="3 3"
+              />
               {cursorTimeUs != null && resolved?.ok && resolved.on_retained_grid && (
                 <ReferenceLine
                   x={cursorTimeUs}
@@ -121,10 +155,12 @@ export default function EnhancementTimelinePanel({ simulationData, parameters })
                   strokeDasharray="4 4"
                 />
               )}
-              <RechartsTooltip />
+              <RechartsTooltip
+                labelFormatter={(value) => `${formatTrajectoryTimeUsTick(value)} µs`}
+              />
               <Legend />
               <Line yAxisId="radius" type="monotone" dataKey="radiusUm" stroke="#29b6f6" name="Radius (μm)" strokeWidth={2} dot={false} />
-              <Line yAxisId="velocity" type="monotone" dataKey="wallVelocity" stroke="#ef5350" name="Wall velocity (m/s)" strokeWidth={1} strokeDasharray="4 3" dot={false} />
+              <Line yAxisId="velocity" type="monotone" dataKey="wallVelocity" stroke="#ef5350" name="Signed wall velocity (m/s)" strokeWidth={1.5} dot={false} />
             </LineChart>
           </ResponsiveContainer>
         </Box>

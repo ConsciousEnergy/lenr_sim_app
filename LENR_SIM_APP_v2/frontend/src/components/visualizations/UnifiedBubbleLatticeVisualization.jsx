@@ -5331,14 +5331,14 @@ const UnifiedBubbleLatticeVisualization = ({
                 title={
                   previewProvenanceLabel(routeMode)
                   || (usingAPIData
-                    ? 'Playing engine samples / API timeline'
+                    ? 'Simulated · engine samples on retained timeline (not lab observation)'
                     : 'Local RAF fallback (schematic; limited accuracy)')
                 }
               >
                 <Chip
                   label={
                     previewProvenanceLabel(routeMode)
-                    || (usingAPIData ? 'Engine samples' : 'Local Calc')
+                    || (usingAPIData ? 'Simulated · engine' : 'Local Calc')
                   }
                   size="small"
                   data-testid={previewProvenanceLabel(routeMode) ? 'preview-provenance-chip' : 'ublv-sample-source-chip'}

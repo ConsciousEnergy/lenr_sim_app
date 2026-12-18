@@ -124,6 +124,10 @@ test.describe('Enhancement timeline charts', () => {
     unifiedTheoryPage,
   }) => {
     await expect(unifiedTheoryPage.collapseTrajectoryHeading()).toBeVisible();
+    await expect(page.getByTestId('collapse-trajectory-heading')).toContainText('Rayleigh');
+    await expect(page.getByTestId('simulation-source-simulated-chip')).toContainText(
+      'Simulated · model output',
+    );
     // "Radius (μm)" appears as both an axis label and a legend entry, so scope to
     // the legend to stay unambiguous.
     await expect(
