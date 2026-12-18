@@ -44,7 +44,13 @@ import {
 import { missingReactantName, normalizeDetailLevel } from '../../utils/review03ProgressiveDisclosure';
 import FirstResultCard from './FirstResultCard';
 import PressureIdentificationPanel from './PressureIdentificationPanel';
+import PreviewProvenanceBanner from './PreviewProvenanceBanner';
 import { REPORTING_PROXY_PEAK_LABEL } from '../../utils/pressureReportingLabels';
+import {
+  isStreamPreviewRoute,
+  routeModeFromSimulation,
+  showQuantitativeReportingProxy,
+} from '../../utils/previewBoundaries';
 
 const REGIME_MAX_TEMPERATURE_K = 2.0e6;
 
@@ -71,7 +77,11 @@ export default function ResultsPanel({
 }) {
   const fanData = getUncertaintyFanData(simulationData);
   const mechanismFanData = getMechanismUncertaintyFanData(simulationData);
-  const isLocalFallback = simulationData?.validation?.route_mode === 'local_fallback';
+  const routeMode = routeModeFromSimulation(simulationData);
+  const isLocalFallback = routeMode === 'local_fallback';
+  const isStreamPreview = isStreamPreviewRoute(routeMode);
+  const showProxyPressure = showQuantitativeReportingProxy(simulationData);
+  const streamPreview = simulationData?.stream_preview;
   const level = normalizeDetailLevel(detailLevel);
   const isExplorer = level === 'explorer';
   const isDeveloper = level === 'developer';
@@ -94,13 +104,9 @@ export default function ResultsPanel({
     />
   </Grid>
   )}
-  {isLocalFallback && (
+  {(isLocalFallback || isStreamPreview) && (
     <Grid size={{ xs: 12 }}>
-      <Alert severity="warning">
-        Offline placeholder values: the backend was unreachable, so these
-        numbers come from a schematic client-side fallback, not the physics
-        engine. Do not cite them as simulation output.
-      </Alert>
+      <PreviewProvenanceBanner simulationData={simulationData} sx={{ mb: 0 }} />
     </Grid>
   )}
   <Grid size={12}>
@@ -159,8 +165,27 @@ export default function ResultsPanel({
           })()}
         </Typography>
         <Typography data-testid="max-reporting-proxy-pressure">
-          {REPORTING_PROXY_PEAK_LABEL}: <strong>{simulationData.collapse_results?.max_pressure_bar?.toFixed(0)} bar</strong>
+          {REPORTING_PROXY_PEAK_LABEL}:{' '}
+          <strong>
+            {showProxyPressure
+              ? `${simulationData.collapse_results?.max_pressure_bar?.toFixed(0)} bar`
+              : 'withheld on schematic preview'}
+          </strong>
         </Typography>
+        {isStreamPreview && streamPreview && (
+          <Typography variant="body2" color="text.secondary" data-testid="stream-preview-extrema">
+            Stream analytic envelope — {streamPreview.frame_count} frames.
+            Peak enhancement {streamPreview.peak_enhancement?.value?.toExponential(2) ?? 'n/a'}
+            {streamPreview.peak_enhancement?.normalized_time != null
+              ? ` @ t_norm ${streamPreview.peak_enhancement.normalized_time}`
+              : ''}
+            ; last frame {streamPreview.last_frame_enhancement?.value?.toExponential(2) ?? 'n/a'}
+            {streamPreview.last_frame_enhancement?.normalized_time != null
+              ? ` @ t_norm ${streamPreview.last_frame_enhancement.normalized_time}`
+              : ''}
+            . Run Physics Simulation for integrated collapse.
+          </Typography>
+        )}
         <PressureIdentificationPanel simulationData={simulationData} />
         <Typography>Compression Ratio: <strong>{simulationData.collapse_results?.compression_ratio?.toFixed(1)}x</strong></Typography>
         {simulationData.collapse_results?.bubble_dynamics?.peak_mach != null && (

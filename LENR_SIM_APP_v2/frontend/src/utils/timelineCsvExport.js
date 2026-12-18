@@ -9,6 +9,11 @@ import {
   REPORTING_PROXY_EXPLANATION,
   TIMELINE_SUMMARY_NOTE,
 } from './pressureReportingLabels';
+import {
+  appendPreviewProvenanceHeaderLines,
+  routeModeFromSimulation,
+  showQuantitativeReportingProxy,
+} from './previewBoundaries';
 
 export const TIMELINE_CSV_HEADERS = [
   'normalized_time',
@@ -76,30 +81,55 @@ export function buildTimelineCsv({
   if (timeline.length === 0) return null;
 
   const identity = reactionIdentityFromRun(simulationData, parameters);
-  const header = [
-    '# LENR Unified Theory Simulation Export',
-    runId ? `# Run ID: ${runId}` : '# Run ID: uncommitted',
-    `# Generated: ${generatedAt}`,
-    `# System: ${systemName}`,
-    `# Host Material: ${parameters.hostMaterial}`,
-    `# Reactant: ${identity.reactant}`,
-    `# Loaded Isotope: ${identity.loadedIsotope || 'unresolved'}`,
-    `# Reaction: ${identity.reactionId || 'unresolved'}`,
-    `# Rate Status: ${identity.rateStatus || 'unresolved'}`,
-    `# Loading Ratio: ${parameters.loadingRatio}`,
-    `# Temperature: ${parameters.temperature} K`,
-    `# Driving Pressure: ${parameters.drivingPressure} bar`,
-    `# Frequency: ${parameters.frequency} kHz`,
-    `# Initial Bubble Radius: ${parameters.initialBubbleRadius} μm`,
-    '#',
-    `# Peak Enhancement: ${simulationData.peak_conditions?.enhancement_factor?.toExponential(2) || 'N/A'}`,
-    `# Min Radius: ${simulationData.collapse_results?.min_radius_um?.toFixed(2) || 'N/A'} μm`,
-    `# Max Temperature: ${simulationData.collapse_results?.max_temperature_k?.toFixed(0) || 'N/A'} K`,
-    `# Max reporting-proxy pressure: ${simulationData.collapse_results?.max_pressure_bar?.toFixed(0) || 'N/A'} bar`,
-    `# Timeline summary: ${TIMELINE_SUMMARY_NOTE}`,
-    `# Column pressure_bar: ${REPORTING_PROXY_EXPLANATION}`,
-    '#',
-  ].join('\n');
+  const routeMode = routeModeFromSimulation(simulationData);
+  const quantitativePressure = showQuantitativeReportingProxy(simulationData);
+  const pressureHeader = quantitativePressure
+    ? `# Max reporting-proxy pressure: ${simulationData.collapse_results?.max_pressure_bar?.toFixed(0) || 'N/A'} bar`
+  : '# Max reporting-proxy pressure: withheld on schematic preview (proxy law not applied on this path)';
+  const streamMeta = simulationData?.stream_preview;
+  const streamLines = streamMeta
+    ? [
+      `# Stream frames: ${streamMeta.frame_count}`,
+      streamMeta.peak_enhancement
+        ? `# Peak enhancement: ${streamMeta.peak_enhancement.value?.toExponential?.(4) ?? streamMeta.peak_enhancement.value} @ frame ${streamMeta.peak_enhancement.frame_index} (t_norm ${streamMeta.peak_enhancement.normalized_time ?? 'n/a'})`
+        : null,
+      streamMeta.last_frame_enhancement
+        ? `# Last frame enhancement: ${streamMeta.last_frame_enhancement.value?.toExponential?.(4) ?? streamMeta.last_frame_enhancement.value} @ frame ${streamMeta.last_frame_enhancement.frame_index} (t_norm ${streamMeta.last_frame_enhancement.normalized_time ?? 'n/a'})`
+        : null,
+    ].filter(Boolean)
+    : [];
+
+  const header = appendPreviewProvenanceHeaderLines(
+    [
+      '# LENR Unified Theory Simulation Export',
+      runId ? `# Run ID: ${runId}` : '# Run ID: uncommitted',
+      `# Generated: ${generatedAt}`,
+      `# Route mode: ${routeMode}`,
+      `# System: ${systemName}`,
+      `# Host Material: ${parameters.hostMaterial}`,
+      `# Reactant: ${identity.reactant}`,
+      `# Loaded Isotope: ${identity.loadedIsotope || 'unresolved'}`,
+      `# Reaction: ${identity.reactionId || 'unresolved'}`,
+      `# Rate Status: ${identity.rateStatus || 'unresolved'}`,
+      `# Loading Ratio: ${parameters.loadingRatio}`,
+      `# Temperature: ${parameters.temperature} K`,
+      `# Driving Pressure: ${parameters.drivingPressure} bar`,
+      `# Frequency: ${parameters.frequency} kHz`,
+      `# Initial Bubble Radius: ${parameters.initialBubbleRadius} μm`,
+      '#',
+      `# Peak Enhancement: ${simulationData.peak_conditions?.enhancement_factor?.toExponential(2) || 'N/A'}`,
+      `# Min Radius: ${simulationData.collapse_results?.min_radius_um?.toFixed(2) || 'N/A'} μm`,
+      `# Max Temperature: ${simulationData.collapse_results?.max_temperature_k?.toFixed(0) || 'N/A'} K`,
+      pressureHeader,
+      ...streamLines,
+      `# Timeline summary: ${TIMELINE_SUMMARY_NOTE}`,
+      quantitativePressure
+        ? `# Column pressure_bar: ${REPORTING_PROXY_EXPLANATION}`
+        : '# Column pressure_bar: withheld on schematic preview',
+      '#',
+    ],
+    routeMode,
+  ).join('\n');
 
   const fallbackReactionId = identity.reactionId || '';
   const rows = timeline.map((entry) => (
