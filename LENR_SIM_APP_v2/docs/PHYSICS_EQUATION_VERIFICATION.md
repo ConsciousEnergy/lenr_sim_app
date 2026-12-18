@@ -1024,6 +1024,23 @@ Suggested Wolfram queries (not yet run):
 - row 8: `reduced Planck constant * speed of light / (2 atomic mass unit c^2) in pm`
 - row 9: `1.1663788e-5 GeV^-2 * (reduced Planck constant * speed of light)^3 in eV fm^3`
 
+## 9F. Review 06/07 zero-drive check (2026-12-18)
+
+The only number in the Review 06/07 train that depends on a physical constant is
+the zero-drive diagnostic's Maxwell stress `P_E = ε0·E²/2` at the shipped
+`E0 = 1e8 V/m` (#638). The `E ∝ (R0/R)²` scaling, the sign of the term and the use
+of vacuum permittivity are code assumptions, not verified physics.
+
+**WolframAlpha was not run** (no tool available in this session). Local check with
+CODATA ε0 = 8.8541878128e-12 F/m: ε0 × (1e8)² / 2 = 44,270.94 Pa, matching the
+code's ~44,270.94 Pa. Status: ⚠️ WOLFRAM PENDING (local check agrees).
+
+Suggested Wolfram query (not yet run):
+`vacuum permittivity * (1e8 V/m)^2 / 2 in pascals`
+
+No constant, scored rate or claim tier changes. The other Review 06/07 items
+(#639–#647) add no equations or constants.
+
 ## 10. Known Limitations
 
 1. **WKB Approximation**: Valid only for slowly varying potentials

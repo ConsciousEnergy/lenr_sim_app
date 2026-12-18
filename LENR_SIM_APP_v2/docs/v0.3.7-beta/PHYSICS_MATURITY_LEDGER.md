@@ -95,3 +95,16 @@ Those rows are marked **WOLFRAM PENDING**: only a local CODATA recomputation was
 possible, and one listing constant (`fmrev` = 4.77e4) differs from it by −0.45%.
 
 Hard locks: markers **`0.4.3-beta`**; `lenr_proved` false; all five `EQ-OPEN-*` OPEN; no claim tier raised; RH / theta never into scoring.
+
+## Review 06/07 densify (tip-`dev` #638–#647; display honesty only)
+
+Plain-language record of the Review 06/07 hydro-display train. No row above moved
+tier and no JSON/YAML twin field changed. Nothing here is a new physics result.
+
+| Ledger row touched | What changed (PR) | What it does **not** change |
+|--------------------|-------------------|------------------------------|
+| ENG-RP-KM-01 (retained grid) | The 200-sample collapse curve keeps endpoints, min/max radius, signed wall-speed extrema and fitted vertices from the full solver output. At 1.5 bar the shown max wall speed is 324.253 m/s (was 81.041) and the curve ends at 100 µs (was 99.550) (#640). | Solver, enhancement inputs and default pressure are unchanged. Status stays **Approximate**. |
+| ENG-RP-KM-01 (pressure) | Opt-in enhancement pressure choice `lenr-enhancement-pressure-choice-v1`: `reporting_proxy` (default) or `gas_law` (#639). Opt-in engine-only zero-drive diagnostic comparing no field, shipped E0 = 1e8 V/m (about 44,270.94 Pa Maxwell stress) and a hypothetical rebalanced gas inventory; the field scaling, sign and vacuum permittivity are code assumptions (#638). | No default numeric change. The 0.1 bar API floor stays. The diagnostic is not a prediction about any device. |
+| Display and export honesty (no engine row) | One shared stored-sample clock (#641); Illustration vs Inspect toggle (#642); completed runs frozen under a run ID (#643); preview/fallback output labelled and kept out of scientific exports (#644); CSV quoting and "unavailable" instead of 0 (#645); engine-driven chart titles, µs axis and "simulated, not laboratory" badges (#646); Export menu, blank-capture refusal, mobile layout and a11y wording (#647). | Wording, layout and file-naming only. Companion-software output stays model output, never an observation. |
+
+Hard locks: markers **`0.4.3-beta`**; `lenr_proved` false; all five `EQ-OPEN-*` OPEN; no claim tier raised; RH / theta never into scoring.
