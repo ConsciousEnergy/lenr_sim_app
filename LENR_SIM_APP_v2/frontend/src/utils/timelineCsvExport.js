@@ -14,6 +14,7 @@ import {
   routeModeFromSimulation,
   showQuantitativeReportingProxy,
 } from './previewBoundaries';
+import { formatCsvCell } from './csvFormat';
 
 export const TIMELINE_CSV_HEADERS = [
   'normalized_time',
@@ -45,7 +46,7 @@ function timelineRow(entry, initialBubbleRadius, fallbackReactionId) {
   const nuclearFraction = protons.NUCLEAR ?? protons.nuclear;
   return [
     entry.normalized_time?.toFixed(4) || '',
-    entry.phase || '',
+    formatCsvCell(entry.phase || ''),
     // radius_factor is dimensionless R/R0; convert to um with the true
     // initial radius (previously multiplied by a bare 3.33 "scale").
     entry.radius_um?.toFixed(4)
@@ -66,7 +67,7 @@ function timelineRow(entry, initialBubbleRadius, fallbackReactionId) {
     screenedFraction?.toFixed(4) || '',
     captureReadyFraction?.toFixed(4) || '',
     nuclearFraction?.toFixed(4) || '',
-    entry.reaction_id || fallbackReactionId,
+    formatCsvCell(entry.reaction_id || fallbackReactionId),
   ].join(',');
 }
 

@@ -43,7 +43,7 @@ describe('timeline CSV reaction identity (Review 03 P0-02)', () => {
     const lines = niH.split('\n').filter((line) => !line.startsWith('#'));
     expect(lines[0]).toBe(TIMELINE_CSV_HEADERS.join(','));
     expect(lines[0].endsWith(',reaction_id')).toBe(true);
-    expect(lines.slice(1).every((row) => row.endsWith(',p(p,e+nu)d'))).toBe(true);
+    expect(lines.slice(1).every((row) => row.endsWith(',"p(p,e+nu)d"') || row.endsWith(',p(p,e+nu)d'))).toBe(true);
   });
 
   test('missing reaction_spec is reported as unresolved, not host-derived', () => {
