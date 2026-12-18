@@ -1608,7 +1608,9 @@ class BubbleLatticeResponse(BaseModel):
             "Additive downsampled Rayleigh-Plesset trajectory (time, radius, "
             "wall velocity) from the integrated solution the peak conditions "
             "came from. Previously the series never left the engine, so no "
-            "client could plot the actual collapse curve."
+            "client could plot the actual collapse curve. Endpoints, radius "
+            "extrema, signed wall-speed extrema, and fitted vertices are kept "
+            "before the stride fills the budget (Review 06/07 retention)."
         ),
     )
     pressure_trace: Dict[str, Any] = Field(
