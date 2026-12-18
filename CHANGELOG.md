@@ -31,6 +31,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   assumed end-state lifetime and an unresolved weak-capture threshold (272 keV vs 0.782 MeV).
 
 ### Science
+- Review 06/07 shared hydro honesty: `collapse_trajectory` now keeps
+  endpoints, minimum and maximum radius, signed wall-speed extrema, and
+  fitted vertices from the full solver output before the stride fills the
+  200-sample budget. At the default 1.5 bar drive the retained max |U| is the
+  engine 324.253 m/s (was 81.041 m/s) and the last sample is the simulated
+  end, 100 µs (was 99.550 µs). Additive fields: `is_fitted_vertex`,
+  `fitted_vertex_sample_indices`, `full_output_sample_index`, `retention`
+  (`lenr-trajectory-retention-v1`). Enhancement inputs and the pressure
+  choice are unchanged. Markers stay `0.4.3-beta`. `lenr_proved` stays false;
+  EQ-OPEN stay OPEN.
 - Review 06 item 5: orthographic scale and subpixel warning on the physical
   inspector only. Extent uses `s = 2.6 R_max / min(W, H)`; the ruler and
   projected diameter share that scale; diameters below one CSS pixel warn

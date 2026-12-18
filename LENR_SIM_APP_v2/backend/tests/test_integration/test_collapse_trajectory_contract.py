@@ -51,7 +51,7 @@ def test_collapse_trajectory_is_bounded_for_transport() -> None:
         .post("/api/unified/bubble-lattice", json=_bubble_payload())
         .json()["collapse_trajectory"]
     )
-    assert trajectory["sample_count"] <= 201  # cap plus the retained minimum
+    assert trajectory["sample_count"] <= 200  # retained events count inside the cap
     assert trajectory["downsample_step"] >= 1
 
 
@@ -70,6 +70,42 @@ def test_trajectory_minimum_matches_reported_min_radius() -> None:
     assert sampled_min == abs(sampled_min)
     # Same collapse, so the sampled minimum agrees with the headline value.
     assert abs(sampled_min - reported_min_um) <= max(1e-9, 0.01 * reported_min_um)
+
+
+def test_retained_extrema_and_endpoint_match_full_output() -> None:
+    """Review 06/07: retained max |U| is the engine peak, not a strided ~81 m/s,
+    and the last retained sample is the simulated end."""
+    data = _client().post("/api/unified/bubble-lattice", json=_bubble_payload()).json()
+    trajectory = data["collapse_trajectory"]
+    dynamics = data["collapse_results"]["bubble_dynamics"]
+    duration_s = data["collapse_results"]["time_basis"]["simulated_duration_s"]
+
+    retained_speed = max(abs(v) for v in trajectory["wall_velocity_m_s"])
+    assert retained_speed == dynamics["peak_wall_speed_m_s"]
+    assert retained_speed > 300.0
+    peak_index = trajectory["retention"]["event_sample_index"]["max_inward_speed"]
+    assert trajectory["time_s"][peak_index] == dynamics["peak_wall_speed_time_s"]
+
+    assert trajectory["time_s"][0] == 0.0
+    assert abs(trajectory["time_s"][-1] - duration_s) <= 1e-12 * duration_s
+    assert duration_s == 1e-4
+
+
+def test_fitted_vertex_is_flagged_on_the_retained_grid() -> None:
+    trajectory = (
+        _client()
+        .post("/api/unified/bubble-lattice", json=_bubble_payload())
+        .json()["collapse_trajectory"]
+    )
+    flags = trajectory["is_fitted_vertex"]
+    assert len(flags) == trajectory["sample_count"]
+    assert trajectory["fitted_vertex_sample_indices"] == [
+        trajectory["min_radius_sample_index"]
+    ]
+    retention = trajectory["retention"]
+    assert retention["schema"] == "lenr-trajectory-retention-v1"
+    assert retention["full_output_sample_count"] > trajectory["sample_count"]
+    assert retention["event_sample_index"]["min_radius"] == trajectory["min_radius_sample_index"]
 
 
 def test_trajectory_radii_are_finite_and_positive() -> None:

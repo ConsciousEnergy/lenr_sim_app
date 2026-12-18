@@ -700,6 +700,7 @@ class BubbleLatticeInteraction:
         # minimum that is not in it would make the timeline and the peak describe
         # two different collapses.
         collapse_time_refined = False
+        fitted_vertex_indices: List[int] = []
         grid_min_idx = int(np.argmin(R))
         if 0 < grid_min_idx < R.size - 1:
             left = float(R[grid_min_idx - 1])
@@ -721,6 +722,7 @@ class BubbleLatticeInteraction:
                     R = np.insert(R, insert_at, float(vertex_radius))
                     # The wall is momentarily at rest at the extremum.
                     dRdt = np.insert(dRdt, insert_at, 0.0)
+                    fitted_vertex_indices.append(insert_at)
                     collapse_time_refined = True
 
         # Find minimum radius (collapse point) among sanitized samples
@@ -790,7 +792,12 @@ class BubbleLatticeInteraction:
         # Cache the integrated trajectory so get_collapse_phases() reports the same
         # collapse the peak conditions came from, instead of a separate envelope.
         # dRdt is kept too so get_collapse_trajectory() can report wall velocity.
-        self._trajectory = {"t": t, "R": R, "dRdt": dRdt}
+        self._trajectory = {
+            "t": t,
+            "R": R,
+            "dRdt": dRdt,
+            "fitted_indices": fitted_vertex_indices,
+        }
 
         # Kept out of `limits`: every entry there describes a value clamped to a
         # ceiling, and this is solver diagnostics. It reports whether the chosen
@@ -1304,16 +1311,25 @@ class BubbleLatticeInteraction:
         itself. This exposes the same cached solution the peak conditions came
         from, decimated to a plottable length.
 
-        The minimum-radius sample is always retained, since that is the collapse
-        instant every other reported quantity is evaluated at.
+        Endpoints, minimum and maximum radius, signed wall-speed extrema, and
+        fitted vertices are located on the full output and kept before the
+        stride fills the remaining budget, so retained extrema equal the
+        full-output extrema and the last sample is the simulated end.
 
         Args:
-            max_points: Upper bound on returned samples.
+            max_points: Sample budget. Exceeded only when it is smaller than the
+                number of retained events.
 
         Returns:
-            Dict with ``time_s``, ``radius_um``, ``wall_velocity_m_s``, and
-            provenance, or an empty dict when no collapse has been integrated.
+            Dict with ``time_s``, ``radius_um``, ``wall_velocity_m_s``,
+            ``is_fitted_vertex``, ``retention`` and provenance, or an empty dict
+            when no collapse has been integrated.
         """
+        from app.physics_engine.trajectory_retention import (
+            build_retention_report,
+            select_retained_indices,
+        )
+
         trajectory = getattr(self, "_trajectory", None)
         if not trajectory:
             return {}
@@ -1326,27 +1342,40 @@ class BubbleLatticeInteraction:
             return {}
 
         n = int(min(t.size, R.size))
-        step = max(1, int(np.ceil(n / max(1, max_points))))
-        indices = list(range(0, n, step))
-
-        # The collapse instant must survive decimation.
-        min_idx = int(np.argmin(R[:n]))
-        if min_idx not in indices:
-            indices.append(min_idx)
-            indices.sort()
+        if dRdt is not None and dRdt.size < n:
+            dRdt = None
+        selection = select_retained_indices(
+            radius=R,
+            wall_velocity=dRdt,
+            n=n,
+            max_points=max_points,
+            fitted_indices=trajectory.get("fitted_indices") or (),
+        )
+        indices = selection["indices"]
+        fitted = set(selection["fitted_indices"])
+        retention = build_retention_report(
+            selection=selection, n_full=n, max_points=max_points
+        )
 
         velocities = None
-        if dRdt is not None and dRdt.size >= n:
+        if dRdt is not None:
             velocities = [float(dRdt[i]) for i in indices]
 
+        is_fitted_vertex = [i in fitted for i in indices]
         return {
             "time_s": [float(t[i]) for i in indices],
             "radius_um": [float(R[i] * 1e6) for i in indices],
             "wall_velocity_m_s": velocities,
-            "min_radius_sample_index": indices.index(min_idx),
+            "min_radius_sample_index": retention["event_sample_index"]["min_radius"],
             "sample_count": len(indices),
-            "downsample_step": step,
+            "downsample_step": selection["step"],
             "source": "rayleigh_plesset_trajectory",
+            "full_output_sample_index": list(indices),
+            "is_fitted_vertex": is_fitted_vertex,
+            "fitted_vertex_sample_indices": [
+                k for k, flag in enumerate(is_fitted_vertex) if flag
+            ],
+            "retention": retention,
         }
 
     def get_collapse_phases(self, normalized_time: float) -> Tuple[str, Dict[str, Any]]:
