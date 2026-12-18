@@ -76,6 +76,7 @@ test.describe('Review 06 orthographic scale panel', () => {
   }) => {
     await unifiedTheoryPage.gotoVisualization();
     await unifiedTheoryPage.runSimulationButton().click();
+    await page.getByTestId('viz-presentation-inspect').click();
 
     await expect(page.getByTestId('physical-inspector')).toBeVisible();
     await expect(page.getByTestId('physical-inspector-ortho')).toBeVisible();
