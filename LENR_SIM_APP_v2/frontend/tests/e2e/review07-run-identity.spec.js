@@ -36,6 +36,9 @@ const RUN_RESPONSE = {
 };
 
 async function stubSimulation(page) {
+  await page.route('**/api/health', async (route) => {
+    await route.fulfill({ json: { status: 'healthy' } });
+  });
   await page.route('**/api/unified/bubble-lattice', async (route) => {
     await route.fulfill({ json: RUN_RESPONSE });
   });
@@ -53,14 +56,16 @@ test.describe('Review 07 run identity', () => {
     page,
     unifiedTheoryPage,
   }) => {
-    await unifiedTheoryPage.gotoVisualization();
+    await unifiedTheoryPage.goto();
+    await expect(page.getByText(/Frequency: 20 kHz/)).toBeVisible();
     await unifiedTheoryPage.runSimulationButton().click();
-    await expect(page.getByTestId('run-identity-id')).toBeVisible();
+    await expect(page.getByTestId('run-identity-id')).toBeVisible({ timeout: 60_000 });
     await expect(page.getByTestId('save-this-run')).toBeVisible();
 
-    const frequencySlider = page.getByLabel('Frequency kHz');
-    await frequencySlider.click({ force: true });
-    await page.keyboard.press('ArrowRight');
+    const frequencySlider = page.getByRole('slider', { name: 'Frequency kHz' });
+    await frequencySlider.scrollIntoViewIfNeeded();
+    await frequencySlider.press('ArrowRight');
+    await expect(page.getByText(/Frequency: 21 kHz/)).toBeVisible();
     await expect(page.getByTestId('run-identity-changed')).toContainText('last run 20 kHz');
     await expect(page.getByTestId('run-identity-run-again')).toBeVisible();
     await expect(page.getByTestId('run-identity-restore')).toBeVisible();
