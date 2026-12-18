@@ -78,7 +78,10 @@ test.describe('Review 06 reporting-proxy labels', () => {
       /not the solver gas-law pressure/i,
     );
     await expect(page.getByTestId('gas-law-at-minimum')).toContainText('265,824.05 Pa');
-    await expect(page.getByTestId('reporting-proxy-at-minimum')).toContainText('232,425.44 Pa');
+    await expect(page.getByTestId('reporting-proxy-at-minimum')).toContainText(
+      '2.324 bar · gas 2.658 bar',
+    );
+    await expect(page.getByTestId('proxy-at-minimum-pa')).toContainText('232,425.44 Pa');
     await expect(page.getByTestId('pressure-fields-block')).toContainText(/not summed/i);
     await expect(page.getByTestId('pressure-fields-gas')).toContainText('115,885 Pa');
   });

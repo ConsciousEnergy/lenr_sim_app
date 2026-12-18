@@ -60,7 +60,10 @@ describe('PressureIdentificationPanel', () => {
     expect(screen.getByTestId('gas-law-peak')).toHaveTextContent('265,824.05 Pa');
     expect(screen.getByTestId('reporting-proxy-peak')).toHaveTextContent('232,425.44 Pa');
     expect(screen.getByTestId('gas-law-at-minimum')).toHaveTextContent('265,824.05 Pa');
-    expect(screen.getByTestId('reporting-proxy-at-minimum')).toHaveTextContent('232,425.44 Pa');
+    expect(screen.getByTestId('reporting-proxy-at-minimum')).toHaveTextContent(
+      '2.324 bar · gas 2.658 bar',
+    );
+    expect(screen.getByTestId('proxy-at-minimum-pa')).toHaveTextContent('232,425.44 Pa');
   });
 
   test('surfaces pressure_fields without summing them', () => {
