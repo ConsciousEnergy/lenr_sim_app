@@ -3,7 +3,7 @@
  * Inverse P/(εQ) and forward inventories. ε has no default.
  * Outputs are conditional requirements, not predicted yields.
  */
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useState, useCallback } from 'react';
 import {
   Alert,
   Box,
@@ -38,6 +38,8 @@ export default function ConsistencyCalculatorPanel() {
   const [recovery, setRecovery] = useState('');
   const [detection, setDetection] = useState('');
   const [result, setResult] = useState(null);
+  const [assumptionsUsed, setAssumptionsUsed] = useState(null);
+  const [inputsStale, setInputsStale] = useState(false);
   const [error, setError] = useState('');
   const [loadError, setLoadError] = useState('');
 
@@ -46,6 +48,30 @@ export default function ConsistencyCalculatorPanel() {
     [channels, channelId],
   );
   const canCompute = epsilonIsReady(epsilon) && sinkIsReady(sink);
+
+  const currentAssumptions = useMemo(
+    () => ({
+      mode,
+      channel_id: channelId,
+      power_W: mode === 'inverse' ? powerW : undefined,
+      event_rate_s: mode === 'forward' ? eventRate : undefined,
+      duration_s: mode === 'forward' ? durationS : undefined,
+      deposited_fraction: epsilon,
+      energy_momentum_sink: sink.trim(),
+      recovery,
+      detection,
+    }),
+    [mode, channelId, powerW, eventRate, durationS, epsilon, sink, recovery, detection],
+  );
+
+  useEffect(() => {
+    if (!assumptionsUsed) return;
+    setInputsStale(JSON.stringify(assumptionsUsed) !== JSON.stringify(currentAssumptions));
+  }, [assumptionsUsed, currentAssumptions]);
+
+  const markInputsEdited = useCallback(() => {
+    if (assumptionsUsed) setInputsStale(true);
+  }, [assumptionsUsed]);
 
   useEffect(() => {
     let cancelled = false;
@@ -101,6 +127,8 @@ export default function ConsistencyCalculatorPanel() {
     try {
       const data = await api.post('/api/physics/consistency-calculator', payload);
       setResult(data);
+      setAssumptionsUsed({ ...currentAssumptions });
+      setInputsStale(false);
     } catch (err) {
       setError(err.message || 'Calculator request failed');
     }
@@ -134,7 +162,10 @@ export default function ConsistencyCalculatorPanel() {
             labelId="cc-mode-label"
             label="Mode"
             value={mode}
-            onChange={(event) => setMode(event.target.value)}
+            onChange={(event) => {
+              setMode(event.target.value);
+              markInputsEdited();
+            }}
             inputProps={{ 'data-testid': 'cc-mode' }}
           >
             <MenuItem value="inverse">Inverse — required rate P/(εQ)</MenuItem>
@@ -147,7 +178,10 @@ export default function ConsistencyCalculatorPanel() {
             labelId="cc-channel-label"
             label="Channel"
             value={channelId}
-            onChange={(event) => setChannelId(event.target.value)}
+            onChange={(event) => {
+              setChannelId(event.target.value);
+              markInputsEdited();
+            }}
             inputProps={{ 'data-testid': 'cc-channel' }}
           >
             {(channels.length ? channels : [{ channel_id: DEFAULT_CHANNEL, label: 'D+D → ⁴He account' }]).map(
@@ -170,7 +204,10 @@ export default function ConsistencyCalculatorPanel() {
             size="small"
             label="Assumed excess heat P (W)"
             value={powerW}
-            onChange={(event) => setPowerW(event.target.value)}
+            onChange={(event) => {
+              setPowerW(event.target.value);
+              markInputsEdited();
+            }}
             inputProps={{ 'data-testid': 'cc-power' }}
           />
         ) : (
@@ -179,21 +216,30 @@ export default function ConsistencyCalculatorPanel() {
               size="small"
               label="Channel event rate (s⁻¹)"
               value={eventRate}
-              onChange={(event) => setEventRate(event.target.value)}
+              onChange={(event) => {
+                setEventRate(event.target.value);
+                markInputsEdited();
+              }}
               inputProps={{ 'data-testid': 'cc-rate' }}
             />
             <TextField
               size="small"
               label="Duration (s)"
               value={durationS}
-              onChange={(event) => setDurationS(event.target.value)}
+              onChange={(event) => {
+                setDurationS(event.target.value);
+                markInputsEdited();
+              }}
               inputProps={{ 'data-testid': 'cc-duration' }}
             />
             <TextField
               size="small"
               label="Recovery efficiency (optional, all products)"
               value={recovery}
-              onChange={(event) => setRecovery(event.target.value)}
+              onChange={(event) => {
+                setRecovery(event.target.value);
+                markInputsEdited();
+              }}
               helperText="Leave blank to keep recovered counts as not supplied."
               inputProps={{ 'data-testid': 'cc-recovery' }}
             />
@@ -201,7 +247,10 @@ export default function ConsistencyCalculatorPanel() {
               size="small"
               label="Detection efficiency (optional, all products)"
               value={detection}
-              onChange={(event) => setDetection(event.target.value)}
+              onChange={(event) => {
+                setDetection(event.target.value);
+                markInputsEdited();
+              }}
               helperText="Leave blank to keep detected counts as not supplied."
               inputProps={{ 'data-testid': 'cc-detection' }}
             />
@@ -212,7 +261,10 @@ export default function ConsistencyCalculatorPanel() {
           required
           label="Deposited fraction ε"
           value={epsilon}
-          onChange={(event) => setEpsilon(event.target.value)}
+          onChange={(event) => {
+            setEpsilon(event.target.value);
+            markInputsEdited();
+          }}
           helperText="Required. 0 < ε ≤ 1. There is no default of 1."
           inputProps={{ 'data-testid': 'cc-epsilon' }}
         />
@@ -221,7 +273,10 @@ export default function ConsistencyCalculatorPanel() {
           required
           label="Named momentum / energy sink"
           value={sink}
-          onChange={(event) => setSink(event.target.value)}
+          onChange={(event) => {
+            setSink(event.target.value);
+            markInputsEdited();
+          }}
           helperText={
             selected
               ? `Required. Recommended for this channel: ${selected.recommended_sink}`
@@ -245,7 +300,13 @@ export default function ConsistencyCalculatorPanel() {
         </Alert>
       ) : null}
 
-      <ConsistencyCalculatorResult result={result} />
+      {inputsStale && result ? (
+        <Alert severity="info" sx={{ mt: 2 }} data-testid="cc-inputs-stale">
+          Inputs changed since the last computation. Recompute to refresh the conditional requirement.
+        </Alert>
+      ) : null}
+
+      <ConsistencyCalculatorResult result={result} assumptionsUsed={assumptionsUsed} stale={inputsStale} />
     </Paper>
   );
 }

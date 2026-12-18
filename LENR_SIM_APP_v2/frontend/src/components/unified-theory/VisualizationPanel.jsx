@@ -81,7 +81,7 @@ export default function VisualizationPanel({
   const liveChips =
     streamStatus === 'streaming' && streamLatest ? (
       <>
-        <Chip size="small" color="secondary" label="Live stream" />
+        <Chip size="small" color="secondary" label="Preview collapse · simulated frames" />
         <Chip size="small" label={`Phase: ${streamLatest.phase || '—'}`} />
         <Chip
           size="small"

@@ -533,16 +533,18 @@ describe('UnifiedTheoryPage server export honesty gate', () => {
     fireEvent.click(screen.getByRole('button', { name: /Run Physics Simulation/i }));
     await waitFor(() => expect(global.fetch).toHaveBeenCalled());
     await waitFor(() => {
-      expect(screen.getByTestId('unified-export-json')).not.toBeDisabled();
+      expect(screen.getByTestId('unified-export-menu-button')).not.toBeDisabled();
     });
-    fireEvent.click(screen.getByTestId('unified-export-json'));
+    fireEvent.click(screen.getByTestId('unified-export-menu-button'));
+    fireEvent.click(screen.getByTestId('unified-export-model-json'));
     expect(screen.getByTestId('unified-export-honesty-dialog')).toBeInTheDocument();
     expect(screen.getByTestId('unified-export-honesty-confirm')).toBeDisabled();
   });
 
   test('benchmark pack button opens honesty modal', async () => {
     render(<UnifiedTheoryPage />);
-    fireEvent.click(screen.getByTestId('unified-benchmark-pack-download'));
+    fireEvent.click(screen.getByTestId('unified-export-menu-button'));
+    fireEvent.click(screen.getByTestId('unified-export-benchmark-pack'));
     expect(screen.getByTestId('unified-export-honesty-dialog')).toBeInTheDocument();
   });
 
@@ -551,12 +553,12 @@ describe('UnifiedTheoryPage server export honesty gate', () => {
     fireEvent.click(screen.getByRole('button', { name: /Run Physics Simulation/i }));
     await waitFor(() => expect(global.fetch).toHaveBeenCalled());
     await waitFor(() => {
-      expect(screen.getByTestId('unified-export-csv-summary')).not.toBeDisabled();
-      expect(screen.getByTestId('unified-export-csv-trajectory')).not.toBeDisabled();
+      expect(screen.getByTestId('unified-export-menu-button')).not.toBeDisabled();
     });
-    expect(screen.getByRole('button', { name: /^Unified model JSON$/ })).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: /^CSV$/ })).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: /Trajectory CSV/i })).toBeInTheDocument();
+    fireEvent.click(screen.getByTestId('unified-export-menu-button'));
+    expect(screen.getByTestId('unified-export-model-json')).not.toHaveAttribute('aria-disabled', 'true');
+    expect(screen.getByTestId('unified-export-summary-csv')).not.toHaveAttribute('aria-disabled', 'true');
+    expect(screen.getByTestId('unified-export-trajectory-csv')).not.toHaveAttribute('aria-disabled', 'true');
   });
 });
 
@@ -595,7 +597,8 @@ describe('UnifiedTheoryPage run identity (Review 07)', () => {
     render(<UnifiedTheoryPage />);
     fireEvent.click(screen.getByRole('button', { name: /Run Physics Simulation/i }));
     await waitFor(() => expect(screen.getByTestId('run-identity-id')).toBeInTheDocument());
-    expect(screen.getByTestId('save-this-run')).toBeInTheDocument();
+    fireEvent.click(screen.getByTestId('unified-export-menu-button'));
+    expect(screen.getByTestId('unified-export-save-run')).toBeInTheDocument();
     expect(screen.getByRole('button', { name: /^Unified model JSON$/ })).toBeInTheDocument();
   });
 });

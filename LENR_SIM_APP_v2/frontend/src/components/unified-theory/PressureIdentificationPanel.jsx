@@ -12,6 +12,7 @@ import {
   REPORTING_PROXY_EXPLANATION,
   REPORTING_PROXY_SERIES_NAME,
   formatPa,
+  formatProxyMinimumPairLabel,
   peakFinite,
   sampleAtIndex,
 } from '../../utils/pressureReportingLabels';
@@ -86,6 +87,11 @@ export default function PressureIdentificationPanel({ simulationData }) {
             testId="reporting-proxy-peak"
           />
           <FieldLine
+            label="Proxy / gas at fitted minimum"
+            value={formatProxyMinimumPairLabel(proxyAtMin, gasAtMin)}
+            testId="reporting-proxy-at-minimum"
+          />
+          <FieldLine
             label={GAS_LAW_AT_MINIMUM_LABEL}
             value={formatPa(gasAtMin)}
             testId="gas-law-at-minimum"
@@ -93,7 +99,7 @@ export default function PressureIdentificationPanel({ simulationData }) {
           <FieldLine
             label={PROXY_AT_MINIMUM_LABEL}
             value={formatPa(proxyAtMin)}
-            testId="reporting-proxy-at-minimum"
+            testId="proxy-at-minimum-pa"
           />
         </Box>
       )}

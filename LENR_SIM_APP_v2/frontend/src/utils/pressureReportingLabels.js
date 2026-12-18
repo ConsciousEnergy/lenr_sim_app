@@ -10,8 +10,8 @@
 export const REPORTING_PROXY_PEAK_LABEL = 'Max reporting-proxy pressure';
 export const REPORTING_PROXY_SERIES_NAME = 'Reporting-proxy pressure';
 export const GAS_LAW_PEAK_LABEL = 'Peak solver gas-law pressure';
-export const GAS_LAW_AT_MINIMUM_LABEL = 'Solver gas-law pressure at fitted minimum';
-export const PROXY_AT_MINIMUM_LABEL = 'Reporting-proxy pressure at fitted minimum';
+export const GAS_LAW_AT_MINIMUM_LABEL = 'Gas pressure at fitted minimum';
+export const PROXY_AT_MINIMUM_LABEL = 'Proxy at minimum';
 export const ENHANCEMENT_PRESSURE_CHOICE_LABEL = 'Enhancement pressure choice';
 
 export const REPORTING_PROXY_EXPLANATION =
@@ -75,4 +75,19 @@ export function formatPa(value) {
   const n = finiteNumber(value);
   if (n == null) return 'not reported';
   return `${n.toLocaleString('en-US', { maximumFractionDigits: 2 })} Pa`;
+}
+
+export function formatBarFromPa(value) {
+  const n = finiteNumber(value);
+  if (n == null) return null;
+  return n / 1e5;
+}
+
+export function formatProxyMinimumPairLabel(proxyPa, gasPa) {
+  const proxyBar = formatBarFromPa(proxyPa);
+  const gasBar = formatBarFromPa(gasPa);
+  if (proxyBar == null && gasBar == null) return 'not reported';
+  const proxyText = proxyBar == null ? 'n/a' : `${proxyBar.toFixed(3)} bar`;
+  const gasText = gasBar == null ? 'n/a' : `${gasBar.toFixed(3)} bar`;
+  return `${proxyText} · gas ${gasText}`;
 }

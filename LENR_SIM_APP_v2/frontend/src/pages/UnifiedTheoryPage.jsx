@@ -44,9 +44,6 @@ import ThermostatIcon from '@mui/icons-material/Thermostat';
 import BubbleChartIcon from '@mui/icons-material/BubbleChart';
 import MenuBookIcon from '@mui/icons-material/MenuBook';
 import ExpandMoreIcon from '@mui/icons-material/ExpandMore';
-import DownloadIcon from '@mui/icons-material/Download';
-import PhotoCameraIcon from '@mui/icons-material/PhotoCamera';
-import ShareIcon from '@mui/icons-material/Share';
 import SaveIcon from '@mui/icons-material/Save';
 import HelpOutlineIcon from '@mui/icons-material/HelpOutline';
 import TextField from '@mui/material/TextField';
@@ -75,7 +72,6 @@ import {
   deriveEnhancementIndicatorMetrics,
   deriveEnhancementStatusKey,
   enhancementStatusColor,
-  formatElectrolyteRegimeChip,
   formatElectrolyteSupportChip,
   formatEnhancementStatusLabel,
   formatPreviewElectrolyteSupport,
@@ -97,10 +93,7 @@ import ExportHonestyModal from '../components/ExportHonestyModal';
 import { downloadBlob } from '../utils/downloadBlob';
 import { buildTimelineCsv } from '../utils/timelineCsvExport';
 import { buildTrajectoryCsv } from '../utils/metricReplay';
-import {
-  TRAJECTORY_CSV_SUCCESS,
-  TRAJECTORY_CSV_TOOLTIP,
-} from '../utils/pressureReportingLabels';
+import { TRAJECTORY_CSV_SUCCESS } from '../utils/pressureReportingLabels';
 import { formatReactionIdentity, reactionIdentityFromRun } from '../utils/reactionIdentity';
 import {
   BENCHMARK_PACK_DOWNLOAD_PATH,
@@ -127,6 +120,8 @@ import {
   restoreDraftFromSearchParams,
 } from '../utils/runIdentity';
 import PreviewProvenanceBanner from '../components/unified-theory/PreviewProvenanceBanner';
+import UnifiedExportMenu from '../components/unified-theory/UnifiedExportMenu';
+import { captureActiveVisualizationPng } from '../utils/activeVisualizationCapture';
 import {
   canCommitScientificRecord,
   isPreviewRoute,
@@ -1437,7 +1432,7 @@ function UnifiedTheoryPage() {
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
     a.href = url;
-    a.download = `lenr_simulation_${exportCommittedRun.selected_system}_${exportCommittedRun.run_id.slice(0, 8)}.csv`;
+    a.download = `lenr_summary_${exportCommittedRun.selected_system}_${exportCommittedRun.run_id.slice(0, 8)}.csv`;
     document.body.appendChild(a);
     a.click();
     document.body.removeChild(a);
@@ -1478,7 +1473,7 @@ function UnifiedTheoryPage() {
 
     downloadBlob(
       csvContent,
-      `lenr_trajectory_${exportCommittedRun.selected_system}_${exportCommittedRun.run_id.slice(0, 8)}.csv`,
+      `lenr_retained_trajectory_${exportCommittedRun.selected_system}_${exportCommittedRun.run_id.slice(0, 8)}.csv`,
       'text/csv',
     );
     setAlertMessage(TRAJECTORY_CSV_SUCCESS);
@@ -1525,35 +1520,48 @@ function UnifiedTheoryPage() {
     });
   }, [exportCommittedRun]);
 
-  // Capture visualization screenshot
-  const captureScreenshot = useCallback(() => {
-    // Find the Three.js canvas element
-    const canvas = document.querySelector('canvas');
-    if (!canvas) {
-      setAlertMessage('Visualization canvas not found. Make sure the 3D view is visible.');
-      setAlertSeverity('warning');
-      setAlertOpen(true);
-      return;
-    }
-    
+  const captureScreenshot = useCallback(async () => {
+    const clockTime = exportCommittedRun?.physical_clock_selection?.time_s;
+    const timeLabel = typeof clockTime === 'number'
+      ? `${(clockTime * 1e6).toFixed(1)}us`
+      : currentPhase;
     try {
-      const dataUrl = canvas.toDataURL('image/png');
+      const { dataUrl, filename, rendererId } = await captureActiveVisualizationPng({
+        meta: {
+          runId: exportCommittedRun?.run_id,
+          scale: typeof window !== 'undefined' ? `dpr${window.devicePixelRatio || 1}` : 'dpr1',
+          timeLabel,
+          mode:
+            streamStatus === STREAM_STATUS.streaming || streamStatus === STREAM_STATUS.connecting
+              ? 'preview-stream'
+              : 'integrated',
+          system: exportCommittedRun?.selected_system || selectedSystem,
+        },
+      });
       const a = document.createElement('a');
       a.href = dataUrl;
-      a.download = `lenr_visualization_${selectedSystem}_${Date.now()}.png`;
+      a.download = filename;
       document.body.appendChild(a);
       a.click();
       document.body.removeChild(a);
-      
-      setAlertMessage('Screenshot saved successfully');
+      setAlertMessage(
+        `Screenshot saved from ${rendererId} (run ${
+          exportCommittedRun?.run_id?.slice(0, 8) || 'n/a'
+        }, ${timeLabel}).`,
+      );
       setAlertSeverity('success');
       setAlertOpen(true);
     } catch (error) {
-      setAlertMessage('Failed to capture screenshot: ' + error.message);
+      setAlertMessage(error?.message || 'Failed to capture screenshot');
       setAlertSeverity('error');
       setAlertOpen(true);
     }
-  }, [selectedSystem]);
+  }, [
+    currentPhase,
+    exportCommittedRun,
+    selectedSystem,
+    streamStatus,
+  ]);
 
   return (
     <Container maxWidth="xl" sx={{ py: 3 }}>
@@ -1788,8 +1796,8 @@ function UnifiedTheoryPage() {
 
       <Grid container spacing={3}>
         {/* Left Column - Parameters */}
-        <Grid size={{ xs: 12, md: 3 }}>
-          <Paper sx={{ p: 2 }}>
+        <Grid size={{ xs: 12, md: 3 }} sx={{ minWidth: 0 }}>
+          <Paper sx={{ p: 2, minWidth: 0 }}>
             <Typography variant="h6" gutterBottom>Parameters</Typography>
             
             <Box sx={{ mb: 3 }}>
@@ -2075,12 +2083,13 @@ function UnifiedTheoryPage() {
               }}
               disabled={isLoading || maintenanceHideRun}
               data-testid="live-stream-collapse"
+              aria-label="Preview collapse with simulated frames"
             >
               {streamStatus === STREAM_STATUS.streaming || streamStatus === STREAM_STATUS.connecting
-                ? 'Stop Live Stream'
+                ? 'Stop preview collapse'
                 : maintenanceHideRun
-                  ? 'Live stream paused'
-                  : 'Live Stream Collapse'}
+                  ? 'Preview collapse paused'
+                  : 'Preview collapse · simulated frames'}
             </Button>
 
             
@@ -2100,107 +2109,20 @@ function UnifiedTheoryPage() {
               </Button>
             )}
 
-            {/* Export buttons — JSON uses POST /api/unified/export after honesty gate */}
-            <Box sx={{ mt: 2, display: 'flex', gap: 1, flexWrap: 'wrap' }}>
-              <Tooltip title="Server lenr-run-export-v1 via POST /api/unified/export (honesty gated)">
-                <span style={{ flex: 1, minWidth: 80 }}>
-                  <Button
-                    variant="outlined"
-                    size="small"
-                    startIcon={<DownloadIcon />}
-                    onClick={() => openExportHonesty('export-json')}
-                    disabled={!exportCommittedRun || honestyBusy}
-                    fullWidth
-                    data-testid="unified-export-json"
-                  >
-                    Unified model JSON
-                  </Button>
-                </span>
-              </Tooltip>
-              <Tooltip title="Download the 50-row enhancement-timeline summary. Column pressure_bar is the reporting proxy, not solver gas-law pressure. The fitted minimum can sit between those rows.">
-                <span style={{ flex: 1, minWidth: 80 }}>
-                  <Button
-                    variant="outlined"
-                    size="small"
-                    startIcon={<DownloadIcon />}
-                    onClick={exportAsCSV}
-                    disabled={!exportCommittedRun}
-                    fullWidth
-                    data-testid="unified-export-csv-summary"
-                  >
-                    CSV
-                  </Button>
-                </span>
-              </Tooltip>
-              <Tooltip title={TRAJECTORY_CSV_TOOLTIP}>
-                <span style={{ flex: 1, minWidth: 80 }}>
-                  <Button
-                    variant="outlined"
-                    size="small"
-                    startIcon={<DownloadIcon />}
-                    onClick={exportTrajectoryCsv}
-                    disabled={!exportCommittedRun}
-                    fullWidth
-                    data-testid="unified-export-csv-trajectory"
-                  >
-                    Trajectory CSV
-                  </Button>
-                </span>
-              </Tooltip>
-              <Tooltip title="Capture 3D visualization as PNG">
-                <Button
-                  variant="outlined"
-                  size="small"
-                  startIcon={<PhotoCameraIcon />}
-                  onClick={captureScreenshot}
-                  sx={{ flex: 1, minWidth: 80 }}
-                >
-                  Screenshot
-                </Button>
-              </Tooltip>
-              <Tooltip title="Copy shareable link from the committed run snapshot">
-                <span style={{ flex: 1, minWidth: 80 }}>
-                  <Button
-                    variant="outlined"
-                    size="small"
-                    startIcon={<ShareIcon />}
-                    onClick={generateShareableURL}
-                    disabled={!exportCommittedRun}
-                    fullWidth
-                    data-testid="unified-share-link"
-                  >
-                    Share
-                  </Button>
-                </span>
-              </Tooltip>
+            <Box sx={{ mt: 2 }}>
+              <UnifiedExportMenu
+                disabled={isLoading}
+                hasCommittedRun={Boolean(exportCommittedRun)}
+                honestyBusy={honestyBusy}
+                onExportSummaryCsv={exportAsCSV}
+                onExportTrajectoryCsv={exportTrajectoryCsv}
+                onExportUnifiedJson={() => openExportHonesty('export-json')}
+                onSaveThisRun={saveThisRun}
+                onShareLink={generateShareableURL}
+                onScreenshot={captureScreenshot}
+                onBenchmarkPack={() => openExportHonesty('benchmark-pack')}
+              />
             </Box>
-            {exportCommittedRun && (
-              <Button
-                variant="outlined"
-                color="primary"
-                size="small"
-                fullWidth
-                startIcon={<SaveIcon />}
-                onClick={saveThisRun}
-                sx={{ mt: 1 }}
-                data-testid="save-this-run"
-              >
-                Save this run
-              </Button>
-            )}
-            <Button
-              variant="outlined"
-              color="secondary"
-              size="small"
-              fullWidth
-              startIcon={<DownloadIcon />}
-              onClick={() => openExportHonesty('benchmark-pack')}
-              disabled={honestyBusy}
-              sx={{ mt: 1 }}
-              data-testid="unified-benchmark-pack-download"
-            >
-              P1–P6 benchmark pack (zip)
-            </Button>
             <Typography variant="caption" color="text.secondary" display="block" sx={{ mt: 0.5 }}>
               Unified model JSON = server <code>lenr-run-export-v1</code>. Save this run freezes
               request+response+sample. Pack = <code>umlenr-benchmark-pack-v1</code>. Model ≠ lab;
@@ -2267,10 +2189,15 @@ function UnifiedTheoryPage() {
                     color="info"
                   />
                   <Chip
-                    label={formatElectrolyteSupportChip(
+                    data-testid="electrolyte-range-chip"
+                    label={`${formatElectrolyteSupportChip(
                       simulationData.electrolyte_diagnostics?.support_level || 'validated',
                       simulationData.regime_validity_flags?.electrolyte_molarity_validated_window,
-                    )}
+                    )} · ${(
+                      simulationData.electrolyte_diagnostics?.molarity_mol_l
+                      ?? resultsParameters.electrolyteMolarityMolL
+                      ?? 0.3
+                    ).toFixed(2)} mol/L`}
                     color={
                       simulationData.regime_validity_flags?.electrolyte_molarity_validated_window
                         ? 'success'
@@ -2285,11 +2212,6 @@ function UnifiedTheoryPage() {
                   />
                 </Stack>
                 <Stack direction="row" spacing={1} sx={{ mt: 1 }} flexWrap="wrap" useFlexGap>
-                  <Chip
-                    size="small"
-                    color={simulationData.regime_validity_flags?.electrolyte_molarity_validated_window ? 'success' : 'warning'}
-                    label={formatElectrolyteRegimeChip(simulationData.regime_validity_flags)}
-                  />
                   <Chip
                     size="small"
                     color={hasComputedUncertainty(simulationData) ? 'info' : 'default'}
@@ -2310,7 +2232,15 @@ function UnifiedTheoryPage() {
               </Box>
             )}
 
-            <Tabs value={activeTab} onChange={handleTabChange} sx={{ borderBottom: 1, borderColor: 'divider' }}>
+            <Tabs
+              value={activeTab}
+              onChange={handleTabChange}
+              variant="scrollable"
+              scrollButtons="auto"
+              allowScrollButtonsMobile
+              aria-label="Unified theory simulation views"
+              sx={{ borderBottom: 1, borderColor: 'divider' }}
+            >
               <Tab label="3D Visualization" />
               <Tab label="Enhancement Timeline" />
               <Tab label="Proton Phases" />

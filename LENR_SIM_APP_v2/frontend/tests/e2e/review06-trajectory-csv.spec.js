@@ -90,24 +90,26 @@ test.describe('Review 06 trajectory CSV', () => {
     await unifiedTheoryPage.runSimulationButton().click();
     await unifiedTheoryPage.openResults();
 
-    await expect(page.getByTestId('unified-export-csv-summary')).toBeEnabled();
-    await expect(page.getByTestId('unified-export-csv-trajectory')).toBeEnabled();
+    await page.getByTestId('unified-export-menu-button').click();
+    await expect(page.getByTestId('unified-export-summary-csv')).toBeEnabled();
+    await expect(page.getByTestId('unified-export-trajectory-csv')).toBeEnabled();
 
     const summaryDownloadPromise = page.waitForEvent('download');
-    await page.getByTestId('unified-export-csv-summary').click();
+    await page.getByTestId('unified-export-summary-csv').click();
     const summaryDownload = await summaryDownloadPromise;
     const summaryPath = await summaryDownload.path();
     const summaryCsv = fs.readFileSync(summaryPath, 'utf8');
-    expect(summaryDownload.suggestedFilename()).toMatch(/^lenr_simulation_/);
+    expect(summaryDownload.suggestedFilename()).toMatch(/^lenr_summary_/);
     expect(summaryCsv).toContain('# Timeline summary: 50-row enhancement-timeline summary');
     expect(dataRows(summaryCsv)).toHaveLength(51);
 
     const trajectoryDownloadPromise = page.waitForEvent('download');
-    await page.getByTestId('unified-export-csv-trajectory').click();
+    await page.getByTestId('unified-export-menu-button').click();
+    await page.getByTestId('unified-export-trajectory-csv').click();
     const trajectoryDownload = await trajectoryDownloadPromise;
     const trajectoryPath = await trajectoryDownload.path();
     const trajectoryCsv = fs.readFileSync(trajectoryPath, 'utf8');
-    expect(trajectoryDownload.suggestedFilename()).toMatch(/^lenr_trajectory_/);
+    expect(trajectoryDownload.suggestedFilename()).toMatch(/^lenr_retained_trajectory_/);
     expect(trajectoryCsv).toContain('# Retained collapse trajectory');
     expect(trajectoryCsv).toContain('not the 50-row enhancement-timeline summary');
     const rows = dataRows(trajectoryCsv);

@@ -45,7 +45,36 @@ export function ConsistencySection4Table({ section4 }) {
   );
 }
 
-export default function ConsistencyCalculatorResult({ result }) {
+function AssumptionsBlock({ assumptionsUsed, stale }) {
+  if (!assumptionsUsed) return null;
+  const lines = [
+    `Mode: ${assumptionsUsed.mode}`,
+    `Channel: ${assumptionsUsed.channel_id}`,
+    assumptionsUsed.mode === 'inverse'
+      ? `Assumed excess heat P = ${assumptionsUsed.power_W} W`
+      : `Event rate = ${assumptionsUsed.event_rate_s} s⁻¹ · duration = ${assumptionsUsed.duration_s} s`,
+    `Deposited fraction ε = ${assumptionsUsed.deposited_fraction}`,
+    `Sink: ${assumptionsUsed.energy_momentum_sink}`,
+  ];
+  return (
+    <Box
+      sx={{ mt: 1, p: 1.5, borderRadius: 1, bgcolor: 'action.hover' }}
+      data-testid="cc-assumptions-used"
+      aria-live="polite"
+    >
+      <Typography variant="caption" color="text.secondary" display="block" sx={{ fontWeight: 600 }}>
+        Assumptions for this answer{stale ? ' (stale — inputs edited)' : ''}
+      </Typography>
+      {lines.map((line) => (
+        <Typography key={line} variant="caption" color="text.secondary" display="block">
+          {line}
+        </Typography>
+      ))}
+    </Box>
+  );
+}
+
+export default function ConsistencyCalculatorResult({ result, assumptionsUsed, stale }) {
   if (!result) return null;
   return (
     <Box sx={{ mt: 3 }} data-testid="cc-result">
@@ -91,6 +120,7 @@ export default function ConsistencyCalculatorResult({ result }) {
           </Table>
         </Box>
       )}
+      <AssumptionsBlock assumptionsUsed={assumptionsUsed} stale={stale} />
       <Typography variant="caption" color="text.secondary" display="block" sx={{ mt: 1 }}>
         {result.notes}
       </Typography>
