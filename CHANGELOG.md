@@ -8,6 +8,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 ### Docs
+- Theory paper Review 03/07 honesty sync (2026-12-18): canonical MD + pack
+  formats record host-site densities, Maxwellian ⟨σv⟩, Assenbaum accuracy
+  license, TSC surrogate / RR-006 25 pm, post-P0-03 Q3 numbers, Lean
+  `native_decide` removal, Paper benchmark label, and Review 07 run identity.
+  No claim-tier raise; all five `EQ-OPEN-*` stay OPEN; `lenr_proved` stays
+  false; RH/theta stay out of scoring; markers stay `0.4.3-beta`.
 - Review 07 docs sync (`r07-06-docs-sync`; docs only, no code, no numeric change):
   `PHYSICS_MATURITY_LEDGER.md` and `PROOF_MATRIX.md` gain a Review 06/07 section
   covering #638–#647, and the equation-verification log gains §9F. No claim tier

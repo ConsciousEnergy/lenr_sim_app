@@ -33,7 +33,7 @@ describe('AboutPage honesty copy', () => {
     const versionMap = screen.getByText(/Version map:/i);
     expect(versionMap).toHaveTextContent(APP_VERSION);
     expect(versionMap).toHaveTextContent(
-      `v${APP_VERSION} (revised 2026-12-16, Review 03 manuscript wording)`,
+      `v${APP_VERSION} (revised 2026-12-18, Review 03/07 honesty sync)`,
     );
   });
 

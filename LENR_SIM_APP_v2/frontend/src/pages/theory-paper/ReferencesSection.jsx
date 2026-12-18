@@ -330,7 +330,7 @@ export default function ReferencesSection() {
               </Typography>
               <Typography variant="body2" paragraph>
                 A Computational Framework for Evaluating Proposed Low-Energy Nuclear Reaction Mechanisms in Hydrogen-Loaded Condensed Matter.
-                <em> Conscious Energies</em> (manuscript wording revised 2026-12-16; companion software 0.4.3-beta).
+                <em> Conscious Energies</em> (manuscript honesty sync 2026-12-18; companion software 0.4.3-beta).
               </Typography>
               <MuiLink
                 href={PUBLIC_GITHUB_MAIN}

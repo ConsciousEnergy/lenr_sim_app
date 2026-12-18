@@ -191,7 +191,7 @@ describe('TheoryPaperPage', () => {
       APP_VERSION,
     );
     expect(screen.getByTestId('app-manuscript-version-map')).toHaveTextContent(
-      `v${APP_VERSION} (revised 2026-12-16, Review 03 manuscript wording)`,
+      `v${APP_VERSION} (revised 2026-12-18, Review 03/07 honesty sync)`,
     );
     expect(screen.getByTestId('app-manuscript-version-map')).toHaveTextContent(
       /Supplementary Methods|BUDGET_DOES_NOT_CLOSE|readable scientific no-result/i,

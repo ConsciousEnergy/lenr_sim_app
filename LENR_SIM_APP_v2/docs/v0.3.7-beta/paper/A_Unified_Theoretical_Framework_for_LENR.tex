@@ -77,9 +77,9 @@
 \title{A Computational Framework for Evaluating Proposed Low-Energy
 Nuclear Reaction Mechanisms in Hydrogen-Loaded Condensed Matter}
 \author{Diadon Acs (lead, Conscious Energies)}
-\date{2026-02-14 (revised 2026-12-16, Review 03 manuscript wording /
-companion software 0.4.3-beta heading unchanged;~scientific tip
-2026-12-10 R2-08/F12 rate-factor DAG --- full release/governance
+\date{2026-02-14 (revised 2026-12-18, Review 03/07 companion-software
+honesty sync / companion software 0.4.3-beta heading unchanged;~prior
+2026-12-16 Review 03 manuscript wording --- full release/governance
 chronology in Supplementary Methods)}
 
 \begin{document}
@@ -679,11 +679,12 @@ v_D = \sqrt{\frac{k_B T}{m_D}} \approx \sqrt{\frac{1.381 \times 10^{-23} \times 
 This sub-angstrom coherence length implies that deuteron-deuteron
 quantum coherence is confined to nearest-neighbor pairs at thermal
 equilibrium. For coherent multi-body fusion (e.g., Takahashi's TSC
-model) to operate over nanometer scales, an additional mechanism is
-required to extend nuclear coherence---for example, the non-equilibrium
-BEC framework discussed in Section 2.6, which could dramatically
-increase the deuteron de Broglie wavelength through effective cooling
-and mass renormalization.
+hypothesis; the companion software implements a simulator surrogate,
+claim tier speculative) to operate over nanometer scales, an additional
+mechanism is required to extend nuclear coherence---for example, the
+non-equilibrium BEC framework discussed in Section 2.6, which could
+dramatically increase the deuteron de Broglie wavelength through
+effective cooling and mass renormalization.
 
 \textbf{Implication for simulation:} The coherent cluster size in the
 simulation must be constrained by the appropriate coherence length. For
@@ -1258,12 +1259,25 @@ grids that stress cavitation/collapse cells remain model output only
   \texttt{rayleigh\_plesset} / \texttt{keller\_miksis}) remain
   available. Making KM the unconditional default, real-gas EOS, and FEM
   remain deferred ({\ttfamily DEFERRED\_\allowbreak{}MULTIPHYSICS\_\allowbreak{}FIDELITY.\allowbreak{}md}). LaTeX
-  stub: {\ttfamily docs/\allowbreak{}v0.\allowbreak{}3.\allowbreak{}7-\allowbreak{}beta/\allowbreak{}latex/\allowbreak{}eng\_\allowbreak{}rp\_\allowbreak{}km\_\allowbreak{}01.\allowbreak{}tex}.
+  stub: {\ttfamily docs/\allowbreak{}v0.\allowbreak{}3.\allowbreak{}7-\allowbreak{}beta/\allowbreak{}latex/\allowbreak{}eng\_\allowbreak{}rp\_\allowbreak{}km\_\allowbreak{}01.\allowbreak{}tex}. Review 03
+  matched-input RP vs KM comparison (\#610) runs both solvers on
+  identical inputs; pressure is reported as separate fields (static
+  absolute, acoustic amplitude, internal gas, vapor) that are never
+  summed, and phase stays \texttt{unknown} unless static pressure and
+  temperature scope are declared (\#608). \textbf{Open finding, not
+  fixed:} the production minimum radius can miss a sharp collapse on a
+  coarse output grid. ENG-RP-KM-01 stays \textbf{Approximate}.
 \item
   \textbf{Provenance honesty:} UI and export envelopes must distinguish
   {\ttfamily provenance=\allowbreak{}physics\_\allowbreak{}engine} ODE trajectories from schematic /
   local fallbacks. Schematic output must never be presented as validated
-  engine numerics.
+  engine numerics. Review 06/07 display honesty (\#638--\#647) keeps
+  retained-grid endpoints and extrema, one shared stored-sample clock
+  for scene / inspector / chart / export, frozen completed runs under a
+  run ID, preview/fallback output labelled and kept out of scientific
+  exports, and ``simulated, not laboratory'' badges. Companion-software
+  output stays model output, never an observation, and never closes
+  \texttt{EQ-OPEN-*}.
 \item
   \textbf{Simulation Outcomes:}
 
@@ -1656,6 +1670,28 @@ multi-format pack provenance file (\texttt{PROVENANCE.md}).
   \texttt{TheoryStubHonesty} / {\ttfamily EQ-\allowbreak{}THEORY-\allowbreak{}STUB-\allowbreak{}NC-\allowbreak{}01} bind stub
   presence ⇏ EQ-OPEN discharge. The bibliography keys do \textbf{not}
   raise empirical claim tiers or prove LENR.
+\item
+  \textbf{Review 03 companion-software honesty (already landed on
+  tip-\texttt{dev}; no claim-tier raise).} One rate evaluator serves the
+  point rate and its uncertainty, with model IDs (\#617). Reaction
+  identity is explicit (\#613). Host-site, electron and interstitial
+  densities are stored separately; for Pd the previous \(n_e/Z\) helper
+  was about \(46\times\) too low (\#614). The two-body reference uses a
+  Maxwellian \(\langle\sigma v\rangle\) in log space; a single-energy
+  \(kT\) proxy remains a named separate model (\#618). Rate uncertainty
+  reports valid/excluded counts and ``unavailable'' rather than a false
+  zero interval (\#619). The ULM mass threshold is
+  \((m_n-m_p)/m_e=2.531\), not \(3.531\) (\#615); \texttt{EQ-OPEN-EC-01}
+  stays OPEN. Screening keeps the uncapped physical value, the chart
+  ceiling and the scenario constraint separate; \(U_e/E\) is an
+  expansion parameter, not an error bound (\#616). The \(-40\) two-body
+  comparator is labelled \textbf{Paper benchmark} and kept separate from
+  an active expected-event count (\#621). Takahashi TSC
+  paper-reproduction tools stay {\ttfamily paper\_\allowbreak{}model\_\allowbreak{}estimate} /
+  \texttt{not\_a\_measurement} and out of scoring (\#624--\#626).
+  Holdout split currently reports {\ttfamily insufficient\_\allowbreak{}holdout\_\allowbreak{}data}
+  (0 computable residuals) (\#609). None of these items closes
+  \texttt{EQ-OPEN-*} or sets \texttt{lenr\_proved}.
 \end{enumerate}
 
 \hypertarget{heating-mode-taxonomy-liquid-phase-phase-b-helpers-and-viz-fidelity-software-honesty}{%
@@ -1722,7 +1758,13 @@ distinct \(P_{\mathrm{joule}}\) / \(P_{\mathrm{resistive}}\) /
 or power from \(T\) or excess heat; never blended Pd/Ni; never nuclear
 proof. Cosmetic MHD, illustrative solute clouds, and cavitation-damage
 glyphs likewise must not be read as nuclear proof. Bare HUD numbers
-without claim-tier chips are refused by product honesty rules.
+without claim-tier chips are refused by product honesty rules. Review 07
+freezes a completed run under a run ID so later control edits cannot
+relabel its CSV, saved result, or share payload; Illustration vs Inspect
+separates decorative 3-D scales from fixed-scale readouts on the shared
+physical clock. Preview and fallback frames stay labelled as previews.
+None of this display honesty is a laboratory measurement or an
+\texttt{EQ-OPEN-*} discharge.
 
 \textbf{RH / theta-lift (aspirational only).} Number-theoretic /
 automorphic metaphors (Riemann Hypothesis / theta-lift language) are
@@ -1926,7 +1968,12 @@ The thermal average is computed over the Maxwell-Boltzmann distribution:
 \]
 
 where \(\mu\) is the reduced mass and \(\sigma(E)\) is the
-energy-dependent cross-section.
+energy-dependent cross-section. Companion software evaluates this
+Maxwellian average in log space for the two-body reference
+(\texttt{maxwellian\_sigmav}); \(\sigma(kT)\bar v\) remains a named
+single-energy proxy and is not silently swapped for the Maxwellian rate
+(Review 03 P1-06). A finite log rate is not a detectable rate and does
+not close \texttt{EQ-OPEN-RATE-01}.
 
 For tunneling-dominated reactions:
 
@@ -1985,7 +2032,10 @@ structural zeros --- report those explicitly rather than inventing a
 finite \(\delta R/R\). Volume/exposure, model discrepancy and detector
 response must enter when reporting total counts or heat. Executable
 helpers: {\ttfamily uncertainty\_\allowbreak{}likelihood} / \texttt{rate\_uncertainty}
-(Review 02 R2-04 / F06).
+(Review 02 R2-04 / F06). Review 03 P0-01 uses one evaluator for the
+point rate and its uncertainty; Review 03 P1-07 reports attempted /
+valid / excluded counts and returns ``unavailable'' instead of a false
+\texttt{{[}0,\ 0{]}} interval.
 
 \textbf{Statistical Significance Criteria (exact sparse-count):}
 
@@ -2311,14 +2361,25 @@ row (\(g=10^{-4}\), \(n_{\mathrm{coh}}=0\)) at a remainder of
 \(23.8\,\mathrm{MeV}\); rows with \(n_{\mathrm{coh}}>0\) are unlicensed
 scenarios (\texttt{EQ-WH-PART-02}). (iv) For \(1\,\mathrm{W}\) in a
 nominal \(1\,\mathrm{cm^{3}}\),
-\(R_{\mathrm{obs}}\approx2.6\times10^{17}\,\mathrm{m^{-3}s^{-1}}\)
-demands
-\(P_{\mathrm{occ}}f_{\mathrm{nuc}}C_{\mathrm{lin}}/\tau\approx5.8\times10^{26}\,\mathrm{s^{-1}}\)
-at the assumed 25 pm trap, above the engine cap product
+\(R_{\mathrm{obs}}\approx2.6\times10^{17}\,\mathrm{m^{-3}s^{-1}}\).
+After Review 03 P0-03 the engine site count is
+\(n_{\mathrm{sites}}=0.5\,n_{\mathrm{host}}\,\theta\approx3.06\times10^{28}\,\mathrm{m^{-3}}\)
+at Pd loading \(0.9\) (crystal host-site density; the pre-fix \(n_e/Z\)
+helper was about \(46\times\) too low). At the assumed 25 pm trap
+(simulator assumption \textbf{RR-006}, not Takahashi's TSC minimum of
+about 25 fm) the required product is
+\(P_{\mathrm{occ}}f_{\mathrm{nuc}}C_{\mathrm{lin}}/\tau\approx1.26\times10^{25}\,\mathrm{s^{-1}}\),
+which is \textbf{below} the engine cap product
 \(1\cdot1\cdot10^{6}/10^{-20}\,\mathrm{s}=10^{26}\,\mathrm{s^{-1}}\)
-(\texttt{EQ-WH-CAP-01}). Lean composes these into
-\(\neg Q_1\wedge\neg Q_2\wedge\neg Q_3\) (\texttt{EQ-WH-NONCLOSE-02});
-\texttt{lenr\_proved} stays false.
+(\texttt{EQ-WH-CAP-01}). The pre-fix demand
+\(\approx5.8\times10^{26}\,\mathrm{s^{-1}}\) was an artefact of the
+defective density. Caps no longer excluding the 25 pm ceiling is
+\textbf{not} Q3 closure: occupancy, nuclear fraction, lifetime,
+collective factor and the 25 pm separation remain unconstrained model
+assumptions. Lean composes the v2 bounds into
+\(\neg Q_1\wedge\neg Q_2\wedge\neg Q_3\) (\texttt{EQ-WH-NONCLOSE-02}; Q3
+via the two-body \(\log_{10}N=-40\) non-closure); \texttt{lenr\_proved}
+stays false.
 
 \hypertarget{a.1-the-mev-energy-gap-problem-q1}{%
 \subsubsection{5A.1 The MeV Energy Gap Problem
@@ -2525,7 +2586,10 @@ N_{\text{events}} = 10^{23} \times 10^{12} \times 10^5 \times 10^{-80} = 10^{-40
 This \(10^{-40}\) result is \textbf{internally consistent arithmetic
 under the chosen inputs only} --- not a universal physical reference.
 Under those assumptions it predicts zero observable events---many orders
-of magnitude below any detection threshold.
+of magnitude below any detection threshold. Companion software labels
+this fixed comparator \textbf{Paper benchmark} and keeps it separate
+from an active expected-event count, which is reported only when volume,
+exposure and time basis are supplied (Review 03 L03).
 
 \textbf{Resolution pathways:}
 
@@ -2538,22 +2602,34 @@ of magnitude below any detection threshold.
   material-dependent cited ranges), evaluated with the Assenbaum
   screened-cross-section form \(f = \exp(\pi \eta U_e / E)\) at thermal
   energies, is formally enormous. That expansion is only valid for
-  \(U_e \ll E\) (Lean/IR machine check: \(U_e < E_{\mathrm{kin}}\),
-  \texttt{EQ-ASSEN-DOM-01}); outside the domain the companion software
-  still emits a capped sensitivity factor but sets
-  {\ttfamily formula\_\allowbreak{}claimed=\allowbreak{}false} --- it does \textbf{not} claim a
-  physical Assenbaum enhancement. Converting the screening potential to
-  a tunneling enhancement through the proper Gamow integral may yield
-  factors exceeding the adopted \(10^3\text{-}10^5\) band, which is why
-  reported values are capped there. Do not conflate Assenbaum domain
-  validity with the separate RR-007 adiabatic gas-target floor
-  (\(U_e \sim 20\text{-}25\) eV).
+  \(U_e \ll E\). The algebraic domain check is
+  \(U_e < E_{\mathrm{kin}}\) (\texttt{EQ-ASSEN-DOM-01}). Physical
+  Assenbaum output is licensed only when \(E_{\mathrm{kin}} > 0\) and
+  \(U_e/E \le 0.1\) (\texttt{EQ-ASSEN-ACC-01}; \(\varepsilon=0.1\) is a
+  model assumption). Lean \texttt{accuracyLicensed} is
+  \(0 < E_{\mathrm{kin}} \land 10\,U_e \le E_{\mathrm{kin}}\), so
+  \texttt{physicalOutputLicensed\ 0\ 0} is rejected. \(U_e/E\) is
+  reported as the expansion parameter, not as an error bound. Outside
+  that license the companion software may still emit a capped
+  sensitivity factor, but {\ttfamily physical\_\allowbreak{}enhancement} is null and the
+  output is \textbf{not} a physical Assenbaum enhancement. Converting
+  the screening potential to a tunneling enhancement through the proper
+  Gamow integral may yield factors exceeding the adopted
+  \(10^3\text{-}10^5\) band, which is why reported values are capped
+  there. Do not conflate Assenbaum domain validity with the separate
+  RR-007 adiabatic gas-target floor (\(U_e \sim 20\text{-}25\) eV).
 \item
   \textbf{Collective/coherent multi-body processes:} If LENR proceeds
-  through coherent multi-body tunneling (Takahashi's TSC model) or
-  condensate transitions (Section 2.6), the bare probability is not
-  \(P_{\text{bare}} = e^{-2\pi\eta}\) for a single pair, but a
-  collective probability with fundamentally different scaling.
+  through coherent multi-body tunneling (Takahashi's TSC hypothesis;
+  companion software implements a simulator surrogate, claim tier
+  speculative) or condensate transitions (Section 2.6), the bare
+  probability is not \(P_{\text{bare}} = e^{-2\pi\eta}\) for a single
+  pair, but a collective probability with fundamentally different
+  scaling. Trapped-state rates may be written
+  \(R=Q_{\mathrm{tsc}}\cdot\eta\); there is \textbf{no default}
+  \(Q_{\mathrm{tsc}}\) (\texttt{not\_computable} until supplied). The
+  author's \(\approx6\times10^{19}\) TSC s\(^{-1}\) mol\(^{-1}\) Ni
+  figure is documentation only, not a default.
 \item
   \textbf{Threshold behavior:} The system may exhibit sharp
   phase-transition-like behavior where below a critical condition the
@@ -2579,51 +2655,54 @@ caps). For a 25 pm trapped state and for three-body capture at
 (\(\log_{10}N\approx+9.7\) and \(\approx+7.1\)), so caps cannot certify
 non-closure there ({\ttfamily EQ-\allowbreak{}RATE-\allowbreak{}CAP-\allowbreak{}GAP-\allowbreak{}01}---a \textbf{proved gap},
 not closure); those positives rest entirely on unconstrained inputs (25
-pm separation, \(f_{\mathrm{nuc}}=1\), assumed \(m^*/m_e=4\)).
-Hydrodynamic collapse enhancement and scenario priors are formally
-excluded from counting as nuclear-rate proof (\texttt{EQ-BBL-NR-01}).
-WH-ENP-01 uses the same-cluster FGR versus
+pm separation, \(f_{\mathrm{nuc}}=1\), assumed \(m^*/m_e=4\)). The 25 pm
+trap is simulator assumption \textbf{RR-006}, not Takahashi's TSC
+minimum (≈25 fm). Hydrodynamic collapse enhancement and scenario priors
+are formally excluded from counting as nuclear-rate proof
+(\texttt{EQ-BBL-NR-01}). WH-ENP-01 uses the same-cluster FGR versus
 \(R_{\mathrm{obs}}=P_{\mathrm{W}}/(QV)\) (\texttt{EQ-WH-FLOOR-01});
 {\ttfamily when.\allowbreak{}threshold\_\allowbreak{}crossed} is true only when
 \(R_{\mathrm{mode}}\ge R_{\mathrm{obs}}\) with \(V\), \(\tau\),
 \(P_{\mathrm{occ}}\), and \(f_{\mathrm{nuc}}\) labeled cited vs model
-assumption. The v2 closure demand makes the shortfall explicit: for
-\(1\,\mathrm{W}\) in a nominal \(1\,\mathrm{cm^{3}}\),
-\(R_{\mathrm{obs}}\approx2.6\times10^{17}\,\mathrm{m^{-3}s^{-1}}\); with
-the rate engine's own site convention
-\(n_{\mathrm{sites}}=0.5\,(n_e/Z)\,\theta\approx6.7\times10^{26}\,\mathrm{m^{-3}}\)
-(about \(46\times\) below \(0.5\,n_D\) at the physical Pd atom density;
-recorded, not hidden) and
+assumption. After Review 03 P0-03 the engine site convention is
+\(n_{\mathrm{sites}}=0.5\,n_{\mathrm{host}}\,\theta\approx3.06\times10^{28}\,\mathrm{m^{-3}}\)
+at Pd loading \(0.9\) (fcc
+\(4/a^3=6.7953\times10^{28}\,\mathrm{m^{-3}}\)). For \(1\,\mathrm{W}\)
+in a nominal \(1\,\mathrm{cm^{3}}\),
+\(R_{\mathrm{obs}}\approx2.62\times10^{17}\,\mathrm{m^{-3}s^{-1}}\) and
 \(\Gamma_{\mathrm{tun}}(25\,\mathrm{pm})\approx6.8\times10^{-37}\), the
-required
-\(P_{\mathrm{occ}}f_{\mathrm{nuc}}C_{\mathrm{lin}}/\tau\approx5.8\times10^{26}\,\mathrm{s^{-1}}\)
-exceeds the engine cap product \(10^{26}\,\mathrm{s^{-1}}\)
+required product is \(\approx1.26\times10^{25}\,\mathrm{s^{-1}}\),
+\textbf{below} the engine cap product \(10^{26}\,\mathrm{s^{-1}}\)
 (\texttt{EQ-WH-CAP-01}). At every cap the assumed 25 pm trap reaches
-\(R_{\max}\approx4.5\times10^{16}\,\mathrm{m^{-3}s^{-1}}\) (factor
-\(\approx5.8\) short) and FCC tetrahedral geometry
-(\(137.5\,\mathrm{pm}\),
+\(R_{\max}\approx2.08\times10^{18}\,\mathrm{m^{-3}s^{-1}}\) (about
+\(7.9\times\) above \(R_{\mathrm{obs}}\) on that unconstrained ceiling)
+while FCC tetrahedral geometry (\(137.5\,\mathrm{pm}\),
 \(\Gamma_{\mathrm{tun}}\approx1.4\times10^{-85}\)) reaches
-\(\approx10^{-32}\,\mathrm{m^{-3}s^{-1}}\) (\(\approx49\) decades
-short); neither crosses \(R_{\mathrm{obs}}\). The
-\((\theta,\tau,f_{\mathrm{nuc}})\) grid peaks at
-\(\log_{10}(R_{\mathrm{mode}}/R_{\mathrm{obs}})=-7.4\) and is a scenario
-table, not a posterior. Rate-UQ / Oracle B ExpHom identities
-(\texttt{EQ-UQ-BF-01}) and the governance enhancement prior upper edge
-\(10^{5}\) remain algebraic honesty floors---not laboratory tunneling
-measurements or empirical Bayes factors. Overlap DEF
-(\texttt{EQ-OVERLAP-01/02}) records ensemble-count bookkeeping; ensemble
-product ≠ nuclear rate. \textbf{Until an experimentally constrained
-matrix element and state-occupation probability replace the assumed
-trapped separation, lifetime, and collective factor, multi-body
-(\texttt{trapped\_state}) rate outputs are scenario explorations rather
-than predictions.} The software default remains the conservative
-\textbf{standard two-body reference baseline} (\texttt{two\_body}):
-established free-particle formalism used as a reference, \emph{not} a
-validated lattice-LENR mechanism. \textbf{Falsifier / closure:} a named
-rate mode giving \(\log_{10}N_{\mathrm{events}}\ge0\) with
-\textbf{lab-constrained} \(P_{\mathrm{occ}}\cdot f_{\mathrm{nuc}}\) (or
-measured trap separation / matrix element), then governed data +
-ledger/matrix PR + sign-off.
+\(\approx4.4\times10^{-31}\,\mathrm{m^{-3}s^{-1}}\) (about 48 decades
+short; does not cross \(R_{\mathrm{obs}}\)). The
+\((\theta,\tau,f_{\mathrm{nuc}})\) grid with \(C_{\mathrm{lin}}=1\)
+peaks at \(\log_{10}(R_{\mathrm{mode}}/R_{\mathrm{obs}})\approx-5.70\)
+and is a scenario table, not a posterior. The 25 pm ceiling crossing
+uses \(P_{\mathrm{occ}}=f_{\mathrm{nuc}}=1\),
+\(C_{\mathrm{lin}}=10^{6}\), \(\tau=10^{-20}\,\mathrm{s}\) and RR-006;
+it removes a false exclusion caused by the old density bug and is
+\textbf{not} evidence that \texttt{EQ-OPEN-RATE-01} closes. Rate-UQ /
+Oracle B ExpHom identities (\texttt{EQ-UQ-BF-01}) and the governance
+enhancement prior upper edge \(10^{5}\) remain algebraic honesty
+floors---not laboratory tunneling measurements or empirical Bayes
+factors. Overlap DEF (\texttt{EQ-OVERLAP-01/02}) records ensemble-count
+bookkeeping; ensemble product ≠ nuclear rate. \textbf{Until an
+experimentally constrained matrix element and state-occupation
+probability replace the assumed trapped separation, lifetime, and
+collective factor, multi-body (\texttt{trapped\_state}) rate outputs are
+scenario explorations rather than predictions.} The software default
+remains the conservative \textbf{standard two-body reference baseline}
+(\texttt{two\_body}): established free-particle formalism used as a
+reference, \emph{not} a validated lattice-LENR mechanism.
+\textbf{Falsifier / closure:} a named rate mode giving
+\(\log_{10}N_{\mathrm{events}}\ge0\) with \textbf{lab-constrained}
+\(P_{\mathrm{occ}}\cdot f_{\mathrm{nuc}}\) (or measured trap separation
+/ matrix element), then governed data + ledger/matrix PR + sign-off.
 
 \hypertarget{a.4-electron-capture-energy-source-q4}{%
 \subsubsection{5A.4 Electron Capture Energy Source
@@ -2849,8 +2928,10 @@ remain disputed and are not treated as validation of the framework.
 A companion formalization pilot ({\ttfamily formalization/\allowbreak{}lean}, Lean 4
 \textbf{without mathlib}; \textbf{no \texttt{sorry}}; exactly
 \textbf{two} explicitly labelled bridge axioms
-{\ttfamily RealShim.\allowbreak{}expZ\_\allowbreak{}strict\_\allowbreak{}mono} / \texttt{expZ\_zero}, plus finite
-\texttt{native\_decide} checks that trust the Lean compiler; see
+{\ttfamily RealShim.\allowbreak{}expZ\_\allowbreak{}strict\_\allowbreak{}mono} / \texttt{expZ\_zero}; public
+theorems use \texttt{decide} / \texttt{omega} rather than
+\texttt{native\_decide} (Review 03 L02 axiom manifest flags
+\texttt{Lean.ofReduceBool} separately); see
 {\ttfamily docs/\allowbreak{}FORMALIZATION/\allowbreak{}AXIOM\_\allowbreak{}INVENTORY.\allowbreak{}md} --- the Int
 \texttt{expZ} proxy is \textbf{not} a positive probability
 ({\ttfamily expZ\_\allowbreak{}negative\_\allowbreak{}argument\_\allowbreak{}not\_\allowbreak{}positive}), and Gamow
@@ -2860,14 +2941,15 @@ consistency} of the adopted classical core: Rydberg \(n=10\) identity,
 Casimir check-geometry band
 (\(\lvert F\rvert\approx 1.3\,\mathrm{mN}\)), Gamow penetration
 anti-monotonicity, Assenbaum domain predicate
-(\(U_e < E_{\mathrm{kin}}\)), enhancement composition with cap
-\(10^{5}\) and the illegal two-engine product (\texttt{EQ-COMP-03}), the
-Miles \(Q\)-value conversion identity, phonon order \(N=Q/\hbar\omega\),
-two-body rate-budget does-not-close (\texttt{EQ-RATE-2B-NC-01}),
-scenario cap bounds / gaps ({\ttfamily EQ-\allowbreak{}RATE-\allowbreak{}CAP-\allowbreak{}NC-\allowbreak{}01/\allowbreak{}02},
-{\ttfamily EQ-\allowbreak{}RATE-\allowbreak{}CAP-\allowbreak{}GAP-\allowbreak{}01}), MeV remainder caps
-(\texttt{EQ-WH-MEV-CAP-01}), FC/harmonic class radiation bounds
-(\texttt{EQ-WH-FC-02}), EC CM-budget family
+(\(U_e < E_{\mathrm{kin}}\)) and accuracy license
+(\(E_{\mathrm{kin}}>0\) and \(U_e/E\le 0.1\)), enhancement composition
+with cap \(10^{5}\) and the illegal two-engine product
+(\texttt{EQ-COMP-03}), the Miles \(Q\)-value conversion identity, phonon
+order \(N=Q/\hbar\omega\), two-body rate-budget does-not-close
+(\texttt{EQ-RATE-2B-NC-01}), scenario cap bounds / gaps
+({\ttfamily EQ-\allowbreak{}RATE-\allowbreak{}CAP-\allowbreak{}NC-\allowbreak{}01/\allowbreak{}02}, {\ttfamily EQ-\allowbreak{}RATE-\allowbreak{}CAP-\allowbreak{}GAP-\allowbreak{}01}), MeV
+remainder caps (\texttt{EQ-WH-MEV-CAP-01}), FC/harmonic class radiation
+bounds (\texttt{EQ-WH-FC-02}), EC CM-budget family
 ({\ttfamily EQ-\allowbreak{}OPEN-\allowbreak{}EC-\allowbreak{}BOUND-\allowbreak{}01}), yield instantaneous≠integrated
 ({\ttfamily EQ-\allowbreak{}OPEN-\allowbreak{}YIELD-\allowbreak{}NC-\allowbreak{}01}), hydro≠nuclear-rate
 (\texttt{EQ-BBL-NR-01}), n-body / Overlap geometry vs trap identities
@@ -3070,7 +3152,8 @@ and empirical validation. Below is a concise overview:
 \item
   \textbf{Cluster Fusion Models:} Tetrahedral Symmetric Condensate (TSC)
   → advanced group-theoretic tools describe multi-body fusion in metals
-  (Takahashi's approach; claim tier speculative).
+  (Takahashi's approach; companion software uses a simulator surrogate;
+  claim tier speculative).
 \end{itemize}
 
 \begin{enumerate}
