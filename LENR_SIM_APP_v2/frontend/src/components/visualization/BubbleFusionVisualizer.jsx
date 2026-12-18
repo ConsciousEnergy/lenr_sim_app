@@ -1,6 +1,9 @@
 import React, { useRef, useEffect, useState, useCallback } from 'react';
 import PropTypes from 'prop-types';
 import { Box, Typography, CircularProgress, Paper } from '@mui/material';
+import {
+  formatBubbleFusionPeakPressureDisplay,
+} from '../../utils/bubbleFusionDisplay';
 
 // Bubble fusion visualization component with real physics calculations
 const BubbleFusionVisualizer = ({
@@ -312,7 +315,8 @@ const BubbleFusionVisualizer = ({
   // Trigger completion callback after rendering is done
   useEffect(() => {
     if (!isLoading && onRenderComplete && physicsData) {
-      const fusionProbability = physicsData.collapse_results?.fusion_probability || 0;
+      const raw = physicsData.collapse_results?.fusion_probability;
+      const fusionProbability = typeof raw === 'number' && Number.isFinite(raw) ? raw : null;
       onRenderComplete(fusionProbability);
     }
   }, [isLoading, physicsData, onRenderComplete]);
@@ -431,9 +435,7 @@ const BubbleFusionVisualizer = ({
             </Typography>
             <Typography variant="body2">
               <strong>Max reporting-proxy pressure:</strong>{' '}
-              {physicsData.collapse_results.max_pressure_gpa != null
-                ? `${Number(physicsData.collapse_results.max_pressure_gpa).toFixed(2)} GPa`
-                : 'N/A'}
+              {formatBubbleFusionPeakPressureDisplay(physicsData.collapse_results) ?? 'N/A'}
             </Typography>
             <Typography variant="body2">
               <strong>Min Radius:</strong> {physicsData.collapse_results.min_radius_um?.toFixed(3) ?? 'N/A'} μm
