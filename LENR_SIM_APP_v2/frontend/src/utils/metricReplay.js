@@ -160,6 +160,7 @@ export function buildTrajectoryCsv({
   systemName,
   generatedAt,
   physicalClockSelection,
+  runId = null,
 }) {
   const aligned = alignRetainedGrid(simulationData);
   if (!aligned.ok) return null;
@@ -177,6 +178,7 @@ export function buildTrajectoryCsv({
 
   const header = [
     '# LENR Unified Theory Trajectory Export',
+    runId ? `# Run ID: ${runId}` : '# Run ID: uncommitted',
     `# Generated: ${generatedAt}`,
     `# System: ${systemName}`,
     `# ${TRAJECTORY_CSV_NOTE}`,
