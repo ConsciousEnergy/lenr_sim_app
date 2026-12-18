@@ -111,11 +111,16 @@ export function getCollapseTrajectoryData(simulationData) {
   const trajectory = simulationData?.collapse_trajectory;
   if (!trajectory?.time_s?.length) return [];
   const velocities = trajectory.wall_velocity_m_s;
-  return trajectory.time_s.map((timeS, index) => ({
-    timeUs: Number((timeS * 1e6).toFixed(4)),
-    radiusUm: trajectory.radius_um[index],
-    wallVelocity: velocities ? velocities[index] : null,
-  }));
+  return trajectory.time_s.map((timeS, index) => {
+    const timeSeconds = Number(timeS);
+    const timeUs = Number.isFinite(timeSeconds) ? timeSeconds * 1e6 : null;
+    return {
+      timeS: timeSeconds,
+      timeUs,
+      radiusUm: trajectory.radius_um[index],
+      wallVelocity: velocities ? velocities[index] : null,
+    };
+  }).filter((row) => row.timeUs != null);
 }
 
 const WATERFALL_GROUP_ORDER = [

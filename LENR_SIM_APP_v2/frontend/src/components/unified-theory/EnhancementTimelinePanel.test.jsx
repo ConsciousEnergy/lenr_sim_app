@@ -4,6 +4,10 @@ import EnhancementTimelinePanel from './EnhancementTimelinePanel';
 import { PhysicalClockProvider } from '../../contexts/PhysicalClockContext';
 
 const SATURATING = {
+  collapse_results: {
+    bubble_dynamics: { mode: 'keller_miksis', bounds_solver_used: 'keller_miksis' },
+  },
+  validation: { route_mode: 'bubble_lattice_legacy' },
   enhancement_timeline: Array.from({ length: 5 }, (_, index) => ({
     normalized_time: index / 4,
     phase: 'EXPANSION',
@@ -34,5 +38,9 @@ describe('EnhancementTimelinePanel physical clock', () => {
     );
     expect(screen.getByTestId('timeline-summary-note')).toBeInTheDocument();
     expect(screen.getByTestId('trajectory-physical-clock-chip')).toHaveTextContent('Fitted minimum');
+    expect(screen.getByTestId('collapse-trajectory-heading')).toHaveTextContent('Keller–Miksis');
+    expect(screen.getByTestId('simulation-source-simulated-chip')).toHaveTextContent(
+      /Simulated · model output/,
+    );
   });
 });

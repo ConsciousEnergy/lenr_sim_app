@@ -85,7 +85,7 @@ describe('VizHudReadouts collapse observables (VIZ-05)', () => {
         ]}
       />,
     );
-    expect(screen.getByTestId('viz-hud-source-engine')).toBeInTheDocument();
+    expect(screen.getByTestId('viz-hud-source-engine')).toHaveTextContent(/Simulated/i);
     expect(screen.queryByTestId('viz-hud-local-schematic-banner')).not.toBeInTheDocument();
     expect(screen.getByTestId('viz-hud-tier-collapse.solver')).toBeInTheDocument();
   });

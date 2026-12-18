@@ -30,6 +30,7 @@ import {
   VIZ_PRESENTATION_MODES,
 } from '../../utils/vizPresentationMode';
 import PreviewProvenanceBanner from './PreviewProvenanceBanner';
+import SimulationSourceBadges from '../visualizations/SimulationSourceBadges';
 import {
   detectWebGL,
   SynchronizedCollapse2DPlots,
@@ -180,6 +181,14 @@ export default function VisualizationPanel({
             {inspectMode ? INSPECT_SAMPLES_NOTE : 'Illustration keeps independent bubble and lattice scales.'}
           </Typography>
         </Stack>
+        {simulationData && (
+          <SimulationSourceBadges
+            simulationData={simulationData}
+            presentationMode={presentationMode}
+            surface="scene"
+            sx={{ mb: 1 }}
+          />
+        )}
 
         <Box
           sx={{
