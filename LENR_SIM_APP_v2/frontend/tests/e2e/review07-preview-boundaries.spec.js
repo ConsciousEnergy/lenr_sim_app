@@ -42,9 +42,10 @@ test.describe('Review 07 preview boundaries', () => {
     await expect(page.getByTestId('preview-provenance-banner').first()).toContainText(
       /Schematic preview · API unavailable/,
     );
-    await expect(page.getByTestId('save-this-run')).toHaveCount(0);
     await expect(page.getByTestId('save-to-analytics')).toHaveCount(0);
-    await expect(page.getByTestId('unified-export-csv-summary')).toBeDisabled();
+    await page.getByTestId('unified-export-menu-button').click();
+    await expect(page.getByTestId('unified-export-save-run')).toBeDisabled();
+    await expect(page.getByTestId('unified-export-summary-csv')).toBeDisabled();
   });
 
   test('integrated run enables scientific save; preview note after stream would require WS', async ({
@@ -64,8 +65,9 @@ test.describe('Review 07 preview boundaries', () => {
     await unifiedTheoryPage.goto();
     await unifiedTheoryPage.runSimulationButton().click();
     await expect(page.getByTestId('run-identity-id')).toBeVisible({ timeout: 60_000 });
-    await expect(page.getByTestId('save-this-run')).toBeVisible();
     await expect(page.getByTestId('save-to-analytics')).toBeVisible();
-    await expect(page.getByTestId('unified-export-csv-summary')).toBeEnabled();
+    await page.getByTestId('unified-export-menu-button').click();
+    await expect(page.getByTestId('unified-export-save-run')).toBeEnabled();
+    await expect(page.getByTestId('unified-export-summary-csv')).toBeEnabled();
   });
 });

@@ -16,10 +16,12 @@ import {
   AlertTitle,
   Divider,
   useTheme,
+  useMediaQuery,
   alpha,
   Fade,
   Grow
 } from '@mui/material';
+import DashboardSystemStatusCard from '../components/dashboard/DashboardSystemStatusCard';
 import Grid from '@mui/material/Grid';
 import { styled } from '@mui/material/styles';
 import { useNavigate } from 'react-router-dom';
@@ -154,6 +156,7 @@ const quickActions = [
 
 function DashboardNew() {
   const theme = useTheme();
+  const showMemoryIndicator = useMediaQuery(theme.breakpoints.up('md'));
   const navigate = useNavigate();
   const [_loading, setLoading] = useState(false);
   const [memoryUsage, setMemoryUsage] = useState({ used: 0, total: 4 });
@@ -186,24 +189,33 @@ function DashboardNew() {
           <Container maxWidth="lg">
             <Grid container spacing={4} alignItems="center">
               <Grid size={{ xs: 12, md: 8 }}>
-                <Box sx={{ display: 'flex', alignItems: 'center', gap: 3, mb: 2 }}>
+                <Box
+                  sx={{
+                    display: 'flex',
+                    flexDirection: { xs: 'column', sm: 'row' },
+                    alignItems: { xs: 'flex-start', sm: 'center' },
+                    gap: { xs: 1.5, sm: 3 },
+                    mb: 2,
+                  }}
+                >
                   <Box
                     component="img"
                     src="/images/ce-logo.png"
                     alt="Conscious Energy Logo"
                     sx={{
-                      width: 80,
-                      height: 80,
+                      width: { xs: 64, sm: 80 },
+                      height: { xs: 64, sm: 80 },
                       borderRadius: 2,
                       boxShadow: '0 4px 20px rgba(0,0,0,0.3)',
                       backgroundColor: 'rgba(255,255,255,0.95)',
                       padding: '4px',
+                      flexShrink: 0,
                     }}
                   />
-                  <Typography 
-                    variant="h3" 
-                    component="h1" 
-                    sx={{ fontWeight: 700 }}
+                  <Typography
+                    variant="h3"
+                    component="h1"
+                    sx={{ fontWeight: 700, fontSize: { xs: '1.75rem', sm: '2.5rem', md: '3rem' } }}
                   >
                     LENR Simulation Platform
                   </Typography>
@@ -257,22 +269,7 @@ function DashboardNew() {
                   <Typography variant="subtitle2" color="textSecondary" gutterBottom>
                     System Status
                   </Typography>
-                  <Stack spacing={2}>
-                    <Box>
-                      <Box sx={{ display: 'flex', justifyContent: 'space-between', mb: 1 }}>
-                        <Typography variant="body2">GPU Acceleration</Typography>
-                        <Chip label="Active" size="small" color="success" />
-                      </Box>
-                      <Box sx={{ display: 'flex', justifyContent: 'space-between', mb: 1 }}>
-                        <Typography variant="body2">Physics Engine</Typography>
-                        <Chip label="Ready" size="small" color="success" />
-                      </Box>
-                      <Box sx={{ display: 'flex', justifyContent: 'space-between' }}>
-                        <Typography variant="body2">API Server</Typography>
-                        <Chip label="Connected" size="small" color="success" />
-                      </Box>
-                    </Box>
-                  </Stack>
+                  <DashboardSystemStatusCard />
                 </StatusCard>
               </Grid>
             </Grid>
@@ -440,7 +437,7 @@ function DashboardNew() {
       </Grid>
 
       {/* Memory Status Indicator */}
-      {performance.memory && (
+      {performance.memory && showMemoryIndicator && (
         <MemoryIndicator>
           <Stack direction="row" spacing={2} alignItems="center">
             <MemoryIcon fontSize="small" color="action" />

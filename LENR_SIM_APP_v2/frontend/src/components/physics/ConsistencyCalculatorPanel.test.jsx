@@ -86,4 +86,16 @@ describe('ConsistencyCalculatorPanel', () => {
     expect(screen.getByTestId('cc-result')).toHaveTextContent(/Conditional requirement/i);
     expect(screen.getByTestId('cc-yield-chip')).toHaveTextContent(/not a predicted yield/i);
   });
+
+  test('marks the displayed answer stale when inputs change', async () => {
+    render(<ConsistencyCalculatorPanel />);
+    await screen.findByTestId('cc-section4-table');
+    fireEvent.change(screen.getByTestId('cc-epsilon'), { target: { value: '0.5' } });
+    fireEvent.change(screen.getByTestId('cc-sink'), { target: { value: 'host_lattice' } });
+    fireEvent.click(screen.getByTestId('cc-compute'));
+    await screen.findByTestId('cc-assumptions-used');
+    fireEvent.change(screen.getByTestId('cc-power'), { target: { value: '2' } });
+    expect(screen.getByTestId('cc-inputs-stale')).toBeInTheDocument();
+    expect(screen.getByTestId('cc-assumptions-used')).toHaveTextContent(/stale/i);
+  });
 });

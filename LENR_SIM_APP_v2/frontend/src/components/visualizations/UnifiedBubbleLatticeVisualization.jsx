@@ -208,13 +208,14 @@ import {
   buildLatticeScaleDescriptor,
 } from '../../utils/materialScale';
 import { UBLV_OVERLAY_CHROME_DEFAULTS } from './ublvOverlayChromeDefaults';
+import { registerActiveVisualization } from '../../utils/activeVisualizationCapture';
 
 // Proton state definitions with visual properties
 const PROTON_STATES = {
   FREE: { color: 0x3498db, emissive: 0x1a4c6e, emissiveIntensity: 0.2, size: 0.15, name: 'Free (EM)' },
   SCREENED: { color: 0x00ffff, emissive: 0x006666, emissiveIntensity: 0.4, size: 0.13, name: 'Screened' },
   CAPTURE_READY: { color: 0xf1c40f, emissive: 0x7d6208, emissiveIntensity: 0.7, size: 0.11, name: 'Capture Ready' },
-  NUCLEAR: { color: 0xff4500, emissive: 0xff2200, emissiveIntensity: 1.0, size: 0.09, name: 'Nuclear Active' }
+  NUCLEAR: { color: 0xff4500, emissive: 0xff2200, emissiveIntensity: 1.0, size: 0.09, name: 'Model nuclear-state fraction · hypothetical' }
 };
 
 // Bubble collapse phases (used for animation timing reference)
@@ -4391,7 +4392,8 @@ const UnifiedBubbleLatticeVisualization = ({
     const renderer = new THREE.WebGLRenderer({
       canvas: canvasRef.current,
       antialias: qualitySettings.antialias,
-      powerPreference: isMobile ? 'low-power' : 'high-performance'
+      powerPreference: isMobile ? 'low-power' : 'high-performance',
+      preserveDrawingBuffer: true,
     });
     if (webgl2Proto && originalTexImage3D) {
       webgl2Proto.texImage3D = originalTexImage3D;
@@ -4858,6 +4860,23 @@ const UnifiedBubbleLatticeVisualization = ({
     }
   };
 
+  useEffect(() => {
+    return registerActiveVisualization({
+      id: 'unified-bubble-lattice',
+      mode: streamStatus === 'streaming' ? 'preview-stream' : 'integrated-3d',
+      getCanvas: () => canvasRef.current,
+      prepareFrame: () => {
+        const renderer = rendererRef.current;
+        const scene = sceneRef.current;
+        const camera = cameraRef.current;
+        const controls = controlsRef.current;
+        if (!renderer || !scene || !camera) return;
+        controls?.update();
+        renderer.render(scene, camera);
+      },
+    });
+  }, [streamStatus]);
+
   return (
     <Box sx={{ width, height: 'auto', display: 'flex', flexDirection: 'column' }}>
       {/* Main visualization container */}
@@ -4876,6 +4895,8 @@ const UnifiedBubbleLatticeVisualization = ({
       >
         <canvas
           ref={canvasRef}
+          data-testid="unified-bubble-lattice-canvas"
+          data-visualization-canvas="unified-bubble-lattice"
           style={{
             display: 'block',
             width: '100%',

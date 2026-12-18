@@ -583,8 +583,7 @@ const BubbleFusionPage = () => {
               showPressureField={parameters.showPressureField}
               showTemperatureField={parameters.showTemperatureField}
               showCollapse={parameters.showCollapse}
-              width={800}
-              height={500}
+              adaptiveSize
               onRenderComplete={handleProbabilityCalculated}
               enginePayload={enginePayload}
               provenance={provenance}

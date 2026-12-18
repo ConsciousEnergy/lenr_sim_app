@@ -60,7 +60,9 @@ test.describe('Review 07 run identity', () => {
     await expect(page.getByText(/Frequency: 20 kHz/)).toBeVisible();
     await unifiedTheoryPage.runSimulationButton().click();
     await expect(page.getByTestId('run-identity-id')).toBeVisible({ timeout: 60_000 });
-    await expect(page.getByTestId('save-this-run')).toBeVisible();
+    await page.getByTestId('unified-export-menu-button').click();
+    await expect(page.getByTestId('unified-export-save-run')).toBeVisible();
+    await page.keyboard.press('Escape');
 
     const frequencySlider = page.getByRole('slider', { name: 'Frequency kHz' });
     await frequencySlider.scrollIntoViewIfNeeded();

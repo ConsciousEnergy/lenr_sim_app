@@ -7,6 +7,7 @@ import {
   TIMELINE_SUMMARY_NOTE,
   TRAJECTORY_CSV_TOOLTIP,
   formatPa,
+  formatProxyMinimumPairLabel,
   peakFinite,
   sampleAtIndex,
 } from './pressureReportingLabels';
@@ -41,5 +42,11 @@ describe('pressureReportingLabels', () => {
   test('formatPa does not invent a number for a missing value', () => {
     expect(formatPa(115885)).toBe('115,885 Pa');
     expect(formatPa(null)).toBe('not reported');
+  });
+
+  test('formatProxyMinimumPairLabel pairs proxy and gas at the minimum in bar', () => {
+    expect(formatProxyMinimumPairLabel(232425.44, 265824.05)).toBe(
+      '2.324 bar · gas 2.658 bar',
+    );
   });
 });
