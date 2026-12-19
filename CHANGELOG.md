@@ -7,6 +7,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Fixed
+- Unified Theory top-mechanism chips now show the applied screening factor
+  (`1.0` / omitted) when Assenbaum screening is outside its accuracy license.
+  The `1e5` presentation ceiling stays in saturation bookkeeping. The first
+  result card also names `Ue/E`, the `0.1` license, and `omitted_not_licensed`.
+  Physics product and rates are unchanged. `lenr_proved` stays false;
+  `EQ-OPEN-*` stay OPEN.
+
 ### Notes
 - Tip-`dev` markers are **`0.4.4-beta`** after this bump. Tip-`main` /
   live Path B remain **`0.4.3-beta`** (`3349e9c` / #599) until Diadon

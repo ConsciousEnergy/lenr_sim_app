@@ -5,12 +5,14 @@ import {
   deriveFirstResultConclusion,
   firstResultPlainText,
 } from '../../utils/review03ProgressiveDisclosure';
+import { formatScreeningLicenseBrief } from '../../utils/appliedScreeningDisplay';
 
 export default function FirstResultCard({ simulationData, parameters, eventBasis }) {
   const conclusion = deriveFirstResultConclusion(simulationData, parameters, eventBasis);
   const rate = simulationData?.reaction_rate_engine?.rate;
   const claimTier = rate?.claim_tier || 'established_reference';
   const missing = conclusion.kind === 'missing_reactant';
+  const licenseBrief = missing ? null : formatScreeningLicenseBrief(simulationData);
 
   return (
     <Paper
@@ -32,6 +34,17 @@ export default function FirstResultCard({ simulationData, parameters, eventBasis
       <Typography variant="body1" data-testid="first-result-copy">
         {firstResultPlainText(conclusion)}
       </Typography>
+      {licenseBrief && (
+        <Typography
+          variant="caption"
+          color="text.secondary"
+          display="block"
+          sx={{ mt: 1 }}
+          data-testid="first-result-screening-license"
+        >
+          {licenseBrief}
+        </Typography>
+      )}
       <Typography variant="caption" color="text.secondary" display="block" sx={{ mt: 1 }}>
         Modelled scenario estimate. This is not a laboratory measurement.
       </Typography>
