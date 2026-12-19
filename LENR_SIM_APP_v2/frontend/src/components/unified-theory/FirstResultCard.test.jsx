@@ -25,7 +25,14 @@ const UNDERFLOW_RUN = {
   },
   collapse_results: {
     mechanism_provenance: {
-      screening: { accuracy_licensed: false, approximation_license: 'approximation_not_licensed' },
+      screening: {
+        accuracy_licensed: false,
+        approximation_license: 'approximation_not_licensed',
+        ue_over_e: 16280.57,
+        accuracy_max_ue_over_e: 0.1,
+        physical_status: 'omitted_not_licensed',
+        physical_enhancement: null,
+      },
     },
   },
   open_questions: {
@@ -48,6 +55,9 @@ describe('FirstResultCard', () => {
     expect(copy).toHaveTextContent(SCREENING_OUTSIDE_RANGE);
     expect(copy).toHaveTextContent(PAPER_BENCHMARK_FIXED_EXPOSURE);
     expect(copy.textContent).not.toMatch(/EQ-OPEN|AFFIRM|EQ-ASSEN/);
+    expect(screen.getByTestId('first-result-screening-license')).toHaveTextContent(
+      'Ue/E 1.63e+4 vs license 0.1; physical screening omitted_not_licensed (applied 1.0).',
+    );
   });
 
   test('omits screening sentence when the approximation is licensed', () => {
@@ -65,6 +75,7 @@ describe('FirstResultCard', () => {
       />,
     );
     expect(screen.getByTestId('first-result-copy')).not.toHaveTextContent(SCREENING_OUTSIDE_RANGE);
+    expect(screen.queryByTestId('first-result-screening-license')).not.toBeInTheDocument();
   });
 
   test('names a missing reactant before any rate', () => {

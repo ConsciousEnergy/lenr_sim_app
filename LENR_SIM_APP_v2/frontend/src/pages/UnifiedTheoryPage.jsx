@@ -26,7 +26,6 @@ import {
   Accordion,
   AccordionSummary,
   AccordionDetails,
-  LinearProgress,
   FormControl,
   InputLabel,
   Select,
@@ -56,6 +55,7 @@ import ProtonPhasesPanel from '../components/unified-theory/ProtonPhasesPanel';
 import ResultsPanel from '../components/unified-theory/ResultsPanel';
 import DetailLevelToggle from '../components/unified-theory/DetailLevelToggle';
 import FirstResultCard from '../components/unified-theory/FirstResultCard';
+import EnhancementIndicator from '../components/unified-theory/EnhancementIndicator';
 import { normalizeDetailLevel } from '../utils/review03ProgressiveDisclosure';
 import TheoryTestbedPanel from '../components/unified-theory/TheoryTestbedPanel';
 import { usePhysics } from '../contexts/PhysicsContext';
@@ -69,16 +69,10 @@ import {
 } from '../utils/bubbleLatticePayload';
 import { formatCycleTimeChip } from '../utils/bubblePhaseSchedule';
 import {
-  deriveEnhancementIndicatorMetrics,
-  deriveEnhancementStatusKey,
-  enhancementStatusColor,
   formatElectrolyteSupportChip,
-  formatEnhancementStatusLabel,
   formatPreviewElectrolyteSupport,
   formatUncertaintyBandLabel,
   hasComputedUncertainty,
-  isScreeningAccuracyLicensed,
-  OBSERVABLE_SCENARIO_REFERENCE,
 } from '../utils/review03BadgeLabels';
 import { useBubbleLatticeStream, STREAM_STATUS } from '../hooks/useBubbleLatticeStream';
 import { track } from '../analytics/events';
@@ -94,7 +88,6 @@ import { downloadBlob } from '../utils/downloadBlob';
 import { buildTimelineCsv } from '../utils/timelineCsvExport';
 import { buildTrajectoryCsv } from '../utils/metricReplay';
 import { TRAJECTORY_CSV_SUCCESS } from '../utils/pressureReportingLabels';
-import { formatReactionIdentity, reactionIdentityFromRun } from '../utils/reactionIdentity';
 import {
   BENCHMARK_PACK_DOWNLOAD_PATH,
   BENCHMARK_PACK_ID,
@@ -404,152 +397,6 @@ const CONTRADICTION_REASON_LABELS = {
   inconsistent_mode: 'Input consistency or mode assumptions are incompatible with this prediction.',
   none: 'No contradiction detected.',
 };
-
-/**
- * Log-scale scenario reference for peak enhancement (Review 03 §3).
- * The bar is linear vs the 1e5× scenario reference — not progress toward detectable fusion.
- */
-function EnhancementIndicator({ simulationData, parameters }) {
-  const enhancementMetrics = React.useMemo(() => {
-    if (!simulationData) return null;
-
-    const peakEnhancement = simulationData.peak_conditions?.enhancement_factor || 1;
-    const screening = simulationData.collapse_results?.mechanism_provenance?.screening;
-    const screeningLicensed = isScreeningAccuracyLicensed(screening);
-    const scale = deriveEnhancementIndicatorMetrics(peakEnhancement, OBSERVABLE_SCENARIO_REFERENCE);
-    const statusKey = deriveEnhancementStatusKey(peakEnhancement, screeningLicensed);
-    const color = enhancementStatusColor(statusKey);
-
-    const breakdown = simulationData.peak_conditions?.enhancement_breakdown || {};
-    const exploratoryPeak = breakdown.total ?? peakEnhancement;
-    const mechanisms = Object.entries(breakdown)
-      .filter(([k, v]) => k !== 'total' && k !== 'prediction' && k !== 'saturation' && typeof v === 'number' && v > 1)
-      .sort((a, b) => b[1] - a[1])
-      .slice(0, 3);
-
-    return {
-      ...scale,
-      peakEnhancement,
-      statusKey,
-      color,
-      mechanisms,
-      screeningLicensed,
-      exploratoryPeak,
-      material: parameters?.hostMaterial || 'palladium',
-      reactant: parameters?.reactant || 'deuterium',
-      reactionIdentity: formatReactionIdentity(reactionIdentityFromRun(simulationData, parameters)),
-    };
-  }, [simulationData, parameters]);
-
-  if (!enhancementMetrics) return null;
-
-  return (
-    <Paper 
-      elevation={2} 
-      sx={{ 
-        p: 2, 
-        mb: 2, 
-        background: 'linear-gradient(135deg, rgba(25,35,60,0.9) 0%, rgba(35,45,80,0.9) 100%)',
-        border: '1px solid',
-        borderColor: `${enhancementMetrics.color}.main`
-      }}
-      data-testid="enhancement-scenario-reference"
-    >
-      <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', mb: 1 }}>
-        <Typography variant="subtitle2" sx={{ color: 'text.secondary' }}>
-          Log-scale scenario reference — {enhancementMetrics.material.toUpperCase()}-
-          {enhancementMetrics.reactant.charAt(0).toUpperCase()}
-        </Typography>
-        <Chip 
-          label={formatEnhancementStatusLabel(enhancementMetrics.statusKey)} 
-          color={enhancementMetrics.color}
-          size="small"
-        />
-      </Box>
-
-      <Typography
-        variant="caption"
-        sx={{ color: 'text.secondary', display: 'block', mb: 0.5 }}
-        data-testid="reaction-identity"
-      >
-        Reaction: {enhancementMetrics.reactionIdentity}
-      </Typography>
-
-      <Typography variant="caption" sx={{ color: 'text.secondary', display: 'block', mb: 1 }}>
-        Bar = linear fraction of the {OBSERVABLE_SCENARIO_REFERENCE.toExponential(0)}× scenario reference
-        (not fusion progress). log₁₀(peak) / log₁₀(ref) = {enhancementMetrics.log10Peak.toFixed(2)} /{' '}
-        {enhancementMetrics.log10Reference.toFixed(2)}.
-      </Typography>
-      
-      <Box sx={{ display: 'flex', alignItems: 'center', gap: 2 }}>
-        <Box sx={{ flexGrow: 1 }}>
-          <LinearProgress 
-            variant="determinate" 
-            value={enhancementMetrics.linearBarValue} 
-            color={enhancementMetrics.color}
-            sx={{ 
-              height: 10, 
-              borderRadius: 5,
-              backgroundColor: 'rgba(255,255,255,0.1)'
-            }}
-          />
-        </Box>
-        <Typography variant="body2" sx={{ minWidth: 96, textAlign: 'right', color: 'white' }}>
-          {enhancementMetrics.linearFractionOfReference < 0.01
-            ? `${enhancementMetrics.linearFractionOfReference.toExponential(2)}%`
-            : `${enhancementMetrics.linearFractionOfReference.toFixed(2)}%`} of ref
-        </Typography>
-      </Box>
-      
-      <Box sx={{ display: 'flex', justifyContent: 'space-between', mt: 1, gap: 2, flexWrap: 'wrap' }}>
-        <Tooltip title="Peak multiplicative enhancement at collapse minimum (exploratory product)">
-          <Typography variant="caption" sx={{ color: 'text.secondary' }}>
-            Peak: {enhancementMetrics.peakEnhancement.toExponential(2)}×
-          </Typography>
-        </Tooltip>
-        <Tooltip title="Fixed internal scenario reference for charts; not an experimental detectability threshold">
-          <Typography variant="caption" sx={{ color: 'text.secondary' }}>
-            Scenario reference: {OBSERVABLE_SCENARIO_REFERENCE.toExponential(0)}×
-          </Typography>
-        </Tooltip>
-      </Box>
-      {!enhancementMetrics.screeningLicensed && (
-        <Box sx={{ mt: 1, display: 'flex', gap: 1, flexWrap: 'wrap', alignItems: 'center' }}>
-          <Chip
-            size="small"
-            color="warning"
-            label="Screening approximation unavailable"
-          />
-          <Chip
-            size="small"
-            variant="outlined"
-            label={`Exploratory sensitivity (total): ${Number(enhancementMetrics.exploratoryPeak).toExponential(2)}×`}
-          />
-        </Box>
-      )}
-      
-      {/* Top contributing mechanisms */}
-      {enhancementMetrics.mechanisms.length > 0 && (
-        <Box sx={{ mt: 1, display: 'flex', gap: 1, flexWrap: 'wrap' }}>
-          <Typography variant="caption" sx={{ color: 'text.secondary', mr: 1 }}>Top mechanisms:</Typography>
-          {enhancementMetrics.mechanisms.map(([name, value]) => (
-            <Chip 
-              key={name}
-              label={`${name}: ${value.toExponential(1)}`}
-              size="small"
-              sx={{ 
-                fontSize: '0.65rem',
-                height: 20,
-                bgcolor: 'rgba(255,255,255,0.1)',
-                color: 'white'
-              }}
-            />
-          ))}
-        </Box>
-      )}
-    </Paper>
-  );
-}
 
 function UnifiedTheoryPage() {
   const [searchParams, setSearchParams] = useSearchParams();

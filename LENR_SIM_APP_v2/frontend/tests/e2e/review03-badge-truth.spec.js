@@ -15,6 +15,9 @@ const RESPONSE_UNLICENSED_SCREENING = {
         accuracy_licensed: false,
         approximation_license: 'approximation_not_licensed',
         physical_enhancement: null,
+        physical_status: 'omitted_not_licensed',
+        ue_over_e: 16280.57,
+        accuracy_max_ue_over_e: 0.1,
         log10_enhancement_raw: 6.47,
       },
     },
@@ -22,7 +25,22 @@ const RESPONSE_UNLICENSED_SCREENING = {
   proton_phases: { FREE: 0.5, SCREENED: 0.3, CAPTURE_READY: 0.15, NUCLEAR: 0.05 },
   peak_conditions: {
     enhancement_factor: 40.3,
-    enhancement_breakdown: { total: 40.3, screening: 40.3 },
+    enhancement_breakdown: {
+      total: 40.3,
+      screening: 1e5,
+      phonon: 7.1,
+      loading: 2.5,
+      saturation: {
+        mechanisms: {
+          screening: {
+            value: 1e5,
+            applied_value: 1.0,
+            entered_product: false,
+            physical_status: 'omitted_not_licensed',
+          },
+        },
+      },
+    },
   },
   enhancement_timeline: [],
   electrolyte_diagnostics: { support_level: 'validated' },
@@ -51,6 +69,12 @@ test.describe('Review 03 badge truth', () => {
         .getByText(/Screening approximation unavailable/i)
         .first(),
     ).toBeVisible();
+    await expect(
+      unifiedTheoryPage.page.getByTestId('top-mechanism-screening'),
+    ).toHaveText('screening: 1.0 omitted');
+    await expect(
+      unifiedTheoryPage.page.getByTestId('top-mechanisms'),
+    ).not.toContainText('1.0e+5');
     await expect(unifiedTheoryPage.page.getByTestId('uncertainty-band-chip')).toHaveText(
       /Uncertainty not run/i,
     );
