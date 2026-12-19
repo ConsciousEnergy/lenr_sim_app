@@ -1,0 +1,207 @@
+{
+  "schema": "lenr-holdout-split-v1",
+  "id": "holdout_split.v1",
+  "review_finding": "Review03-M12",
+  "builds_on": [
+    "#587 independent-validation human gate",
+    "#591 F08 benchmark held-out residuals"
+  ],
+  "frozen_at": "2026-12-12",
+  "source_dataset": "literature_baselines.v1.json",
+  "split_unit": "lab",
+  "disclaimer": "Review 03 M12 frozen train/holdout split by experiment and lab. Fitting may use train rows only; holdout rows and their labs are never reused to validate a fit that touched them. Holdout null residuals are a model check against the chemical/thermal null, not experimental proof. lenr_proved false; EQ-OPEN-* stay OPEN; no claim_tier change.",
+  "lenr_proved": false,
+  "is_experimental_proof": false,
+  "partition_rule": {
+    "method": "sha256_lab_fraction",
+    "salt": "lenr-holdout-split-v1",
+    "holdout_fraction_below": 0.35,
+    "note": "partition = holdout when int(sha256(salt:lab_id)[:8],16)/2^32 < holdout_fraction_below, else train. Fixed before any residual was computed; never re-salted to change an outcome."
+  },
+  "exclusion_rules": [
+    {
+      "rule_id": "theory_or_model_row",
+      "experiment_types": [
+        "quantum_tunneling"
+      ],
+      "reason": "Theory/model study rows; no experimental observation to validate against."
+    },
+    {
+      "rule_id": "detector_control_study",
+      "experiment_types": [
+        "detector_honesty"
+      ],
+      "reason": "Detector-confound control (CR-39 cavitation); reserved for a detector classification benchmark, not a candidate LENR observation."
+    },
+    {
+      "rule_id": "external_drive_regime",
+      "external_drive_regime": true,
+      "reason": "Externally driven beam/accelerator regimes never enter ambient-heat validation (F08)."
+    }
+  ],
+  "null_model": {
+    "id": "chemical_thermal_null_v1",
+    "q_excess_null_w": 0.0,
+    "description": "H0: reported output is fully explained by chemical, thermal and instrument baselines; expected excess power is zero. Residual z = (Q_obs - 0) / sigma_Q. Rows with no measured Q stay not_measured, seed-scale Q stays seed_scale_q_not_a_measurement, and rows without a cited sigma_Q stay missing_sigma_q."
+  },
+  "acceptance": {
+    "abs_z_threshold": 3.0,
+    "min_computable_holdout_rows": 3,
+    "note": "|z| >= 3 is an exploratory null departure (same bar as Oracle B), not discovery-grade. Fewer than 3 computable holdout rows => insufficient_holdout_data."
+  },
+  "experiments": [
+    {
+      "literature_id": "fleischmann-pons-1989",
+      "experiment_id": "fp-1989-pd-d2o-liod-electrolysis",
+      "lab_id": "fleischmann_pons_utah",
+      "lab_basis": "author_group_from_source_citation",
+      "partition": "holdout",
+      "excluded_by": null
+    },
+    {
+      "literature_id": "fleischmann-pons-mit-1989",
+      "experiment_id": "mit-1989-fp-replication",
+      "lab_id": "mit_pfc_replication",
+      "lab_basis": "author_group_from_source_citation",
+      "partition": "train",
+      "excluded_by": null
+    },
+    {
+      "literature_id": "mckubre-sri-p13-p14-1992",
+      "experiment_id": "sri-1992-p13-p14-loading-calorimetry",
+      "lab_id": "mckubre_sri",
+      "lab_basis": "author_group_from_source_citation",
+      "partition": "train",
+      "excluded_by": null
+    },
+    {
+      "literature_id": "mckubre-high-loading-1998",
+      "experiment_id": "sri-1998-high-loading",
+      "lab_id": "mckubre_sri",
+      "lab_basis": "author_group_from_source_citation",
+      "partition": "train",
+      "excluded_by": null
+    },
+    {
+      "literature_id": "spawar-cr39-2007",
+      "experiment_id": "spawar-2007-pd-codeposition-cr39",
+      "lab_id": "mosier_boss_spawar",
+      "lab_basis": "author_group_from_source_citation",
+      "partition": "holdout",
+      "excluded_by": null
+    },
+    {
+      "literature_id": "pyyhtia-cr39-cavitation-2026",
+      "experiment_id": "pyyhtia-2026-cr39-cavitation-control",
+      "lab_id": "pyyhtia_group",
+      "lab_basis": "author_group_from_source_citation",
+      "partition": "excluded",
+      "excluded_by": "detector_control_study"
+    },
+    {
+      "literature_id": "spawar-dpf-2009",
+      "experiment_id": "spawar-2009-electrolytic-dpf",
+      "lab_id": "mosier_boss_spawar",
+      "lab_basis": "author_group_from_source_citation",
+      "partition": "holdout",
+      "excluded_by": null
+    },
+    {
+      "literature_id": "iwamura-cs-pr-2002",
+      "experiment_id": "iwamura-2002-cs-pr-permeation",
+      "lab_id": "iwamura_mitsubishi",
+      "lab_basis": "author_group_from_source_citation",
+      "partition": "train",
+      "excluded_by": null
+    },
+    {
+      "literature_id": "iwamura-sr-mo-2006",
+      "experiment_id": "iwamura-2006-sr-mo-permeation",
+      "lab_id": "iwamura_mitsubishi",
+      "lab_basis": "author_group_from_source_citation",
+      "partition": "train",
+      "excluded_by": null
+    },
+    {
+      "literature_id": "brillouin-ni-h-2012",
+      "experiment_id": "brillouin-2012-ni-h-qpulse",
+      "lab_id": "brillouin_energy",
+      "lab_basis": "author_group_from_source_citation",
+      "partition": "train",
+      "excluded_by": null
+    },
+    {
+      "literature_id": "clean-planet-ni-cu-2018",
+      "experiment_id": "cleanplanet-2018-ni-cu-heater",
+      "lab_id": "clean_planet",
+      "lab_basis": "author_group_from_source_citation",
+      "partition": "train",
+      "excluded_by": null
+    },
+    {
+      "literature_id": "taleyarkhan-sonofusion-2002",
+      "experiment_id": "taleyarkhan-2002-deuterated-acetone-cavitation",
+      "lab_id": "taleyarkhan_group",
+      "lab_basis": "author_group_from_source_citation",
+      "partition": "holdout",
+      "excluded_by": null
+    },
+    {
+      "literature_id": "chubb-lattice-tunneling-2004",
+      "experiment_id": "chubb-2004-lattice-tunneling-model",
+      "lab_id": "chubb_group",
+      "lab_basis": "author_group_from_source_citation",
+      "partition": "excluded",
+      "excluded_by": "theory_or_model_row"
+    },
+    {
+      "literature_id": "hagelstein-phonon-2010",
+      "experiment_id": "hagelstein-2010-phonon-coupling-model",
+      "lab_id": "hagelstein_mit",
+      "lab_basis": "author_group_from_source_citation",
+      "partition": "excluded",
+      "excluded_by": "theory_or_model_row"
+    },
+    {
+      "literature_id": "berlinguette-arpa-e-2019",
+      "experiment_id": "berlinguette-2019-multi-institution-reproduction",
+      "lab_id": "berlinguette_consortium",
+      "lab_basis": "author_group_from_source_citation",
+      "partition": "holdout",
+      "excluded_by": null
+    },
+    {
+      "literature_id": "safire-plasma-2020",
+      "experiment_id": "safire-2020-h-plasma-discharge",
+      "lab_id": "safire_project",
+      "lab_basis": "author_group_from_source_citation",
+      "partition": "train",
+      "excluded_by": null
+    },
+    {
+      "literature_id": "deninno-tid-1995",
+      "experiment_id": "deninno-1995-ti-d-gas-loading",
+      "lab_id": "deninno_enea",
+      "lab_basis": "author_group_from_source_citation",
+      "partition": "train",
+      "excluded_by": null
+    },
+    {
+      "literature_id": "miles-1993",
+      "experiment_id": "miles-1993-pd-d-heat-helium",
+      "lab_id": "miles_group",
+      "lab_basis": "author_group_from_source_citation",
+      "partition": "train",
+      "excluded_by": null
+    },
+    {
+      "literature_id": "parkhomov-cd-wrapped-snm14-contested",
+      "experiment_id": "parkhomov-snm14-cd-wrapped-counter",
+      "lab_id": "parkhomov_group",
+      "lab_basis": "author_group_from_source_citation",
+      "partition": "train",
+      "excluded_by": null
+    }
+  ],
+  "assignments_sha256": "3ca1037e5c8ad318bfe6c889761c4e451c416ff1974dedde7369dbf7572209f9"
+}

@@ -100,10 +100,7 @@ const TheoryPaperPage = () => {
               WebkitTextFillColor: 'transparent'
             }}
           >
-            A Unified Theoretical and Mathematical Framework for Low-Energy Nuclear Reactions (LENR)
-          </Typography>
-          <Typography variant="h6" color="text.secondary" paragraph sx={{ fontStyle: 'italic' }}>
-            Coupling is all you need
+            A Computational Framework for Evaluating Proposed Low-Energy Nuclear Reaction Mechanisms in Hydrogen-Loaded Condensed Matter
           </Typography>
           
           <Box sx={{ mt: 3, mb: 2, textAlign: 'center', maxWidth: 760, mx: 'auto' }}>
@@ -121,7 +118,7 @@ const TheoryPaperPage = () => {
                 variant="outlined"
               />
               <Chip
-                label={`Date: 2026-02-14 (revised 2026-12-10, Review 02 paper/UX appendix, v${APP_VERSION})`}
+                label={`Date: 2026-02-14 (revised 2026-12-18, Review 03/07 honesty sync, v${APP_VERSION})`}
                 size="small"
                 variant="outlined"
                 data-testid="manuscript-revision-chip"
@@ -154,7 +151,7 @@ const TheoryPaperPage = () => {
             <AlertTitle><strong>App / manuscript version map</strong></AlertTitle>
             <Typography variant="body2">
               Hosted application build: <strong>{APP_VERSION}</strong>. This manuscript revision
-              label is <strong>v{APP_VERSION} (revised 2026-12-10, Review 02 paper/UX appendix)</strong> —
+              label is <strong>v{APP_VERSION} (revised 2026-12-18, Review 03/07 honesty sync)</strong> —
               cite the build and revision date when reporting results. Markers are{' '}
               <strong>{APP_VERSION}</strong> (heading unchanged; not bumped here); no speculative→EMP upgrades; all{' '}
               <code>EQ-OPEN-*</code> remain OPEN; <code>lenr_proved</code> stays false; AFFIRM Eligible is bookkeeping only.
@@ -308,10 +305,10 @@ const TheoryPaperPage = () => {
                     Rayleigh Collapse Time
                   </Typography>
                   <Box sx={{ p: 1.5, bgcolor: 'background.default', borderRadius: 1, mb: 1, fontFamily: 'monospace', fontSize: '0.85rem' }}>
-                    tᵣ = 0.915·r₀√(ρ/P)
+                    tᵣ = 0.915·R₀√(ρ/ΔP)
                   </Box>
                   <Typography variant="caption" color="text.secondary" display="block" sx={{ mb: 1 }}>
-                    r₀ = initial radius, ρ = liquid density, P = pressure
+                    R₀ = initial cavity radius, ρ = liquid density, ΔP = P∞ − P_cavity (far-field liquid pressure minus cavity-interior pressure)
                   </Typography>
                   <Button 
                     size="small" 
@@ -356,7 +353,7 @@ const TheoryPaperPage = () => {
                     Thermal Cross Section
                   </Typography>
                   <Box sx={{ p: 1.5, bgcolor: 'background.default', borderRadius: 1, mb: 1, fontFamily: 'monospace', fontSize: '0.85rem' }}>
-                    σ(E) = S(E)/E·exp(-√Eɢ/E)
+                    σ(E) = S(E)/E·exp[−√(E_G/E)]
                   </Box>
                   <Typography variant="caption" color="text.secondary" display="block" sx={{ mb: 1 }}>
                     S(E) = astrophysical S-factor (keV·barn)
@@ -415,28 +412,17 @@ const TheoryPaperPage = () => {
             </AccordionSummary>
             <AccordionDetails>
               <Typography variant="body1" paragraph>
-                Low-Energy Nuclear Reactions (LENR) are investigated as a contested but potentially consequential
-                pathway toward clean and sustainable energy. Despite decades of experimental findings indicating
-                anomalous heat generation, isotopic transmutations, and minimal radiation, the field lacks a
-                comprehensive theoretical and mathematical framework. This paper aims to unify major theoretical
-                elements—including Rydberg Matter (RM), delocalized interface electrons, double-layer Quantum
-                Electrodynamics (QED) effects, Casimir effect, the Oppenheimer-Phillips process, and quantum
-                tunneling enhancements—under a single model. Lattice-bubble interaction physics is integrated as
-                a <strong>modelled enhancement / contested hydro</strong> candidate environment—not as proof of
-                nuclear rates. Lean records non-closure / bounds under stated assumptions; it does{' '}
-                <strong>not</strong> prove LENR (<code>lenr_proved = false</code>). All five{' '}
-                <code>EQ-OPEN-*</code> obligations remain open.
+                We present an open computational framework for evaluating proposed LENR mechanisms. It compares
+                bubble dynamics, screening assumptions and nuclear transition models against reaction-rate
+                requirements and experimental observables. The calculations identify assumptions that require
+                independent tests. The current models have yet to demonstrate a mechanism that quantitatively
+                accounts for reported anomalous heat under ordinary lattice conditions.
               </Typography>
-              <Typography variant="body1" paragraph>
-                In tandem, we detail mathematical tools under explicit claim tiers. Live public-beta numerics
-                center on WKB/Gamow tunneling and approximate Rayleigh–Plesset / Keller–Miksis collapse;
-                Poisson–Schrödinger coupling and finite-element continuum analysis remain{' '}
-                <strong>aspirational research methods</strong> (not deployed solvers). WKB-path model
-                results explore a tunneling-enhancement sensitivity band of 10³ to 10⁵ (not a first-principles
-                prediction), while experimental reports include isotopic shifts, neutron signals, and measurable
-                excess heat under disputed reproducibility. This work proposes a reproducible, claim-tiered
-                methodology for LENR research; practical energy applications remain a permanent non-goal until
-                independent experimental validation closes the OPEN obligations.
+              <Typography variant="body2" color="text.secondary" paragraph>
+                Honesty locks retained outside the abstract: Lean records non-closure / bounds under stated
+                assumptions; it does <strong>not</strong> prove LENR (<code>lenr_proved = false</code>). All five{' '}
+                <code>EQ-OPEN-*</code> obligations remain open. Implemented equations, sensitivity scenarios, and
+                planned continuum solvers are listed separately in §3.
               </Typography>
             </AccordionDetails>
           </Accordion>
@@ -577,9 +563,11 @@ const TheoryPaperPage = () => {
                     cited material Uₑ ranges (RR-007). Algebraic applicability is Uₑ &lt; E
                     (EQ-ASSEN-DOM-01 / Lean Assenbaum). Physical Assenbaum output requires
                     the F07 accuracy license Uₑ/E ≤ ε (EQ-ASSEN-ACC-01; ε=0.1 model
-                    assumption) with declared relative approximation error Uₑ/E; outside
+                    assumption). Uₑ/E is reported as the expansion parameter of the
+                    first-order form, not as an error bound on the enhancement; outside
                     that regime the kernel returns approximation-not-licensed and
-                    physical_enhancement is null. Thermal metal hosts usually sit outside
+                    physical_enhancement is null (the factor is omitted, not measured
+                    absent). Thermal metal hosts usually sit outside
                     the accuracy regime. The adiabatic gas-target floor (~25 eV) is a
                     separate RR-007 anomalous-screening flag, not the Assenbaum predicate.
                   </Typography>
@@ -802,10 +790,13 @@ const TheoryPaperPage = () => {
             </AccordionSummary>
             <AccordionDetails>
               <Typography variant="body1" paragraph>
-                This section separates live public-beta numerics (WKB/Gamow, approximate RP/KM, thermodynamic
-                and statistical helpers) from <strong>aspirational</strong> continuum methods —
-                Poisson–Schrödinger coupling and COMSOL-class FEM — which are research formulations
-                documented for honesty, not solvers running on this beta. EQ-OPEN-* remain OPEN.
+                This section keeps three equation classes distinct: <strong>implemented equations</strong> (public-beta
+                WKB/Gamow tunneling and approximate Rayleigh–Plesset / Keller–Miksis solvers),{' '}
+                <strong>sensitivity scenarios</strong> (named exploratory envelopes such as screening prescriptions
+                and the 10³–10⁵ tunneling-enhancement policy band), and <strong>planned continuum solvers</strong>{' '}
+                (Poisson–Schrödinger coupling and COMSOL-class FEM). Planned continuum solvers remain{' '}
+                <strong>aspirational research methods</strong> — research formulations, not solvers running on this
+                beta. EQ-OPEN-* remain OPEN.
               </Typography>
 
               <Alert severity="warning" sx={{ mt: 2 }} data-testid="theory-paper-methods-aspirational">
@@ -848,7 +839,9 @@ const TheoryPaperPage = () => {
                   liquid overlays are schematic speculative channels — GAP refuse inventing f_L / power from
                   T or excess heat; never blended Pd/Ni; never nuclear proof. 4D viz remains an
                   engine-sample player with quantitative vs schematic fidelity chips — no bare HUD
-                  nuclear claims. RH / theta-lift language, if present, is aspirational math only.
+                  nuclear claims. Review 07 freezes a completed run under a run ID and shares one
+                  physical clock; preview/fallback frames stay labelled previews. RH / theta-lift
+                  language, if present, is aspirational math only and is never scored.
                 </Typography>
                 <Typography variant="body2">
                   <code>santilli_icnf</code> stays <code>speculative_exploratory</code> (keys{' '}
@@ -1216,11 +1209,12 @@ const TheoryPaperPage = () => {
                 <Chip label="Speculative/Exploratory" size="small" color="default" variant="outlined" sx={{ ml: 1, fontSize: '0.65rem', height: 18 }} />
               </Typography>
               <Typography variant="body2" paragraph>
-                Akito Takahashi's TSC theory proposes that four deuterons can form a tetrahedral symmetric condensate within the Pd lattice, enabling 4D multi-body fusion: 4D → He-4 + He-4 + 47.6 MeV. The tetrahedral symmetry minimizes Coulomb repulsion through equal charge distribution, dramatically enhancing the tunnelling probability compared to 2-body reactions.
+                Akito Takahashi's TSC theory proposes that four deuterons can form a tetrahedral symmetric condensate within the Pd lattice. The theory claims the collapsed end state fuses (4D → He-4 + He-4 + 47.6 MeV) with no neutrons and no primary gamma rays; these products are the hypothesis&apos;s claim, not an established result (Takahashi 2014 allows weak 1–10 keV electromagnetic transitions, and the ⁸Be* spin-parity is unresolved in Takahashi 2009). In the papers the multi-body barrier is exp(−nΓ) through EQPET potentials, with enhancement from a deep screened well; the simulator&apos;s scalar surrogate is not that model.
                 This remains an <strong>open speculative channel</strong> (<em>claim tier: speculative_exploratory</em>;
                 software mode <code>trapped_state</code> beside the default <code>two_body</code> baseline, RR-006).
                 Takahashi (2026) restates a 4H/TSC Weak-Strong (protium) channel in brief view; that path is
-                <strong>literature context only</strong> and is not a separate registered theory_id.
+                <strong>literature context only</strong> and is not a separate registered theory_id. Its WS yield is the author&apos;s estimate,
+                conditional on an assumed end-state lifetime and on an unresolved weak-capture threshold (272 keV in the decks vs 0.782 MeV for capture by a free proton).
                 Criticism of unrelated experiments does not close this class.
               </Typography>
 
@@ -1363,9 +1357,12 @@ const TheoryPaperPage = () => {
                 cavitation chain <code>p+e⁻→n</code> then <code>n+d→products</code> (Widom–Larsen class +
                 Oppenheimer–Phillips / NASA LCF follow-on; <em>claim tier: speculative_exploratory</em>,
                 default conversion ≪&nbsp;1). Optional Sobol/Bayesian
-                uncertainty quantification (<code>reaction_rate_uq.py</code>) propagates input priors to a
+                uncertainty quantification (<code>reaction_rate_uq.py</code>) propagates the priors of a named
+                scenario through the same evaluator as the point (<code>rate_evaluator.py</code>) to a
                 predictive/credible interval (p05-p95) with a variance-based sensitivity ranking, optionally
-                anchored to an experimental rate band.
+                anchored to an experimental rate band. An interval is reported for the point only when the
+                scenario&apos;s model ID equals the point&apos;s; the two-body rate has no case-specific priors,
+                so its default interval is not run.
               </Typography>
 
               <Typography variant="h6" sx={{ mt: 2, color: 'primary.main' }}>6.15 Stellar-Scaling MHD &amp; the MeV-Gap Down-Conversion Hypothesis</Typography>

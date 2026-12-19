@@ -1,0 +1,362 @@
+{
+  "T300_L0.8_three_body_seed12345": {
+    "claim_tier": "speculative_exploratory",
+    "credible_interval": {
+      "p05": 6.346821750448362e-300,
+      "p25": 4.501990116845163e-290,
+      "p50": 2575938.2270971783,
+      "p75": 9159903314.808666,
+      "p95": 18690308899122.3
+    },
+    "interval_kind": "predictive",
+    "mean": 52554579082824.58,
+    "median": 2575938.2270971783,
+    "mode": "three_body",
+    "n_samples": 256,
+    "notes": "Sobol propagation over cited priors; prior-only predictive interval.",
+    "references": [
+      "widomlarsen2006",
+      "tennfors2013",
+      "steinetz2020exp",
+      "miles1993",
+      "raiola2002",
+      "czerski2023",
+      "screeningreview2024"
+    ],
+    "seed": 12345,
+    "sensitivity": {
+      "compression_ratio": 0.0005414779485732845,
+      "conversion_probability": 0.029475856382676538,
+      "mass_renormalization": 0.9642425655231533,
+      "proton_fraction": 0.0057401001455967375
+    }
+  },
+  "T300_L0.8_three_body_seed7": {
+    "claim_tier": "speculative_exploratory",
+    "credible_interval": {
+      "p05": 7.147281697716583e-300,
+      "p25": 1.5201280211419577e-290,
+      "p50": 2450277.0823271056,
+      "p75": 6702605878.29919,
+      "p95": 44134538771629.19
+    },
+    "interval_kind": "predictive",
+    "mean": 46308325063065.59,
+    "median": 2450277.0823271056,
+    "mode": "three_body",
+    "n_samples": 256,
+    "notes": "Sobol propagation over cited priors; prior-only predictive interval.",
+    "references": [
+      "widomlarsen2006",
+      "tennfors2013",
+      "steinetz2020exp",
+      "miles1993",
+      "raiola2002",
+      "czerski2023",
+      "screeningreview2024"
+    ],
+    "seed": 7,
+    "sensitivity": {
+      "compression_ratio": 0.001254763013762114,
+      "conversion_probability": 0.048571970857947976,
+      "mass_renormalization": 0.9361570752489107,
+      "proton_fraction": 0.014016190879379248
+    }
+  },
+  "T300_L0.8_trapped_state_seed12345": {
+    "claim_tier": "speculative_exploratory",
+    "credible_interval": {
+      "p05": 9.875416943838889e-22,
+      "p25": 222.80208237830794,
+      "p50": 1.0844240916516307e+21,
+      "p75": 5.862923758563306e+30,
+      "p95": 2.0059866363367126e+36
+    },
+    "interval_kind": "predictive",
+    "mean": 7.623344003994318e+36,
+    "median": 1.0844240916516307e+21,
+    "mode": "trapped_state",
+    "n_samples": 256,
+    "notes": "Sobol propagation over cited priors; prior-only predictive interval.",
+    "references": [
+      "takahashi2016",
+      "floquetwkb2026",
+      "raiola2002",
+      "czerski2023",
+      "screeningreview2024"
+    ],
+    "seed": 12345,
+    "sensitivity": {
+      "cluster_lifetime_s": 0.029382268165756505,
+      "fusion_probability": 0.08836251031527294,
+      "screening_potential_eV": 0.0003939361914363631,
+      "trap_separation_m": 0.8808128178263381,
+      "tunneling_enhancement": 0.0010484675011960404
+    }
+  },
+  "T300_L0.8_trapped_state_seed7": {
+    "claim_tier": "speculative_exploratory",
+    "credible_interval": {
+      "p05": 5.917603609417512e-22,
+      "p25": 717.7374583581649,
+      "p50": 4.7882790204699155e+20,
+      "p75": 4.939322424781228e+30,
+      "p95": 2.7738242656822575e+36
+    },
+    "interval_kind": "predictive",
+    "mean": 7.643933570386589e+36,
+    "median": 4.7882790204699155e+20,
+    "mode": "trapped_state",
+    "n_samples": 256,
+    "notes": "Sobol propagation over cited priors; prior-only predictive interval.",
+    "references": [
+      "takahashi2016",
+      "floquetwkb2026",
+      "raiola2002",
+      "czerski2023",
+      "screeningreview2024"
+    ],
+    "seed": 7,
+    "sensitivity": {
+      "cluster_lifetime_s": 0.02924921312494332,
+      "fusion_probability": 0.08808963589763628,
+      "screening_potential_eV": 0.0007719003162972095,
+      "trap_separation_m": 0.8817153260564992,
+      "tunneling_enhancement": 0.0001739246046240586
+    }
+  },
+  "T300_L0.8_two_body_seed12345": {
+    "claim_tier": "established_reference",
+    "credible_interval": {
+      "p05": 8.144060618181119e+21,
+      "p25": 6.884848559927167e+27,
+      "p50": 2.119816550673186e+29,
+      "p75": 1.3197198468468804e+30,
+      "p95": 8.61928396301552e+30
+    },
+    "interval_kind": "predictive",
+    "mean": 1.647162835314498e+30,
+    "median": 2.119816550673186e+29,
+    "mode": "two_body",
+    "n_samples": 256,
+    "notes": "Sobol propagation over cited priors; prior-only predictive interval.",
+    "references": [
+      "gamow1928",
+      "raiola2002",
+      "czerski2023",
+      "screeningreview2024"
+    ],
+    "seed": 12345,
+    "sensitivity": {
+      "screening_potential_eV": 0.8020627588722006,
+      "tunneling_enhancement": 0.19793724112779945
+    }
+  },
+  "T300_L0.8_two_body_seed7": {
+    "claim_tier": "established_reference",
+    "credible_interval": {
+      "p05": 1.928416249614953e+22,
+      "p25": 9.200011906364202e+27,
+      "p50": 2.143422979204847e+29,
+      "p75": 1.2282416084254309e+30,
+      "p95": 9.098967310250425e+30
+    },
+    "interval_kind": "predictive",
+    "mean": 1.6544905105348275e+30,
+    "median": 2.143422979204847e+29,
+    "mode": "two_body",
+    "n_samples": 256,
+    "notes": "Sobol propagation over cited priors; prior-only predictive interval.",
+    "references": [
+      "gamow1928",
+      "raiola2002",
+      "czerski2023",
+      "screeningreview2024"
+    ],
+    "seed": 7,
+    "sensitivity": {
+      "screening_potential_eV": 0.8024702578679598,
+      "tunneling_enhancement": 0.19752974213204022
+    }
+  },
+  "T380_L0.9_three_body_seed12345": {
+    "claim_tier": "speculative_exploratory",
+    "credible_interval": {
+      "p05": 8.036001234347242e-300,
+      "p25": 5.70017554588343e-290,
+      "p50": 3261513.177220211,
+      "p75": 11597772434.542353,
+      "p95": 23664654734169.55
+    },
+    "interval_kind": "predictive",
+    "mean": 66541755698486.945,
+    "median": 3261513.177220211,
+    "mode": "three_body",
+    "n_samples": 256,
+    "notes": "Sobol propagation over cited priors; prior-only predictive interval.",
+    "references": [
+      "widomlarsen2006",
+      "tennfors2013",
+      "steinetz2020exp",
+      "miles1993",
+      "raiola2002",
+      "czerski2023",
+      "screeningreview2024"
+    ],
+    "seed": 12345,
+    "sensitivity": {
+      "compression_ratio": 0.0005706669467513194,
+      "conversion_probability": 0.02951080051986261,
+      "mass_renormalization": 0.9641835572869064,
+      "proton_fraction": 0.005734975246479576
+    }
+  },
+  "T380_L0.9_three_body_seed7": {
+    "claim_tier": "speculative_exploratory",
+    "credible_interval": {
+      "p05": 9.049500175583233e-300,
+      "p25": 1.9247035972610449e-290,
+      "p50": 3102407.8558189203,
+      "p75": 8486475787.278944,
+      "p95": 55880757643950.48
+    },
+    "interval_kind": "predictive",
+    "mean": 58633087866546.73,
+    "median": 3102407.8558189203,
+    "mode": "three_body",
+    "n_samples": 256,
+    "notes": "Sobol propagation over cited priors; prior-only predictive interval.",
+    "references": [
+      "widomlarsen2006",
+      "tennfors2013",
+      "steinetz2020exp",
+      "miles1993",
+      "raiola2002",
+      "czerski2023",
+      "screeningreview2024"
+    ],
+    "seed": 7,
+    "sensitivity": {
+      "compression_ratio": 0.0012310684188107568,
+      "conversion_probability": 0.04860055791825142,
+      "mass_renormalization": 0.9361480918773823,
+      "proton_fraction": 0.014020281785555526
+    }
+  },
+  "T380_L0.9_trapped_state_seed12345": {
+    "claim_tier": "speculative_exploratory",
+    "credible_interval": {
+      "p05": 1.110984406181875e-21,
+      "p25": 250.65234267559643,
+      "p50": 1.2199771031080846e+21,
+      "p75": 6.595789228383719e+30,
+      "p95": 2.2567349658788016e+36
+    },
+    "interval_kind": "predictive",
+    "mean": 8.576262004493608e+36,
+    "median": 1.2199771031080846e+21,
+    "mode": "trapped_state",
+    "n_samples": 256,
+    "notes": "Sobol propagation over cited priors; prior-only predictive interval.",
+    "references": [
+      "takahashi2016",
+      "floquetwkb2026",
+      "raiola2002",
+      "czerski2023",
+      "screeningreview2024"
+    ],
+    "seed": 12345,
+    "sensitivity": {
+      "cluster_lifetime_s": 0.029382268165756505,
+      "fusion_probability": 0.08836251031527294,
+      "screening_potential_eV": 0.0003939361914363628,
+      "trap_separation_m": 0.8808128178263381,
+      "tunneling_enhancement": 0.0010484675011960597
+    }
+  },
+  "T380_L0.9_trapped_state_seed7": {
+    "claim_tier": "speculative_exploratory",
+    "credible_interval": {
+      "p05": 6.657304060594701e-22,
+      "p25": 807.4546406529355,
+      "p50": 5.386813898028654e+20,
+      "p75": 5.556737727878881e+30,
+      "p95": 3.1205522988925394e+36
+    },
+    "interval_kind": "predictive",
+    "mean": 8.599425266684911e+36,
+    "median": 5.386813898028654e+20,
+    "mode": "trapped_state",
+    "n_samples": 256,
+    "notes": "Sobol propagation over cited priors; prior-only predictive interval.",
+    "references": [
+      "takahashi2016",
+      "floquetwkb2026",
+      "raiola2002",
+      "czerski2023",
+      "screeningreview2024"
+    ],
+    "seed": 7,
+    "sensitivity": {
+      "cluster_lifetime_s": 0.02924921312494332,
+      "fusion_probability": 0.08808963589763628,
+      "screening_potential_eV": 0.0007719003162972089,
+      "trap_separation_m": 0.8817153260564992,
+      "tunneling_enhancement": 0.0001739246046240629
+    }
+  },
+  "T380_L0.9_two_body_seed12345": {
+    "claim_tier": "established_reference",
+    "credible_interval": {
+      "p05": 1.1601597479976935e+22,
+      "p25": 9.80697544073665e+27,
+      "p50": 3.019500499822042e+29,
+      "p75": 1.879831715180962e+30,
+      "p95": 1.227744631947092e+31
+    },
+    "interval_kind": "predictive",
+    "mean": 2.3462454418319064e+30,
+    "median": 3.019500499822042e+29,
+    "mode": "two_body",
+    "n_samples": 256,
+    "notes": "Sobol propagation over cited priors; prior-only predictive interval.",
+    "references": [
+      "gamow1928",
+      "raiola2002",
+      "czerski2023",
+      "screeningreview2024"
+    ],
+    "seed": 12345,
+    "sensitivity": {
+      "screening_potential_eV": 0.8020618227694637,
+      "tunneling_enhancement": 0.19793817723053633
+    }
+  },
+  "T380_L0.9_two_body_seed7": {
+    "claim_tier": "established_reference",
+    "credible_interval": {
+      "p05": 2.7471309507597238e+22,
+      "p25": 1.3104813558925735e+28,
+      "p50": 3.053132946284852e+29,
+      "p75": 1.749526753529943e+30,
+      "p95": 1.2960711223052587e+31
+    },
+    "interval_kind": "predictive",
+    "mean": 2.3566830966185863e+30,
+    "median": 3.053132946284852e+29,
+    "mode": "two_body",
+    "n_samples": 256,
+    "notes": "Sobol propagation over cited priors; prior-only predictive interval.",
+    "references": [
+      "gamow1928",
+      "raiola2002",
+      "czerski2023",
+      "screeningreview2024"
+    ],
+    "seed": 7,
+    "sensitivity": {
+      "screening_potential_eV": 0.802469291767252,
+      "tunneling_enhancement": 0.19753070823274807
+    }
+  }
+}

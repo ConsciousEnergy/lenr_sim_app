@@ -46,7 +46,9 @@ TierChip.propTypes = {
 
 function SourceChip({ source }) {
   if (!ENGINE_SOURCES.has(source)) return null;
-  const label = source === 'interpolated' ? 'API · interp' : 'engine';
+  const label = source === 'interpolated'
+    ? 'Simulated · API interp'
+    : 'Simulated · engine';
   return (
     <Chip
       label={label}
@@ -117,7 +119,7 @@ export default function VizHudReadouts({ channels, showHeldGaps = true, collapse
       data-testid="viz-hud-readouts"
     >
       {hasEngine && (
-        <Tooltip title="Values bound to engine / API timeline samples (prefer over Local Calc).">
+        <Tooltip title="Simulated model output bound to engine / API timeline samples — not a laboratory observation.">
           <span>
             <SourceChip source="solver" />
           </span>

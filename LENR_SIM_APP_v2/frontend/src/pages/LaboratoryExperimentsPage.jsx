@@ -148,6 +148,22 @@ export default function LaboratoryExperimentsPage() {
           >
             Theory Paper §5
           </MuiLink>
+          <MuiLink
+            component={RouterLink}
+            to="/consistency-calculator"
+            variant="body2"
+            data-testid="lab-experiments-calculator-link"
+          >
+            Consistency calculator
+          </MuiLink>
+          <MuiLink
+            component={RouterLink}
+            to="/paper-benchmark-tsc"
+            variant="body2"
+            data-testid="lab-experiments-tsc-benchmark-link"
+          >
+            TSC paper benchmark
+          </MuiLink>
         </Stack>
       </Paper>
 

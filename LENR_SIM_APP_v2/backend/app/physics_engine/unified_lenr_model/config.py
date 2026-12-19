@@ -9,6 +9,8 @@ from enum import Enum
 import numpy as np
 from scipy import constants as const
 
+from .host_densities import HostDensities, compute_host_densities
+
 H2_WORK_FUNCTION_EV = 4.5
 DEFAULT_DELTA_V_FALLBACK_V = 0.1
 N_REF_M3 = 1e28
@@ -64,6 +66,13 @@ class MaterialSystem(Enum):
 
 @dataclass
 class MaterialProperties:
+    """Host entry. ``electron_density`` is the *mobile*-electron density (m⁻³),
+    a model input for screening; it never sets the host-site count, which comes
+    from ``crystal_structure`` + lattice constants, cross-checked against
+    ``mass_density_kg_m3``·N_A/``atomic_mass`` (Review 03 P0-03, see
+    ``host_densities``). Mass densities are handbook values near 20 °C (CRC).
+    """
+
     name: str
     atomic_number: int
     atomic_mass: float
@@ -71,52 +80,76 @@ class MaterialProperties:
     debye_temperature: float
     work_function: float
     electron_density: float
+    crystal_structure: Optional[str] = None
+    lattice_constant_c: Optional[float] = None
+    mass_density_kg_m3: Optional[float] = None
+    electrons_per_formula_unit: Optional[float] = None
+
+    @property
+    def mobile_electron_density_m3(self) -> float:
+        return float(self.electron_density)
+
+    @property
+    def host_site_density_m3(self) -> Optional[float]:
+        """Ideal-crystal host formula units per m³ (no loading corrections)."""
+        return compute_host_densities(self, loading_ratio=0.0).host_site_density_m3
 
     @classmethod
     def palladium(cls) -> "MaterialProperties":
         return cls(name="Palladium", atomic_number=46, atomic_mass=106.42,
             lattice_constant=3.89e-10, debye_temperature=274, work_function=5.12,
-            electron_density=6.8e28)
+            electron_density=6.8e28, crystal_structure="fcc",
+            mass_density_kg_m3=12023.0)
 
     @classmethod
     def nickel(cls) -> "MaterialProperties":
         return cls(name="Nickel", atomic_number=28, atomic_mass=58.69,
             lattice_constant=3.52e-10, debye_temperature=450, work_function=5.15,
-            electron_density=9.1e28)
+            electron_density=9.1e28, crystal_structure="fcc",
+            mass_density_kg_m3=8908.0)
 
     @classmethod
     def titanium(cls) -> "MaterialProperties":
+        # α-Ti hcp, c = 4.68 Å.
         return cls(name="Titanium", atomic_number=22, atomic_mass=47.87,
             lattice_constant=2.95e-10, debye_temperature=420, work_function=4.33,
-            electron_density=5.7e28)
+            electron_density=5.7e28, crystal_structure="hcp",
+            lattice_constant_c=4.68e-10, mass_density_kg_m3=4506.0)
 
     @classmethod
     def lithium(cls) -> "MaterialProperties":
         return cls(name="Lithium", atomic_number=3, atomic_mass=6.94,
             lattice_constant=3.51e-10, debye_temperature=344, work_function=2.9,
-            electron_density=4.7e28)
+            electron_density=4.7e28, crystal_structure="bcc",
+            mass_density_kg_m3=534.0)
 
     @classmethod
     def graphite(cls) -> "MaterialProperties":
-        # In-plane a = 2.46 Å; n from graphite density 2.26 g cm^-3 (model assumption
-        # for π-electron screening, not a metal-like free-electron gas).
+        # In-plane a = 2.46 Å, c = 6.71 Å (AB stacking); n from graphite density
+        # 2.26 g cm^-3 (model assumption for π-electron screening, not a
+        # metal-like free-electron gas).
         return cls(name="Graphite", atomic_number=6, atomic_mass=12.011,
             lattice_constant=2.46e-10, debye_temperature=413, work_function=4.6,
-            electron_density=1.13e29)
+            electron_density=1.13e29, crystal_structure="graphite_2h",
+            lattice_constant_c=6.71e-10, mass_density_kg_m3=2260.0)
 
     @classmethod
     def silicon_carbide(cls) -> "MaterialProperties":
         # 3C-SiC a = 4.36 Å; Debye ~1200 K. Electron density is a valence estimate
-        # (model assumption), labelled cross-regime for LENR rates.
+        # (model assumption), labelled cross-regime for LENR rates. Host sites
+        # are SiC formula units (20 electrons each), matching atomic_mass.
         return cls(name="Silicon Carbide", atomic_number=14, atomic_mass=40.1,
             lattice_constant=4.36e-10, debye_temperature=1200, work_function=4.6,
-            electron_density=9.6e28)
+            electron_density=9.6e28, crystal_structure="zincblende",
+            mass_density_kg_m3=3210.0, electrons_per_formula_unit=20.0)
 
     @classmethod
     def zirconium(cls) -> "MaterialProperties":
+        # α-Zr hcp, c = 5.15 Å.
         return cls(name="Zirconium", atomic_number=40, atomic_mass=91.224,
             lattice_constant=3.23e-10, debye_temperature=291, work_function=4.05,
-            electron_density=4.3e28)
+            electron_density=4.3e28, crystal_structure="hcp",
+            lattice_constant_c=5.15e-10, mass_density_kg_m3=6520.0)
 
     @classmethod
     def constantan(cls) -> "MaterialProperties":
@@ -129,11 +162,15 @@ class MaterialProperties:
         return cls(
             name="Constantan",
             atomic_number=29,  # Cu-dominant Z effective (model assumption)
-            atomic_mass=63.5,  # composition-weighted Cu55Ni44Mn1 (model assumption)
+            # Mean molar mass of Cu55Ni44Mn1 (wt %): 1 / Σ(w_i / M_i) (model assumption)
+            atomic_mass=61.22,
             lattice_constant=3.58e-10,  # FCC between Cu 3.61 Å and Ni 3.52 Å
             debye_temperature=410.0,  # between Cu ~343 K and Ni ~450 K
             work_function=4.85,
             electron_density=8.4e28,  # between Cu ~8.5e28 and Ni 9.1e28
+            crystal_structure="fcc",
+            mass_density_kg_m3=8900.0,  # model assumption
+            electrons_per_formula_unit=28.50,  # atom-fraction mean of Cu/Ni/Mn Z
         )
 
     @classmethod
@@ -170,9 +207,11 @@ class MaterialProperties:
         if not name:
             name = "custom"
         wf = get_material_work_function(name)
+        # Palladium proxy for every non-work-function property (model assumption).
         return cls(name=name.title(), atomic_number=46, atomic_mass=106.42,
             lattice_constant=3.89e-10, debye_temperature=274, work_function=wf,
-            electron_density=6.8e28)
+            electron_density=6.8e28, crystal_structure="fcc",
+            mass_density_kg_m3=12023.0)
 
 
 @dataclass
@@ -235,6 +274,22 @@ class SimulationConfig:
     p_joule_watts: Optional[float] = None
     p_resistive_watts: Optional[float] = None
     p_photonic_watts: Optional[float] = None
+    # Review 03 P0-03 sample corrections to the ideal-crystal host-site density
+    # (identity defaults; meaning documented in host_densities).
+    lattice_expansion_ratio: float = 1.0
+    porosity: float = 0.0
+    active_fraction: float = 1.0
+
+    def host_densities(self) -> HostDensities:
+        """Host-site, mobile/total electron and occupied-interstitial densities."""
+        return compute_host_densities(
+            self.host_material,
+            loading_ratio=self.loading_ratio,
+            reactant_z=self.reactant.atomic_number,
+            lattice_expansion_ratio=self.lattice_expansion_ratio,
+            porosity=self.porosity,
+            active_fraction=self.active_fraction,
+        )
 
 
 @dataclass
@@ -266,3 +321,5 @@ class UnifiedSimulationResult:
     observables_bridge: Dict[str, Any]
     config: SimulationConfig
     computation_time: float
+    # Model ID, log10 rate and status of ``reaction_rate`` (Review 03 P1-06).
+    reaction_rate_model: Dict[str, Any] = field(default_factory=dict)

@@ -23,10 +23,32 @@ from .config import (
     ReactantProperties,
 )
 from .screening import calculate_electron_screening
-from .cross_sections import calculate_tunneling_probability, calculate_reaction_rate
+from .cross_sections import calculate_tunneling_probability
+from .rate_evaluator import evaluate_point, legacy_observable_point
 from . import enhancements
 
 logger = logging.getLogger(__name__)
+
+
+def _observable_rate_provenance(result) -> Dict[str, Any]:
+    """Model ID, log10 rate and status of ``observables.reaction_rate`` (Review 03 P1-06)."""
+    provenance = result.provenance
+    return {
+        "observable": "observables.reaction_rate",
+        "model_id": result.model.get("model_id"),
+        "model": dict(result.model),
+        "claim_tier": result.claim_tier,
+        "rate_status": result.rate_status,
+        "rate_per_m3_s": float(result.rate_per_m3_s),
+        "log10_rate_per_m3_s": provenance.get("log10_rate_per_m3_s"),
+        "rate_value_status": provenance.get("rate_value_status"),
+        "energy_distribution": provenance.get("energy_distribution"),
+        "enhancement": provenance.get("enhancement"),
+        "screening_shift_eV": provenance.get("screening_shift_eV"),
+        "s_factor_range_status": provenance.get("s_factor_range_status"),
+        "s_factor_extrapolated": provenance.get("s_factor_extrapolated"),
+        "units": "reactions_per_m3_per_s",
+    }
 
 
 class UnifiedLENRModel:
@@ -99,11 +121,16 @@ class UnifiedLENRModel:
             screening_kev = get_screening_potential(
                 self.config.host_material.name
             ) / 1000.0
-        reaction_rate = calculate_reaction_rate(
+        rate_result = evaluate_point(
             self.config,
-            total_enhancement,
-            screening_energy_keV=screening_kev,
+            legacy_observable_point(
+                self.config,
+                enhancement=total_enhancement,
+                screening_shift_ev=1000.0 * screening_kev,
+                pipeline=self.config.use_theory_pipeline,
+            ),
         )
+        reaction_rate = float(rate_result.rate_per_m3_s)
         volumetric_heat = self._calculate_excess_heat(reaction_rate)
         volumetric_he4 = self._calculate_helium4_rate(reaction_rate)
         volumetric_neutron = self._calculate_neutron_rate(reaction_rate)
@@ -152,6 +179,7 @@ class UnifiedLENRModel:
             excess_heat_watts=excess_heat,
             tunneling_probability=tunneling_prob,
             reaction_rate=reaction_rate,
+            reaction_rate_model=_observable_rate_provenance(rate_result),
             helium4_rate=helium4_rate,
             neutron_rate=neutron_rate,
             thresholds_met=thresholds,

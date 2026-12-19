@@ -65,10 +65,8 @@ def test_trapped_state_engine_signs_match_lean_bound_and_gap() -> None:
 def test_three_body_anchors_and_signs_match_lean() -> None:
     config = SimulationConfig()
     sigma = calculate_weak_interaction_cross_section(1e6)
-    clip_log10 = -700.0 / math.log(10.0)
 
     assert math.log10(sigma) <= _lean("sigmaLog10Cap")
-    assert clip_log10 <= _lean("channelLog10CapNonUlm")
     assert _lean("protonDensityLog10Cap") == _lean("sitesLog10Cap") + round(
         math.log10(MAX_COMPRESSION_RATIO)
     )
@@ -88,5 +86,11 @@ def test_three_body_anchors_and_signs_match_lean() -> None:
 
     assert ulm_default.provenance["mass_sufficient"] == 1.0
     assert _window_log10_n(ulm_default.rate_per_m3_s) >= 4
-    assert non_ulm_at_caps.provenance["mass_sufficient"] == 0.0
-    assert _window_log10_n(non_ulm_at_caps.rate_per_m3_s) < -266
+    # Review 03 P0-04: the non-ULM channel is carried in log10 (no exp(-700)
+    # clamp), so the float rate underflows and the bound is read from the log.
+    non_ulm = non_ulm_at_caps.provenance
+    assert non_ulm["mass_sufficient"] == 0.0
+    assert non_ulm["channel_factor_status"] == "underflow"
+    assert non_ulm["log10_channel_factor"] <= _lean("channelLog10CapNonUlm")
+    window_log10 = math.log10(WINDOW_VOLUME_M3 * WINDOW_TIME_S)
+    assert non_ulm["log10_rate_per_m3_s"] + window_log10 < -266

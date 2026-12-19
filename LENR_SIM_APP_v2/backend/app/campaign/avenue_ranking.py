@@ -106,6 +106,17 @@ def _score_rate_uq(
         experimental_band=band,
         material_key=material_key,
     )
+    if prior.status != "computed" or post.status != "computed":
+        return {
+            "interval_kind_prior": prior.interval_kind,
+            "interval_kind_posterior": post.interval_kind,
+            "experimental_band": list(band),
+            "width_shrink_log10": 0.0,
+            "claim_tier": post.claim_tier,
+            "scenario_id": post.scenario.get("scenario_id"),
+            "model_id": post.model_id,
+            "uncertainty_status": post.reason or post.status,
+        }
     prior_width = max(
         prior.credible_interval["p95"] - prior.credible_interval["p05"], 0.0
     )
@@ -119,7 +130,11 @@ def _score_rate_uq(
         "interval_kind_posterior": post.interval_kind,
         "experimental_band": list(band),
         "width_shrink_log10": max(0.0, prior_log - post_log),
+        "posterior_incompatible_data": post.likelihood.get("incompatible_data"),
+        "posterior_effective_sample_size": post.likelihood.get("effective_sample_size"),
         "claim_tier": post.claim_tier,
+        "scenario_id": post.scenario.get("scenario_id"),
+        "model_id": post.model_id,
     }
 
 

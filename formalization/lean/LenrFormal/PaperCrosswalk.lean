@@ -41,7 +41,7 @@ There is no `theorem lenr_occurs`. Hydro enhancement ≠ nuclear-rate proof (`EQ
 namespace LenrFormal.PaperCrosswalk
 
 /-- Paper revision tag for this crosswalk. -/
-def paperRevision : String := "v0.3.7-beta-2026-12-10-r2-08-rate-factor-dag"
+def paperRevision : String := "v0.3.7-beta-2026-12-18-r03-r07-honesty-sync"
 
 /-- Companion manuscript path (repo-relative). -/
 def canonicalPaperPath : String :=
@@ -129,13 +129,13 @@ def sectionModuleMap : List (String × String) :=
 
 /-- Sanity: crosswalk records exactly five OPEN IDs. -/
 theorem open_obligation_count : openObligationIds.length = 5 := by
-  native_decide
+  decide
 
 /-- Sanity: nature-proof flag stays false in this archival module. -/
 theorem lenr_proved_false : lenrProved = false := rfl
 
 /-- Sanity: paper revision tag is non-empty. -/
 theorem paper_revision_nonempty : paperRevision.length > 0 := by
-  native_decide
+  decide
 
 end LenrFormal.PaperCrosswalk

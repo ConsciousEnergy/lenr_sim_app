@@ -59,11 +59,11 @@ def compressibilityMachThreshold_x10 : Nat := 3
 
 theorem emission_band_lt_moss_ion :
     emissionBandUpper_K < mossIonCeiling_K := by
-  native_decide
+  decide
 
 theorem shock_pressure_ceiling_pos :
     0 < shockPressureCeiling_Pa := by
-  native_decide
+  decide
 
 /--
 EQ-BBL-RP-DOM-01 / ENG-RP-KM-01: RP domain holds strictly below the
@@ -130,15 +130,15 @@ def temperatureBound_K (peakMach_x10 : Nat) (isRayleighPlesset : Bool) : Nat :=
 
 theorem temperature_bound_rp_subsonic :
     temperatureBound_K 2 true = emissionBandUpper_K := by
-  native_decide
+  decide
 
 theorem temperature_bound_supersonic :
     temperatureBound_K 3 true = mossIonCeiling_K := by
-  native_decide
+  decide
 
 theorem temperature_bound_km_subsonic :
     temperatureBound_K 2 false = mossIonCeiling_K := by
-  native_decide
+  decide
 
 theorem temperature_bound_eq_emission_of_rp_claimed
     {peakMach_x10 : Nat}
@@ -174,18 +174,18 @@ def uqPercentiles : List Nat :=
   [uqPercentileP05, uqPercentileP25, uqPercentileP50, uqPercentileP75, uqPercentileP95]
 
 theorem uq_percentile_count : uqPercentiles.length = 5 := by
-  native_decide
+  decide
 
 theorem uq_percentiles_ascending :
     uqPercentileP05 < uqPercentileP25
     ∧ uqPercentileP25 < uqPercentileP50
     ∧ uqPercentileP50 < uqPercentileP75
     ∧ uqPercentileP75 < uqPercentileP95 := by
-  native_decide
+  decide
 
 theorem uq_percentiles_le_100 :
     uqPercentileP95 ≤ 100 := by
-  native_decide
+  decide
 
 /-- Fractional compression-ratio tolerance as percent (0.20 → 20). -/
 def compressionRatioTolerancePct : Nat := 20
@@ -216,7 +216,7 @@ def maxCompressionRatio : Nat := 1000
 
 theorem max_compression_ratio_pos :
     0 < maxCompressionRatio := by
-  native_decide
+  decide
 
 /--
 Clamped temperature report under a calculated bound (EQ-BBL-LIM-01 applied

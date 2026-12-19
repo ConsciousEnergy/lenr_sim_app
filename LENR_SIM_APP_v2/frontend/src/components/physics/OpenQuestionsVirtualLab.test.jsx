@@ -220,6 +220,51 @@ describe('OpenQuestionsVirtualLab', () => {
     expect(screen.queryByText('LENR_PROVED', { exact: true })).not.toBeInTheDocument();
   });
 
+  test('labels the fixed value Paper benchmark and withholds N without a basis', () => {
+    render(<OpenQuestionsVirtualLab openQuestions={TWO_BODY_OQ} />);
+    expect(screen.getByTestId('paper-benchmark-value')).toHaveTextContent('Paper benchmark');
+    expect(screen.getByTestId('active-expected-events-withheld')).toHaveTextContent(
+      /Supply active volume, exposure and duration/,
+    );
+    expect(screen.queryByTestId('active-expected-events')).not.toBeInTheDocument();
+  });
+
+  test('renders volume, exposure and duration fields when the parent supplies a basis handler', () => {
+    render(
+      <OpenQuestionsVirtualLab
+        openQuestions={TWO_BODY_OQ}
+        eventBasis={{ volumeM3: '', dutyFraction: '', duration: '2' }}
+        onEventBasisChange={() => {}}
+        onRecomputeEvents={() => {}}
+      />,
+    );
+    expect(screen.getByTestId('active-volume-m3')).toBeInTheDocument();
+    expect(screen.getByTestId('exposure-duty-fraction')).toBeInTheDocument();
+    expect(screen.getByTestId('time-basis-duration')).toBeInTheDocument();
+  });
+
+  test('shows active expected events only when the backend marks the basis computed', () => {
+    const supplied = {
+      ...TWO_BODY_OQ,
+      when: {
+        ...TWO_BODY_OQ.when,
+        active_mode_log10_n: -12,
+        active_expected_events: {
+          status: 'computed',
+          n_events: 1e-12,
+          log10_n_events: -12,
+          volume_m3: 1e-6,
+          time_s: 2,
+          duty_fraction: 0.5,
+        },
+      },
+    };
+    render(<OpenQuestionsVirtualLab openQuestions={supplied} />);
+    expect(screen.getByTestId('paper-benchmark-value')).toHaveTextContent('Paper benchmark');
+    expect(screen.getByTestId('active-expected-events')).toHaveTextContent(/Active expected events N =/);
+    expect(screen.queryByTestId('active-expected-events-withheld')).not.toBeInTheDocument();
+  });
+
   test('UX-03/F13: AFFIRM Eligible bookkeeping; caller assertion ≠ lab evidence; provenance unbound', () => {
     render(<OpenQuestionsVirtualLab openQuestions={TWO_BODY_OQ} />);
     expect(screen.getAllByText(/Eligible ≠ OPEN closed/i).length).toBeGreaterThanOrEqual(5);

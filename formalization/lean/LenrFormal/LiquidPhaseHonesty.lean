@@ -156,7 +156,7 @@ theorem liquid_phase_pd_solid_zstar_not_wattage :
     liquidPhasePdHelper
     liquid_phase_pd_solid_zstar_is_model_assumption
     liquid_phase_pd_zero_watts
-    (by native_decide : 0 < liquidPhasePdHelper.solidZStarMilli)
+    (by decide : 0 < liquidPhasePdHelper.solidZStarMilli)
 
 theorem liquid_phase_ni_solid_zstar_not_wattage :
     liquidPhaseNiHelper.energyOutputMilliWatts = 0
@@ -165,7 +165,7 @@ theorem liquid_phase_ni_solid_zstar_not_wattage :
     liquidPhaseNiHelper
     liquid_phase_ni_solid_zstar_is_model_assumption
     liquid_phase_ni_zero_watts
-    (by native_decide : 0 < liquidPhaseNiHelper.solidZStarMilli)
+    (by decide : 0 < liquidPhaseNiHelper.solidZStarMilli)
 
 /--
 EQ-LIQUID-PHASE-NC-01: an applicable liquid-phase materials helper (no invented

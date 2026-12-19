@@ -167,7 +167,10 @@ def test_v2_blocks_present_and_nothing_closes() -> None:
     assert closure["R_obs_per_m3_s"] == wh["q3"]["R_obs_per_m3_s"]
     assert closure["required_product"] is not None
     assert closure["engine_cap"]["fcc_tetrahedral"]["crosses"] is False
-    assert closure["engine_cap"]["trap_25pm"]["crosses"] is False
+    # Review 03 P0-03: with host sites from the fcc cell the all-caps ceiling at
+    # 25 pm reaches R_obs. A ceiling that crosses excludes nothing; it is not
+    # closure, and every status below stays OPEN.
+    assert closure["engine_cap"]["trap_25pm"]["crosses"] is True
     assert closure["n_sites_convention"].startswith("reaction_rate_engine")
     assert wh["lenr_proved"] is False
     assert wh["discharges_eq_open"] is False

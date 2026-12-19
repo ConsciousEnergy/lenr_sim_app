@@ -156,9 +156,10 @@ def test_closure_demand_grid_shape_and_required_product_formula() -> None:
     assert out["required_product"] == pytest.approx(
         R_OBS / (N_SITES * GAMMAS["trap_25pm"]), rel=1e-12
     )
-    # Under the engine's n_sites convention the demand exceeds the cap product:
-    # even P_occ = f_nuc = 1, C_lin = 1e6, tau = 1e-20 s cannot reach 1 W / cm^3.
-    assert out["required_product"] > out["caps"]["C_lin"] / out["caps"]["tau_s"]
+    # Review 03 P0-03 (n_sites from the fcc cell): the demand is now below the
+    # all-caps product P_occ = f_nuc = 1, C_lin = 1e6, tau = 1e-20 s, so the
+    # caps alone no longer exclude 1 W / cm^3 at 25 pm (was ~6x above it).
+    assert out["required_product"] < out["caps"]["C_lin"] / out["caps"]["tau_s"]
     assert out["caps"] == {"P_occ": 1.0, "f_nuc": 1.0, "C_lin": MAX_COLLECTIVE_FACTOR, "tau_s": 1e-20}
     assert out["two_body_untouched"] is True
     assert out["kind"] == "scenario_table_not_posterior"
@@ -204,9 +205,14 @@ def test_closure_demand_engine_cap_bounds_every_grid_cell() -> None:
 
 
 def test_closure_demand_engine_cap_geometry_outcomes() -> None:
-    """Recorded outcome under the engine's n_sites convention: neither geometry
-    reaches the 1 W / cm^3 floor even with every FGR factor at its cap.
-    trap_25pm falls short by a factor ~6; fcc_tetrahedral by ~50 decades."""
+    """Recorded outcome with n_sites = 0.5 * (4/a³) * loading (Review 03 P0-03).
+
+    With every FGR factor at its cap, trap_25pm now exceeds the 1 W / cm^3
+    floor by a factor ~8 (was ~6x short under electron_density / Z), so the
+    caps do not exclude it; fcc_tetrahedral stays ~48 decades short. A ceiling
+    is not a prediction: P_occ = f_nuc = 1, C_lin = 1e6 and tau = 1e-20 s are
+    model assumptions, and EQ-OPEN-RATE-01 stays OPEN.
+    """
     out = closure_demand(
         r_obs_per_m3_s=R_OBS, n_sites_per_m3=N_SITES, gamma_tun_by_geometry=GAMMAS
     )
@@ -217,11 +223,11 @@ def test_closure_demand_engine_cap_geometry_outcomes() -> None:
     assert trap["gamma_tun"] == pytest.approx(6.8e-37, rel=0.05)
     assert fcc["r_max_per_m3_s"] < R_OBS
     assert fcc["crosses"] is False
-    assert trap["r_max_per_m3_s"] < R_OBS
-    assert trap["crosses"] is False
-    assert 1.0 < R_OBS / trap["r_max_per_m3_s"] < 20.0
+    assert trap["r_max_per_m3_s"] > R_OBS
+    assert trap["crosses"] is True
+    assert 1.0 < trap["r_max_per_m3_s"] / R_OBS < 20.0
     cap_product = 1.0 * 1.0 * 1e6 / 1e-20
-    assert out["required_product"] > cap_product
+    assert out["required_product"] < cap_product
 
 
 def test_closure_demand_handles_missing_r_obs() -> None:
@@ -243,11 +249,16 @@ def test_closure_demand_handles_missing_r_obs() -> None:
 
 
 def test_default_n_sites_mirrors_engine_convention() -> None:
-    """0.5 * (electron_density / Z) * loading, as in compute_trapped_state_rate."""
+    """0.5 * host_site_density * loading (fcc Pd 4/a³), as in compute_trapped_state_rate."""
     from app.physics_engine.unified_lenr_model.config import SimulationConfig
+    from app.physics_engine.unified_lenr_model.reaction_rate_engine import (
+        compute_trapped_state_rate,
+    )
+    from tests.test_physics import review03_reference_values as ref
 
-    host = SimulationConfig().host_material
-    n_host = host.electron_density / host.atomic_number
+    n_host = ref.fcc_site_density(ref.PD_LATTICE_CONSTANT_M)
     assert N_SITES == pytest.approx(0.5 * n_host * 0.9)
     assert default_n_sites_per_m3(2.0) == pytest.approx(0.5 * n_host)
-    assert N_SITES < 0.5 * PD_D_NUMBER_DENSITY_M3 * 0.9
+    engine = compute_trapped_state_rate(SimulationConfig(loading_ratio=0.9))
+    assert engine.provenance["n_sites_m3"] == pytest.approx(N_SITES)
+    assert N_SITES == pytest.approx(0.5 * PD_D_NUMBER_DENSITY_M3 * 0.9, rel=5e-3)

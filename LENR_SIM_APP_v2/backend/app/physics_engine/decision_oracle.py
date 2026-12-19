@@ -17,9 +17,15 @@ from typing import Any, Dict, List, Mapping, Optional, Tuple
 
 from scipy import constants as const
 
+from app.physics_engine.paper_benchmark_budget import (
+    PAPER_BENCHMARK_LABEL,
+    paper_benchmark_payload,
+)
+
 Q_DD_HE4_MEV = 23.8
 MILES_MEV_MIN = 20.0
 MILES_MEV_MAX = 28.0
+# Fixed §5A.3 paper benchmark. Never replaced by the active-run expected count.
 TWO_BODY_LOG10_N_EVENTS = -40.0
 E_CHARGE = const.e
 
@@ -345,6 +351,8 @@ def evaluate_determination(
         "oracle_a": {
             "two_body_budget_closes": False,
             "log10_n_events_two_body": two_body_log10_n_events,
+            "paper_benchmark_label": PAPER_BENCHMARK_LABEL,
+            "paper_benchmark": paper_benchmark_payload(),
             "active_mode_log10_n": active_mode_log10_n,
             "threshold_crossed": threshold_crossed,
             "lean_theorems": [

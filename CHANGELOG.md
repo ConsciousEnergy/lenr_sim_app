@@ -8,14 +8,410 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 ### Notes
-- Tip-`main` / tip-`dev` markers stay **`0.4.3-beta`** after this Review 02
-  promote (Prefer-merges **#583–#596**; **no** 0.4.4 marker bump). Live Path B
-  remains **`0.4.3-beta`** (`c8d018d` / #582) until authorized separate Path B.
-  Revert path = Swarm **v0.3.9-beta**. Honesty locks unchanged
-  (`lenr_proved` false; all `EQ-OPEN-*` OPEN; RH/theta not into scoring;
-  Athena++/PyMHD parks hold).
+- Tip-`main` / tip-`dev` markers are **`0.4.4-beta`** after this promote of
+  tip-`dev` `759cc1b` / #651. Live Path B remains **`0.4.3-beta`**
+  (`3349e9c` / #599) until authorized separate Path B. Revert path = Swarm
+  **v0.3.9-beta**. Honesty locks unchanged (`lenr_proved` false; all
+  `EQ-OPEN-*` OPEN; claim tiers unchanged; RH/theta not into scoring).
+
+## [v0.4.4-beta] - 2026-12-18
+
+Controlled four-marker bump on tip-`dev`: **`0.4.3-beta` → `0.4.4-beta`**
+after Prefer-merge freeze through #649 (`19df945`), restacked onto tip-`dev`
+after theory-paper honesty sync #650 (`3540c76`). Promote tip-`dev` →
+`main` is Diadon Approve only; Path B only after Approve. No
+`CONFIRM_SWARM_*` from this bump alone. Live share is **not** shipped by
+this PR.
+
+### Changed
+- Four version markers (`config.py`, `package.json`, `version.js`,
+  `Dockerfile.backend`) → **`0.4.4-beta`**
+- Contract / campaign / e2e pins aligned to `v0.4.4-beta-science-gate-1`
+- Runtime manifest lock `app_version` / `frontend_artifact_id` aligned;
+  paper hash kept from #650; dataset-manifest hash refreshed after
+  campaign-pack pin updates
+- AGENTS.md / LIVE_SHARE_STATUS.md / BRANCHING.md / CONTRIBUTING tip-`dev`
+  train tables. Live Path B pointer synced to verified **0.4.3-beta**
+  (`3349e9c` / #599); `EXPECT_VERSION` for the public share stays
+  **0.4.3-beta** until a later Path B
+
+### Honesty locks (binding)
+- `lenr_proved` remains **false**
+- All `EQ-OPEN-*` remain **OPEN**
+- Claim tiers unchanged
+- RH / theta-lift stay appendix-only — **never** into discovery scoring
+- No Path B / promote / `CONFIRM_SWARM_*` from this bump alone
+
+### Docs
+- Theory paper Review 03/07 honesty sync (2026-12-18): canonical MD + pack
+  formats record host-site densities, Maxwellian ⟨σv⟩, Assenbaum accuracy
+  license, TSC surrogate / RR-006 25 pm, post-P0-03 Q3 numbers, Lean
+  `native_decide` removal, Paper benchmark label, and Review 07 run identity.
+  No claim-tier raise; all five `EQ-OPEN-*` stay OPEN; `lenr_proved` stays
+  false; RH/theta stay out of scoring; markers stay `0.4.3-beta`.
+- Review 07 docs sync (`r07-06-docs-sync`; docs only, no code, no numeric change):
+  `PHYSICS_MATURITY_LEDGER.md` and `PROOF_MATRIX.md` gain a Review 06/07 section
+  covering #638–#647, and the equation-verification log gains §9F. No claim tier
+  raised; all five `EQ-OPEN-*` stay OPEN; `lenr_proved` stays false; RH/theta stay
+  out of scoring; markers stay `0.4.3-beta`.
+
+### Review 06/07 in plain language (#638–#647; display and honesty only)
+- **Zero-drive check (#638, opt-in).** An optional diagnostic asks "what pushes the
+  bubble when the outside drive is zero?" It compares no electric field, the shipped
+  field (about 44,271 Pa of electric stress, enough to push the bubble outward) and
+  a made-up gas fill that cancels that push. The field's scaling and sign are
+  labelled code assumptions. Off by default; the 0.1 bar drive floor is unchanged.
+- **Pressure choice (#639, opt-in).** Enhancement can be told to use the solver's
+  gas pressure instead of the older reporting proxy. The default is still the
+  proxy, so no stored number changes, and the pressure shown on screen is still
+  the proxy either way.
+- **Peaks are no longer missed (#640).** The saved 200-point collapse curve now
+  always keeps the first and last moments, the smallest and largest radius and the
+  fastest wall speeds. At the default drive the fastest speed shown is 324 m/s,
+  not 81 m/s, and the curve ends at the real 100 µs.
+- **One clock (#641).** The scene, replay, chart cursor and trajectory CSV all read
+  the same stored sample time instead of each keeping its own.
+- **Illustration vs Inspect (#642).** A toggle separates the decorative 3-D picture
+  (scales are for show) from fixed-scale readouts that follow the shared clock.
+- **Run identity (#643).** A finished run is frozen under a run ID. Editing the
+  form afterwards no longer relabels its CSVs, saved results, share links or model
+  JSON; the page says which run you are looking at and offers Run again / Restore.
+- **Preview vs real run (#644).** The schematic fallback and the live-stream
+  estimate are labelled as previews everywhere, including CSV headers. Preview
+  pressure is withheld, and only a completed server run can be saved or exported.
+- **Data contract (#645).** CSV text containing commas is quoted correctly.
+  Fusion probability shows "unavailable" rather than 0 when it was not computed,
+  and small pressures print in MPa instead of rounding to 0 GPa.
+- **Chart and source badges (#646).** Chart titles come from the engine response;
+  time is a numeric µs axis and wall speed shows a scale through zero. Badges say
+  the output is simulated model output, not a laboratory observation.
+- **Mobile, capture, accessibility (#647).** One Export menu, picture capture that
+  refuses blank images, canvases that fit small screens (320–1440 px tested), and
+  clearer labels. A calculator warns when its inputs changed since it last ran.
+
+- Review 03 manuscript wording (`p2-manuscript-wording`): scientific title and abstract follow the adopted Review 03 §4 proposal; `exp[−√(E_G/E)]` uses explicit parentheses; ideal Rayleigh collapse defines ΔP; implemented equations, sensitivity scenarios, and planned continuum solvers are listed separately; *Coupling is all you need* moves to outreach. No claim-tier raise; `lenr_proved` false; five `EQ-OPEN-*` remain OPEN; markers stay `0.4.3-beta`.
+
+### Notes
+- Tip-`dev` markers are **`0.4.3-beta`** after this bump. Tip-`main` /
+  live Path B remain **`0.4.2-beta`** (`0d49b66` / #567) until Diadon
+  Approve promote + Path B. Revert path = Swarm **v0.3.9-beta**. Honesty
+  locks unchanged (`lenr_proved` false; all `EQ-OPEN-*` OPEN; RH/theta
+  not into scoring).
+
+### Honesty
+- Takahashi TSC labels and citations (`p0-tsc-honesty-relabel`; labels only, no numeric
+  or tier change): the E_G/(4·coherence) barrier is now named a simulator surrogate (it
+  appears in none of the Takahashi papers read); the module reports the raw Gamow exponents
+  and whether the exp(−200) clamp set the result (it does at 300–2056 K); the 4-sites-per-cell
+  count (FCC has 8 tetrahedral + 4 octahedral), the 1 cm³ reference volume (not 1 mm³) and
+  the 0.85 maturity weight are labelled assumptions; the 25 pm trap separation is simulator
+  assumption RR-006, not Takahashi's TSC minimum (≈25 fm); the 2 He-4 + 47.6 MeV products
+  are stated as the hypothesis's claim, not fact; citations corrected (ICCF-10 EQPET paper,
+  JCMNS 1 = 2007, JCMNS 13 doi, ACS 998/1029, JCF14, JCF16); the 4H/TSC WS context stays
+  "not implemented" and now says the WS yield is the author's estimate, conditional on an
+  assumed end-state lifetime and an unresolved weak-capture threshold (272 keV vs 0.782 MeV).
 
 ### Science
+- Review 06/07 shared hydro honesty: `collapse_trajectory` now keeps
+  endpoints, minimum and maximum radius, signed wall-speed extrema, and
+  fitted vertices from the full solver output before the stride fills the
+  200-sample budget. At the default 1.5 bar drive the retained max |U| is the
+  engine 324.253 m/s (was 81.041 m/s) and the last sample is the simulated
+  end, 100 µs (was 99.550 µs). Additive fields: `is_fitted_vertex`,
+  `fitted_vertex_sample_indices`, `full_output_sample_index`, `retention`
+  (`lenr-trajectory-retention-v1`). Enhancement inputs and the pressure
+  choice are unchanged. Markers stay `0.4.3-beta`. `lenr_proved` stays false;
+  EQ-OPEN stay OPEN.
+- Review 06 item 5: orthographic scale and subpixel warning on the physical
+  inspector only. Extent uses `s = 2.6 R_max / min(W, H)`; the ruler and
+  projected diameter share that scale; diameters below one CSS pixel warn
+  while the numeric radius stays visible. Glow and flashes stay off the
+  quantitative panel. The animated research-preview scene is unchanged.
+  Enhancement still consumes the reporting proxy. Markers stay `0.4.3-beta`.
+  `lenr_proved` stays false; EQ-OPEN stay OPEN.
+- Review 06 item 4: additive physical inspector beside the research-preview
+  bubble scene. It shows stored radius, absolute seconds, signed wall
+  velocity, presentation phase, and the aligned pressure-trace terms. Sample
+  steps advance one stored index. A time-uniform request interpolates between
+  the bracketing stored samples and says so. Phase names stay presentation
+  cues; a disagreement with signed wall velocity is flagged. The animated
+  scene stays labelled presentation, including emission. Enhancement still
+  consumes the reporting proxy. Markers stay `0.4.3-beta`. `lenr_proved`
+  stays false; EQ-OPEN stay OPEN.
+- Review 06 item 3: additive retained-grid trajectory CSV, separate from the
+  50-row enhancement-timeline summary. Columns are stored seconds, sample
+  index, radius, signed wall velocity, phase as a presentation cue, and the
+  aligned pressure-trace terms. Misaligned rows refuse the export. The 50-row
+  summary CSV is unchanged. Enhancement still consumes the reporting proxy.
+  Markers stay `0.4.3-beta`. `lenr_proved` stays false; EQ-OPEN stay OPEN.
+- Review 06 item 2: UI labels the collapse peak, 50-row timeline `pressure_bar`,
+  CSV summary, and 2-D fallback pressure plot as the reporting proxy, and names
+  solver gas-law pressure as a different quantity. The Results panel surfaces
+  `pressure_fields` and retained-grid gas-law / proxy samples when present.
+  Enhancement still consumes the reporting proxy. Markers stay `0.4.3-beta`.
+  `lenr_proved` stays false; EQ-OPEN stay OPEN.
+- Review 06 item 1: additive per-sample pressure trace on the retained collapse
+  grid (`pressure_trace`), with `pressure_basis` and schedule provenance.
+  Solver gas-law pressure, the reporting proxy, and wall terms are exported
+  together; blank cells are JSON null. Enhancement still consumes the reporting
+  proxy. The production Keller-Miksis derivative is unchanged. Markers stay
+  `0.4.3-beta`. `lenr_proved` stays false; EQ-OPEN stay OPEN.
+- Review 03 docs sync (`docs-ledger-proof-matrix-sync`; docs only, no code, no numeric
+  change): `PHYSICS_MATURITY_LEDGER.md` and `PROOF_MATRIX.md` gain a Review 03
+  section covering #602–#627, and the equation-verification log gains §9E. **WolframAlpha
+  was not run** (no tool available): the nine constants are checked only by a local
+  CODATA 2018 recomputation and are marked WOLFRAM PENDING. One listing constant,
+  `fmrev` = 4.77e4, is 0.45% below the recomputed 4.79e4; it is recorded, not retuned.
+  No claim tier raised; all five `EQ-OPEN-*` stay OPEN; `lenr_proved` stays false;
+  RH/theta stay out of scoring; recorded Langevin tolerance misses stay labelled misses.
+  Markers stay `0.4.3-beta`.
+- Review 03 p2-m11-screened-wkb (M11 / P0-05 tail): standalone screened-WKB
+  comparison harness `physics_engine/screened_wkb/`, reusing the EQPET
+  benchmark integrator on a geometric radius mesh. Bare-Coulomb limit,
+  turning points and mesh convergence run first; Thomas–Fermi, Yukawa,
+  constant-shift, static-dielectric and EQPET rows are compared only when
+  every gate passes (otherwise `blocked_by_gates`). EQPET Vs1 enters as a
+  labelled hypothesis potential (`author_hypothesis_unconfirmed`). The
+  dielectric row has no default ε_r. It reproduces the documented 0.4011
+  Assenbaum truncation probe. D+D only; barrier factors at fixed energy, not
+  rates. Not in the 30-theory registry and imported by nothing in `app/`.
+  Markers stay `0.4.3-beta`. Diff note:
+  `LENR_SIM_APP_v2/docs/v0.4.3-beta/REVIEW03_P2_M11_SCREENED_WKB_DIFF.md`.
+- Review 03 p2-tsc-paper-benchmark-panel (TSC scope option B, this slice only):
+  interactive `Paper benchmark — Takahashi TSC` panel at `/paper-benchmark-tsc`
+  with 2-D `Rdd(t)` and `ED(t)` plots (M10-style Recharts, no WebGL), both
+  face rules side by side, a `Q_tsc` input with no default, and the
+  required-rate calculator `Q_tsc,req = P/(ε·Q·η)` on the 47.6 MeV channel.
+  Chips: Paper model estimate — not a measurement; Formation rate unconstrained;
+  Does not affect scoring or EQ-OPEN. Listing-faithful new-face time, muonic
+  length, and D3+ length stay recorded misses against ±5% / ±2%. Public
+  `models/takahashi_tsc.html` describes the panel. DDL2 stays parked. Markers
+  stay `0.4.3-beta`. Diff note:
+  `LENR_SIM_APP_v2/docs/v0.4.3-beta/REVIEW03_P2_TSC_PAPER_BENCHMARK_PANEL_DIFF.md`.
+- Review 03 p1-tsc-langevin-base-reproduction (TSC scope option B, this slice only):
+  standalone deterministic base-Langevin paper-reproduction benchmark in
+  `langevin_benchmark`, kept out of the 30-theory registry. The JCF14 BASIC
+  appendix was read from the public viXra copy 1401.0202v1. Modes
+  `listing_faithful` and `gradient_consistent` are always both reported, and
+  both face rules are shown side by side. Diadon tolerances are ±5% on times
+  and ±2% on lengths. Listing-faithful old face reaches 20 fm in 1.450 fs,
+  inside 5% of the JCF14 1.4 fs. New face 2.809 fs, muonic midpoint 0.700 pm,
+  D3+ midpoint 79.5 pm, and the z=1.41 shared-force rows (worst relative
+  error 0.317%, from 3-significant-figure print) are recorded and not retuned.
+  The BASIC DIM 2000 / 6000 caps are not stopping rules. Gates: step-halving,
+  DOP853, sensitivity over BA / R0 / V0 / face rule, and an explicit mass
+  convention. Every output is `paper_model_estimate` and `not_a_measurement`.
+  Does not feed scoring, EQ-OPEN discharge, claim tiers or `lenr_proved`.
+  Paper benchmark UI, DDL2 end-state reproduction, and screened-WKB are out
+  of this PR. Markers stay `0.4.3-beta`. Diff note:
+  `LENR_SIM_APP_v2/docs/v0.4.3-beta/REVIEW03_P1_TSC_LANGEVIN_BASE_REPRODUCTION_DIFF.md`.
+- Review 03 p1-tsc-eqpet-barrier-benchmark (TSC scope option B, this slice only):
+  standalone EQPET / GWF2 / HMEQPET paper-reproduction benchmark in
+  `eqpet_benchmark`, kept out of the 30-theory registry. Modes
+  `listing_faithful` and `corrected` are always both reported. Printed
+  tokens are locked separately from plan-review numbers. NHFE ddee line 24)
+  prints `VS1 -2.59E+02` at `R=3.38E-02` nm. GWF2 D₂ prints `RGS 76.69` and
+  `EGS -3.51406375627276E-2`. Muonic `0.805` pm / `-3.005` keV is galley
+  Figs. 6–7, not an NHFE dump. HMEQPET has no numeric printout; Table II
+  prints `P4d 1.98E-3` at `0.0206` pm and `P2d 1.30E-46` at `21.8` pm.
+  Plan-review numbers that are not on the uploaded pages (`-180.3 eV` at
+  `19.1 pm`, listing `BF4≈7.4e-2`, `BF2≈4.2e-18`, corrected `0.856` pm,
+  `2.090e-2`, bare `(0,0) 1e-1685`, R-6 `33.8 pm`) are labelled as such.
+  JCF14, JCMNS 1 Eqs. 36–43, and R-5/R-6 PDFs were unread. 2009 Eqs. (36)–(37)
+  are Langevin/`Vtsc`, not JCMNS 1. Gates: bare-Coulomb limit, turning points, mesh
+  convergence. Every output is `paper_model_estimate` and `not_a_measurement`.
+  Does not feed scoring, EQ-OPEN discharge, claim tiers or `lenr_proved`.
+  Langevin, Paper benchmark UI, DDL2, and screened-WKB vs Thomas–Fermi /
+  Yukawa / dielectric are out of this PR. Markers stay `0.4.3-beta`. Diff note:
+  `LENR_SIM_APP_v2/docs/v0.4.3-beta/REVIEW03_P1_TSC_EQPET_BARRIER_BENCHMARK_DIFF.md`.
+- Review 03 p1-tsc-formation-yield-split (TSC scope option B, this slice only):
+  `trapped_state` is split into explicit formation-rate density `Q_tsc` (m⁻³ s⁻¹;
+  unconstrained model assumption — Takahashi 2014 gives no formula) times named
+  per-cluster yield `η`, `R = Q_tsc · η`. The legacy volumetric formula stays as the
+  named mode `legacy_n_sites_p_occ_inv_tau` and reports implied
+  `Q_tsc = n_sites · P_occ / τ` (≈3.06e48 m⁻³ s⁻¹ at post-P0-03 defaults; the plan's
+  6.65e46 figure was pre-density-fix). `q_tsc_times_eta` has no default Q_tsc:
+  status `not_computable` until one is supplied. Inverse
+  `Q_tsc,req = P/(ε·Q_4D·η)` is available on the consistency calculator (47.6 MeV
+  per 4D event). Author speculation ≈6×10¹⁹ TSC s⁻¹ mol⁻¹ Ni is documentation
+  only — not a default or preset. Does not feed scoring, EQ-OPEN discharge, claim
+  tiers or `lenr_proved`. EQPET / Langevin / Paper benchmark panel are out of this
+  PR. Markers stay `0.4.3-beta`. Diff note:
+  `LENR_SIM_APP_v2/docs/v0.4.3-beta/REVIEW03_P1_TSC_FORMATION_YIELD_SPLIT_DIFF.md`.
+- Review 03 §3 / M09 progressive disclosure (`p2-m09-progressive-disclosure`): Unified
+  Theory now leads with a scientific conclusion. Explorer, Researcher and Developer
+  detail levels keep AFFIRM, EQ-OPEN, formal IDs, provenance and schema diagnostics
+  behind expanders, with the existing research links preserved. The Review 03 first-result
+  sentences appear only when those statuses apply. A missing reactant is named before any
+  rate is shown. Physics numbers, claim tiers and scoring are unchanged. Markers stay
+  `0.4.3-beta`. `lenr_proved` stays false; EQ-OPEN stay OPEN.
+- Review 03 L03 paper benchmark (`p1-l03-paper-benchmark-budget`): the §5A.3
+  comparator is the five-term sum `23+12+5+5−85`, specialized as
+  `23+12+5−80 = −40`. Lean `PaperBudgetLogTerms` proves the sum is monotone in
+  each log term. The UI labels that fixed value **Paper benchmark**. Active
+  expected events `N = ∫ R dV dt` (or `R·V·Δt·d`) appear only when volume,
+  exposure and time basis are supplied. A cycle-averaged rate already includes
+  duty. EQ-OPEN-RATE-01 stays OPEN. Markers stay `0.4.3-beta`.
+- Review 03 §4 / M07 consistency calculator (`p1-m07-consistency-calculator`): forward
+  model from a named channel rate to deposited energy, product inventory, detector
+  response and residuals; inverse required rate `P / (ε Q)` with an explicit deposited
+  fraction `0 < ε ≤ 1` and a named momentum/energy sink. ε is not defaulted to 1.0
+  (`decide-uq-default-and-epsilon` stays open). Q is per channel: 23.85 MeV only on
+  the hypothetical D+D → ⁴He energy account, never on D(d,n)³He (3.269 MeV); 4D/TSC
+  is 47.6 MeV per event (two ⁴He). Produced, recovered and detected counts stay
+  separate; missing recovery/detection is `not_supplied`, not copied from produced.
+  The §4 table (1 mW → 2.62e8/s … 10 W → 2.62e12/s, plus ⁴He/day) is reproduced as a
+  named full-deposition case ε = 1, not a calculator default. Outputs are labelled
+  conditional requirements, not predicted yields. UI: `/consistency-calculator`.
+  Scoring, EQ-OPEN discharge and claim tiers are unchanged.
+- Review 03 P1-07 UQ audit (`p1-r3-07-uq-audit`, extends #590): rate uncertainty now
+  reports attempted / valid / excluded / out-of-domain draw counts; a scenario with no
+  valid draw is `unavailable` / `no_valid_draws` (was a 0.0 … 0.0 interval, e.g. for
+  hydrogen). The experimental-band likelihood is normalized in log space with an
+  effective sample size and an `incompatible_data` flag (no draw within 3σ → the headline
+  stays prior-only); previously a far band, or any band below 1e-154 where sqrt(lo·hi)
+  underflowed, fell back to the prior silently. Prior-only quantiles are reported beside
+  weighted ones. The correlation scores are renamed `log_rate_correlation`
+  (`sensitivity` kept as a deprecated alias; UI: "Inputs most correlated with log₁₀ rate
+  (not Sobol indices)"). Opt-in replicated first/total-order Sobol indices
+  (`unified_lenr_model/sobol_indices.py`, checked on Ishigami and on the additive
+  trapped-state log rate) and convergence across scrambled sequences; measurement,
+  parameter, discretization and model-structure uncertainty are reported separately.
+  No-band quantiles are byte-identical; default UQ display unchanged. Diff note:
+  `LENR_SIM_APP_v2/docs/v0.4.3-beta/REVIEW03_P1_07_UQ_AUDIT_DIFF.md`.
+  Markers stay 0.4.3-beta; `lenr_proved` false; all `EQ-OPEN-*` OPEN; no tier change.
+- Review 03 P1-06 thermal ⟨σv⟩ (`p1-r3-06-thermal-sigmav-log-rates`): the two-body
+  reference rate now uses a Maxwellian ⟨σv⟩ = v̄·∫ x e^(−x) σ(x·kT + U_e) dx with the
+  Gamow-form σ = S/E·exp(−sqrt(E_G/E)), integrated by trapezoid + log-sum-exp in ln x
+  (`unified_lenr_model/thermal_sigmav.py`). σ(kT)·v̄ is kept as the labelled
+  `single_energy_kT_proxy` model, and 1.5 kT in the screening kernel is labelled a
+  single-energy proxy. Bare D + D at 320 K, D/Pd 0.9: log10 rate −2558.01 (underflow)
+  → −229.96 (finite); 1e7 K: 1.07e22 → 7.35e28. Results carry log10 ⟨σv⟩, log10
+  penetration and log10 σ at the integrand peak, the Gamow peak and window, value
+  statuses (`finite` / `underflow` / `exact_zero` / `invalid` / `unsupported` /
+  `missing`), the D(d,n)³He S-factor range (Bosch & Hale 0.5–4900 keV) and an
+  extrapolation flag. `_resolve_enhancement_factor` is removed: f is always a
+  multiplier (1e7 K, f = 0.5 returned 1e5× the f = 1 rate; now 0.5×), and
+  `compute_reaction_rate` / `compute_two_body_rate` rename `tunneling_prob` to
+  `enhancement`. The legacy `observables.reaction_rate` now has a model ID through the
+  evaluator (additive `observables_provenance`); its σ(E + U_e) + Double-Layer QED
+  duplicate on `interface_field` is flagged, not hidden. Legacy observable +5.7e−4,
+  two-body shift scans ≤ 4.3e−4, trapped-state and three-body unchanged. Independent
+  mpmath reference agrees to 2e−13 dex. Diff note:
+  `LENR_SIM_APP_v2/docs/v0.4.3-beta/REVIEW03_P1_06_THERMAL_SIGMAV_DIFF.md`.
+  Markers stay 0.4.3-beta; `lenr_proved` false; all `EQ-OPEN-*` OPEN; no tier change.
+- Review 03 P0-01 unified rate evaluator (`p0-r3-01-unified-evaluator`): the rate
+  point and its uncertainty now go through one pure evaluator
+  (`unified_lenr_model/rate_evaluator.py`). Each model (rate mode, reaction, energy
+  distribution, screening prescription, independent factors, structure, units) has a
+  `model_id`, and the #595 rate-factor DAG rejects duplicated factors. The point path
+  passes the enhancement directly instead of rebuilding it from the clamped diagnostic
+  probability, and it carries a log10 rate (380 K, D/Pd 0.9, f = 40.3: 0 with no log
+  → log10 −2342.62 = bare + log10 40.3). Point rates are unchanged. The bare reference
+  (zero shift, unity multiplier) is in every rate block. UQ runs named scenarios
+  (`uq_scenarios.py`) through the same evaluator; each prior carries its source,
+  support, correlations and extrapolation flags. An interval is attached to the point
+  only when the model IDs match. The two-body default is now "not run"
+  (`no_case_specific_priors`; was 5.53e32 median, labelled `established_reference`).
+  The Pd shift scan is reported only as `exploratory_uncertainty`, and the old joint
+  shift × band scan is rejected because the 1e3–1e5 band already includes screening.
+  Trapped-state UQ now uses the case's geometry and P4 occupancy and drops two unused
+  Sobol dimensions. Three-body UQ is byte-identical. New optional request fields:
+  `uncertainty_scenario` and `uncertainty_vary`. The panel shows the model ID and log10
+  rate and withholds intervals for a different model. Diff note:
+  `LENR_SIM_APP_v2/docs/v0.4.3-beta/REVIEW03_P0_01_UNIFIED_EVALUATOR_DIFF.md`.
+  Markers stay 0.4.3-beta; `lenr_proved` false; all `EQ-OPEN-*` OPEN; no tier raised.
+- Review 03 P0-05 screening fields (`p0-r3-05-screening-fields`; amends #594 F07):
+  `screening_kernel` keeps the uncapped log enhancement, the presentation ceiling
+  and the `MAX_ENHANCEMENT_FACTOR` scenario constraint in separate fields. A
+  licensed `physical_enhancement` is now the uncapped factor, so changing the chart
+  ceiling no longer moves it (E = 10 eV, U_e = 0.95 eV: 1e5 → 3.003e6, log10 6.478
+  unchanged). `declared_approximation_relative_error` is renamed
+  `expansion_parameter`: U_e/E is the small parameter, not an error bound (the
+  truncation probe at x = 0.099, E = 100 eV is 0.4011). New `physical_status`
+  (`computed` / `omitted_not_licensed` / `omitted_overflow`); the bubble-lattice
+  identity safeguard is kept and its omission is propagated to the saturation cell
+  (`entered_product`, `applied_value`) and provenance. Negative or nonfinite
+  temperature, U_e, mass and ceiling raise `ValueError`; negative U_e is no longer
+  licensed. With the cited potentials (U_e ≥ 80 eV) a licensed D + D factor is at
+  most ≈5.8, below the default ceiling, so default runs are numerically unchanged
+  and seeded UQ is byte-identical.
+  The panel and paper copy drop the "declared error bound" wording. Diff note:
+  `LENR_SIM_APP_v2/docs/v0.4.3-beta/REVIEW03_P0_05_SCREENING_FIELDS_DIFF.md`.
+  Markers stay 0.4.3-beta; `lenr_proved` false; all `EQ-OPEN-*` OPEN; no tier change.
+- Review 03 P0-04 ULM threshold (`p0-r3-04-ulm-threshold-log-status`): one
+  constants-derived `ulm_mass_threshold()` in `app/physics/weak_interaction.py` is
+  shared by `reaction_rate_engine` (three_body), `widom_larsen` and the Q4 row. The
+  three_body engine threshold moves from (m_n − m_p + m_e)/m_e = 3.531 to
+  (m_n − m_p)/m_e = 2.531, so β in [2.531, 3.531) now opens the speculative ULM
+  channel (e.g. β = 3 at Pd/380 K: ~6.7e−295 → 6.77e9 m⁻³ s⁻¹). The sub-threshold
+  Boltzmann factor is carried in log10 with a status (`threshold_met` /
+  `boltzmann_suppressed` / `underflow` / `exact_zero`) instead of an exp(−700)
+  clamp, so cold sub-threshold rates are 0.0 with a finite `log10_rate_per_m3_s`.
+  The fixed 1 MeV σ_weak point is labelled a scenario assumption. trapped_state and
+  three_body name their power-falsifier Q channel (`dd_he4_23p8_mev_proxy` default,
+  or `tsc_4d_2he4_47p6_mev`). Diff note:
+  `LENR_SIM_APP_v2/docs/v0.4.3-beta/REVIEW03_P0_04_ULM_THRESHOLD_DIFF.md`. Mass
+  enhancement stays SPEC; EQ-OPEN-EC-01 stays OPEN; no marker bump / claim-tier
+  change / `lenr_proved` flip.
+- Review 03 P0-03 densities (`p0-r3-03-densities`): host-site, mobile-electron,
+  total-electron and occupied-interstitial densities are now separate
+  (`HostDensities`). Host sites come from each material's own crystal structure
+  (fcc / bcc / hcp / graphite 2H / zincblende), cross-checked against ρ·N_A/M,
+  instead of `electron_density / Z`. Pd loaded density ×45.97, two-body n² ×2113;
+  `trapped_state` `n_sites` and three-body `n_p`/`n_d` ×45.97 (other hosts ÷Z-dependent).
+  Lattice expansion, porosity and active fraction are identity-default inputs.
+  Constantan `atomic_mass` 63.5 → 61.22 g/mol. Q3 `closure_demand` 25 pm all-caps
+  ceiling now crosses R_obs (a removed false exclusion, not closure). Diff note:
+  `LENR_SIM_APP_v2/docs/v0.4.3-beta/REVIEW03_P0_03_DENSITIES_DIFF.md`. No marker
+  bump / claim-tier change / `EQ-OPEN-*` close / `lenr_proved` flip.
+- Review 03 L02 Lean axiom manifest (`lean-axiom-manifest`): CI generates
+  `#print axioms` for every public `LenrFormal` theorem into
+  `formalization/lean/axiom_manifest.json`, flagging custom axioms, `sorryAx`
+  and `native_decide` (`Lean.ofReduceBool`) separately. Custom axioms are
+  limited to the two RealShim bridges and must match `AxiomManifest.lean`
+  rows; every module must be imported by the build root. All 70
+  `native_decide` proofs now close by kernel `decide` (0 compiler-trusted
+  theorems). PROOF_MATRIX distinguishes definition / conditional inequality /
+  numerical enclosure / empirical input. RealShim ordering-proxy quarantine
+  unchanged; no mathlib migration / marker bump / `EQ-OPEN-*` close /
+  `lenr_proved` flip.
+- Review 03 M12 holdout split (`p2-m12-holdout-datasets`, #609): the 19 literature
+  baseline rows are frozen into a lab-level train/holdout split (predeclared hash rule,
+  predeclared exclusions, `assignments_sha256`). Guards refuse a fit that touches a
+  holdout or excluded row, or a validation set that shares a row or lab with the fit.
+  Null residuals are against the chemical/thermal null. The current holdout has 0
+  computable residuals, so the verdict is `insufficient_holdout_data`. Not experimental
+  proof; independent reproduction stays a human gate. Diff note:
+  `LENR_SIM_APP_v2/docs/v0.4.3-beta/REVIEW03_HOLDOUT_SPLIT.md`.
+- Review 03 M06 RP vs KM (`p1-m06-rp-km-comparison`, #610): Rayleigh–Plesset and
+  Keller–Miksis run on identical inputs at three refinement levels, each extremum with
+  its own time. The KG-RP block's time basis is fixed (frequency was `num_cycles` times
+  too high; Pd-D `is_locked` true → false; phonon hypothesis log-evidence −1.0 → −1.5).
+  Open finding, not fixed: production minimum radius comes from a 1000-points-per-cycle
+  grid and misses the collapse (Pd-D RP 8.21 µm vs 0.077 µm resolved), and both models
+  leave their validity band at their own resolved peak Mach. Diff note:
+  `LENR_SIM_APP_v2/docs/v0.4.3-beta/REVIEW03_M06_RP_KM_DIFF.md`.
+- Review 03 M05 pressure fields (`p1-m05-pressure-fields`, #608): the bubble-lattice
+  response adds a `pressure_fields` block. Static absolute, acoustic amplitude, internal
+  gas and vapor pressure are separate and never summed. Phase stays `unknown` unless a
+  static pressure and temperature scope are declared; the declared value is never fed
+  to the solver. Additive only.
+- Review 03 badge truth and 2-D fallback (`p0-ui-badge-truth` #606, `p2-m10-2d-fallback`
+  #605): Unified Theory chips are renamed to the predicate they test (for example
+  "validated" → electrolyte concentration within configured range; "Screening
+  enhanced" unavailable when unlicensed). With WebGL unavailable, synchronized 2-D plots
+  of the collapse are shown. Wording and layout only; no physics value changes.
+- Review 03 P0-02 reaction identity (`p0-r3-02-reaction-spec`, #613): an immutable
+  `ReactionSpec` derives μ, η and pair density once. Host and loaded isotope are
+  separate, so a host label alone never selects a nuclear process. Protium no longer
+  defaults to p(d,γ): it is `unsupported_channel`, and the D inventory of an H-loaded
+  host is `population_unknown` (not zero). Diff note:
+  `LENR_SIM_APP_v2/docs/v0.4.3-beta/REVIEW03_P0_02_REACTION_SPEC_DIFF.md`.
+- Review 03 independent fixtures and baselines (`p0-independent-fixtures` #612,
+  `p0-baseline-freeze` #602): first-principles reference values written without
+  importing the implementation, and pre-Review 03 baselines and goldens frozen under
+  `LENR_SIM_APP_v2/docs/v0.4.4-beta/baseline-2026-12-12/`. Tests and docs only.
 - Review 02 F07 accuracy-aware Assenbaum approximation
   (`science/review02-accuracy-approx`): `EQ-ASSEN-ACC-01` licenses physical
   Assenbaum output only when \(U_e/E \le \varepsilon\) (ε=0.1 model
@@ -23,6 +419,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   returns `approximation_not_licensed` with `physical_enhancement=null`
   (sensitivity bookkeeping only). Algebraic `EQ-ASSEN-DOM-01` unchanged.
   No Path B / marker bump / `EQ-OPEN-*` close / `lenr_proved` flip / RH scoring.
+- Review 03 L01 Lean Assenbaum positivity: `Assenbaum.accuracyLicensed` now
+  requires \(E_{\mathrm{kin}} > 0\), so `physicalOutputLicensed 0 0` is
+  rejected (matching Python). New `accuracy_licensed_implies_applicable`
+  needs no external premise. eV → meV rounds \(U_e\) up and
+  \(E_{\mathrm{kin}}\) down (sub-meV energies are rejected in Lean). One
+  boundary table (`formalization/ir/boundary/assenbaum_accuracy.json`)
+  generates `LenrFormal.AssenbaumBoundary` and drives the backend pytest;
+  `check_ir` fails if the generated module is stale. No Python behaviour
+  change; markers stay `0.4.3-beta`; no `EQ-OPEN-*` close.
 - Review 02 stats package (`stats/review02-uncertainty-likelihood`,
   R2-04 / F06 / F11): covariance-aware `Var(ln r)` (common 10% density →
   20% first-order), exact Poisson sparse-count significance, structural

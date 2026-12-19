@@ -102,9 +102,6 @@ const TheoryPage = () => {
           >
             Unified LENR Theoretical Framework
           </Typography>
-          <Typography variant="h6" color="text.secondary" paragraph sx={{ fontStyle: 'italic' }}>
-            Coupling is all you need
-          </Typography>
           <Stack direction="row" spacing={1} justifyContent="center" sx={{ mt: 2 }}>
             <Chip label="Rydberg Matter" size="small" color="primary" />
             <Chip label="Quantum Tunneling" size="small" color="primary" />

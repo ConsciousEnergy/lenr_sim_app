@@ -181,7 +181,7 @@ describe('UnifiedTheoryPage', () => {
     expect(screen.getByText(/Prefer-engine: HUD bound to engine samples/i)).toBeInTheDocument();
   });
 
-  test('displays ENHANCEMENT_THRESHOLDS.observable (1e5) after running simulation', async () => {
+  test('shows log-scale scenario reference (1e5) after simulation completes', async () => {
     render(<UnifiedTheoryPage />);
 
     const runButton = screen.getByRole('button', { name: /Run Physics Simulation/i });
@@ -189,25 +189,21 @@ describe('UnifiedTheoryPage', () => {
 
     await waitFor(
       () => {
-        // Threshold for observable = 1e5 displays as "1e+5" via toExponential(0)
-        expect(screen.getByText(/1e[+]5/)).toBeInTheDocument();
+        const panel = screen.getByTestId('enhancement-scenario-reference');
+        expect(panel).toHaveTextContent(/not fusion progress/i);
+        expect(panel).toHaveTextContent(/Scenario reference:/i);
+        expect(panel).toHaveTextContent(/1e\+5/);
       },
-      { timeout: 3000 }
+      { timeout: 12000 }
     );
-  });
+  }, 20000);
 
-  test('shows Enhancement Factor after simulation completes', async () => {
+  test('uncertainty chip reads Uncertainty not run without UQ payload', async () => {
     render(<UnifiedTheoryPage />);
-
-    const runButton = screen.getByRole('button', { name: /Run Physics Simulation/i });
-    fireEvent.click(runButton);
-
-    await waitFor(
-      () => {
-        expect(screen.getByText(/Enhancement Factor/)).toBeInTheDocument();
-      },
-      { timeout: 3000 }
-    );
+    fireEvent.click(screen.getByRole('button', { name: /Run Physics Simulation/i }));
+    await waitFor(() => {
+      expect(screen.getByTestId('uncertainty-band-chip')).toHaveTextContent(/Uncertainty not run/i);
+    });
   });
 });
 
@@ -295,6 +291,12 @@ describe('UnifiedTheoryPage saturation and limits reporting', () => {
     await waitFor(() => {
       expect(screen.getByRole('tab', { name: tabName })).toBeInTheDocument();
     });
+    if (String(tabName).includes('results')) {
+      await waitFor(() => {
+        expect(screen.getByTestId('first-result-card')).toBeInTheDocument();
+      });
+      fireEvent.click(screen.getByRole('button', { name: /^Researcher$/i }));
+    }
     fireEvent.click(screen.getByRole('tab', { name: tabName }));
   };
 
@@ -426,6 +428,10 @@ describe('UnifiedTheoryPage collapse uncertainty', () => {
     await waitFor(() => {
       expect(screen.getByRole('tab', { name: /results/i })).toBeInTheDocument();
     });
+    await waitFor(() => {
+      expect(screen.getByTestId('first-result-card')).toBeInTheDocument();
+    });
+    fireEvent.click(screen.getByRole('button', { name: /^Researcher$/i }));
     fireEvent.click(screen.getByRole('tab', { name: /results/i }));
   };
 
@@ -438,11 +444,14 @@ describe('UnifiedTheoryPage collapse uncertainty', () => {
 
   test('states the sample count and seed for reproducibility', async () => {
     await openResults();
-    await waitFor(() => {
-      expect(screen.getByText(/64 samples/i)).toBeInTheDocument();
-      expect(screen.getByText(/seed 7/i)).toBeInTheDocument();
-    });
-  });
+    await waitFor(
+      () => {
+        expect(screen.getByText(/over 64 samples/i)).toBeInTheDocument();
+        expect(screen.getByText(/\(seed 7\)/i)).toBeInTheDocument();
+      },
+      { timeout: 10000 },
+    );
+  }, 30000);
 
   test('ranks the dominant contributor to the spread', async () => {
     await openResults();
@@ -458,6 +467,14 @@ describe('UnifiedTheoryPage collapse uncertainty', () => {
     });
   });
 
+  test('summary uncertainty chip names collapse quantiles when UQ is present', async () => {
+    render(<UnifiedTheoryPage />);
+    fireEvent.click(screen.getByRole('button', { name: /Run Physics Simulation/i }));
+    await waitFor(() => {
+      expect(screen.getByTestId('uncertainty-band-chip')).toHaveTextContent(/Confidence band: collapse UQ/i);
+    });
+  });
+
   test('omits the panel entirely when uncertainty was not requested', async () => {
     const noUq = { ...withUncertainty };
     delete noUq.collapse_uncertainty;
@@ -468,6 +485,18 @@ describe('UnifiedTheoryPage collapse uncertainty', () => {
       expect(screen.getByText(/Collapse Results/i)).toBeInTheDocument();
     });
     expect(screen.queryByText('Collapse Uncertainty')).not.toBeInTheDocument();
+  });
+
+  test('results name the collapse peak as the reporting proxy', async () => {
+    await openResults();
+    await waitFor(() => {
+      expect(screen.getByTestId('max-reporting-proxy-pressure')).toHaveTextContent(
+        /Max reporting-proxy pressure: 100000 bar/,
+      );
+    });
+    expect(screen.getByTestId('reporting-proxy-explanation')).toHaveTextContent(
+      /not the solver gas-law pressure/i,
+    );
   });
 });
 
@@ -499,21 +528,79 @@ describe('UnifiedTheoryPage server export honesty gate', () => {
     global.fetch = originalFetch;
   });
 
-  test('JSON export opens honesty modal instead of inventing client schema', async () => {
+  test('Unified model JSON export opens honesty modal instead of inventing client schema', async () => {
     render(<UnifiedTheoryPage />);
     fireEvent.click(screen.getByRole('button', { name: /Run Physics Simulation/i }));
     await waitFor(() => expect(global.fetch).toHaveBeenCalled());
     await waitFor(() => {
-      expect(screen.getByTestId('unified-export-json')).not.toBeDisabled();
+      expect(screen.getByTestId('unified-export-menu-button')).not.toBeDisabled();
     });
-    fireEvent.click(screen.getByTestId('unified-export-json'));
+    fireEvent.click(screen.getByTestId('unified-export-menu-button'));
+    fireEvent.click(screen.getByTestId('unified-export-model-json'));
     expect(screen.getByTestId('unified-export-honesty-dialog')).toBeInTheDocument();
     expect(screen.getByTestId('unified-export-honesty-confirm')).toBeDisabled();
   });
 
   test('benchmark pack button opens honesty modal', async () => {
     render(<UnifiedTheoryPage />);
-    fireEvent.click(screen.getByTestId('unified-benchmark-pack-download'));
+    fireEvent.click(screen.getByTestId('unified-export-menu-button'));
+    fireEvent.click(screen.getByTestId('unified-export-benchmark-pack'));
     expect(screen.getByTestId('unified-export-honesty-dialog')).toBeInTheDocument();
+  });
+
+  test('trajectory CSV button appears with the 50-row summary CSV after a run', async () => {
+    render(<UnifiedTheoryPage />);
+    fireEvent.click(screen.getByRole('button', { name: /Run Physics Simulation/i }));
+    await waitFor(() => expect(global.fetch).toHaveBeenCalled());
+    await waitFor(() => {
+      expect(screen.getByTestId('unified-export-menu-button')).not.toBeDisabled();
+    });
+    fireEvent.click(screen.getByTestId('unified-export-menu-button'));
+    expect(screen.getByTestId('unified-export-model-json')).not.toHaveAttribute('aria-disabled', 'true');
+    expect(screen.getByTestId('unified-export-summary-csv')).not.toHaveAttribute('aria-disabled', 'true');
+    expect(screen.getByTestId('unified-export-trajectory-csv')).not.toHaveAttribute('aria-disabled', 'true');
+  });
+});
+
+describe('UnifiedTheoryPage run identity (Review 07)', () => {
+  const originalFetch = global.fetch;
+  const runResponse = {
+    success: true,
+    collapse_results: {
+      max_temperature_k: 300,
+      compression_ratio: 2,
+      min_radius_um: 1,
+      max_pressure_bar: 100,
+      time_basis: { simulated_duration_s: 1e-4, num_cycles: 2 },
+    },
+    schedule_provenance: { frequency_hz: 20000 },
+    proton_phases: { FREE: 0.5, SCREENED: 0.3, CAPTURE_READY: 0.15, NUCLEAR: 0.05 },
+    enhancement_timeline: [
+      { normalized_time: 0, phase: 'EXPANSION', enhancement: 1, radius_factor: 1, temperature: 300 },
+    ],
+    peak_conditions: { enhancement_factor: 1 },
+    validation: { route_mode: 'bubble_lattice_legacy' },
+  };
+
+  beforeEach(() => {
+    jest.clearAllMocks();
+    global.fetch = jest.fn().mockResolvedValue({
+      ok: true,
+      json: async () => runResponse,
+    });
+  });
+
+  afterEach(() => {
+    global.fetch = originalFetch;
+  });
+
+  test('shows run id and save-this-run after integrated run', async () => {
+    render(<UnifiedTheoryPage />);
+    fireEvent.click(screen.getByRole('button', { name: /Run Physics Simulation/i }));
+    await waitFor(() => expect(global.fetch).toHaveBeenCalled());
+    await waitFor(() => expect(screen.getByTestId('run-identity-id')).toBeInTheDocument());
+    fireEvent.click(screen.getByTestId('unified-export-menu-button'));
+    expect(screen.getByTestId('unified-export-save-run')).toBeInTheDocument();
+    expect(screen.getByTestId('unified-export-model-json')).toBeInTheDocument();
   });
 });

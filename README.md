@@ -14,7 +14,7 @@
 
 <p align="center">
   <a href="https://lenr-sim-beta.conscious.energy"><img src="https://img.shields.io/badge/live%20beta-0.4.3--beta-005490?style=flat-square" alt="Live beta 0.4.3-beta" /></a>
-  <a href="CHANGELOG.md"><img src="https://img.shields.io/badge/markers-0.4.3--beta-185f97?style=flat-square" alt="Version markers 0.4.3-beta" /></a>
+  <a href="CHANGELOG.md"><img src="https://img.shields.io/badge/markers-0.4.4--beta-185f97?style=flat-square" alt="Version markers 0.4.4-beta" /></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/License-GPLv3-002454?style=flat-square" alt="License GPL v3" /></a>
   <a href="https://lenr-sim-beta.conscious.energy"><img src="https://img.shields.io/badge/status-public%20beta-e87722?style=flat-square" alt="Public beta" /></a>
 </p>
@@ -249,10 +249,10 @@ If you use the software or framework in academic writing, please cite the theory
 }
 @article{unified_lenr_framework,
   author       = {Conscious Energy and Diadon},
-  title        = {A Unified Theoretical Framework for Low-Energy Nuclear Reactions},
+  title        = {A Computational Framework for Evaluating Proposed Low-Energy Nuclear Reaction Mechanisms in Hydrogen-Loaded Condensed Matter},
   year         = {2026},
   howpublished = {In-repo path \texttt{docs/A\_Unified\_Theoretical\_Framework\_for\_LENR.md}},
-  note         = {Companion to LENR Simulation Application 0.4.3-beta.}
+  note         = {Companion to LENR Simulation Application 0.4.3-beta. Outreach phrase (not a scientific subtitle): Coupling is all you need.}
 }
 ```
 

@@ -52,6 +52,21 @@ describe('buildBubbleLatticePayload', () => {
     expect(payload.bubble.initial_radius_um).toBe(10.0);
   });
 
+  it('sends active volume and duty only when the event basis is supplied', () => {
+    const omitted = buildBubbleLatticePayload(parameters, {
+      activeVolumeM3: '',
+      dutyFraction: '',
+    });
+    expect(omitted.active_volume_m3).toBeUndefined();
+    expect(omitted.duty_fraction).toBeUndefined();
+    const supplied = buildBubbleLatticePayload(parameters, {
+      activeVolumeM3: '1e-6',
+      dutyFraction: '0.5',
+    });
+    expect(supplied.active_volume_m3).toBe(1e-6);
+    expect(supplied.duty_fraction).toBe(0.5);
+  });
+
   it('forwards optional accelerator and radiant protocol fields', () => {
     const payload = buildBubbleLatticePayload({
       ...parameters,
@@ -66,6 +81,15 @@ describe('buildBubbleLatticePayload', () => {
     expect(payload.lattice.molecular_beam_species).toBe('D1');
     expect(payload.lattice.radiant_calorimetry).toBe(true);
     expect(payload.lattice.h2_absorb_pressure_pa).toBe(250);
+  });
+
+  it('forwards opt-in enhancement_pressure_choice without changing the default payload', () => {
+    const omitted = buildBubbleLatticePayload(parameters);
+    expect(omitted.enhancement_pressure_choice).toBeUndefined();
+    const supplied = buildBubbleLatticePayload(parameters, {
+      enhancementPressureChoice: 'gas_law',
+    });
+    expect(supplied.enhancement_pressure_choice).toBe('gas_law');
   });
 });
 
@@ -105,5 +129,17 @@ describe('framesToStreamPreview', () => {
     expect(preview.peak_conditions.enhancement_factor).toBe(1e5);
     expect(preview.spacetime_sample_buffer.schema).toBe('lenr-spacetime-sample-v1');
     expect(preview.spacetime_sample_buffer.sample_count).toBe(2);
+  });
+
+  it('uses peak enhancement, not the last frame, with times on extrema', () => {
+    const preview = framesToStreamPreview([
+      { normalized_time: 0.1, enhancement: 10, radius_um: 9, temperature_k: 300, pressure_bar: 1 },
+      { normalized_time: 0.4, enhancement: 2582.95, radius_um: 2, temperature_k: 800, pressure_bar: 50 },
+      { normalized_time: 0.9, enhancement: 57.5, radius_um: 1.5, temperature_k: 1200, pressure_bar: 80 },
+    ]);
+    expect(preview.peak_conditions.enhancement_factor).toBe(2582.95);
+    expect(preview.stream_preview.last_frame_enhancement.value).toBe(57.5);
+    expect(preview.stream_preview.peak_enhancement.frame_index).toBe(1);
+    expect(preview.stream_preview.peak_enhancement.normalized_time).toBe(0.4);
   });
 });

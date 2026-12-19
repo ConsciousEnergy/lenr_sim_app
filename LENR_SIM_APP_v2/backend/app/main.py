@@ -59,6 +59,20 @@ except ImportError as e:
     print(f"Warning: Could not import version_router: {e}")
     version_router = None
 
+# Review 03 M07 consistency calculator (conditional requirements, not yields)
+try:
+    from .api.routes.consistency_calculator import router as consistency_calculator_router
+except ImportError as e:
+    print(f"Warning: Could not import consistency_calculator_router: {e}")
+    consistency_calculator_router = None
+
+# Review 03 P2 Takahashi TSC paper-benchmark panel (paper model estimates)
+try:
+    from .api.routes.tsc_paper_benchmark import router as tsc_paper_benchmark_router
+except ImportError as e:
+    print(f"Warning: Could not import tsc_paper_benchmark_router: {e}")
+    tsc_paper_benchmark_router = None
+
 # Import database manager (v0.2.3-beta)
 from .core.database import db_manager, get_database_url
 
@@ -429,6 +443,28 @@ if theory_physics_router:
         app_logger.info("Theory testbed router included successfully")
     except Exception as e:
         app_logger.error(f"Failed to include theory testbed router: {e}")
+
+if consistency_calculator_router:
+    try:
+        app.include_router(
+            consistency_calculator_router,
+            prefix="/api",
+            tags=["Consistency calculator"],
+        )
+        app_logger.info("Consistency calculator router included successfully")
+    except Exception as e:
+        app_logger.error(f"Failed to include consistency calculator router: {e}")
+
+if tsc_paper_benchmark_router:
+    try:
+        app.include_router(
+            tsc_paper_benchmark_router,
+            prefix="/api",
+            tags=["Takahashi TSC paper benchmark"],
+        )
+        app_logger.info("Takahashi TSC paper-benchmark router included successfully")
+    except Exception as e:
+        app_logger.error(f"Failed to include Takahashi TSC paper-benchmark router: {e}")
 
 # Docs router (markdown from project docs)
 if docs_router:

@@ -197,3 +197,22 @@ def test_bubble_fusion_omitted_mode_defaults_to_auto_policy() -> None:
         "rayleigh_plesset",
         "keller_miksis",
     }
+
+
+def test_bubble_fusion_ode_timeseries_keeps_peak_t_p_as_scalar_events() -> None:
+    """ODE subsample must not promote collapse peaks into the last timeseries row."""
+    resp = _client().post(
+        "/api/physics/bubble-fusion",
+        json=_payload(dynamics_mode="rayleigh_plesset"),
+    )
+    assert resp.status_code == 200
+    data = resp.json()
+    ts = data["timeseries"]
+    collapse = data["collapse_results"]
+    assert ts.get("peak_scalar_events_on_collapse_results") is True
+    assert len(ts["time_us"]) > 1
+    assert ts["temperature_k"][-1] == ts["temperature_k"][0]
+    assert ts["pressure_bar"][-1] == ts["pressure_bar"][0]
+    assert ts["temperature_k"][-1] == data["parameters"]["ambient_temperature_k"]
+    assert ts["pressure_bar"][-1] == data["parameters"]["ambient_pressure_bar"]
+    assert collapse["fusion_probability"] is None

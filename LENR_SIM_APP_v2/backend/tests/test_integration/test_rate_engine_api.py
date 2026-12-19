@@ -38,6 +38,7 @@ def test_trapped_state_mode_with_uncertainty_is_speculative_and_seeded() -> None
         **_base_payload(),
         "rate_mode": "trapped_state",
         "include_uncertainty": True,
+        "uncertainty_scenario": "trapped_state_exploratory_scan_v1",
         "uncertainty_samples": 64,
         "random_seed": 11,
     }
@@ -66,6 +67,7 @@ def test_export_endpoint_returns_reproducible_envelope() -> None:
         **_base_payload(),
         "rate_mode": "trapped_state",
         "include_uncertainty": True,
+        "uncertainty_scenario": "trapped_state_exploratory_scan_v1",
         "uncertainty_samples": 32,
         "random_seed": 5,
     }
@@ -77,6 +79,20 @@ def test_export_endpoint_returns_reproducible_envelope() -> None:
     assert env["reproducibility"]["deterministic"] is True
     assert isinstance(env["citations"], list)
     assert "speculative_exploratory" in env["claim_tiers_present"]
+
+
+def test_export_three_body_carries_threshold_q_channel_and_sigma_label() -> None:
+    """Review 03 P0-04 fields survive the lenr-run-export-v1 envelope."""
+    client = _client()
+    resp = client.post("/api/unified/export", json={**_base_payload(), "rate_mode": "three_body"})
+    assert resp.status_code == 200
+    rate = resp.json()["results"]["reaction_rate_engine"]["rate"]
+    prov = rate["provenance"]
+    assert rate["claim_tier"] == "speculative_exploratory"
+    assert math.isclose(prov["mass_threshold_ratio"], 2.53098857, abs_tol=1e-6)
+    assert prov["channel_factor_status"] == "threshold_met"
+    assert prov["power_q_channel"] == "dd_he4_23p8_mev_proxy"
+    assert prov["weak_cross_section_energy_basis"] == "scenario_assumption_fixed_1_MeV"
 
 
 def test_shell_pairing_branching_present_when_products_match() -> None:
@@ -129,6 +145,7 @@ def test_bubble_lattice_trapped_state_with_uncertainty() -> None:
         **_bubble_payload(),
         "rate_mode": "trapped_state",
         "include_uncertainty": True,
+        "uncertainty_scenario": "trapped_state_exploratory_scan_v1",
         "uncertainty_samples": 64,
         "random_seed": 7,
     }
@@ -174,11 +191,14 @@ def test_simulate_rate_uq_honesty_floors_and_eq_uq_bf_contract() -> None:
     rate_block = data["reaction_rate_engine"]
     assert rate_block["rate"]["mode"] == "two_body"
     assert rate_block["rate"]["claim_tier"] == "established_reference"
+    # Review 03 P0-01: no case-specific two-body priors exist, so no interval is
+    # attached (previously a broad-scan interval from a different model).
     uq = rate_block["uncertainty"]
-    assert uq["seed"] == 17
-    assert uq["interval_kind"] in {"predictive", "posterior_credible"}
-    ci = uq["credible_interval"]
-    assert ci["p05"] <= ci["p50"] <= ci["p95"]
+    assert uq["status"] == "unavailable"
+    assert uq["reason"] == "no_case_specific_priors"
+    assert uq["interval_kind"] == "unavailable"
+    assert uq["model_id"] == rate_block["rate"]["model_id"]
+    assert "credible_interval" not in uq
 
     oq = data["open_questions"]
     assert oq["determination"]["status"] == "RATE_BUDGET_DOES_NOT_CLOSE"

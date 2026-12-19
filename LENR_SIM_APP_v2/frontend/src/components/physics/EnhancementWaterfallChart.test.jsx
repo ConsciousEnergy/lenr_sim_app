@@ -27,7 +27,7 @@ describe('EnhancementWaterfallChart', () => {
   it('renders physics governed chip and segments', () => {
     render(<EnhancementWaterfallChart breakdown={SAMPLE_BREAKDOWN} />);
     expect(screen.getByTestId('enhancement-waterfall')).toBeInTheDocument();
-    expect(screen.getByText(/Physics governed/)).toBeInTheDocument();
+    expect(screen.getByText(/Constrained scenario estimate/)).toBeInTheDocument();
     expect(screen.getByText(/Screening/)).toBeInTheDocument();
   });
 });

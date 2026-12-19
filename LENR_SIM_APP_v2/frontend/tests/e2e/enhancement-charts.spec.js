@@ -16,7 +16,7 @@ import { test, expect } from './fixtures.js';
 
 const SATURATING_RESPONSE = {
   success: true,
-  contract_version: 'v0.4.3-beta-science-gate-1',
+  contract_version: 'v0.4.4-beta-science-gate-1',
   collapse_results: {
     min_radius_um: 6.0,
     max_temperature_k: 2539,
@@ -92,6 +92,8 @@ test.describe('Enhancement timeline charts', () => {
     await unifiedTheoryPage.goto();
     await unifiedTheoryPage.runSimulationButton().click();
     await unifiedTheoryPage.openEnhancementTimeline();
+    await expect(page.getByTestId('timeline-summary-note')).toBeVisible({ timeout: 15000 });
+    await expect(page.getByTestId('trajectory-physical-clock-chip')).toContainText('Fitted minimum');
   });
 
   test('the enhancement chart actually renders', async ({ unifiedTheoryPage }) => {
@@ -122,6 +124,10 @@ test.describe('Enhancement timeline charts', () => {
     unifiedTheoryPage,
   }) => {
     await expect(unifiedTheoryPage.collapseTrajectoryHeading()).toBeVisible();
+    await expect(page.getByTestId('collapse-trajectory-heading')).toContainText('Rayleigh');
+    await expect(page.getByTestId('simulation-source-simulated-chip')).toContainText(
+      'Simulated · model output',
+    );
     // "Radius (μm)" appears as both an axis label and a legend entry, so scope to
     // the legend to stay unambiguous.
     await expect(

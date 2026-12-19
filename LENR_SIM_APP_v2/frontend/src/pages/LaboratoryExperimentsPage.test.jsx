@@ -84,5 +84,13 @@ describe('LaboratoryExperimentsPage (HIP-03)', () => {
       'href',
       '/docs/eq-open-closure-runway',
     );
+    expect(screen.getByTestId('lab-experiments-calculator-link')).toHaveAttribute(
+      'href',
+      '/consistency-calculator',
+    );
+    expect(screen.getByTestId('lab-experiments-tsc-benchmark-link')).toHaveAttribute(
+      'href',
+      '/paper-benchmark-tsc',
+    );
   });
 });
