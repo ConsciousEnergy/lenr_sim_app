@@ -7,7 +7,7 @@ import {
 
 const BASE_RESPONSE = {
   success: true,
-  contract_version: 'v0.4.3-beta-science-gate-1',
+  contract_version: 'v0.4.4-beta-science-gate-1',
   reaction_spec: {
     schema: 'reaction-spec-v1',
     host_material: 'palladium',

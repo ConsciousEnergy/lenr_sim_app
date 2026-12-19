@@ -20,7 +20,7 @@ function readMetaEnv() {
 
 const metaEnv = readMetaEnv();
 
-export const APP_VERSION = '0.4.3-beta';
+export const APP_VERSION = '0.4.4-beta';
 export const APP_NAME = 'LENR Simulation Platform';
 
 /** Engine schema id mirrored from backend runtime manifest. */

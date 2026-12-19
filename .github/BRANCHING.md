@@ -4,8 +4,8 @@ This repository uses **two long-lived branches** aligned to version trains:
 
 | Branch | `APP_VERSION` | Purpose |
 |--------|---------------|---------|
-| `main` | `0.4.3-beta` | Public Swarm release line (Traefik SPA + API). Protected. Tip `c8d018d` (#582 promote of tip-`dev` through 0.4.3 marker bump / #571–#580). Live Path B already on `0.4.3-beta` (`c8d018d` / #582). Revert = Swarm `v0.3.9-beta`. |
-| `dev` | `0.4.3-beta` | Integration tip; Prefer-merge base after Review 02 Prefer-merges #587–#592 ahead of tip-`main` (markers stay 0.4.3; no 0.4.4 bump unless Diadon arms); **never** auto-deployed by `deploy.yml`. Default PR base. |
+| `main` | `0.4.3-beta` | Public Swarm release line (Traefik SPA + API). Protected. Tip `3349e9c` (#599 promote of tip-`dev` Runtime strip footer #598). Live Path B already on `0.4.3-beta` (`3349e9c` / #599). Revert = Swarm `v0.3.9-beta`. |
+| `dev` | `0.4.4-beta` | Integration tip after Prefer-merge freeze through #649 plus the armed 0.4.4 marker bump; **not** promoted / **not** Path B; **never** auto-deployed by `deploy.yml`. Default PR base. |
 
 Releases remain annotated `v*` tags (normally cut from `main` when a train
 ships). Short-lived topic branches are deleted on squash-merge.
@@ -13,11 +13,11 @@ ships). Short-lived topic branches are deleted on squash-merge.
 Adopted October 2026 for the v0.3.7 / v0.3.8 split; Compose promote of
 **v0.3.8-beta** landed on `main` without Swarm cutover. Public Swarm
 **v0.3.9-beta** cutover landed **2026-10-31**. Controlled **`0.4.3-beta`**
-promote (#582 of tip-`dev` through the 0.4.3 marker bump / #571–#580 Prefer-merge
-train) keeps markers/`main`/live aligned at **`c8d018d`**. tip-`dev` remains the
-Prefer-merge integration tip on the same **0.4.3-beta** markers (Review 02
-Prefer-merges #587–#592 ahead of tip-`main`; no 0.4.4 bump unless Diadon arms).
-Revert path remains Swarm **v0.3.9-beta**. Prior pure trunk-only
+Path B through footer-strip promote **#599** (`3349e9c`) keeps tip-`main` / live
+at **`0.4.3-beta`**. Diadon armed the **0.4.4-beta** marker bump on tip-`dev`
+only (after freeze #649); tip-`main` markers stay **0.4.3-beta** until a later
+promote. Live share stays **0.4.3-beta** until a later Path B. Revert path
+remains Swarm **v0.3.9-beta**. Prior pure trunk-only
 policy (September 2026 / PR #161) still applies to feature lifetime and squash
 merges; only the long-lived set grew to include `dev`. Old version-named
 release branches remain as `archive/*` tags only.
@@ -26,8 +26,8 @@ release branches remain as `archive/*` tags only.
 
 | Branch | Lifetime | Purpose |
 |--------|----------|---------|
-| `main` | permanent | v0.4.3-beta Swarm release / ship line (tip `c8d018d` / #582; live Path B `c8d018d` / #582; revert v0.3.9-beta) |
-| `dev` | permanent | v0.4.3-beta integration; default base for new work (Review 02 Prefer-merges #587–#592 ahead of tip-`main`) |
+| `main` | permanent | v0.4.3-beta Swarm release / ship line (tip `3349e9c` / #599; live Path B `3349e9c` / #599; revert v0.3.9-beta) |
+| `dev` | permanent | v0.4.4-beta integration after the armed marker bump; default base for new work |
 | `feat/<topic>`, `fix/<topic>`, `chore/<topic>`, `docs/<topic>` | days | One change each; PR against **`dev`** (or `main` for 0.4.3 hotfixes only); squash-merged; auto-deleted |
 | `consciousenergy/<topic>-<id>` | days | Same as above (Cursor agents) |
 | `dependabot/**` | days | Automated dependency PRs against **`dev`** |
@@ -37,7 +37,7 @@ Naming rules: lowercase, hyphen-separated, no version numbers in feature
 branch names (the version lives in the four `APP_VERSION` markers, not in git
 refs).
 
-## Day-to-day flow (`main` / live = `0.4.3-beta` @ `c8d018d` / #582; `dev` = Prefer-merge tip on same markers; Review 02 #587–#592 ahead)
+## Day-to-day flow (`main` / live = `0.4.3-beta` @ `3349e9c` / #599; `dev` = `0.4.4-beta` Prefer-merge tip; not promoted / not Path B)
 
 ```mermaid
 gitGraph
@@ -60,9 +60,9 @@ gitGraph
 
 **0.4.3 Swarm hotfixes:** branch from `main` (or `v0.4.3-beta`), PR into
 `main`, then cherry-pick / forward-port to `dev`. Live share already runs Path B
-tip **`0.4.3-beta`** (`c8d018d` / #582); tip-`main` is **`c8d018d`** (#582) and
-does **not** include tip-`dev` Review 02 Prefer-merges #587–#592; revert path
-remains Swarm **v0.3.9-beta** images/tag.
+tip **`0.4.3-beta`** (`3349e9c` / #599); tip-`main` is **`3349e9c`** (#599) and
+does **not** include later tip-`dev` Prefer-merges or the 0.4.4 markers; revert
+path remains Swarm **v0.3.9-beta** images/tag.
 
 **Promote next train → public:** when ready, open a controlled PR `dev` → `main`
 (markers already bumped on `dev`), then tag on `main` after merge. Prefer
