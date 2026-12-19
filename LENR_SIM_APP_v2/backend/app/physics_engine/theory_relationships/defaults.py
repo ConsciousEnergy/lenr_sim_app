@@ -77,7 +77,9 @@ def _build_default_nodes() -> List[TheoryNode]:
             year=2004,
             category="mechanism",
             key_predictions=["4D→2He-4 + 47.6 MeV", "No neutrons", "No gamma",
-                             "4H/TSC WS literature context (protium, not implemented)"],
+                             "4H/TSC WS literature context (protium, not implemented; WS yield is the "
+                             "author's estimate, conditional on an assumed end-state lifetime and an "
+                             "unresolved weak-capture threshold: 272 keV in the decks vs 0.782 MeV free)"],
             physical_properties=[
                 "multi_body_fusion", "he4_production", "no_dangerous_radiation",
                 "coulomb_barrier_reduction", "loading_threshold",

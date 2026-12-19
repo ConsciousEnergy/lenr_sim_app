@@ -23,7 +23,7 @@ export default function VersionCoherenceNotice({ placement = 'all' }) {
     loading,
   } = useRuntimeManifest();
 
-  const shortSha = backendGitSha ? String(backendGitSha).slice(0, 7) : null;
+  const shortSha = backendGitSha ? String(backendGitSha).slice(0, 7) : 'unknown';
   const showBanner = placement === 'banner' || placement === 'all';
   const showFooter = placement === 'footer' || placement === 'all';
 
@@ -43,7 +43,7 @@ export default function VersionCoherenceNotice({ placement = 'all' }) {
           This SPA build is <strong>{APP_VERSION}</strong> (artifact{' '}
           <code>{frontendBuildId || FRONTEND_BUILD_ID}</code>) but the API reports{' '}
           <strong>{backendVersion}</strong>
-          {shortSha ? <> @ <code>{shortSha}</code></> : null}. Mixed-version pairs
+          {' '}@ <code data-testid="runtime-git-sha">{shortSha}</code>. Mixed-version pairs
           are not silently reconciled — refresh, clear a stale CDN/service-worker
           cache, or align deploy tags before citing results. Model output still is
           not laboratory proof; <code>lenr_proved</code> stays false.
@@ -77,7 +77,7 @@ export default function VersionCoherenceNotice({ placement = 'all' }) {
       <code>{frontendBuildId || FRONTEND_BUILD_ID}</code>
       {' · '}
       BE <strong>{backendVersion}</strong>
-      {shortSha ? <> @ <code>{shortSha}</code></> : null}
+      {' '}@ <code data-testid="runtime-git-sha">{shortSha}</code>
       {' · '}
       schema <code>{manifest.engine_schema}</code>
     </Typography>

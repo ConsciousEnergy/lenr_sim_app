@@ -2,7 +2,7 @@ import { test, expect } from './fixtures.js';
 
 const RESPONSE_WITH_PREDICTION = {
   success: true,
-  contract_version: 'v0.4.3-beta-science-gate-1',
+  contract_version: 'v0.4.4-beta-science-gate-1',
   collapse_results: {
     min_radius_um: 6.0,
     max_temperature_k: 2539,
@@ -89,11 +89,16 @@ test.describe('Results prediction waterfall', () => {
     await unifiedTheoryPage.goto();
     await unifiedTheoryPage.runSimulationButton().click();
     await unifiedTheoryPage.openResults();
+    await unifiedTheoryPage.selectDetailLevel('Researcher');
     await expect(unifiedTheoryPage.predictionReadoutPanel()).toBeVisible();
     await expect(unifiedTheoryPage.enhancementWaterfall()).toBeVisible();
     await expect(
-      unifiedTheoryPage.enhancementWaterfall().getByText(/Physics governed/),
+      unifiedTheoryPage.enhancementWaterfall().getByText(/Constrained scenario estimate/),
     ).toBeVisible();
+    const provenance = page.getByTestId('provenance-schema-details').getByRole('button').first();
+    if (await provenance.getAttribute('aria-expanded') !== 'true') {
+      await provenance.click();
+    }
     await expect(page.getByTestId('screening-provenance-panel')).toBeVisible();
     await expect(page.getByText(/800/)).toBeVisible();
   });
@@ -102,6 +107,8 @@ test.describe('Results prediction waterfall', () => {
     await unifiedTheoryPage.goto();
     await unifiedTheoryPage.runSimulationButton().click();
     await unifiedTheoryPage.openResults();
+    await unifiedTheoryPage.selectDetailLevel('Researcher');
+    await unifiedTheoryPage.expandFormalAudit();
     await expect(unifiedTheoryPage.openQuestionsVirtualLab()).toBeVisible();
     await page.getByTestId('oracle-b-tab-diagram').click();
     await expect(page.getByTestId('mechanism-diagram-trapped_state')).toBeVisible();

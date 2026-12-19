@@ -44,9 +44,6 @@ import ThermostatIcon from '@mui/icons-material/Thermostat';
 import BubbleChartIcon from '@mui/icons-material/BubbleChart';
 import MenuBookIcon from '@mui/icons-material/MenuBook';
 import ExpandMoreIcon from '@mui/icons-material/ExpandMore';
-import DownloadIcon from '@mui/icons-material/Download';
-import PhotoCameraIcon from '@mui/icons-material/PhotoCamera';
-import ShareIcon from '@mui/icons-material/Share';
 import SaveIcon from '@mui/icons-material/Save';
 import HelpOutlineIcon from '@mui/icons-material/HelpOutline';
 import TextField from '@mui/material/TextField';
@@ -57,6 +54,9 @@ import TheoryDocumentationPanel from '../components/physics/TheoryDocumentationP
 import EnhancementTimelinePanel from '../components/unified-theory/EnhancementTimelinePanel';
 import ProtonPhasesPanel from '../components/unified-theory/ProtonPhasesPanel';
 import ResultsPanel from '../components/unified-theory/ResultsPanel';
+import DetailLevelToggle from '../components/unified-theory/DetailLevelToggle';
+import FirstResultCard from '../components/unified-theory/FirstResultCard';
+import { normalizeDetailLevel } from '../utils/review03ProgressiveDisclosure';
 import TheoryTestbedPanel from '../components/unified-theory/TheoryTestbedPanel';
 import { usePhysics } from '../contexts/PhysicsContext';
 import { resolveApiUrl } from '../config/api';
@@ -68,7 +68,18 @@ import {
   framesToStreamPreview,
 } from '../utils/bubbleLatticePayload';
 import { formatCycleTimeChip } from '../utils/bubblePhaseSchedule';
-import { ENHANCEMENT_THRESHOLDS } from '../utils/unifiedTheoryCharts';
+import {
+  deriveEnhancementIndicatorMetrics,
+  deriveEnhancementStatusKey,
+  enhancementStatusColor,
+  formatElectrolyteSupportChip,
+  formatEnhancementStatusLabel,
+  formatPreviewElectrolyteSupport,
+  formatUncertaintyBandLabel,
+  hasComputedUncertainty,
+  isScreeningAccuracyLicensed,
+  OBSERVABLE_SCENARIO_REFERENCE,
+} from '../utils/review03BadgeLabels';
 import { useBubbleLatticeStream, STREAM_STATUS } from '../hooks/useBubbleLatticeStream';
 import { track } from '../analytics/events';
 import { useMaintenanceHideRun } from '../analytics/flags';
@@ -80,6 +91,10 @@ import { attachTestbedScoresToResults } from '../utils/theoryTestbedScores';
 import { apiClient } from '../api/client';
 import ExportHonestyModal from '../components/ExportHonestyModal';
 import { downloadBlob } from '../utils/downloadBlob';
+import { buildTimelineCsv } from '../utils/timelineCsvExport';
+import { buildTrajectoryCsv } from '../utils/metricReplay';
+import { TRAJECTORY_CSV_SUCCESS } from '../utils/pressureReportingLabels';
+import { formatReactionIdentity, reactionIdentityFromRun } from '../utils/reactionIdentity';
 import {
   BENCHMARK_PACK_DOWNLOAD_PATH,
   BENCHMARK_PACK_ID,
@@ -91,6 +106,29 @@ import {
   shouldPreferEngineBootstrap,
 } from '../utils/preferEngineBootstrap';
 import UnifiedWayfinding from '../components/research/UnifiedWayfinding';
+import { PhysicalClockProvider } from '../contexts/PhysicalClockContext';
+import RunIdentityBanner from '../components/unified-theory/RunIdentityBanner';
+import {
+  analyticsDurationSeconds,
+  buildCommittedRunSnapshot,
+  buildDraftFingerprint,
+  buildSaveThisRunArtifact,
+  buildShareableRunUrl,
+  createRunId,
+  formatLastRunFrequencyKhz,
+  inputsChangedSinceCommit,
+  restoreDraftFromSearchParams,
+} from '../utils/runIdentity';
+import PreviewProvenanceBanner from '../components/unified-theory/PreviewProvenanceBanner';
+import UnifiedExportMenu from '../components/unified-theory/UnifiedExportMenu';
+import { captureActiveVisualizationPng } from '../utils/activeVisualizationCapture';
+import {
+  canCommitScientificRecord,
+  isPreviewRoute,
+  routeModeFromSimulation,
+  sanitizeFallbackCollapseResults,
+  scientificCommittedRun,
+} from '../utils/previewBoundaries';
 
 const VisualizationPanel = lazy(() => import('../components/unified-theory/VisualizationPanel'));
 
@@ -368,70 +406,43 @@ const CONTRADICTION_REASON_LABELS = {
 };
 
 /**
- * Enhancement Progress Indicator Component
- * Shows progress toward nuclear-active enhancement levels
- * Similar to Lawson Criterion indicator but for LENR enhancement factors
+ * Log-scale scenario reference for peak enhancement (Review 03 §3).
+ * The bar is linear vs the 1e5× scenario reference — not progress toward detectable fusion.
  */
 function EnhancementIndicator({ simulationData, parameters }) {
-  // Calculate enhancement metrics from simulation data
   const enhancementMetrics = React.useMemo(() => {
     if (!simulationData) return null;
-    
+
     const peakEnhancement = simulationData.peak_conditions?.enhancement_factor || 1;
-    const threshold = ENHANCEMENT_THRESHOLDS.observable;
-    
-    // Calculate log-scale progress (enhancement factors can span many orders of magnitude)
-    const logEnhancement = Math.log10(Math.max(peakEnhancement, 1));
-    const logThreshold = Math.log10(threshold);
-    const progressFraction = Math.min(logEnhancement / logThreshold, 1.5); // Cap at 150%
-    const percentage = Math.min(progressFraction * 100, 150);
-    
-    // Determine status based on enhancement level
-    let status = 'sub-threshold';
-    let color = 'error';
-    
-    if (peakEnhancement >= ENHANCEMENT_THRESHOLDS.observable) {
-      status = 'nuclear-active';
-      color = 'success';
-    } else if (peakEnhancement >= ENHANCEMENT_THRESHOLDS.measurable) {
-      status = 'near-threshold';
-      color = 'warning';
-    } else if (peakEnhancement >= ENHANCEMENT_THRESHOLDS.screening) {
-      status = 'screening-enhanced';
-      color = 'info';
-    }
-    
-    // Get top contributing mechanisms
+    const screening = simulationData.collapse_results?.mechanism_provenance?.screening;
+    const screeningLicensed = isScreeningAccuracyLicensed(screening);
+    const scale = deriveEnhancementIndicatorMetrics(peakEnhancement, OBSERVABLE_SCENARIO_REFERENCE);
+    const statusKey = deriveEnhancementStatusKey(peakEnhancement, screeningLicensed);
+    const color = enhancementStatusColor(statusKey);
+
     const breakdown = simulationData.peak_conditions?.enhancement_breakdown || {};
+    const exploratoryPeak = breakdown.total ?? peakEnhancement;
     const mechanisms = Object.entries(breakdown)
-      .filter(([k, v]) => k !== 'total' && v > 1)
+      .filter(([k, v]) => k !== 'total' && k !== 'prediction' && k !== 'saturation' && typeof v === 'number' && v > 1)
       .sort((a, b) => b[1] - a[1])
       .slice(0, 3);
-    
+
     return {
+      ...scale,
       peakEnhancement,
-      threshold,
-      progressFraction,
-      percentage,
-      status,
+      statusKey,
       color,
       mechanisms,
+      screeningLicensed,
+      exploratoryPeak,
       material: parameters?.hostMaterial || 'palladium',
-      reactant: parameters?.reactant || 'deuterium'
+      reactant: parameters?.reactant || 'deuterium',
+      reactionIdentity: formatReactionIdentity(reactionIdentityFromRun(simulationData, parameters)),
     };
   }, [simulationData, parameters]);
-  
+
   if (!enhancementMetrics) return null;
-  
-  const getStatusLabel = (status) => {
-    switch (status) {
-      case 'nuclear-active': return 'Enhancement threshold reached (model)';
-      case 'near-threshold': return 'Approaching model observable band';
-      case 'screening-enhanced': return 'Screening enhanced (model)';
-      default: return 'Sub-threshold (model)';
-    }
-  };
-  
+
   return (
     <Paper 
       elevation={2} 
@@ -442,23 +453,39 @@ function EnhancementIndicator({ simulationData, parameters }) {
         border: '1px solid',
         borderColor: `${enhancementMetrics.color}.main`
       }}
+      data-testid="enhancement-scenario-reference"
     >
       <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', mb: 1 }}>
         <Typography variant="subtitle2" sx={{ color: 'text.secondary' }}>
-          Enhancement Factor - {enhancementMetrics.material.toUpperCase()}-{enhancementMetrics.reactant.charAt(0).toUpperCase()}
+          Log-scale scenario reference — {enhancementMetrics.material.toUpperCase()}-
+          {enhancementMetrics.reactant.charAt(0).toUpperCase()}
         </Typography>
         <Chip 
-          label={getStatusLabel(enhancementMetrics.status)} 
+          label={formatEnhancementStatusLabel(enhancementMetrics.statusKey)} 
           color={enhancementMetrics.color}
           size="small"
         />
       </Box>
+
+      <Typography
+        variant="caption"
+        sx={{ color: 'text.secondary', display: 'block', mb: 0.5 }}
+        data-testid="reaction-identity"
+      >
+        Reaction: {enhancementMetrics.reactionIdentity}
+      </Typography>
+
+      <Typography variant="caption" sx={{ color: 'text.secondary', display: 'block', mb: 1 }}>
+        Bar = linear fraction of the {OBSERVABLE_SCENARIO_REFERENCE.toExponential(0)}× scenario reference
+        (not fusion progress). log₁₀(peak) / log₁₀(ref) = {enhancementMetrics.log10Peak.toFixed(2)} /{' '}
+        {enhancementMetrics.log10Reference.toFixed(2)}.
+      </Typography>
       
       <Box sx={{ display: 'flex', alignItems: 'center', gap: 2 }}>
         <Box sx={{ flexGrow: 1 }}>
           <LinearProgress 
             variant="determinate" 
-            value={Math.min(enhancementMetrics.percentage, 100)} 
+            value={enhancementMetrics.linearBarValue} 
             color={enhancementMetrics.color}
             sx={{ 
               height: 10, 
@@ -467,25 +494,39 @@ function EnhancementIndicator({ simulationData, parameters }) {
             }}
           />
         </Box>
-        <Typography variant="body2" sx={{ minWidth: 70, textAlign: 'right', color: 'white' }}>
-          {enhancementMetrics.percentage < 100 
-            ? `${enhancementMetrics.percentage.toFixed(1)}%` 
-            : `${enhancementMetrics.percentage.toFixed(0)}%`}
+        <Typography variant="body2" sx={{ minWidth: 96, textAlign: 'right', color: 'white' }}>
+          {enhancementMetrics.linearFractionOfReference < 0.01
+            ? `${enhancementMetrics.linearFractionOfReference.toExponential(2)}%`
+            : `${enhancementMetrics.linearFractionOfReference.toFixed(2)}%`} of ref
         </Typography>
       </Box>
       
       <Box sx={{ display: 'flex', justifyContent: 'space-between', mt: 1, gap: 2, flexWrap: 'wrap' }}>
-        <Tooltip title="Peak enhancement factor achieved during bubble collapse">
+        <Tooltip title="Peak multiplicative enhancement at collapse minimum (exploratory product)">
           <Typography variant="caption" sx={{ color: 'text.secondary' }}>
-            Peak: {enhancementMetrics.peakEnhancement.toExponential(2)}x
+            Peak: {enhancementMetrics.peakEnhancement.toExponential(2)}×
           </Typography>
         </Tooltip>
-        <Tooltip title="Internal model threshold for excess-heat labeling; not experimental confirmation">
+        <Tooltip title="Fixed internal scenario reference for charts; not an experimental detectability threshold">
           <Typography variant="caption" sx={{ color: 'text.secondary' }}>
-            Threshold: {enhancementMetrics.threshold.toExponential(0)}x
+            Scenario reference: {OBSERVABLE_SCENARIO_REFERENCE.toExponential(0)}×
           </Typography>
         </Tooltip>
       </Box>
+      {!enhancementMetrics.screeningLicensed && (
+        <Box sx={{ mt: 1, display: 'flex', gap: 1, flexWrap: 'wrap', alignItems: 'center' }}>
+          <Chip
+            size="small"
+            color="warning"
+            label="Screening approximation unavailable"
+          />
+          <Chip
+            size="small"
+            variant="outlined"
+            label={`Exploratory sensitivity (total): ${Number(enhancementMetrics.exploratoryPeak).toExponential(2)}×`}
+          />
+        </Box>
+      )}
       
       {/* Top contributing mechanisms */}
       {enhancementMetrics.mechanisms.length > 0 && (
@@ -519,16 +560,90 @@ function UnifiedTheoryPage() {
   const [simulationData, setSimulationData] = useState(null);
   const [isLoading, setIsLoading] = useState(false);
   const [activeTab, setActiveTab] = useState(0);
+  const [detailLevel, setDetailLevel] = useState(() => normalizeDetailLevel(searchParams.get('detail')));
   // Reaction-rate engine / UQ controls (v0.3.6-beta). Defaults mirror the
   // backend: conservative two_body mode, no UQ. uncertaintySamples is capped to
   // keep the additive request within deployment timeout budgets.
   const [rateMode, setRateMode] = useState('two_body');
+  const [eventBasis, setEventBasis] = useState({
+    volumeM3: '',
+    dutyFraction: '',
+    duration: '',
+  });
   const [includeUncertainty, setIncludeUncertainty] = useState(false);
   const [uncertaintySamples, setUncertaintySamples] = useState(256);
   const [randomSeed, setRandomSeed] = useState('');
   const [glossaryOpen, setGlossaryOpen] = useState(false);
+  const physicalClockSelectionRef = useRef({
+    anchor: 'fitted_minimum',
+    sampleIndex: 0,
+  });
+  const [committedRun, setCommittedRun] = useState(null);
 
-  // Sync active tab and system from URL params on mount and when searchParams change
+  const currentDraftFingerprint = React.useMemo(
+    () => buildDraftFingerprint({
+      uiParameters: parameters,
+      selectedSystem,
+      rateMode,
+      includeUncertainty,
+      uncertaintySamples,
+      randomSeed,
+      eventBasis,
+    }),
+    [
+      parameters,
+      selectedSystem,
+      rateMode,
+      includeUncertainty,
+      uncertaintySamples,
+      randomSeed,
+      eventBasis,
+    ],
+  );
+
+  const inputsChanged = inputsChangedSinceCommit(currentDraftFingerprint, committedRun);
+  const resultsParameters = committedRun?.ui_parameters ?? parameters;
+  const exportCommittedRun = scientificCommittedRun(committedRun);
+  const displayRouteMode = routeModeFromSimulation(simulationData);
+  const showScientificRecordNote = isPreviewRoute(displayRouteMode) && exportCommittedRun != null;
+
+  const commitIntegratedRun = useCallback(({
+    simulationData: response,
+    requestPayload,
+    routeMode,
+  }) => {
+    if (!canCommitScientificRecord(routeMode)) {
+      return null;
+    }
+    const runId = createRunId();
+    const snapshot = buildCommittedRunSnapshot({
+      runId,
+      committedAt: new Date().toISOString(),
+      requestPayload,
+      uiParameters: { ...parameters },
+      selectedSystem,
+      rateMode,
+      includeUncertainty,
+      uncertaintySamples,
+      randomSeed,
+      eventBasis: { ...eventBasis },
+      simulationData: response,
+      physicalClockSelection: { ...physicalClockSelectionRef.current },
+      routeMode,
+    });
+    setCommittedRun(snapshot);
+    return snapshot;
+  }, [
+    parameters,
+    selectedSystem,
+    rateMode,
+    includeUncertainty,
+    uncertaintySamples,
+    randomSeed,
+    eventBasis,
+  ]);
+
+  // Sync active tab and supported URL parameters on mount / share reopen.
   useEffect(() => {
     const tabParam = searchParams.get('tab') || searchParams.get('focus');
     if (tabParam) {
@@ -537,13 +652,57 @@ function UnifiedTheoryPage() {
         setActiveTab(idx);
       }
     }
+
     const systemParam = searchParams.get('system');
-    if (systemParam && SYSTEM_PRESETS[systemParam]) {
+    const shareKeys = ['temp', 'loading', 'pressure', 'freq', 'radius', 'cycles', 'rate'];
+    const hasShareOverrides = shareKeys.some((key) => searchParams.has(key));
+    const basePreset = systemParam && SYSTEM_PRESETS[systemParam]
+      ? SYSTEM_PRESETS[systemParam]
+      : parameters;
+    const restored = restoreDraftFromSearchParams(searchParams, basePreset);
+
+    if (restored.selectedSystem && SYSTEM_PRESETS[restored.selectedSystem]) {
+      setSelectedSystem(restored.selectedSystem);
+      applyAnalogHostUncertainty(
+        restored.selectedSystem,
+        setIncludeUncertainty,
+        setUncertaintySamples,
+      );
+    } else if (systemParam && SYSTEM_PRESETS[systemParam]) {
       setSelectedSystem(systemParam);
-      setParameters(SYSTEM_PRESETS[systemParam]);
       applyAnalogHostUncertainty(systemParam, setIncludeUncertainty, setUncertaintySamples);
     }
+
+    if (hasShareOverrides) {
+      setParameters(restored.parameters);
+      if (restored.rateMode) {
+        setRateMode(restored.rateMode);
+      }
+    } else if (
+      systemParam
+      && SYSTEM_PRESETS[systemParam]
+      && !searchParams.get('tab')
+      && !searchParams.get('focus')
+      && !searchParams.get('detail')
+    ) {
+      setParameters(SYSTEM_PRESETS[systemParam]);
+    }
+
+    const detailParam = searchParams.get('detail');
+    if (detailParam) {
+      setDetailLevel(normalizeDetailLevel(detailParam));
+    }
   }, [searchParams]);
+
+  const handleDetailLevelChange = useCallback((next) => {
+    const level = normalizeDetailLevel(next);
+    setDetailLevel(level);
+    setSearchParams((current) => {
+      const updated = new URLSearchParams(current);
+      updated.set('detail', level);
+      return updated;
+    }, { replace: true });
+  }, [setSearchParams]);
   const [alertOpen, setAlertOpen] = useState(false);
   const [alertMessage, setAlertMessage] = useState('');
   const [alertSeverity, setAlertSeverity] = useState('info');
@@ -555,8 +714,16 @@ function UnifiedTheoryPage() {
   const maintenanceHideRun = useMaintenanceHideRun();
   const derivedState = deriveSimulationHeadlineState({ simulationData, theoryResult });
   const streamPayload = React.useMemo(
-    () => buildBubbleLatticePayload(parameters),
-    [parameters],
+    () => buildBubbleLatticePayload(
+      eventBasis.duration !== '' && Number.isFinite(Number(eventBasis.duration))
+        ? { ...parameters, numCycles: Number(eventBasis.duration) }
+        : parameters,
+      {
+        activeVolumeM3: eventBasis.volumeM3,
+        dutyFraction: eventBasis.dutyFraction,
+      },
+    ),
+    [parameters, eventBasis],
   );
   const {
     status: streamStatus,
@@ -575,8 +742,11 @@ function UnifiedTheoryPage() {
     if (!preview) return;
     setSimulationData(preview);
     setSimulationResult(preview);
-    setAlertMessage(`Live stream complete (${streamFrames.length} frames). Run Physics Simulation for full collapse/UQ results.`);
-    setAlertSeverity('success');
+    setAlertMessage(
+      `Live stream complete (${streamFrames.length} frames) — analytic envelope preview only. `
+      + 'Scientific exports stay on the last integrated run; run Physics Simulation to refresh them.',
+    );
+    setAlertSeverity('info');
     setAlertOpen(true);
   }, [streamStatus, streamFrames, setSimulationResult]);
 
@@ -596,52 +766,60 @@ function UnifiedTheoryPage() {
   
   // Save simulation results to analytics database (v0.2.3-beta)
   const saveToAnalytics = useCallback(async () => {
-    if (!simulationData) {
-      setAlertMessage('No simulation data to save. Run a simulation first.');
+    if (!exportCommittedRun) {
+      setAlertMessage(
+        'Scientific save requires a completed integrated run. Stream and schematic previews cannot be saved to Analytics.',
+      );
       setAlertSeverity('warning');
       setAlertOpen(true);
       return;
     }
+    const frozen = exportCommittedRun;
+    const frozenResponse = frozen.response;
+    const frozenParams = frozen.ui_parameters;
     
     setIsSaving(true);
     try {
+      const durationSeconds = analyticsDurationSeconds(frozenResponse, frozenParams);
       const experimentData = {
-        name: `${parameters.name} Simulation`,
+        name: `${frozenParams.name || 'Unified'} Simulation`,
         experiment_type: 'unified_theory',
         status: 'completed',
-        material: parameters.hostMaterial,
-        temperature_k: parameters.temperature,
-        pressure_bar: parameters.drivingPressure,
-        loading_ratio: parameters.loadingRatio,
-        driving_frequency_khz: parameters.frequency,
+        material: frozenParams.hostMaterial,
+        temperature_k: frozenParams.temperature,
+        pressure_bar: frozenParams.drivingPressure,
+        loading_ratio: frozenParams.loadingRatio,
+        driving_frequency_khz: frozenParams.frequency,
         parameters: {
-          reactant: parameters.reactant,
-          initial_bubble_radius: parameters.initialBubbleRadius,
-          selected_system: selectedSystem,
-          electrolyte_family: parameters.electrolyteFamily || 'li',
+          reactant: frozenParams.reactant,
+          initial_bubble_radius: frozenParams.initialBubbleRadius,
+          selected_system: frozen.selected_system,
+          run_id: frozen.run_id,
+          electrolyte_family: frozenParams.electrolyteFamily || 'li',
           electrolyte_species: resolveElectrolyteSpecies(
-            parameters.electrolyteFamily || 'li',
-            parameters.electrolyteSpecies,
+            frozenParams.electrolyteFamily || 'li',
+            frozenParams.electrolyteSpecies,
           ),
-          electrolyte_molarity_mol_l: parameters.electrolyteMolarityMolL || 0.3,
+          electrolyte_molarity_mol_l: frozenParams.electrolyteMolarityMolL || 0.3,
         },
-        enhancement_factor: simulationData.peak_conditions?.enhancement_factor || 1,
-        fusion_rate: simulationData.peak_conditions?.fusion_rate,
-        energy_output_kev: Number.isFinite(simulationData.total_energy_output)
-          ? simulationData.total_energy_output
+        enhancement_factor: frozenResponse.peak_conditions?.enhancement_factor || 1,
+        fusion_rate: frozenResponse.peak_conditions?.fusion_rate,
+        energy_output_kev: Number.isFinite(frozenResponse.total_energy_output)
+          ? frozenResponse.total_energy_output
           : null,
         excess_heat_watts: Number.isFinite(theoryResult?.total_energy_watts)
           ? theoryResult.total_energy_watts
           : null,
-        duration_seconds: (simulationData.enhancement_timeline?.length || 0) * 0.001,
+        duration_seconds: durationSeconds,
         results: attachTestbedScoresToResults(
           {
-            peak_conditions: simulationData.peak_conditions,
+            peak_conditions: frozenResponse.peak_conditions,
             enhancement_breakdown:
-              simulationData.peak_conditions?.enhancement_breakdown ||
-              simulationData.enhancement_breakdown ||
+              frozenResponse.peak_conditions?.enhancement_breakdown ||
+              frozenResponse.enhancement_breakdown ||
               {},
-            lawson_progress: simulationData.lawson_criterion_progress,
+            lawson_progress: frozenResponse.lawson_criterion_progress,
+            run_id: frozen.run_id,
           },
           theoryResult,
         ),
@@ -679,7 +857,7 @@ function UnifiedTheoryPage() {
     } finally {
       setIsSaving(false);
     }
-  }, [simulationData, parameters, selectedSystem, theoryResult]);
+  }, [exportCommittedRun, theoryResult]);
   const [collapseCount, setCollapseCount] = useState(0);
 
   // Handle system preset change
@@ -687,8 +865,20 @@ function UnifiedTheoryPage() {
     setSelectedSystem(systemKey);
     setParameters(SYSTEM_PRESETS[systemKey]);
     setSimulationData(null);
+    setCommittedRun(null);
     applyAnalogHostUncertainty(systemKey, setIncludeUncertainty, setUncertaintySamples);
   }, []);
+
+  const restoreCommittedInputs = useCallback(() => {
+    if (!committedRun) return;
+    setParameters(committedRun.ui_parameters);
+    setSelectedSystem(committedRun.selected_system);
+    setRateMode(committedRun.rate_mode);
+    setIncludeUncertainty(committedRun.include_uncertainty);
+    setUncertaintySamples(committedRun.uncertainty_samples);
+    setRandomSeed(committedRun.random_seed ?? '');
+    setEventBasis(committedRun.event_basis || { volumeM3: '', dutyFraction: '', duration: '' });
+  }, [committedRun]);
 
   // Handle parameter changes
   const handleParameterChange = useCallback((param, value) => {
@@ -725,6 +915,7 @@ function UnifiedTheoryPage() {
     });
 
     let boundEngineSamples = false;
+    let requestPayload = null;
     try {
       // Validate parameters before sending
       if (parameters.loadingRatio < 0 || parameters.loadingRatio > 1) {
@@ -742,13 +933,20 @@ function UnifiedTheoryPage() {
       
       // Try real physics API via canonical endpoint (dev proxy / explicit prod base)
       const apiUrl = resolveApiUrl(BUBBLE_LATTICE_ENDPOINT);
-      const requestPayload = buildBubbleLatticePayload(parameters, {
-        rateMode,
-        includeUncertainty,
-        uncertaintySamples,
-        randomSeed,
-        theoryResult,
-      });
+      requestPayload = buildBubbleLatticePayload(
+        eventBasis.duration !== '' && Number.isFinite(Number(eventBasis.duration))
+          ? { ...parameters, numCycles: Number(eventBasis.duration) }
+          : parameters,
+        {
+          rateMode,
+          includeUncertainty,
+          uncertaintySamples,
+          randomSeed,
+          theoryResult,
+          activeVolumeM3: eventBasis.volumeM3,
+          dutyFraction: eventBasis.dutyFraction,
+        },
+      );
 
       const response = await fetch(apiUrl, {
         method: 'POST',
@@ -760,6 +958,11 @@ function UnifiedTheoryPage() {
         const data = await response.json();
         setSimulationData(data);
         setSimulationResult(data);
+        commitIntegratedRun({
+          simulationData: data,
+          requestPayload,
+          routeMode: data.validation?.route_mode || 'api',
+        });
         boundEngineSamples = true;
         track.simulationCompleted({
           sim_type: 'bubble_lattice',
@@ -889,7 +1092,7 @@ function UnifiedTheoryPage() {
         setAlertOpen(true);
       }
     }
-  }, [parameters, setSimulationResult, rateMode, includeUncertainty, uncertaintySamples, randomSeed, theoryResult, maintenanceHideRun]);
+  }, [parameters, setSimulationResult, rateMode, includeUncertainty, uncertaintySamples, randomSeed, theoryResult, maintenanceHideRun, eventBasis, commitIntegratedRun]);
 
   // Quiet prefer-engine: if /api/health OK, one auto Run so HUD defaults to Engine samples.
   const preferEngineBootstrappedRef = useRef(false);
@@ -974,15 +1177,16 @@ function UnifiedTheoryPage() {
     
     const rawTempK = params.temperature * compressionRatio ** 1.2;
     const cappedTempK = Math.min(rawTempK, REGIME_MAX_TEMPERATURE_K);
+    const rawCollapse = {
+      min_radius_um: params.initialBubbleRadius * 0.15,
+      max_temperature_k: cappedTempK,
+      max_pressure_bar: 101.325 * compressionRatio ** 4,
+      compression_ratio: compressionRatio,
+      peak_enhancement: baseEnhancement * tempFactor,
+    };
     return {
       success: true,
-      collapse_results: {
-        min_radius_um: params.initialBubbleRadius * 0.15,
-        max_temperature_k: cappedTempK,
-        max_pressure_bar: 101.325 * compressionRatio ** 4,
-        compression_ratio: compressionRatio,
-        peak_enhancement: baseEnhancement * tempFactor
-      },
+      collapse_results: sanitizeFallbackCollapseResults(rawCollapse),
       proton_phases: {
         FREE: 0.3,
         SCREENED: 0.35,
@@ -1079,25 +1283,30 @@ function UnifiedTheoryPage() {
   }, [setSearchParams]);
 
   const openExportHonesty = useCallback((kind) => {
-    if (kind === 'export-json' && !simulationData) {
-      setAlertMessage('No simulation data to export. Run a simulation first.');
+    if (kind === 'export-json' && !exportCommittedRun) {
+      setAlertMessage('No committed run to export. Run Physics Simulation first.');
       setAlertSeverity('warning');
       setAlertOpen(true);
       return;
     }
     setHonestyKind(kind);
     setHonestyOpen(true);
-  }, [simulationData]);
+  }, [exportCommittedRun]);
 
   // Server-backed lenr-run-export-v1 (POST /api/unified/export) — not client-only labeling.
   const exportAsJSON = useCallback(async () => {
     setHonestyBusy(true);
     try {
-      const payload = buildUnifiedExportPayload(parameters, {
-        rateMode,
-        includeUncertainty,
-        uncertaintySamples,
-        randomSeed,
+      const exportParams = exportCommittedRun?.ui_parameters ?? parameters;
+      const exportRate = exportCommittedRun?.rate_mode ?? rateMode;
+      const exportUq = exportCommittedRun?.include_uncertainty ?? includeUncertainty;
+      const exportSamples = exportCommittedRun?.uncertainty_samples ?? uncertaintySamples;
+      const exportSeed = exportCommittedRun?.random_seed ?? randomSeed;
+      const payload = buildUnifiedExportPayload(exportParams, {
+        rateMode: exportRate,
+        includeUncertainty: exportUq,
+        uncertaintySamples: exportSamples,
+        randomSeed: exportSeed,
       });
       const res = await apiClient.post(UNIFIED_EXPORT_ENDPOINT, payload, {
         timeout: 120000,
@@ -1150,6 +1359,7 @@ function UnifiedTheoryPage() {
     includeUncertainty,
     uncertaintySamples,
     randomSeed,
+    exportCommittedRun,
   ]);
 
   const downloadBenchmarkPack = useCallback(async () => {
@@ -1196,126 +1406,108 @@ function UnifiedTheoryPage() {
 
   // Export simulation results as CSV
   const exportAsCSV = useCallback(() => {
-    if (!simulationData) {
-      setAlertMessage('No simulation data to export. Run a simulation first.');
+    if (!exportCommittedRun) {
+      setAlertMessage('No committed run to export. Run Physics Simulation first.');
       setAlertSeverity('warning');
       setAlertOpen(true);
       return;
     }
     
-    // Build CSV header with parameter summary
-    const paramHeader = [
-      `# LENR Unified Theory Simulation Export`,
-      `# Generated: ${new Date().toISOString()}`,
-      `# System: ${SYSTEM_PRESETS[selectedSystem]?.name || selectedSystem}`,
-      `# Host Material: ${parameters.hostMaterial}`,
-      `# Loading Ratio: ${parameters.loadingRatio}`,
-      `# Temperature: ${parameters.temperature} K`,
-      `# Driving Pressure: ${parameters.drivingPressure} bar`,
-      `# Frequency: ${parameters.frequency} kHz`,
-      `# Initial Bubble Radius: ${parameters.initialBubbleRadius} μm`,
-      `#`,
-      `# Peak Enhancement: ${simulationData.peak_conditions?.enhancement_factor?.toExponential(2) || 'N/A'}`,
-      `# Min Radius: ${simulationData.collapse_results?.min_radius_um?.toFixed(2) || 'N/A'} μm`,
-      `# Max Temperature: ${simulationData.collapse_results?.max_temperature_k?.toFixed(0) || 'N/A'} K`,
-      `#`,
-    ].join('\n');
-    
-    // Enhancement timeline data
-    const timeline = simulationData.enhancement_timeline || [];
-    if (timeline.length === 0) {
+    const csvContent = buildTimelineCsv({
+      simulationData: exportCommittedRun.response,
+      parameters: exportCommittedRun.ui_parameters,
+      systemName: SYSTEM_PRESETS[exportCommittedRun.selected_system]?.name
+        || exportCommittedRun.selected_system,
+      generatedAt: new Date().toISOString(),
+      runId: exportCommittedRun.run_id,
+    });
+    if (!csvContent) {
       setAlertMessage('No timeline data available for CSV export.');
       setAlertSeverity('warning');
       setAlertOpen(true);
       return;
     }
-    
-    // Build CSV rows for enhancement timeline
-    const timelineHeaders = [
-      'normalized_time',
-      'phase',
-      'radius_um',
-      'temperature_k',
-      'pressure_bar',
-      'total_enhancement',
-      'screening_enhancement',
-      'phonon_enhancement',
-      'qed_enhancement',
-      'casimir_enhancement',
-      'rydberg_enhancement',
-      'compression_enhancement',
-      'loading_enhancement',
-      'free_fraction',
-      'screened_fraction',
-      'capture_ready_fraction',
-      'nuclear_fraction'
-    ];
-    
-    const timelineRows = timeline.map(entry => {
-      const breakdown = entry.enhancement_breakdown || {};
-      const protons = entry.proton_distribution || {};
-      const freeFraction = protons.FREE ?? protons.free;
-      const screenedFraction = protons.SCREENED ?? protons.screened;
-      const captureReadyFraction = protons.CAPTURE_READY ?? protons.capture_ready;
-      const nuclearFraction = protons.NUCLEAR ?? protons.nuclear;
-      return [
-        entry.normalized_time?.toFixed(4) || '',
-        entry.phase || '',
-        // radius_factor is dimensionless R/R0; convert to um with the true
-        // initial radius (previously multiplied by a bare 3.33 "scale").
-        entry.radius_um?.toFixed(4)
-          || (entry.radius_factor
-            ? (entry.radius_factor * parameters.initialBubbleRadius).toFixed(4)
-            : ''),
-        entry.temperature_k?.toFixed(1) || entry.temperature?.toFixed(1) || '',
-        entry.pressure_bar?.toFixed(1) || '',
-        entry.enhancement?.toExponential(4) || '',
-        breakdown.screening?.toExponential(4) || '',
-        breakdown.phonon?.toExponential(4) || '',
-        breakdown.qed?.toExponential(4) || '',
-        breakdown.casimir?.toExponential(4) || '',
-        breakdown.rydberg?.toExponential(4) || '',
-        breakdown.compression?.toExponential(4) || '',
-        breakdown.loading?.toExponential(4) || '',
-        freeFraction?.toFixed(4) || '',
-        screenedFraction?.toFixed(4) || '',
-        captureReadyFraction?.toFixed(4) || '',
-        nuclearFraction?.toFixed(4) || ''
-      ].join(',');
-    });
-    
-    const csvContent = [
-      paramHeader,
-      timelineHeaders.join(','),
-      ...timelineRows
-    ].join('\n');
-    
+
     const blob = new Blob([csvContent], { type: 'text/csv' });
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
     a.href = url;
-    a.download = `lenr_simulation_${selectedSystem}_${Date.now()}.csv`;
+    a.download = `lenr_summary_${exportCommittedRun.selected_system}_${exportCommittedRun.run_id.slice(0, 8)}.csv`;
     document.body.appendChild(a);
     a.click();
     document.body.removeChild(a);
     URL.revokeObjectURL(url);
     
-    setAlertMessage('Timeline data exported as CSV successfully');
+    setAlertMessage(
+      '50-row timeline summary exported as CSV. pressure_bar is the reporting proxy; the fitted minimum can sit between those rows.',
+    );
     setAlertSeverity('success');
     setAlertOpen(true);
-  }, [simulationData, parameters, selectedSystem]);
+  }, [exportCommittedRun]);
 
-  // Generate shareable URL with encoded parameters
-  const generateShareableURL = useCallback(() => {
-    const params = new URLSearchParams({
-      system: selectedSystem,
-      temp: parameters.temperature,
-      loading: parameters.loadingRatio,
-      pressure: parameters.drivingPressure,
-      freq: parameters.frequency
+  const exportTrajectoryCsv = useCallback(() => {
+    if (!exportCommittedRun) {
+      setAlertMessage('No committed run to export. Run Physics Simulation first.');
+      setAlertSeverity('warning');
+      setAlertOpen(true);
+      return;
+    }
+
+    const csvContent = buildTrajectoryCsv({
+      simulationData: exportCommittedRun.response,
+      parameters: exportCommittedRun.ui_parameters,
+      systemName: SYSTEM_PRESETS[exportCommittedRun.selected_system]?.name
+        || exportCommittedRun.selected_system,
+      generatedAt: new Date().toISOString(),
+      physicalClockSelection: exportCommittedRun.physical_clock_selection,
+      runId: exportCommittedRun.run_id,
     });
-    
-    const shareUrl = `${window.location.origin}/unified-theory?${params.toString()}`;
+    if (!csvContent) {
+      setAlertMessage(
+        'Trajectory CSV refused: the retained collapse grid is missing or misaligned with the pressure trace.',
+      );
+      setAlertSeverity('warning');
+      setAlertOpen(true);
+      return;
+    }
+
+    downloadBlob(
+      csvContent,
+      `lenr_retained_trajectory_${exportCommittedRun.selected_system}_${exportCommittedRun.run_id.slice(0, 8)}.csv`,
+      'text/csv',
+    );
+    setAlertMessage(TRAJECTORY_CSV_SUCCESS);
+    setAlertSeverity('success');
+    setAlertOpen(true);
+  }, [exportCommittedRun]);
+
+  const saveThisRun = useCallback(() => {
+    if (!exportCommittedRun) {
+      setAlertMessage('No committed run to save. Run Physics Simulation first.');
+      setAlertSeverity('warning');
+      setAlertOpen(true);
+      return;
+    }
+    const artifact = buildSaveThisRunArtifact(exportCommittedRun);
+    downloadBlob(
+      JSON.stringify(artifact, null, 2),
+      `lenr_run_${exportCommittedRun.run_id}.json`,
+      'application/json',
+    );
+    setAlertMessage('Saved frozen request, response, and selected sample for this run.');
+    setAlertSeverity('success');
+    setAlertOpen(true);
+  }, [exportCommittedRun]);
+
+  // Generate shareable URL from the committed snapshot (not draft controls).
+  const generateShareableURL = useCallback(() => {
+    if (!exportCommittedRun) {
+      setAlertMessage('No committed run to share. Run Physics Simulation first.');
+      setAlertSeverity('warning');
+      setAlertOpen(true);
+      return;
+    }
+    const shareUrl = buildShareableRunUrl(exportCommittedRun);
     
     navigator.clipboard.writeText(shareUrl).then(() => {
       setAlertMessage('Shareable link copied to clipboard!');
@@ -1326,40 +1518,77 @@ function UnifiedTheoryPage() {
       setAlertSeverity('info');
       setAlertOpen(true);
     });
-  }, [selectedSystem, parameters]);
+  }, [exportCommittedRun]);
 
-  // Capture visualization screenshot
-  const captureScreenshot = useCallback(() => {
-    // Find the Three.js canvas element
-    const canvas = document.querySelector('canvas');
-    if (!canvas) {
-      setAlertMessage('Visualization canvas not found. Make sure the 3D view is visible.');
-      setAlertSeverity('warning');
-      setAlertOpen(true);
-      return;
-    }
-    
+  const captureScreenshot = useCallback(async () => {
+    const clockTime = exportCommittedRun?.physical_clock_selection?.time_s;
+    const timeLabel = typeof clockTime === 'number'
+      ? `${(clockTime * 1e6).toFixed(1)}us`
+      : currentPhase;
     try {
-      const dataUrl = canvas.toDataURL('image/png');
+      const { dataUrl, filename, rendererId } = await captureActiveVisualizationPng({
+        meta: {
+          runId: exportCommittedRun?.run_id,
+          scale: typeof window !== 'undefined' ? `dpr${window.devicePixelRatio || 1}` : 'dpr1',
+          timeLabel,
+          mode:
+            streamStatus === STREAM_STATUS.streaming || streamStatus === STREAM_STATUS.connecting
+              ? 'preview-stream'
+              : 'integrated',
+          system: exportCommittedRun?.selected_system || selectedSystem,
+        },
+      });
       const a = document.createElement('a');
       a.href = dataUrl;
-      a.download = `lenr_visualization_${selectedSystem}_${Date.now()}.png`;
+      a.download = filename;
       document.body.appendChild(a);
       a.click();
       document.body.removeChild(a);
-      
-      setAlertMessage('Screenshot saved successfully');
+      setAlertMessage(
+        `Screenshot saved from ${rendererId} (run ${
+          exportCommittedRun?.run_id?.slice(0, 8) || 'n/a'
+        }, ${timeLabel}).`,
+      );
       setAlertSeverity('success');
       setAlertOpen(true);
     } catch (error) {
-      setAlertMessage('Failed to capture screenshot: ' + error.message);
+      setAlertMessage(error?.message || 'Failed to capture screenshot');
       setAlertSeverity('error');
       setAlertOpen(true);
     }
-  }, [selectedSystem]);
+  }, [
+    currentPhase,
+    exportCommittedRun,
+    selectedSystem,
+    streamStatus,
+  ]);
 
   return (
     <Container maxWidth="xl" sx={{ py: 3 }}>
+      <PhysicalClockProvider
+        simulationData={simulationData}
+        parameters={resultsParameters}
+        registerSelectionRef={physicalClockSelectionRef}
+      >
+      <RunIdentityBanner
+        inputsChanged={inputsChanged}
+        lastRunLabel={formatLastRunFrequencyKhz(exportCommittedRun || committedRun)}
+        runId={exportCommittedRun?.run_id || committedRun?.run_id}
+        onRunAgain={() => runSimulation()}
+        onRestoreInputs={restoreCommittedInputs}
+        isLoading={isLoading}
+      />
+      {simulationData && (
+        <PreviewProvenanceBanner simulationData={simulationData} sx={{ mb: 2 }} />
+      )}
+      {showScientificRecordNote && (
+        <Alert severity="info" sx={{ mb: 2 }} data-testid="scientific-record-separate-note">
+          On-screen results are a preview record ({displayRouteMode}). CSV, Analytics,
+          Share, and Save this run still use integrated run{' '}
+          <strong>{exportCommittedRun.run_id.slice(0, 8)}</strong> until a new integrated
+          simulation completes.
+        </Alert>
+      )}
       {/* Header */}
       <Box sx={{ mb: 3 }}>
         <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', flexWrap: 'wrap', gap: 2 }}>
@@ -1486,7 +1715,7 @@ function UnifiedTheoryPage() {
               };
               let level = 'validated';
               let color = 'success';
-              let message = 'Within validated 0.01–1.00 mol/L window.';
+              let message = 'Electrolyte concentration within configured range (0.01–1.00 mol/L).';
               if (molarity > 2.0) {
                 level = 'unsupported';
                 color = 'error';
@@ -1505,7 +1734,7 @@ function UnifiedTheoryPage() {
                 <Box sx={{ mt: 0.5, display: 'flex', flexWrap: 'wrap', gap: 0.5, alignItems: 'center' }}>
                   <Tooltip title={message} arrow>
                     <Chip
-                      label={`Support: ${level}`}
+                      label={formatPreviewElectrolyteSupport(level)}
                       size="small"
                       color={color}
                       sx={{ height: 18, fontSize: '0.65rem' }}
@@ -1527,7 +1756,7 @@ function UnifiedTheoryPage() {
               );
             })()}
             <Typography variant="caption" color="text.secondary" sx={{ display: 'block', mt: 0.5 }}>
-              Validated 0.01–1.00 mol/L; soft extrapolation up to 2.00 mol/L.
+              Configured range 0.01–1.00 mol/L; soft extrapolation up to 2.00 mol/L.
             </Typography>
           </Grid>
         </Grid>
@@ -1567,8 +1796,8 @@ function UnifiedTheoryPage() {
 
       <Grid container spacing={3}>
         {/* Left Column - Parameters */}
-        <Grid size={{ xs: 12, md: 3 }}>
-          <Paper sx={{ p: 2 }}>
+        <Grid size={{ xs: 12, md: 3 }} sx={{ minWidth: 0 }}>
+          <Paper sx={{ p: 2, minWidth: 0 }}>
             <Typography variant="h6" gutterBottom>Parameters</Typography>
             
             <Box sx={{ mb: 3 }}>
@@ -1649,6 +1878,7 @@ function UnifiedTheoryPage() {
                 max={selectedSystem === 'custom' ? 100 : 50}
                 step={1}
                 disabled={isLoading}
+                aria-label="Frequency kHz"
               />
               <Typography variant="caption" color="text.secondary" sx={{ mt: 0.5, display: 'block' }}>
                 Higher frequency shortens the physical period (20 kHz = 50 μs). The 3D cycle is stretched to a few seconds so Expansion → Collapse → Minimum → Rebound can be watched.
@@ -1761,7 +1991,7 @@ function UnifiedTheoryPage() {
                 </FormControl>
                 <Typography variant="caption" color="text.secondary" sx={{ display: 'block', mb: 1.5 }}>
                   {rateMode === 'trapped_state'
-                    ? 'Speculative: sub-pm cluster rate (Takahashi TSC). Many orders above the baseline; exploratory only.'
+                    ? 'Speculative: trapped-state cluster rate from simulator assumptions (RR-006; trap separation is not Takahashi\'s TSC minimum). Many orders above the baseline; exploratory only.'
                     : rateMode === 'three_body'
                       ? 'Speculative: p+e⁻→n then n+d under cavitation compression (Widom–Larsen class + OP/NASA LCF). Default conversion ≪ 1; not a validated LENR proof.'
                       : 'Conservative textbook thermonuclear rate; reported as a lower bound.'}
@@ -1853,17 +2083,18 @@ function UnifiedTheoryPage() {
               }}
               disabled={isLoading || maintenanceHideRun}
               data-testid="live-stream-collapse"
+              aria-label="Preview collapse with simulated frames"
             >
               {streamStatus === STREAM_STATUS.streaming || streamStatus === STREAM_STATUS.connecting
-                ? 'Stop Live Stream'
+                ? 'Stop preview collapse'
                 : maintenanceHideRun
-                  ? 'Live stream paused'
-                  : 'Live Stream Collapse'}
+                  ? 'Preview collapse paused'
+                  : 'Preview collapse · simulated frames'}
             </Button>
 
             
             {/* Save to Analytics button (v0.2.3-beta) */}
-            {simulationData && (
+            {exportCommittedRun && (
               <Button
                 variant="outlined"
                 color="secondary"
@@ -1872,81 +2103,30 @@ function UnifiedTheoryPage() {
                 onClick={saveToAnalytics}
                 disabled={isSaving || isLoading}
                 sx={{ mt: 1 }}
+                data-testid="save-to-analytics"
               >
                 {isSaving ? 'Saving...' : 'Save to Analytics'}
               </Button>
             )}
 
-            {/* Export buttons — JSON uses POST /api/unified/export after honesty gate */}
-            <Box sx={{ mt: 2, display: 'flex', gap: 1, flexWrap: 'wrap' }}>
-              <Tooltip title="Server lenr-run-export-v1 via POST /api/unified/export (honesty gated)">
-                <span style={{ flex: 1, minWidth: 80 }}>
-                  <Button
-                    variant="outlined"
-                    size="small"
-                    startIcon={<DownloadIcon />}
-                    onClick={() => openExportHonesty('export-json')}
-                    disabled={!simulationData || honestyBusy}
-                    fullWidth
-                    data-testid="unified-export-json"
-                  >
-                    JSON
-                  </Button>
-                </span>
-              </Tooltip>
-              <Tooltip title="Download timeline data as CSV (spreadsheet compatible)">
-                <span style={{ flex: 1, minWidth: 80 }}>
-                  <Button
-                    variant="outlined"
-                    size="small"
-                    startIcon={<DownloadIcon />}
-                    onClick={exportAsCSV}
-                    disabled={!simulationData}
-                    fullWidth
-                  >
-                    CSV
-                  </Button>
-                </span>
-              </Tooltip>
-              <Tooltip title="Capture 3D visualization as PNG">
-                <Button
-                  variant="outlined"
-                  size="small"
-                  startIcon={<PhotoCameraIcon />}
-                  onClick={captureScreenshot}
-                  sx={{ flex: 1, minWidth: 80 }}
-                >
-                  Screenshot
-                </Button>
-              </Tooltip>
-              <Tooltip title="Copy shareable link with current parameters">
-                <Button
-                  variant="outlined"
-                  size="small"
-                  startIcon={<ShareIcon />}
-                  onClick={generateShareableURL}
-                  sx={{ flex: 1, minWidth: 80 }}
-                >
-                  Share
-                </Button>
-              </Tooltip>
+            <Box sx={{ mt: 2 }}>
+              <UnifiedExportMenu
+                disabled={isLoading}
+                hasCommittedRun={Boolean(exportCommittedRun)}
+                honestyBusy={honestyBusy}
+                onExportSummaryCsv={exportAsCSV}
+                onExportTrajectoryCsv={exportTrajectoryCsv}
+                onExportUnifiedJson={() => openExportHonesty('export-json')}
+                onSaveThisRun={saveThisRun}
+                onShareLink={generateShareableURL}
+                onScreenshot={captureScreenshot}
+                onBenchmarkPack={() => openExportHonesty('benchmark-pack')}
+              />
             </Box>
-            <Button
-              variant="outlined"
-              color="secondary"
-              size="small"
-              fullWidth
-              startIcon={<DownloadIcon />}
-              onClick={() => openExportHonesty('benchmark-pack')}
-              disabled={honestyBusy}
-              sx={{ mt: 1 }}
-              data-testid="unified-benchmark-pack-download"
-            >
-              P1–P6 benchmark pack (zip)
-            </Button>
             <Typography variant="caption" color="text.secondary" display="block" sx={{ mt: 0.5 }}>
-              JSON = server <code>lenr-run-export-v1</code>. Pack ={' '}
-              <code>umlenr-benchmark-pack-v1</code>. Model ≠ lab; EQ-OPEN stay OPEN.
+              Unified model JSON = server <code>lenr-run-export-v1</code>. Save this run freezes
+              request+response+sample. Pack = <code>umlenr-benchmark-pack-v1</code>. Model ≠ lab;
+              EQ-OPEN stay OPEN.
             </Typography>
 
             {/* Live status */}
@@ -1962,11 +2142,21 @@ function UnifiedTheoryPage() {
 
         {/* Right Column - Visualization */}
         <Grid size={{ xs: 12, md: 9 }}>
+          {simulationData && (
+            <Box sx={{ mb: 2 }}>
+              <DetailLevelToggle value={detailLevel} onChange={handleDetailLevelChange} />
+              <FirstResultCard
+                simulationData={simulationData}
+                parameters={resultsParameters}
+                eventBasis={eventBasis}
+              />
+            </Box>
+          )}
           {/* Enhancement Progress Indicator */}
           {simulationData && (
             <EnhancementIndicator 
               simulationData={simulationData}
-              parameters={parameters}
+              parameters={resultsParameters}
             />
           )}
           {derivedState.contradiction && (
@@ -1995,13 +2185,21 @@ function UnifiedTheoryPage() {
                     color="success"
                   />
                   <Chip
-                    label={`Electrolyte: ${(simulationData.electrolyte_diagnostics?.electrolyte_family || parameters.electrolyteFamily || 'li').toUpperCase()} / ${(simulationData.electrolyte_diagnostics?.electrolyte_species || resolveElectrolyteSpecies(parameters.electrolyteFamily || 'li', parameters.electrolyteSpecies)).toUpperCase()}`}
+                    label={`Electrolyte: ${(simulationData.electrolyte_diagnostics?.electrolyte_family || resultsParameters.electrolyteFamily || 'li').toUpperCase()} / ${(simulationData.electrolyte_diagnostics?.electrolyte_species || resolveElectrolyteSpecies(resultsParameters.electrolyteFamily || 'li', resultsParameters.electrolyteSpecies)).toUpperCase()}`}
                     color="info"
                   />
                   <Chip
-                    label={`Support: ${simulationData.electrolyte_diagnostics?.support_level || 'validated'}`}
+                    data-testid="electrolyte-range-chip"
+                    label={`${formatElectrolyteSupportChip(
+                      simulationData.electrolyte_diagnostics?.support_level || 'validated',
+                      simulationData.regime_validity_flags?.electrolyte_molarity_validated_window,
+                    )} · ${(
+                      simulationData.electrolyte_diagnostics?.molarity_mol_l
+                      ?? resultsParameters.electrolyteMolarityMolL
+                      ?? 0.3
+                    ).toFixed(2)} mol/L`}
                     color={
-                      simulationData.electrolyte_diagnostics?.support_level === 'validated'
+                      simulationData.regime_validity_flags?.electrolyte_molarity_validated_window
                         ? 'success'
                         : simulationData.electrolyte_diagnostics?.support_level === 'soft_extrapolation'
                           ? 'warning'
@@ -2016,13 +2214,9 @@ function UnifiedTheoryPage() {
                 <Stack direction="row" spacing={1} sx={{ mt: 1 }} flexWrap="wrap" useFlexGap>
                   <Chip
                     size="small"
-                    color={simulationData.regime_validity_flags?.electrolyte_molarity_validated_window ? 'success' : 'warning'}
-                    label={`Validity regime: ${simulationData.regime_validity_flags?.electrolyte_molarity_validated_window ? 'validated' : 'extrapolated'}`}
-                  />
-                  <Chip
-                    size="small"
-                    color="info"
-                    label="Uncertainty interval: model-based confidence band"
+                    color={hasComputedUncertainty(simulationData) ? 'info' : 'default'}
+                    label={formatUncertaintyBandLabel(simulationData)}
+                    data-testid="uncertainty-band-chip"
                   />
                 </Stack>
                 {simulationData.unsupported_extrapolation_flags?.electrolyte_molarity_outside_supported_range && (
@@ -2038,7 +2232,15 @@ function UnifiedTheoryPage() {
               </Box>
             )}
 
-            <Tabs value={activeTab} onChange={handleTabChange} sx={{ borderBottom: 1, borderColor: 'divider' }}>
+            <Tabs
+              value={activeTab}
+              onChange={handleTabChange}
+              variant="scrollable"
+              scrollButtons="auto"
+              allowScrollButtonsMobile
+              aria-label="Unified theory simulation views"
+              sx={{ borderBottom: 1, borderColor: 'divider' }}
+            >
               <Tab label="3D Visualization" />
               <Tab label="Enhancement Timeline" />
               <Tab label="Proton Phases" />
@@ -2077,7 +2279,7 @@ function UnifiedTheoryPage() {
               {activeTab === 1 && simulationData && (
                 <EnhancementTimelinePanel
                   simulationData={simulationData}
-                  parameters={parameters}
+                  parameters={resultsParameters}
                 />
               )}
 
@@ -2088,8 +2290,18 @@ function UnifiedTheoryPage() {
               {activeTab === 3 && simulationData && (
                 <ResultsPanel
                   simulationData={simulationData}
-                  parameters={parameters}
+                  parameters={resultsParameters}
+                  detailLevel={detailLevel}
+                  showFirstResultCard={false}
                   onOpenGlossary={() => setGlossaryOpen(true)}
+                  eventBasis={{
+                    ...eventBasis,
+                    duration: eventBasis.duration !== ''
+                      ? eventBasis.duration
+                      : String(parameters.numCycles || ''),
+                  }}
+                  onEventBasisChange={setEventBasis}
+                  onRecomputeEvents={() => runSimulation()}
                 />
               )}
 
@@ -2145,6 +2357,7 @@ function UnifiedTheoryPage() {
           {alertMessage}
         </Alert>
       </Snackbar>
+      </PhysicalClockProvider>
     </Container>
   );
 }

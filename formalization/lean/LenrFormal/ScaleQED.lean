@@ -23,7 +23,7 @@ theorem nuclear_ha_not_claimed :
 
 theorem surface_claimed : continuumClaimed 2 := by
   unfold continuumClaimed
-  native_decide
+  decide
 
 /-- Weak-field Heisenberg-Euler: 1 + δ with δ ≪ 10^{-3} at 1e14 V/m.
     Milli-unit encoding: 1000 + 0 = 1000 (factor = 1.000). -/

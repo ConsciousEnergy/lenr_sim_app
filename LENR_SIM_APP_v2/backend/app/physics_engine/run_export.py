@@ -184,12 +184,23 @@ def _extract_uncertainty(results: Dict[str, Any]) -> Dict[str, Any]:
     engine = results.get("reaction_rate_engine") if isinstance(results, dict) else None
     if isinstance(engine, dict) and isinstance(engine.get("uncertainty"), dict):
         uq = engine["uncertainty"]
-        return {
+        summary = {
             "interval_kind": uq.get("interval_kind"),
             "credible_interval": uq.get("credible_interval"),
             "n_samples": uq.get("n_samples"),
             "seed": uq.get("seed"),
+            "status": uq.get("status"),
+            "reason": uq.get("reason"),
+            "model_id": uq.get("model_id"),
+            "scenario_id": uq.get("scenario_id"),
         }
+        exploratory = engine.get("exploratory_uncertainty")
+        if isinstance(exploratory, dict):
+            summary["exploratory"] = {
+                key: exploratory.get(key)
+                for key in ("status", "scenario_id", "model_id", "credible_interval", "claim_tier")
+            }
+        return summary
     if isinstance(results, dict) and isinstance(results.get("uncertainty_interval"), dict):
         return {"uncertainty_interval": results["uncertainty_interval"]}
     return {}

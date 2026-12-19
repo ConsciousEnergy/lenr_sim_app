@@ -2,8 +2,12 @@
 
 **Companion to:** [`A_Unified_Theoretical_Framework_for_LENR.md`](./A_Unified_Theoretical_Framework_for_LENR.md)  
 **Pack path:** `LENR_SIM_APP_v2/docs/v0.3.7-beta/paper/SUPPLEMENTARY_METHODS_AND_VERIFICATION.md`  
-**Version label:** `v0.3.7-beta-2026-12-10-r2-paper-ux-appendix`  
+**Version label:** `v0.3.7-beta-2026-12-18-r03-r07-honesty-sync`  
 **Companion software train:** 0.4.3-beta (markers unchanged; no Path B from this document alone)
+
+**Revision note (2026-12-18, Review 03/07 companion-software honesty sync).** Canonical MD + pack twins record Review 03 engine/honesty already landed on tip-`dev` (#602–#627) and Review 06/07 display honesty (#638–#647) where the manuscript describes those companion-software surfaces: host-site vs electron vs interstitial densities; Maxwellian \(\langle\sigma v\rangle\); Assenbaum accuracy license; Takahashi TSC as a simulator surrogate with 25 pm = RR-006 (not ≈25 fm); Q3 site-count and cap-ceiling numbers after P0-03 (25 pm unconstrained ceiling no longer falls short of \(R_{\mathrm{obs}}\); that is **not** closure); Lean public theorems without `native_decide`; Paper benchmark vs active event count; run ID / shared clock / preview-vs-integrated replay. No claim-tier raise; `lenr_proved` remains false; all five `EQ-OPEN-*` stay OPEN; RH/theta remain formalism only and never scored; markers stay 0.4.3-beta.
+
+**Revision note (2026-12-16, Review 03 manuscript wording).** Diadon adopted the Review 03 §4 title and abstract on 2026-12-16 PT. Canonical MD now uses the title *A Computational Framework for Evaluating Proposed Low-Energy Nuclear Reaction Mechanisms in Hydrogen-Loaded Condensed Matter* and the Review 03 abstract. The phrase *Coupling is all you need* is outreach copy, not a scientific subtitle. Gamow notation is written \(\exp[-\sqrt{(E_G/E)}]\). The ideal Rayleigh collapse expression defines \(\Delta P = P_{\infty} - P_{\text{cavity}}\). Implemented equations, sensitivity scenarios, and planned continuum solvers are listed separately in §3. No claim-tier raise; `lenr_proved` remains false; all five `EQ-OPEN-*` stay OPEN; markers stay 0.4.3-beta.
 
 ## Purpose
 

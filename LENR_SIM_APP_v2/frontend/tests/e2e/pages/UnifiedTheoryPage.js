@@ -77,6 +77,25 @@ export class UnifiedTheoryPage {
     await this.tab(/^results$/i).click();
   }
 
+  detailLevel(name) {
+    return this.page.getByRole('button', { name: new RegExp(`^${name}$`, 'i') });
+  }
+
+  async selectDetailLevel(name) {
+    await this.detailLevel(name).click();
+  }
+
+  async expandFormalAudit() {
+    const expander = this.page.getByTestId('formal-audit-details').getByRole('button').first();
+    if (await expander.getAttribute('aria-expanded') !== 'true') {
+      await expander.click();
+    }
+  }
+
+  firstResultCard() {
+    return this.page.getByTestId('first-result-card');
+  }
+
   /**
    * Legend entry of the enhancement chart. Recharts renders nothing at all when
    * its container resolves to zero height, so asserting a legend label is what

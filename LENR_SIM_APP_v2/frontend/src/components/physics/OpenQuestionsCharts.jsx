@@ -123,7 +123,7 @@ export default function OpenQuestionsCharts({ openQuestions }) {
   const threeBodyLog10 = when.three_body_log10_n;
   const activeLog10 = when.active_mode_log10_n;
   const rateData = [
-    { name: 'two_body', log10: Number.isFinite(n2) ? n2 : -40, fill: REF_COLOR },
+    { name: 'Paper benchmark', log10: Number.isFinite(n2) ? n2 : -40, fill: REF_COLOR },
     { name: '1-event', log10: 0, fill: OPEN_COLOR },
   ];
   if (trappedLog10 != null && Number.isFinite(trappedLog10)) {
@@ -131,8 +131,20 @@ export default function OpenQuestionsCharts({ openQuestions }) {
   }
   if (threeBodyLog10 != null && Number.isFinite(threeBodyLog10)) {
     rateData.push({ name: 'three_body', log10: threeBodyLog10, fill: SPEC_COLOR });
-  } else if (oq.rate_mode === 'trapped_state' && activeLog10 != null) {
-    rateData.push({ name: 'trapped_state (active)', log10: activeLog10, fill: SPEC_COLOR });
+  } else if (
+    oq.rate_mode === 'trapped_state'
+    && activeLog10 != null
+    && Number.isFinite(Number(activeLog10))
+  ) {
+    rateData.push({ name: 'trapped_state (active)', log10: Number(activeLog10), fill: SPEC_COLOR });
+  }
+  if (
+    when.active_expected_events?.status === 'computed'
+    && activeLog10 != null
+    && Number.isFinite(Number(activeLog10))
+    && oq.rate_mode !== 'trapped_state'
+  ) {
+    rateData.push({ name: 'active run', log10: Number(activeLog10), fill: SPEC_COLOR });
   }
 
   const comp = oq.composition || {};

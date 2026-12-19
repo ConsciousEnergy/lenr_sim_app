@@ -30,7 +30,13 @@ RUN pip install --no-cache-dir --upgrade pip && \
 # ==============================================================================
 FROM python:3.12-slim AS production
 
-ARG BUILD_VERSION=0.4.3-beta
+ARG BUILD_VERSION=0.4.4-beta
+# Live identity injected at build (infrastructure/scripts/runtime_manifest_hashes.py
+# build-args). Empty -> /api/version reports git_sha null and the SPA shows "unknown".
+ARG LENR_GIT_SHA=
+ARG LENR_EQUATION_IR_HASH=
+ARG LENR_PAPER_HASH=
+ARG LENR_DATASET_MANIFEST_HASH=
 
 # Labels
 LABEL org.opencontainers.image.title="LENR Simulation App Backend"
@@ -83,6 +89,10 @@ RUN mkdir -p /app/logs /app/data /app/static /app/static/cluster_fields && \
 # overlay peers that terminate TLS (Traefik/Caddy). Abuse budgeting still uses
 # app/security/client_ip.py (X-Real-IP / rightmost XFF); this flag only controls
 # uvicorn's ProxyHeadersMiddleware for scheme/client.host.
+ENV LENR_GIT_SHA=${LENR_GIT_SHA} \
+    LENR_EQUATION_IR_HASH=${LENR_EQUATION_IR_HASH} \
+    LENR_PAPER_HASH=${LENR_PAPER_HASH} \
+    LENR_DATASET_MANIFEST_HASH=${LENR_DATASET_MANIFEST_HASH}
 ENV PYTHONUNBUFFERED=1 \
     PYTHONDONTWRITEBYTECODE=1 \
     PYTHONPATH=/app \

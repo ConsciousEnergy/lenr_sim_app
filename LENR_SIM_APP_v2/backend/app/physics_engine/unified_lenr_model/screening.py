@@ -2,8 +2,6 @@
 import logging
 from typing import TYPE_CHECKING
 
-from app.physics_engine.constants import MAX_ENHANCEMENT_FACTOR
-
 from .config import EnhancementResult
 
 if TYPE_CHECKING:
@@ -26,30 +24,25 @@ def calculate_electron_screening(config: "SimulationConfig") -> EnhancementResul
     """
     from app.physics_engine.screening_kernel import (
         SCREENING_MODEL_ID,
+        applied_screening_factor,
         compute_screening_enhancement,
     )
+    from .reaction_identity import resolve_reaction_identity
 
     T = config.temperature
     material = getattr(config.host_material, "name", None) or getattr(
         config.host_material, "symbol", "palladium"
     )
+    reaction = resolve_reaction_identity(config).spec
     result = compute_screening_enhancement(
         temperature_k=T,
         material=str(material).lower(),
+        reaction=reaction if reaction.has_kinematics else None,
     )
-    # F07: EnhancementResult.value is physical Assenbaum only when licensed.
-    # Outside the accuracy regime emit identity (1.0); keep sensitivity
-    # bookkeeping in parameters (not a physical claim).
-    physical = result.get("physical_enhancement")
-    if physical is None:
-        enhancement = 1.0
-    else:
-        enhancement = float(physical)
-        if enhancement != enhancement or enhancement in (float("inf"), float("-inf")):
-            logger.warning(
-                "Non-finite screening enhancement; capping to MAX_ENHANCEMENT_FACTOR"
-            )
-            enhancement = float(MAX_ENHANCEMENT_FACTOR)
+    # F07: EnhancementResult.value is the uncapped physical Assenbaum factor only
+    # when physical_status == "computed"; otherwise identity, meaning omitted.
+    # Sensitivity bookkeeping stays in parameters (not a physical claim).
+    enhancement = applied_screening_factor(result)
     U_screen_ev = float(result.get("screening_potential_ev") or 0.0)
     threshold_met = U_screen_ev > 10
     return EnhancementResult(
@@ -70,13 +63,18 @@ def calculate_electron_screening(config: "SimulationConfig") -> EnhancementResul
             "accuracy_licensed": result.get("accuracy_licensed"),
             "approximation_license": result.get("approximation_license"),
             "ue_over_e": result.get("ue_over_e"),
-            "declared_approximation_relative_error": result.get(
-                "declared_approximation_relative_error"
-            ),
+            "expansion_parameter": result.get("expansion_parameter"),
             "physical_enhancement": result.get("physical_enhancement"),
+            "physical_log10_enhancement": result.get("physical_log10_enhancement"),
+            "physical_status": result.get("physical_status"),
+            "presentation_ceiling": result.get("presentation_ceiling"),
+            "scenario_max_enhancement": result.get("scenario_max_enhancement"),
+            "physical_exceeds_scenario_max": result.get("physical_exceeds_scenario_max"),
             "accuracy_equation_id": result.get("accuracy_equation_id"),
             "exceeds_adiabatic_limit": result.get("exceeds_adiabatic_limit"),
             "thermal_energy_ev": result.get("thermal_energy_ev"),
+            "reaction_id": result.get("reaction_id"),
+            "reaction_source": result.get("reaction_source"),
         },
         category="primary",
     )

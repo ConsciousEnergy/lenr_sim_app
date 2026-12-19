@@ -14,7 +14,7 @@ const openQuestionsFixture = require('../fixtures/open_questions_wh_v2.json');
 
 const LAB_RESPONSE = {
   success: true,
-  contract_version: 'v0.4.3-beta-science-gate-1',
+  contract_version: 'v0.4.4-beta-science-gate-1',
   collapse_results: {
     min_radius_um: 6.0,
     max_temperature_k: 2539,
@@ -58,6 +58,8 @@ test.describe('Open-questions lab (WH-ENP-01 v2)', () => {
     await unifiedTheoryPage.goto();
     await unifiedTheoryPage.runSimulationButton().click();
     await unifiedTheoryPage.openResults();
+    await unifiedTheoryPage.selectDetailLevel('Researcher');
+    await unifiedTheoryPage.expandFormalAudit();
     await expect(unifiedTheoryPage.openQuestionsVirtualLab()).toBeVisible();
   });
 

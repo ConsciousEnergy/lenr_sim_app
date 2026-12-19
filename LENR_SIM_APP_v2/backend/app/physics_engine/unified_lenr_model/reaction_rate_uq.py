@@ -1,59 +1,59 @@
-"""Uncertainty quantification for the reaction-rate engine (Phase 5 / RR-006).
+"""Uncertainty quantification for the reaction-rate engine (Phase 5 / RR-006, Review 03 P0-01, P1-07).
 
-Propagates the dominant input uncertainties through a chosen rate mode and
-reports a predictive distribution with credible intervals. Uses only numpy +
-scipy (scipy.stats.qmc Sobol sequence), so no new dependency is introduced.
+Every draw is evaluated by ``rate_evaluator.evaluate_rate``, the same function
+that computes the point, so a point and its interval differ only in parameter
+values. A named ``UQScenario`` (``uq_scenarios``) supplies the model for the
+case and the priors; parameters it does not vary are held at the point's
+values. Uses only numpy + scipy (scipy.stats.qmc Sobol sequence).
 
-Two layers, both deterministic given a seed:
-1. **Sobol propagation** -- low-discrepancy sampling of mode-specific inputs:
-   - ``two_body``: screening potential, tunneling enhancement
-   - ``trapped_state``: trap separation, lifetime, fusion_probability
-     (screening/enhancement dims are reserved in the Sobol layout for a
-     uniform sample matrix shape but are **not** consumed by the trapped-state
-     rate formula today)
-   - ``three_body``: compression, conversion_probability, proton_fraction,
-     mass_renormalization
-   to obtain the predictive rate distribution and a first-order variance-based
-   sensitivity ranking.
-2. **Optional Bayesian band update** -- when an experimental rate band is
-   supplied, samples are importance-weighted by a log-normal likelihood centred
-   on the band, yielding a posterior credible interval. This is a pragmatic,
-   data-light Bayesian update (no external MCMC dependency) and is non-blocking.
-
-Credible intervals are reported as percentiles of the (weighted) predictive
-distribution; the term "credible interval" is used for the posterior-weighted
-case and "predictive interval" for the prior-only case.
+Layers, all deterministic given a seed (sampling in ``uq_sampling``, audit helpers in ``uq_audit``):
+1. **Sobol propagation** over the scenario's free priors: the prior predictive
+   distribution (linear and log10 quantiles) with attempted / valid / excluded /
+   out-of-domain counts. No valid draw → ``status="unavailable"``.
+2. **Optional band likelihood**: Gaussian in log10 rate, normalized in log
+   space, with effective sample size and an incompatible-data flag. Prior-only
+   quantiles are always reported beside the weighted ones.
+3. **Optional audits**: replicated first/total-order Sobol indices of log10 rate
+   (``sobol_indices``) and quantile convergence across scrambled sequences.
 """
 from __future__ import annotations
 
 from dataclasses import dataclass, field
-from typing import Dict, List, Optional, Tuple
+from typing import Any, Dict, List, Optional, Sequence, Tuple
 
 import numpy as np
-from scipy.stats import qmc
-
-from app.physics_engine.constants import MAX_ENHANCEMENT_FACTOR
 
 from .config import SimulationConfig
-from .cross_sections import calculate_reaction_rate as _two_body_rate
-from .reaction_rate_engine import (
-    RateMode,
-    compute_reaction_rate,
-    DEFAULT_TRAP_SEPARATION_M,
-    DEFAULT_CLUSTER_LIFETIME_S,
-    DEFAULT_COMPRESSION_RATIO,
-    DEFAULT_PROTON_FRACTION,
-    DEFAULT_THREE_BODY_CONVERSION,
-    DEFAULT_MASS_RENORMALIZATION,
+from .rate_evaluator import RatePoint, bare_reference_point, build_rate_point, normalize_rate_mode
+from .reaction_rate_engine import RateMode
+from .sobol_indices import sobol_indices
+from .uq_audit import (
+    LIKELIHOOD_FORM,
+    LOG10_RATE_UNITS,
+    QUANTILES,
+    RATE_UNITS,
+    draw_counts,
+    log_rate_correlation,
+    uncertainty_components,
 )
-from .screening_data import get_screening_potential_range
+from .uq_sampling import (
+    ScenarioDraws,
+    evaluate_unit,
+    sample_rate_scenario,
+    scenario_setup,
+    summarize_draws,
+)
+from .uq_scenarios import (
+    ENHANCEMENT_PRIOR_HI,
+    ENHANCEMENT_PRIOR_LO,
+    EXPLORATORY_DEFAULT_SCENARIO,
+    UQScenario,
+    get_scenario,
+)
 
-# Paper-adopted tunneling enhancement prior band (RR-001 / R2-08). This is
-# deliberate scenario policy for UQ draws — not a physics bound, not a
-# measured CI, and not the arithmetic consequence of §2.8 component-range
-# endpoints (~10^2.5–10^5.5). See app.physics_engine.rate_factor_dag.
-ENHANCEMENT_PRIOR_LO: float = 1e3
-ENHANCEMENT_PRIOR_HI: float = float(MAX_ENHANCEMENT_FACTOR)
+# Audit tolerance for quantile convergence across scrambles (model assumption).
+CONVERGENCE_TOL_DEX = 0.1
+_CONVERGENCE_KEYS = ("p05", "p50", "p95")
 
 
 @dataclass(frozen=True)
@@ -65,59 +65,122 @@ class UQResult:
     median: float
     mean: float
     credible_interval: Dict[str, float]  # keys: p05, p50, p95 (+ p25,p75)
-    interval_kind: str  # "predictive" or "posterior_credible"
+    interval_kind: str  # "predictive", "posterior_credible" or "unavailable"
     n_samples: int
     seed: int
-    sensitivity: Dict[str, float] = field(default_factory=dict)
+    log_rate_correlation: Dict[str, Any] = field(default_factory=dict)
     references: List[str] = field(default_factory=list)
     notes: str = ""
+    scenario: Dict[str, object] = field(default_factory=dict)
+    model_id: str = ""
+    point_model_id: str = ""
+    varied_parameters: List[str] = field(default_factory=list)
+    held_parameters: Dict[str, float] = field(default_factory=dict)
+    inapplicable_priors: List[str] = field(default_factory=list)
+    point_outside_prior_support: List[str] = field(default_factory=list)
+    log10_credible_interval: Dict[str, Optional[float]] = field(default_factory=dict)
+    status: str = "computed"
+    reason: Optional[str] = None
+    counts: Dict[str, Any] = field(default_factory=dict)
+    prior_credible_interval: Dict[str, float] = field(default_factory=dict)
+    prior_log10_credible_interval: Dict[str, Optional[float]] = field(default_factory=dict)
+    likelihood: Dict[str, Any] = field(default_factory=dict)
+    convergence: Dict[str, Any] = field(default_factory=dict)
+    sobol: Dict[str, Any] = field(default_factory=dict)
+    components: Dict[str, Any] = field(default_factory=dict)
+    audit: Dict[str, Any] = field(default_factory=dict)
+
+    @property
+    def sensitivity(self) -> Dict[str, float]:
+        """Deprecated alias of ``log_rate_correlation["scores"]`` (correlation shares, not Sobol indices)."""
+        return dict(self.log_rate_correlation.get("scores", {}))
 
     def as_dict(self) -> Dict[str, object]:
-        return {
+        out: Dict[str, object] = {
+            "status": self.status,
             "mode": self.mode,
             "claim_tier": self.claim_tier,
-            "median": float(self.median),
-            "mean": float(self.mean),
-            "credible_interval": {k: float(v) for k, v in self.credible_interval.items()},
             "interval_kind": self.interval_kind,
             "n_samples": int(self.n_samples),
             "seed": int(self.seed),
-            "sensitivity": {k: float(v) for k, v in self.sensitivity.items()},
+            "counts": dict(self.counts),
             "references": list(self.references),
             "notes": self.notes,
+            "scenario_id": self.scenario.get("scenario_id"),
+            "scenario": dict(self.scenario),
+            "model_id": self.model_id,
+            "point_model_id": self.point_model_id,
+            "model_matches_point": self.model_id == self.point_model_id,
+            "varied_parameters": list(self.varied_parameters),
+            "held_parameters": dict(self.held_parameters),
+            "inapplicable_priors": list(self.inapplicable_priors),
+            "point_outside_prior_support": list(self.point_outside_prior_support),
+            "audit": dict(self.audit),
+        }
+        if self.status != "computed":
+            return {**out, "reason": self.reason}
+        return {
+            **out,
+            "median": float(self.median),
+            "mean": float(self.mean),
+            "credible_interval": {k: float(v) for k, v in self.credible_interval.items()},
+            "log10_credible_interval": dict(self.log10_credible_interval),
+            "prior_credible_interval": {k: float(v) for k, v in self.prior_credible_interval.items()},
+            "prior_log10_credible_interval": dict(self.prior_log10_credible_interval),
+            "likelihood": dict(self.likelihood),
+            "log_rate_correlation": dict(self.log_rate_correlation),
+            "sensitivity": self.sensitivity,
+            "sensitivity_is": "deprecated alias of log_rate_correlation.scores; not Sobol indices",
+            "sobol_indices": dict(self.sobol),
+            "convergence": dict(self.convergence),
+            "uncertainty_components": dict(self.components),
         }
 
 
-def _loguniform(unit: np.ndarray, lo: float, hi: float) -> np.ndarray:
-    """Map [0,1) samples to a log-uniform range (for span-many-decades priors)."""
-    log_lo, log_hi = np.log10(lo), np.log10(hi)
-    return np.power(10.0, log_lo + unit * (log_hi - log_lo))
+def _spread(values: List[Optional[float]]) -> Optional[float]:
+    if all(v is None for v in values):
+        return 0.0
+    if any(v is None for v in values):
+        return None
+    return float(max(values) - min(values))
 
 
-def _tunneling_from_enhancement(config: SimulationConfig, enhancement: float) -> float:
-    """Approximate tunneling probability for a given screening enhancement.
+def _convergence(config, point, scenario, *, n_samples, seed, vary, band, first, replicates) -> Dict[str, Any]:
+    if replicates < 1:
+        return {"status": "not_run", "detail": "pass convergence_replicates >= 1 to compare scrambled sequences"}
+    seeds = [seed + r for r in range(replicates + 1)]
+    summaries = [first] + [
+        summarize_draws(sample_rate_scenario(config, point, scenario, n_samples=n_samples, seed=s, vary=vary), band)
+        for s in seeds[1:]
+    ]
+    layers = ["prior"] + (["weighted"] if first["interval_kind"] == "posterior_credible" else [])
+    spread = {
+        layer: {k: _spread([s[f"{layer}_log10"][k] for s in summaries]) for k in _CONVERGENCE_KEYS}
+        for layer in layers
+    }
+    worst = [v for layer in spread.values() for v in layer.values()]
+    return {
+        "status": "computed",
+        "scramble_seeds": seeds,
+        "tolerance_dex": CONVERGENCE_TOL_DEX,
+        "log10_quantiles_by_seed": {
+            str(s): {k: summ["prior_log10"][k] for k in _CONVERGENCE_KEYS} for s, summ in zip(seeds, summaries)
+        },
+        "spread_dex": spread,
+        "converged": all(v is not None and v <= CONVERGENCE_TOL_DEX for v in worst),
+    }
 
-    Mirrors cross_sections.calculate_tunneling_probability without importing the
-    enhancement pipeline, so the UQ stays cheap and vectorisable.
-    """
-    from scipy import constants as const
 
-    T = config.temperature
-    m_reduced = 0.5 * config.reactant.atomic_mass * const.u
-    E = 1.5 * const.k * T
-    z = config.reactant.atomic_number
-    eta = z * z * const.alpha * np.sqrt(m_reduced * const.c**2 / (2.0 * E))
-    p_gamow = np.exp(-2.0 * np.pi * eta)
-    return float(min(p_gamow * enhancement, 1.0))
+def _sobol(config, point, scenario, *, vary, n_base, replicates, seed) -> Dict[str, Any]:
+    if replicates < 1:
+        return {"status": "not_run", "detail": "pass sobol_replicates >= 1 for first- and total-order indices"}
+    model, free, base, _, _ = scenario_setup(point, scenario, vary)
 
+    def log10_rate(unit: np.ndarray) -> np.ndarray:
+        return evaluate_unit(config, model, base, free, unit)[1]
 
-def _sample_unit(n_samples: int, n_dims: int, seed: int) -> np.ndarray:
-    """Deterministic Sobol sample in the unit hypercube."""
-    sampler = qmc.Sobol(d=n_dims, scramble=True, seed=seed)
-    # Sobol is happiest with powers of two; round up then trim.
-    m = int(np.ceil(np.log2(max(n_samples, 2))))
-    pts = sampler.random_base2(m=m)
-    return pts[:n_samples]
+    report = sobol_indices(log10_rate, [p.parameter for p in free], n_base=n_base, n_replicates=replicates, seed=seed)
+    return {**report, "output": "log10_rate_per_m3_s", "units": LOG10_RATE_UNITS}
 
 
 def propagate_rate_uncertainty(
@@ -128,213 +191,113 @@ def propagate_rate_uncertainty(
     seed: Optional[int] = None,
     experimental_band: Optional[Tuple[float, float]] = None,
     material_key: str = "palladium",
+    point: Optional[RatePoint] = None,
+    scenario: Optional[UQScenario | str] = None,
+    vary: Optional[Sequence[str]] = None,
+    convergence_replicates: int = 0,
+    sobol_replicates: int = 0,
+    sobol_base_samples: int = 256,
 ) -> UQResult:
-    """Propagate input uncertainty through the rate model (RORO).
+    """Propagate a named scenario's priors through the evaluator (RORO).
 
-    Parameters
-    ----------
+    ``point`` defaults to the bare reference (two-body) or the kernel defaults;
+    ``scenario`` defaults to ``EXPLORATORY_DEFAULT_SCENARIO[mode]``; ``vary``
+    restricts the free priors (the rest are held at the point). Raises
+    ``DuplicatedFactorError`` for a scenario whose model the DAG rejects.
+
     experimental_band:
-        Optional ``(low, high)`` reactions/m^3/s band. If given, samples are
-        importance-weighted by a log-normal likelihood centred on the band's
-        geometric mean to produce a posterior credible interval.
+        Optional ``(low, high)`` reactions/m^3/s band; importance weights from a
+        Gaussian in log10 rate centred on its geometric mean (``uq_audit``).
+    convergence_replicates / sobol_replicates:
+        Opt-in audits; each costs ``n_samples`` or ``sobol_base_samples·(d+2)``
+        evaluations per replicate.
     """
     seed = 12345 if seed is None else int(seed)
-    mode_value = mode.value if isinstance(mode, RateMode) else str(mode).lower()
-    scr = get_screening_potential_range(material_key)
-
-    is_trapped = mode_value == RateMode.TRAPPED_STATE.value
-    is_three = mode_value == RateMode.THREE_BODY.value
-    if is_trapped:
-        n_dims = 5
-    elif is_three:
-        n_dims = 4  # compression, conversion, proton_fraction, mass_renorm
-    else:
-        n_dims = 2
-    unit = _sample_unit(n_samples, n_dims, seed)
-
-    # Screening potential prior over the cited material range (eV).
-    u_screen = (
-        scr.minimum + unit[:, 0] * (scr.maximum - scr.minimum)
-        if not is_three
-        else np.full(n_samples, scr.typical)
-    )
-    # Tunneling enhancement prior: 1e3–MAX_ENHANCEMENT_FACTOR (RR-001 band).
-    enhancement = (
-        _loguniform(unit[:, 1], ENHANCEMENT_PRIOR_LO, ENHANCEMENT_PRIOR_HI)
-        if not is_three
-        else np.ones(n_samples)
-    )
-
-    if is_trapped:
-        trap_sep = _loguniform(unit[:, 2], 1e-12, 1e-10)   # 1-100 pm
-        lifetime = _loguniform(unit[:, 3], 1e-21, 1e-19)   # collapse time
-        fusion_prob = _loguniform(unit[:, 4], 1e-6, 1.0)
-        compression = np.full(n_samples, DEFAULT_COMPRESSION_RATIO)
-        conversion = np.full(n_samples, DEFAULT_THREE_BODY_CONVERSION)
-        proton_frac = np.full(n_samples, DEFAULT_PROTON_FRACTION)
-        mass_renorm = np.full(n_samples, DEFAULT_MASS_RENORMALIZATION)
-    elif is_three:
-        trap_sep = np.full(n_samples, DEFAULT_TRAP_SEPARATION_M)
-        lifetime = np.full(n_samples, DEFAULT_CLUSTER_LIFETIME_S)
-        fusion_prob = np.ones(n_samples)
-        compression = _loguniform(unit[:, 0], 1.0, 1e3)
-        conversion = _loguniform(unit[:, 1], 1e-12, 1e-2)
-        proton_frac = unit[:, 2]  # uniform [0,1)
-        mass_renorm = 2.0 + unit[:, 3] * 6.0  # 2–8 (threshold ≈ 2.53)
-    else:
-        trap_sep = np.full(n_samples, DEFAULT_TRAP_SEPARATION_M)
-        lifetime = np.full(n_samples, DEFAULT_CLUSTER_LIFETIME_S)
-        fusion_prob = np.ones(n_samples)
-        compression = np.full(n_samples, DEFAULT_COMPRESSION_RATIO)
-        conversion = np.full(n_samples, DEFAULT_THREE_BODY_CONVERSION)
-        proton_frac = np.full(n_samples, DEFAULT_PROTON_FRACTION)
-        mass_renorm = np.full(n_samples, DEFAULT_MASS_RENORMALIZATION)
-
-    rates = np.empty(n_samples, dtype=float)
-    if is_trapped:
-        for i in range(n_samples):
-            res = compute_reaction_rate(
-                config,
-                1.0,
-                mode=mode_value,
-                trap_separation_m=float(trap_sep[i]),
-                cluster_lifetime_s=float(lifetime[i]),
-                fusion_probability=float(fusion_prob[i]),
-            )
-            rates[i] = res.rate_per_m3_s
-    elif is_three:
-        for i in range(n_samples):
-            res = compute_reaction_rate(
-                config,
-                1.0,
-                mode=mode_value,
-                compression_ratio=float(compression[i]),
-                conversion_probability=float(conversion[i]),
-                proton_fraction=float(proton_frac[i]),
-                mass_renormalization=float(mass_renorm[i]),
-            )
-            rates[i] = res.rate_per_m3_s
-    else:
-        for i in range(n_samples):
-            rates[i] = _two_body_rate(
-                config,
-                float(enhancement[i]),
-                screening_energy_keV=float(u_screen[i]) / 1000.0,
-            )
-
-    # Keep zeros: a vanishing two-body cold rate is an honest, physical outcome.
-    finite = np.isfinite(rates)
-    unit = unit[finite]
-    rates = rates[finite]
-    if rates.size == 0:
-        rates = np.array([0.0])
-        unit = np.zeros((1, n_dims))
-
-    weights = np.ones(rates.size)
-    interval_kind = "predictive"
-    if experimental_band is not None and rates.size > 1:
-        lo, hi = experimental_band
-        if lo > 0 and hi > 0:
-            target = np.sqrt(lo * hi)
-            sigma = max(np.log10(hi / lo) / 2.0, 0.1)
-            log_resid = (np.log10(np.clip(rates, 1e-300, None)) - np.log10(target)) / sigma
-            weights = np.exp(-0.5 * log_resid**2)
-            if weights.sum() > 0:
-                interval_kind = "posterior_credible"
-            else:
-                weights = np.ones(rates.size)
-
-    summary = _weighted_summary(rates, weights)
-    sensitivity = _first_order_sensitivity(
-        unit, rates, mode_value
-    ) if rates.size > 1 else {}
-
-    if is_trapped:
-        refs = ["takahashi2016", "floquetwkb2026"]
-        claim = "speculative_exploratory"
-    elif is_three:
-        refs = ["widomlarsen2006", "tennfors2013", "steinetz2020exp", "miles1993"]
-        claim = "speculative_exploratory"
-    else:
-        refs = ["gamow1928"]
-        claim = "established_reference"
-    refs += [c for c in scr.citations]
-    return UQResult(
+    mode_value = normalize_rate_mode(mode)
+    if point is None:
+        point = (
+            bare_reference_point(config) if mode_value == RateMode.TWO_BODY.value
+            else build_rate_point(config, mode=mode_value)
+        )
+    if scenario is None:
+        scenario = EXPLORATORY_DEFAULT_SCENARIO[mode_value]
+    if isinstance(scenario, str):
+        scenario = get_scenario(scenario, material_key)
+    draws = sample_rate_scenario(config, point, scenario, n_samples=n_samples, seed=seed, vary=vary)
+    counts = draw_counts(draws.statuses)
+    shared = dict(
         mode=mode_value,
-        claim_tier=claim,
-        median=summary["p50"],
-        mean=summary["mean"],
-        credible_interval={k: summary[k] for k in ("p05", "p25", "p50", "p75", "p95")},
-        interval_kind=interval_kind,
-        n_samples=int(rates.size),
+        claim_tier=scenario.claim_tier,
         seed=seed,
-        sensitivity=sensitivity,
-        references=refs,
+        references=list(scenario.references),
+        scenario=scenario.as_dict(),
+        model_id=draws.model_id,
+        point_model_id=point.model.model_id,
+        varied_parameters=list(draws.varied),
+        held_parameters=dict(draws.held),
+        inapplicable_priors=list(draws.inapplicable),
+        point_outside_prior_support=list(draws.point_outside_support),
+        counts=counts,
+        audit={
+            "seed": seed,
+            "sequence": "scipy.stats.qmc.Sobol(scramble=True)",
+            "n_requested": int(n_samples),
+            "n_drawn_power_of_two": int(draws.n_drawn),
+            "balanced": int(draws.n_drawn) == int(n_samples),
+            "priors": "scenario.priors (distribution, support, units, source)",
+            "likelihood_form": LIKELIHOOD_FORM,
+            "units": {"rate": RATE_UNITS, "log10_rate": LOG10_RATE_UNITS},
+        },
+    )
+    if counts["valid"] == 0:
+        return UQResult(
+            median=float("nan"), mean=float("nan"), credible_interval={}, interval_kind="unavailable",
+            n_samples=0, status="unavailable", reason="no_valid_draws",
+            notes=f"No valid draw of {scenario.scenario_id}: no interval is reported.", **shared,
+        )
+
+    summary = summarize_draws(draws, experimental_band)
+    valid = draws.valid
+    convergence = _convergence(
+        config, point, scenario, n_samples=n_samples, seed=seed, vary=vary, band=experimental_band,
+        first=summary, replicates=int(convergence_replicates),
+    )
+    deltas = [s.log10_step_halving_delta for s in draws.statuses if s.log10_step_halving_delta is not None]
+    weighted = summary["weighted"]
+    return UQResult(
+        median=weighted["p50"],
+        mean=weighted["mean"],
+        credible_interval={k: weighted[k] for k, _ in QUANTILES},
+        interval_kind=summary["interval_kind"],
+        n_samples=int(valid.sum()),
+        log_rate_correlation=log_rate_correlation(draws.unit[valid], draws.log10_rates[valid], draws.varied),
         notes=(
-            "Sobol propagation over cited priors; "
-            + ("posterior weighted to experimental band." if interval_kind ==
+            f"Sobol propagation of the {scenario.kind} scenario {scenario.scenario_id} "
+            "through the shared rate evaluator; "
+            + ("posterior weighted to experimental band." if summary["interval_kind"] ==
                "posterior_credible" else "prior-only predictive interval.")
         ),
+        log10_credible_interval=summary["weighted_log10"],
+        prior_credible_interval={k: summary["prior"][k] for k, _ in QUANTILES},
+        prior_log10_credible_interval=summary["prior_log10"],
+        likelihood=summary["likelihood"],
+        convergence=convergence,
+        sobol=_sobol(config, point, scenario, vary=vary, n_base=int(sobol_base_samples),
+                     replicates=int(sobol_replicates), seed=seed),
+        components=uncertainty_components(
+            varied=draws.varied, held=draws.held, likelihood=summary["likelihood"], convergence=convergence,
+            quadrature_delta_max=max(deltas) if deltas else None, model_id=draws.model_id,
+            extrapolation_flags=scenario.extrapolation_flags,
+        ),
+        **shared,
     )
-
-
-def _weighted_summary(values: np.ndarray, weights: np.ndarray) -> Dict[str, float]:
-    """Weighted percentiles + mean (log-stable for many-decade spreads)."""
-    order = np.argsort(values)
-    v = values[order]
-    w = weights[order]
-    cw = np.cumsum(w)
-    if cw[-1] <= 0:
-        cw = np.arange(1, len(v) + 1, dtype=float)
-    cw = cw / cw[-1]
-
-    def q(p: float) -> float:
-        return float(np.interp(p, cw, v))
-
-    mean = float(np.average(values, weights=weights)) if weights.sum() > 0 else float(np.mean(values))
-    return {
-        "p05": q(0.05), "p25": q(0.25), "p50": q(0.50),
-        "p75": q(0.75), "p95": q(0.95), "mean": mean,
-    }
-
-
-def _first_order_sensitivity(
-    unit: np.ndarray, rates: np.ndarray, mode_value: str
-) -> Dict[str, float]:
-    """Cheap variance-based sensitivity: correlation of each input with log-rate."""
-    if mode_value == RateMode.TRAPPED_STATE.value:
-        names = [
-            "screening_potential_eV",
-            "tunneling_enhancement",
-            "trap_separation_m",
-            "cluster_lifetime_s",
-            "fusion_probability",
-        ]
-    elif mode_value == RateMode.THREE_BODY.value:
-        names = [
-            "compression_ratio",
-            "conversion_probability",
-            "proton_fraction",
-            "mass_renormalization",
-        ]
-    else:
-        names = ["screening_potential_eV", "tunneling_enhancement"]
-    log_rate = np.log10(np.clip(rates, 1e-300, None))
-    out: Dict[str, float] = {}
-    for i, name in enumerate(names):
-        if i >= unit.shape[1]:
-            break
-        col = unit[:, i]
-        if np.std(col) < 1e-12 or np.std(log_rate) < 1e-12:
-            out[name] = 0.0
-        else:
-            out[name] = float(abs(np.corrcoef(col, log_rate)[0, 1]))
-    total = sum(out.values()) or 1.0
-    return {k: v / total for k, v in out.items()}
 
 
 __all__ = [
+    "CONVERGENCE_TOL_DEX",
     "UQResult",
+    "ScenarioDraws",
+    "sample_rate_scenario",
     "propagate_rate_uncertainty",
     "ENHANCEMENT_PRIOR_LO",
     "ENHANCEMENT_PRIOR_HI",

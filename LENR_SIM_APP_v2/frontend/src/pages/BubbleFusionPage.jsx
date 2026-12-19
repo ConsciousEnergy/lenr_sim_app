@@ -22,6 +22,10 @@ import BubbleFusionVisualizer from '../components/visualization/BubbleFusionVisu
 import BubbleFusionParameterControls from '../components/controls/BubbleFusionParameterControls';
 import EngineMaturityBadge from '../components/EngineMaturityBadge';
 import { API_BASE_URL } from '../config/api';
+import {
+  formatBubbleFusionPeakPressureDisplay,
+  formatFusionProbabilityDisplay,
+} from '../utils/bubbleFusionDisplay';
 
 // API base URL
 const API_BASE = API_BASE_URL;
@@ -60,7 +64,7 @@ export function buildSchematicBubbleFusionPayload(parameters, fallback) {
       max_pressure_bar: fallback.maxPressure,
       compression_ratio: fallback.compressionRatio,
       peak_velocity_km_s: null,
-      fusion_probability: 0,
+      fusion_probability: null,
       peak_enhancement: null,
     },
     schematic_note:
@@ -283,11 +287,13 @@ const BubbleFusionPage = () => {
     }
   }, [parameters]);
   
-  // Optional fusion probability from visualizer HUD (does not trigger a second API call)
+  // Optional fusion probability from visualizer (engine-only; never default null to zero).
   const handleProbabilityCalculated = useCallback((probability) => {
     setResults((prev) => {
       if (!prev) return prev;
-      if (prev.fusionProbability != null) return prev;
+      if (prev.fusionProbability != null || typeof probability !== 'number' || !Number.isFinite(probability)) {
+        return prev;
+      }
       return { ...prev, fusionProbability: probability };
     });
   }, []);
@@ -382,14 +388,14 @@ const BubbleFusionPage = () => {
               
               <Box sx={{ mb: 1 }}>
                 <Typography variant="body2" color="textSecondary">
-                  Maximum Pressure:
+                  Max reporting-proxy pressure:
                 </Typography>
-                <Typography variant="h6" color="primary">
-                  {results.maxPressureGpa != null
-                    ? `${Number(results.maxPressureGpa).toFixed(2)} GPa`
-                    : results.maxPressure != null
-                      ? `${Number(results.maxPressure).toLocaleString()} bar`
-                      : 'N/A'}
+                <Typography variant="h6" color="primary" data-testid="bubble-fusion-peak-pressure">
+                  {formatBubbleFusionPeakPressureDisplay({
+                    max_pressure_pa: results.maxPressure != null ? results.maxPressure * 1e5 : null,
+                    max_pressure_gpa: results.maxPressureGpa,
+                    max_pressure_bar: results.maxPressure,
+                  }) ?? 'N/A'}
                 </Typography>
               </Box>
               
@@ -511,10 +517,11 @@ const BubbleFusionPage = () => {
                   size="small" 
                   variant="outlined"
                 />
-                <Chip 
-                  label={`Probability: ${results.fusionProbability?.toExponential(2) || 'N/A'}`} 
-                  color="secondary" 
-                  size="small" 
+                <Chip
+                  data-testid="bubble-fusion-fusion-probability"
+                  label={`Probability: ${formatFusionProbabilityDisplay(results.fusionProbability)}`}
+                  color="secondary"
+                  size="small"
                   variant="outlined"
                 />
                 {results.neutronYield != null && (
@@ -576,8 +583,7 @@ const BubbleFusionPage = () => {
               showPressureField={parameters.showPressureField}
               showTemperatureField={parameters.showTemperatureField}
               showCollapse={parameters.showCollapse}
-              width={800}
-              height={500}
+              adaptiveSize
               onRenderComplete={handleProbabilityCalculated}
               enginePayload={enginePayload}
               provenance={provenance}

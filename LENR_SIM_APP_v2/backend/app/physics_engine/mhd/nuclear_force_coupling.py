@@ -157,10 +157,20 @@ def compute_gamow_energy(Z1: int = 1, Z2: int = 1, mu_amu: float = 1.0) -> float
     return (PI * alpha * Z1 * Z2)**2 * 2.0 * mu_c2_keV
 
 
+def get_sfactor_parameters(reaction: str) -> Optional[Dict[str, float]]:
+    """Copy of the tabulated S-factor parameters for ``reaction``, or None."""
+    params = {**_DD_SFACTOR_PARAMS, **_PD_SFACTOR_PARAMS}.get(reaction)
+    return dict(params) if params is not None else None
+
+
 def compute_nuclear_cross_section(
     E_keV: float,
     reaction: str = "D(d,n)He3",
     screening_energy_keV: float = 0.0,
+    *,
+    z1: Optional[int] = None,
+    z2: Optional[int] = None,
+    mu_amu: Optional[float] = None,
 ) -> NuclearCrossSectionResult:
     """Compute energy-dependent nuclear cross-section using astrophysical S-factor.
 
@@ -177,6 +187,9 @@ def compute_nuclear_cross_section(
     screening_energy_keV : float
         Electron screening energy (keV) that effectively shifts the
         tunnelling energy:  E_eff = E + U_s.
+    z1, z2, mu_amu : optional
+        Charges and reduced mass from the caller's ``ReactionSpec``. When
+        omitted, the per-channel defaults below apply.
     """
     result = NuclearCrossSectionResult(energy_keV=E_keV, channel=reaction)
 
@@ -190,13 +203,16 @@ def compute_nuclear_cross_section(
     # D+D: reduced mass = m_D/2
     if reaction.startswith("D(d,"):
         Z1, Z2 = 1, 1
-        mu_amu = M_DEUTERON / (2.0 * AMU)  # ≈1.007 amu
+        default_mu_amu = M_DEUTERON / (2.0 * AMU)  # ≈1.007 amu
     elif reaction.startswith("p(d,"):
         Z1, Z2 = 1, 1
-        mu_amu = (MP * M_DEUTERON) / ((MP + M_DEUTERON) * AMU)
+        default_mu_amu = (MP * M_DEUTERON) / ((MP + M_DEUTERON) * AMU)
     else:
         Z1, Z2 = 1, 1
-        mu_amu = 1.0
+        default_mu_amu = 1.0
+    Z1 = Z1 if z1 is None else int(z1)
+    Z2 = Z2 if z2 is None else int(z2)
+    mu_amu = default_mu_amu if mu_amu is None else float(mu_amu)
 
     # Effective energy with screening
     E_eff = E_keV + screening_energy_keV

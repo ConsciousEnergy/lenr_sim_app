@@ -58,6 +58,7 @@ import { ScaleBar } from './QuantumFluxVisualization';
 // Import VisualizationLegend for comprehensive display
 import VisualizationLegend from './VisualizationLegend';
 import BubbleLatticeTimelineControls from './BubbleLatticeTimelineControls';
+import PhysicalClockSceneChip from './PhysicalClockSceneChip';
 import VizHudReadouts from './VizHudReadouts';
 import EnhancementBreakdownDrawer from './EnhancementBreakdownDrawer';
 import { buildCollapseHudChannels } from '../../utils/vizChannelBindings';
@@ -92,6 +93,13 @@ import {
   occupancyGlowSiteStrength,
   resolveOccupancyGlowPlan,
 } from '../../utils/occupancyGlow';
+import {
+  isLocalFallbackRoute,
+  isPreviewRoute,
+  isStreamPreviewRoute,
+  previewProvenanceLabel,
+  routeModeFromSimulation,
+} from '../../utils/previewBoundaries';
 import {
   SCHEMATIC_SHELL_LABEL,
   resolveSchematicShellSpec,
@@ -200,13 +208,14 @@ import {
   buildLatticeScaleDescriptor,
 } from '../../utils/materialScale';
 import { UBLV_OVERLAY_CHROME_DEFAULTS } from './ublvOverlayChromeDefaults';
+import { registerActiveVisualization } from '../../utils/activeVisualizationCapture';
 
 // Proton state definitions with visual properties
 const PROTON_STATES = {
   FREE: { color: 0x3498db, emissive: 0x1a4c6e, emissiveIntensity: 0.2, size: 0.15, name: 'Free (EM)' },
   SCREENED: { color: 0x00ffff, emissive: 0x006666, emissiveIntensity: 0.4, size: 0.13, name: 'Screened' },
   CAPTURE_READY: { color: 0xf1c40f, emissive: 0x7d6208, emissiveIntensity: 0.7, size: 0.11, name: 'Capture Ready' },
-  NUCLEAR: { color: 0xff4500, emissive: 0xff2200, emissiveIntensity: 1.0, size: 0.09, name: 'Nuclear Active' }
+  NUCLEAR: { color: 0xff4500, emissive: 0xff2200, emissiveIntensity: 1.0, size: 0.09, name: 'Model nuclear-state fraction · hypothetical' }
 };
 
 // Bubble collapse phases (used for animation timing reference)
@@ -643,13 +652,17 @@ const UnifiedBubbleLatticeVisualization = ({
   );
   // VIZ-05 — Mach / solver (+ ceiling meta) from collapse_results; R/T stay scrub-live below.
   // Prefer validation.route_mode so local_fallback timelines with buffers are not labeled solver.
+  const routeMode = routeModeFromSimulation(simulationData);
+  const previewRoute = isPreviewRoute(routeMode);
   const collapseHud = useMemo(
     () => buildCollapseHudChannels(simulationData?.collapse_results, {
-      sampleSource: simulationData?.validation?.route_mode === 'local_fallback'
+      sampleSource: isLocalFallbackRoute(routeMode)
         ? 'local_fallback'
-        : (usingAPIData ? 'solver' : 'local_fallback'),
+        : (isStreamPreviewRoute(routeMode)
+          ? 'schematic'
+          : (usingAPIData ? 'solver' : 'local_fallback')),
     }),
-    [simulationData?.collapse_results, simulationData?.validation?.route_mode, usingAPIData],
+    [simulationData?.collapse_results, routeMode, usingAPIData],
   );
   const collapseHudRef = useRef(collapseHud);
   useEffect(() => {
@@ -2991,8 +3004,10 @@ const UnifiedBubbleLatticeVisualization = ({
       ? interpolateFromAPITimeline(visualTimeline, normalizedTime)
       : null;
 
+    const animationRouteMode = simulationData?.validation?.route_mode;
+    const animationPreview = isPreviewRoute(animationRouteMode);
     // Track whether we're using API / engine samples (only update state if changed)
-    const nowUsingAPI = !!(bufferSample || apiData);
+    const nowUsingAPI = !animationPreview && !!(bufferSample || apiData);
     if (nowUsingAPI !== usingAPIDataRef.current) {
       setUsingAPIData(nowUsingAPI);
       usingAPIDataRef.current = nowUsingAPI;
@@ -3000,9 +3015,25 @@ const UnifiedBubbleLatticeVisualization = ({
 
     let radius, phase, compressionRatio, fieldStrength, temperature, pressure, enhancements;
     let sampleSource = 'local_fallback';
+    const schematicEnvelope = isStreamPreviewRoute(animationRouteMode);
 
-    if (bufferSample) {
-      sampleSource = bufferSample.source || 'solver';
+    if (isLocalFallbackRoute(animationRouteMode)) {
+      sampleSource = 'local_fallback';
+      const localPhysics = calculateBubbleRadius(normalizedTime, baseRadius);
+      radius = localPhysics.radius;
+      phase = normalizePhaseName(localPhysics.phase);
+      compressionRatio = localPhysics.compressionRatio;
+      fieldStrength = localPhysics.fieldStrength;
+      temperature = localPhysics.temperature;
+      pressure = localPhysics.pressure;
+      enhancements = calculateEnhancementFactors(
+        compressionRatio,
+        fieldStrength,
+        temperature,
+        pressure,
+      );
+    } else if (bufferSample) {
+      sampleSource = schematicEnvelope ? 'schematic' : (bufferSample.source || 'solver');
       radius = typeof bufferSample.radius_um === 'number'
         ? bufferSample.radius_um
         : baseRadius;
@@ -3022,7 +3053,7 @@ const UnifiedBubbleLatticeVisualization = ({
         loading: 1.0,
       };
     } else if (apiData) {
-      sampleSource = 'interpolated';
+      sampleSource = schematicEnvelope ? 'schematic' : 'interpolated';
       // Use API physics data for R(t) / T / E; phase names follow the visual
       // clock so Expansion → Collapse → Minimum → Rebound match HUD progress.
       radius = baseRadius * apiData.radius_factor;
@@ -3046,7 +3077,7 @@ const UnifiedBubbleLatticeVisualization = ({
       };
     } else {
       // Fall back to local physics calculations
-      sampleSource = 'local_fallback';
+      sampleSource = schematicEnvelope ? 'schematic' : 'local_fallback';
       const localPhysics = calculateBubbleRadius(normalizedTime, baseRadius);
       radius = localPhysics.radius;
       phase = normalizePhaseName(localPhysics.phase);
@@ -4361,7 +4392,8 @@ const UnifiedBubbleLatticeVisualization = ({
     const renderer = new THREE.WebGLRenderer({
       canvas: canvasRef.current,
       antialias: qualitySettings.antialias,
-      powerPreference: isMobile ? 'low-power' : 'high-performance'
+      powerPreference: isMobile ? 'low-power' : 'high-performance',
+      preserveDrawingBuffer: true,
     });
     if (webgl2Proto && originalTexImage3D) {
       webgl2Proto.texImage3D = originalTexImage3D;
@@ -4828,6 +4860,23 @@ const UnifiedBubbleLatticeVisualization = ({
     }
   };
 
+  useEffect(() => {
+    return registerActiveVisualization({
+      id: 'unified-bubble-lattice',
+      mode: streamStatus === 'streaming' ? 'preview-stream' : 'integrated-3d',
+      getCanvas: () => canvasRef.current,
+      prepareFrame: () => {
+        const renderer = rendererRef.current;
+        const scene = sceneRef.current;
+        const camera = cameraRef.current;
+        const controls = controlsRef.current;
+        if (!renderer || !scene || !camera) return;
+        controls?.update();
+        renderer.render(scene, camera);
+      },
+    });
+  }, [streamStatus]);
+
   return (
     <Box sx={{ width, height: 'auto', display: 'flex', flexDirection: 'column' }}>
       {/* Main visualization container */}
@@ -4846,6 +4895,8 @@ const UnifiedBubbleLatticeVisualization = ({
       >
         <canvas
           ref={canvasRef}
+          data-testid="unified-bubble-lattice-canvas"
+          data-visualization-canvas="unified-bubble-lattice"
           style={{
             display: 'block',
             width: '100%',
@@ -5297,24 +5348,39 @@ const UnifiedBubbleLatticeVisualization = ({
                 maxWidth: '100%',
               }}
             >
-              <Tooltip title={usingAPIData ? 'Playing engine samples / API timeline' : 'Local RAF fallback (schematic; limited accuracy)'}>
+              <Tooltip
+                title={
+                  previewProvenanceLabel(routeMode)
+                  || (usingAPIData
+                    ? 'Simulated · engine samples on retained timeline (not lab observation)'
+                    : 'Local RAF fallback (schematic; limited accuracy)')
+                }
+              >
                 <Chip
-                  label={usingAPIData ? 'Engine samples' : 'Local Calc'}
+                  label={
+                    previewProvenanceLabel(routeMode)
+                    || (usingAPIData ? 'Simulated · engine' : 'Local Calc')
+                  }
                   size="small"
+                  data-testid={previewProvenanceLabel(routeMode) ? 'preview-provenance-chip' : 'ublv-sample-source-chip'}
                   sx={{
-                    bgcolor: usingAPIData ? 'rgba(46, 125, 50, 0.9)' : 'rgba(237, 108, 2, 0.9)',
+                    bgcolor: previewProvenanceLabel(routeMode)
+                      ? 'rgba(237, 108, 2, 0.9)'
+                      : (usingAPIData ? 'rgba(46, 125, 50, 0.9)' : 'rgba(237, 108, 2, 0.9)'),
                     color: 'white',
                     fontWeight: 'bold',
-                    fontSize: '0.65rem'
+                    fontSize: '0.65rem',
                   }}
                 />
               </Tooltip>
-              <Chip
-                label={currentPhase}
-                color={getPhaseColor(currentPhase)}
-                size="small"
-                data-testid="ublv-phase-chip"
-              />
+              <Tooltip title="Presentation cue from the remapped schedule. Signed wall velocity is the motion direction. Illustrative emission stays on this animated scene.">
+                <Chip
+                  label={currentPhase}
+                  color={getPhaseColor(currentPhase)}
+                  size="small"
+                  data-testid="ublv-phase-chip"
+                />
+              </Tooltip>
               <Tooltip title="Soft Points peak near min-R. Peer: Flannigan–Suslick SBSL plasma (optical / n_e). Plasma ≠ fusion; does not flip lenr_proved or close EQ-OPEN.">
                 <Chip
                   label="Soft plasma · Flannigan–Suslick peer"
@@ -5847,6 +5913,7 @@ const UnifiedBubbleLatticeVisualization = ({
         frequencyKhz={frequency}
         streamLocked={streamStatus === 'streaming'}
         bufferSampleCount={spacetimeBuffer?.sample_count || 0}
+        physicalClockChip={<PhysicalClockSceneChip />}
       >
         {/* Proton state legend */}
         <Stack direction="row" spacing={1} flexWrap="wrap" useFlexGap>

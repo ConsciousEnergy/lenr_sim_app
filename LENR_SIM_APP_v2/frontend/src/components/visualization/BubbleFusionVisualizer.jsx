@@ -1,6 +1,11 @@
 import React, { useRef, useEffect, useState, useCallback } from 'react';
 import PropTypes from 'prop-types';
 import { Box, Typography, CircularProgress, Paper } from '@mui/material';
+import {
+  formatBubbleFusionPeakPressureDisplay,
+} from '../../utils/bubbleFusionDisplay';
+import { useAdaptiveCanvasSize } from '../../hooks/useAdaptiveCanvasSize';
+import { registerActiveVisualization } from '../../utils/activeVisualizationCapture';
 
 // Bubble fusion visualization component with real physics calculations
 const BubbleFusionVisualizer = ({
@@ -12,6 +17,7 @@ const BubbleFusionVisualizer = ({
   showCollapse = true,
   width = 800,
   height = 600,
+  adaptiveSize = true,
   onRenderComplete = () => {},
   fluidType: _fluidType = 'water',
   gasType: _gasType = 'deuterium',
@@ -21,6 +27,16 @@ const BubbleFusionVisualizer = ({
   provenance = null,
 }) => {
   const canvasRef = useRef(null);
+  const canvasHostRef = useRef(null);
+  const adaptive = useAdaptiveCanvasSize(canvasHostRef, {
+    minHeight: 220,
+    maxHeight: 520,
+    aspectRatio: 8 / 5,
+  });
+  const layoutWidth = adaptiveSize ? adaptive.cssWidth : width;
+  const layoutHeight = adaptiveSize ? adaptive.cssHeight : height;
+  const pixelWidth = adaptiveSize ? adaptive.pixelWidth : width;
+  const pixelHeight = adaptiveSize ? adaptive.pixelHeight : height;
   const [isLoading, setIsLoading] = useState(true);
   const [_animationTime, setAnimationTime] = useState(0);
   const [physicsData, setPhysicsData] = useState(null);
@@ -237,10 +253,10 @@ const BubbleFusionVisualizer = ({
     const hudPadX = 12;
     const hudPadY = 8;
     const hudLineH = 18;
-    const hudW = 168;
+    const hudW = Math.min(168, Math.max(120, width - 24));
     const hudH = hudPadY * 2 + hudLineH * hudLines.length;
-    const hudX = Math.max(8, centerX - hudW / 2);
-    const hudY = 12;
+    const hudX = width < 220 ? 8 : Math.max(8, Math.min(centerX - hudW / 2, width - hudW - 8));
+    const hudY = 8;
 
     ctx.fillStyle = 'rgba(255, 255, 255, 0.92)';
     ctx.strokeStyle = 'rgba(30, 40, 80, 0.4)';
@@ -301,18 +317,26 @@ const BubbleFusionVisualizer = ({
     };
   }, [isLoading, renderFrame]);
   
-  // Set canvas dimensions
   useEffect(() => {
     if (canvasRef.current) {
-      canvasRef.current.width = width;
-      canvasRef.current.height = height;
+      canvasRef.current.width = pixelWidth;
+      canvasRef.current.height = pixelHeight;
     }
-  }, [width, height]);
+  }, [pixelWidth, pixelHeight]);
+
+  useEffect(() => {
+    return registerActiveVisualization({
+      id: 'bubble-fusion-2d',
+      mode: isLocalFallback ? 'schematic-2d' : 'physics-2d',
+      getCanvas: () => canvasRef.current,
+    });
+  }, [isLocalFallback]);
   
   // Trigger completion callback after rendering is done
   useEffect(() => {
     if (!isLoading && onRenderComplete && physicsData) {
-      const fusionProbability = physicsData.collapse_results?.fusion_probability || 0;
+      const raw = physicsData.collapse_results?.fusion_probability;
+      const fusionProbability = typeof raw === 'number' && Number.isFinite(raw) ? raw : null;
       onRenderComplete(fusionProbability);
     }
   }, [isLoading, physicsData, onRenderComplete]);
@@ -334,13 +358,17 @@ const BubbleFusionVisualizer = ({
       </Typography>
       
       <Box
+        ref={canvasHostRef}
+        data-testid="bubble-fusion-canvas-host"
         sx={{
           position: 'relative',
-          width: width,
-          height: height,
+          width: '100%',
+          maxWidth: adaptiveSize ? '100%' : width,
+          height: layoutHeight,
+          minHeight: layoutHeight,
           backgroundColor: 'background.paper',
           borderRadius: 1,
-          overflow: 'hidden'
+          overflow: 'hidden',
         }}
       >
         {isLoading ? (
@@ -404,10 +432,12 @@ const BubbleFusionVisualizer = ({
         
         <canvas
           ref={canvasRef}
+          data-testid="bubble-fusion-canvas"
+          data-visualization-canvas="bubble-fusion-2d"
           style={{
             display: isLoading ? 'none' : 'block',
             width: '100%',
-            height: '100%'
+            height: '100%',
           }}
         />
       </Box>
@@ -430,10 +460,8 @@ const BubbleFusionVisualizer = ({
               <strong>Max Temperature:</strong> {physicsData.collapse_results.max_temperature_k?.toFixed(0) ?? 'N/A'} K
             </Typography>
             <Typography variant="body2">
-              <strong>Max Pressure:</strong>{' '}
-              {physicsData.collapse_results.max_pressure_gpa != null
-                ? `${Number(physicsData.collapse_results.max_pressure_gpa).toFixed(2)} GPa`
-                : 'N/A'}
+              <strong>Max reporting-proxy pressure:</strong>{' '}
+              {formatBubbleFusionPeakPressureDisplay(physicsData.collapse_results) ?? 'N/A'}
             </Typography>
             <Typography variant="body2">
               <strong>Min Radius:</strong> {physicsData.collapse_results.min_radius_um?.toFixed(3) ?? 'N/A'} μm
@@ -471,7 +499,17 @@ const BubbleFusionVisualizer = ({
         </Paper>
       )}
       
-      <Box sx={{ mt: 2, display: 'flex', flexDirection: 'column', alignItems: 'center' }}>
+      <Box
+        sx={{
+          mt: 1.5,
+          px: 1,
+          width: '100%',
+          maxWidth: layoutWidth,
+          display: 'flex',
+          flexDirection: 'column',
+          alignItems: 'stretch',
+        }}
+      >
         <Typography variant="caption" color="textSecondary">
           Frequency: {frequency} kHz | Pressure: {drivingPressureAmplitude.toFixed(1)} bar | Initial Radius: {initialRadius.toFixed(1)} μm
         </Typography>
@@ -502,6 +540,7 @@ BubbleFusionVisualizer.propTypes = {
   showCollapse: PropTypes.bool,
   width: PropTypes.number,
   height: PropTypes.number,
+  adaptiveSize: PropTypes.bool,
   onRenderComplete: PropTypes.func,
   fluidType: PropTypes.string,
   gasType: PropTypes.string,

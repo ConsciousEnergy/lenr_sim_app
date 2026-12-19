@@ -34,6 +34,23 @@ from app.physics_engine.bubble_mechanism_composition import build_prediction_rep
 from app.physics_engine.enhancement_saturation import build_saturation_report
 from app.physics_engine.miles_heat_scale import scale_summary_from_contribution_observables
 from app.physics_engine.success_odds_margins import build_success_odds_margins
+from app.physics_engine.pressure_fields import PressureFieldsInput, build_pressure_fields
+from app.physics_engine.unified_lenr_model.reaction_identity import (
+    reaction_identity_for_request,
+    resolve_reaction_identity,
+)
+
+_REACTION_SPEC_DESCRIPTION = (
+    "Additive reaction identity (reaction-spec-v1, Review 03 P0-02): host and "
+    "loaded isotope kept separate, the channel chosen by the loaded isotope only, "
+    "mass convention, Z1/Z2, reduced mass, populations, pair density "
+    "n1*n2/(1+delta12), S-factor source, Q, deposition model and a typed "
+    "rate_status (computed / unsupported_channel / population_unknown)."
+)
+
+
+def _reaction_spec_block(identity: Any, requested_reactant: str) -> Dict[str, Any]:
+    return {**identity.as_dict(), "requested_reactant": requested_reactant}
 
 
 def _hip04_transparency_fields(
@@ -90,12 +107,14 @@ def _finalize_enhancement_breakdown(
     raw_breakdown: Dict[str, Any],
     ceiling: float = MAX_ENHANCEMENT_FACTOR,
     mechanism_raw_log10: Optional[Dict[str, float]] = None,
+    mechanism_annotations: Optional[Dict[str, Dict[str, Any]]] = None,
 ) -> tuple[Dict[str, Any], Dict[str, Any]]:
     """Apply saturation reporting and the three-tier prediction block."""
     capped, saturation = build_saturation_report(
         raw_breakdown,
         ceiling,
         mechanism_raw_log10=mechanism_raw_log10,
+        mechanism_annotations=mechanism_annotations,
     )
     capped["saturation"] = saturation
     capped["prediction"] = build_prediction_report(raw_breakdown, ceiling=ceiling)
@@ -119,6 +138,27 @@ _WS_ACTIVE_CONNECTIONS = 0
 _EXPORT_RATE_LIMIT_PER_MINUTE = 10
 _EXPORT_CLIENT_MAX_ENTRIES = 4096
 _export_clients: Dict[str, tuple] = {}
+
+
+def _uncertainty_scenario_field() -> Any:
+    return Field(
+        default=None,
+        max_length=64,
+        description=(
+            "Named UQ scenario (Review 03 P0-01). Default: none for two_body (no "
+            "case-specific priors), the exploratory scan for trapped_state / "
+            "three_body. A scenario whose model differs from the point is returned "
+            "as exploratory_uncertainty, never as the point's interval."
+        ),
+    )
+
+
+def _uncertainty_vary_field() -> Any:
+    return Field(
+        default=None,
+        max_length=8,
+        description="Optional subset of the scenario's priors to vary; the rest are held at the point.",
+    )
 
 
 def _client_safe_error(log_message: str, exc: Exception, *, status_code: int = 500) -> HTTPException:
@@ -292,6 +332,8 @@ class SimulationRequest(BaseModel):
         default=False,
         description="If true, run Sobol UQ on the reaction rate and return credible intervals.",
     )
+    uncertainty_scenario: Optional[str] = _uncertainty_scenario_field()
+    uncertainty_vary: Optional[List[str]] = _uncertainty_vary_field()
     uncertainty_samples: int = Field(default=256, ge=16, le=MAX_UNCERTAINTY_SAMPLES)
     random_seed: Optional[int] = Field(default=None, description="Deterministic UQ seed.")
     experimental_band: Optional[List[float]] = Field(
@@ -309,9 +351,41 @@ class SimulationRequest(BaseModel):
         default=None, ge=0, le=1,
         description="Fraction of total_time with active stimulation (when block).",
     )
+    active_volume_m3: Optional[float] = Field(
+        default=None,
+        gt=0,
+        description=(
+            "Active volume (m^3) for expected-event bookkeeping. "
+            "Required, with duty and duration, before N is estimated."
+        ),
+    )
     geometry_mode: Optional[str] = Field(
         default=None,
         description="Trap geometry rival: 'fcc_tetrahedral' or 'trap_25pm'.",
+    )
+    formation_model: Optional[str] = Field(
+        default=None,
+        description=(
+            "Trapped-state formation model: 'legacy_n_sites_p_occ_inv_tau' "
+            "(named legacy default) or 'q_tsc_times_eta' (R = Q_tsc · η; "
+            "not_computable until q_tsc_m3_s is supplied)."
+        ),
+    )
+    q_tsc_m3_s: Optional[float] = Field(
+        default=None,
+        ge=0,
+        description=(
+            "Explicit TSC formation-rate density Q_tsc (m⁻³ s⁻¹). Unconstrained "
+            "model assumption; no default. Selecting this (or formation_model="
+            "q_tsc_times_eta) uses R = Q_tsc · η."
+        ),
+    )
+    yield_model: Optional[str] = Field(
+        default=None,
+        description=(
+            "Per-cluster yield η model: 'legacy_wkb_rectangle' (default "
+            "bookkeeping) or 'unit_yield_paper_estimate' (η = 1 paper estimate)."
+        ),
     )
     stimulation: Optional[StimulationConfig] = Field(
         default=None,
@@ -419,6 +493,16 @@ class SimulationResponse(BaseModel):
             "Additive researcher virtual lab (lenr-open-questions-v1): two-oracle "
             "determination, Q1–Q5 ledger, three-engine composition. Does not "
             "change contract_version. Never LENR_PROVED."
+        ),
+    )
+    reaction_spec: Dict[str, Any] = Field(
+        default_factory=dict, description=_REACTION_SPEC_DESCRIPTION
+    )
+    observables_provenance: Dict[str, Any] = Field(
+        default_factory=dict,
+        description=(
+            "Additive (Review 03 P1-06): rate-model ID, energy distribution, "
+            "log10 rate and value status behind observables.reaction_rate."
         ),
     )
 
@@ -602,7 +686,7 @@ def _compute_unified_simulation(request: SimulationRequest):
         # Additive reaction-rate engine + optional UQ + shell-pairing branching.
         # Non-fatal: a failure here must not break the core simulation response.
         reaction_rate_engine_block = _build_rate_engine_block(
-            config, float(result.tunneling_probability), request,
+            config, float(result.total_enhancement), request,
             transmutation_validation,
         )
         route_mode = "theory_pipeline" if config.use_theory_pipeline else "legacy_unified_model"
@@ -632,6 +716,7 @@ def _compute_unified_simulation(request: SimulationRequest):
                 "helium4_rate": float(result.helium4_rate),
                 "neutron_rate": float(result.neutron_rate)
             },
+            observables_provenance={"reaction_rate": dict(result.reaction_rate_model)},
             thresholds=thresholds,
             time_series={
                 "time": [float(x) for x in result.time_points],
@@ -697,6 +782,9 @@ def _compute_unified_simulation(request: SimulationRequest):
             transmutation_validation=transmutation_validation,
             reaction_rate_engine=reaction_rate_engine_block,
             open_questions=open_questions,
+            reaction_spec=_reaction_spec_block(
+                resolve_reaction_identity(config), request.material.reactant
+            ),
         )
         return response, model
         
@@ -770,6 +858,8 @@ def _build_simulate_open_questions(
         loading_ratio=float(request.lattice.loading_ratio),
         total_time=float(request.total_time),
         duty_fraction=request.duty_fraction,
+        active_volume_m3=request.active_volume_m3,
+        time_basis_supplied=True,
         geometry_mode=request.geometry_mode,
         stimulation=(
             request.stimulation.model_dump() if request.stimulation else None
@@ -779,7 +869,7 @@ def _build_simulate_open_questions(
 
 def _compose_rate_block(
     config: Any,
-    tunneling_probability: float,
+    enhancement: float,
     *,
     mode: str,
     include_uncertainty: bool,
@@ -790,54 +880,39 @@ def _compose_rate_block(
     transmutation_validation: Dict[str, Any],
     geometry_mode: Optional[str] = None,
     p4_occupation: Optional[float] = None,
+    uncertainty_scenario: Optional[str] = None,
+    uncertainty_vary: Optional[List[str]] = None,
+    formation_model: Optional[str] = None,
+    q_tsc_m3_s: Optional[float] = None,
+    yield_model: Optional[str] = None,
 ) -> Dict[str, Any]:
     """Shared reaction-rate engine core (RORO), reused by /simulate and /bubble-lattice.
 
-    Computes the claim-tier-labelled rate, optional Sobol/Bayesian UQ, and the
-    shell-pairing branching prior over matched transmutation products. Raises on
-    failure so callers can apply their own defensive fallback.
+    The point, references and optional UQ all come from the shared rate
+    evaluator (Review 03 P0-01; ``enhancement`` is the run's composed f), plus
+    the shell-pairing branching prior over matched transmutation products.
+    Raises on failure so callers can apply their own defensive fallback.
     """
-    from app.physics_engine.unified_lenr_model.reaction_rate_engine import (
-        compute_reaction_rate,
-    )
+    from app.physics_engine.unified_lenr_model.rate_block import build_rate_block
     from app.physics_engine.shell_pairing_prior import annotate_branching
 
-    mode = (mode or "two_body").strip().lower()
-    if mode not in {"two_body", "trapped_state", "three_body"}:
-        mode = "two_body"
-
-    rate_result = compute_reaction_rate(
+    block = build_rate_block(
         config,
-        tunneling_probability,
+        enhancement,
         mode=mode,
+        include_uncertainty=include_uncertainty,
+        uncertainty_samples=uncertainty_samples,
+        random_seed=random_seed,
+        experimental_band=experimental_band,
+        material_key=material_key,
         geometry_mode=geometry_mode,
         p4_occupation=p4_occupation,
+        uncertainty_scenario=uncertainty_scenario,
+        uncertainty_vary=uncertainty_vary,
+        formation_model=formation_model,
+        q_tsc_m3_s=q_tsc_m3_s,
+        yield_model=yield_model,
     )
-    block: Dict[str, Any] = {"rate": rate_result.as_dict()}
-
-    if mode != "two_body":
-        two_body_result = compute_reaction_rate(
-            config, tunneling_probability, mode="two_body"
-        )
-        block["two_body_reference"] = two_body_result.as_dict()
-
-    if include_uncertainty:
-        from app.physics_engine.unified_lenr_model.reaction_rate_uq import (
-            propagate_rate_uncertainty,
-        )
-
-        band = None
-        if experimental_band and len(experimental_band) == 2:
-            band = (float(experimental_band[0]), float(experimental_band[1]))
-        uq = propagate_rate_uncertainty(
-            config,
-            mode=mode,
-            n_samples=int(uncertainty_samples),
-            seed=random_seed,
-            experimental_band=band,
-            material_key=material_key,
-        )
-        block["uncertainty"] = uq.as_dict()
 
     # Shell-pairing branching prior over the matched transmutation products.
     matches = (transmutation_validation or {}).get("matching_reactions", [])
@@ -849,7 +924,7 @@ def _compose_rate_block(
 
 def _build_rate_engine_block(
     config: Any,
-    tunneling_probability: float,
+    enhancement: float,
     request: "SimulationRequest",
     transmutation_validation: Dict[str, Any],
 ) -> Dict[str, Any]:
@@ -860,7 +935,7 @@ def _build_rate_engine_block(
     try:
         return _compose_rate_block(
             config,
-            tunneling_probability,
+            enhancement,
             mode=request.rate_mode,
             include_uncertainty=request.include_uncertainty,
             uncertainty_samples=request.uncertainty_samples,
@@ -870,6 +945,11 @@ def _build_rate_engine_block(
             transmutation_validation=transmutation_validation,
             geometry_mode=request.geometry_mode,
             p4_occupation=request.p_4_occupation,
+            uncertainty_scenario=request.uncertainty_scenario,
+            uncertainty_vary=request.uncertainty_vary,
+            formation_model=request.formation_model,
+            q_tsc_m3_s=request.q_tsc_m3_s,
+            yield_model=request.yield_model,
         )
     except Exception as exc:  # pragma: no cover - defensive, must not break core
         logger.warning("Reaction-rate engine block skipped: %s", exc)
@@ -877,13 +957,21 @@ def _build_rate_engine_block(
 
 
 def _kgrp_block_from_timeline(
-    timeline: List[Dict[str, Any]], drive_frequency_hz: float
+    timeline: List[Dict[str, Any]],
+    drive_frequency_hz: float,
+    *,
+    simulated_duration_s: Optional[float] = None,
+    sound_speed_m_s: float = 1481.0,
 ) -> Dict[str, Any]:
     """KG-RP harmonic-locking diagnostics (6a) from the collapse timeline (RORO).
 
-    The 50-point timeline spans one normalized acoustic cycle, so normalized_time
-    in [0, 1] is mapped onto a single drive period for the harmonic analysis.
-    Returns an empty dict if diagnostics cannot be computed.
+    The timeline's normalized_time in [0, 1] spans the whole simulated duration
+    (num_cycles drive periods), so it is mapped onto that duration; mapping it
+    onto one period multiplied the collapse frequency and wall speed by
+    num_cycles (Review 03 M06). The block is a separate scenario on a decimated
+    trace: its compression and Mach are not the main solver's extrema, so its
+    own inputs are returned with it. Returns an empty dict if diagnostics cannot
+    be computed.
     """
     try:
         import numpy as np
@@ -891,15 +979,28 @@ def _kgrp_block_from_timeline(
 
         if not timeline or len(timeline) < 4 or drive_frequency_hz <= 0:
             return {}
-        period_s = 1.0 / float(drive_frequency_hz)
+        duration_s = float(simulated_duration_s or 1.0 / float(drive_frequency_hz))
         times = np.array(
-            [float(p.get("normalized_time", 0.0)) * period_s for p in timeline]
+            [float(p.get("normalized_time", 0.0)) * duration_s for p in timeline]
         )
         radii_m = np.array(
             [float(p.get("radius_um", 0.0)) * 1e-6 for p in timeline]
         )
-        diagnostics = compute_kgrp_diagnostics(times, radii_m, float(drive_frequency_hz))
-        return diagnostics.as_dict()
+        diagnostics = compute_kgrp_diagnostics(
+            times, radii_m, float(drive_frequency_hz), sound_speed_m_s=float(sound_speed_m_s)
+        )
+        return {
+            **diagnostics.as_dict(),
+            "scenario": "kgrp_harmonic_locking_separate",
+            "inputs": {
+                "drive_frequency_hz": float(drive_frequency_hz),
+                "simulated_duration_s": duration_s,
+                "sound_speed_m_s": float(sound_speed_m_s),
+                "sample_count": int(times.size),
+                "trace_source": "enhancement_timeline (uniform normalized_time samples)",
+            },
+            "not_main_solver_extrema": True,
+        }
     except Exception as exc:  # pragma: no cover - defensive, must not break core
         logger.warning("KG-RP diagnostics skipped: %s", exc)
         return {}
@@ -920,9 +1021,9 @@ def build_bubble_rate_engine_block(
 
     Adapts the bubble-lattice request into a ``SimulationConfig`` evaluated at the
     LENR-active collapse instant (peak temperature + peak capped enhancement),
-    derives the tunneling probability from the existing cross-section utility,
-    then reuses ``_compose_rate_block`` (rate + UQ + shell-pairing) and appends
-    KG-RP harmonic-locking diagnostics from the collapse timeline.
+    passes that enhancement to ``_compose_rate_block`` (rate + UQ + shell-pairing;
+    the diagnostic tunneling probability is recorded in ``inputs`` only) and
+    appends KG-RP harmonic-locking diagnostics from the collapse timeline.
 
     Returns an empty dict on any failure so the core response is never affected.
     """
@@ -966,13 +1067,12 @@ def build_bubble_rate_engine_block(
         config.multilayer_stack = request.lattice.multilayer_stack
         config.desorption_heater_voltage_v = request.lattice.desorption_heater_voltage_v
 
-        tunneling_probability = float(
-            calculate_tunneling_probability(config, max(float(peak_enhancement), 1.0))
-        )
+        enhancement = max(float(peak_enhancement), 1.0)
+        tunneling_probability = float(calculate_tunneling_probability(config, enhancement))
 
         block = _compose_rate_block(
             config,
-            tunneling_probability,
+            enhancement,
             mode=request.rate_mode,
             include_uncertainty=request.include_uncertainty,
             uncertainty_samples=request.uncertainty_samples,
@@ -982,6 +1082,11 @@ def build_bubble_rate_engine_block(
             transmutation_validation=transmutation_validation,
             geometry_mode=request.geometry_mode,
             p4_occupation=request.p_4_occupation,
+            uncertainty_scenario=request.uncertainty_scenario,
+            uncertainty_vary=request.uncertainty_vary,
+            formation_model=request.formation_model,
+            q_tsc_m3_s=request.q_tsc_m3_s,
+            yield_model=request.yield_model,
         )
 
         # Transparency: record the collapse-instant inputs used for the rate.
@@ -989,11 +1094,18 @@ def build_bubble_rate_engine_block(
             "evaluated_at": "collapse_peak",
             "temperature_k": collapse_temperature_k,
             "peak_enhancement": float(peak_enhancement),
+            "enhancement": enhancement,
             "tunneling_probability": tunneling_probability,
         }
 
         # KG-RP harmonic-locking diagnostics (speculative_exploratory tier).
-        kgrp = _kgrp_block_from_timeline(timeline, request.bubble.frequency_khz * 1e3)
+        drive_frequency_hz = request.bubble.frequency_khz * 1e3
+        kgrp = _kgrp_block_from_timeline(
+            timeline,
+            drive_frequency_hz,
+            simulated_duration_s=request.num_cycles / drive_frequency_hz,
+            sound_speed_m_s=request.bubble.sound_speed_m_s,
+        )
         if kgrp:
             block["kgrp"] = kgrp
 
@@ -1302,6 +1414,18 @@ class BubbleConfig(BaseModel):
         gt=0,
         description="Speed of sound in the surrounding liquid (water at 20 C by default).",
     )
+    # Additive, opt-in. Used only to classify phase feasibility in the reported
+    # pressure_fields block; never fed to the solver. Left unset, phase is "unknown".
+    static_pressure_bar: Optional[float] = Field(
+        default=None,
+        gt=0,
+        le=1000,
+        description="Declared static absolute pressure in bar (not the acoustic drive). Classification only.",
+    )
+    temperature_scope: Optional[str] = Field(
+        default=None,
+        description="What ambient_temperature_k describes: 'liquid', 'host' or 'both'. Unset leaves phase unknown.",
+    )
 
 
 class BubbleLatticeRequest(BaseModel):
@@ -1324,6 +1448,47 @@ class BubbleLatticeRequest(BaseModel):
         default=False,
         description="If true, run Sobol UQ on the reaction rate and return credible intervals.",
     )
+    uncertainty_scenario: Optional[str] = _uncertainty_scenario_field()
+    uncertainty_vary: Optional[List[str]] = _uncertainty_vary_field()
+    include_dynamics_comparison: bool = Field(
+        default=False,
+        description=(
+            "If true, also run Rayleigh-Plesset and Keller-Miksis on these inputs "
+            "with a step/tolerance refinement table (Review 03 M06). Adds several "
+            "seconds; diagnostic only."
+        ),
+    )
+    include_km_wall_term_study: bool = Field(
+        default=False,
+        description=(
+            "If true, run the Review 06 opt-in Keller–Miksis wall-term derivative "
+            "sensitivity on these inputs (gas-only vs wall-term local troughs, "
+            "central-difference check, high-c limit, |M|>=0.1 rejection). "
+            "Does not change the production KM derivative. Labelled sensitivity only; "
+            "cannot choose a physically superior model without data."
+        ),
+    )
+    enhancement_pressure_choice: str = Field(
+        default="reporting_proxy",
+        description=(
+            "Versioned enhancement pressure choice (lenr-enhancement-pressure-choice-v1, "
+            "Review 06 item 9). 'reporting_proxy' (default) keeps the legacy ambient-"
+            "normalized proxy as the enhancement input. 'gas_law' opts into the solver "
+            "polytropic gas-law pressure for enhancement only. Displayed pressure_bar "
+            "and max_pressure_bar stay the reporting proxy. Does not replace the proxy "
+            "globally; unknown values fall back to the default."
+        ),
+    )
+    include_zero_drive_diagnostic: bool = Field(
+        default=False,
+        description=(
+            "If true, run the Review 06 engine-only zero-drive initial-state "
+            "diagnostic (no field / shipped state / hypothetical rebalanced gas "
+            "inventory at Pa = 0). Does not lower the HTTP driving_pressure_bar "
+            "floor (0.1 bar) and does not change production defaults. Field "
+            "scaling, sign, and permittivity are labelled code assumptions."
+        ),
+    )
     uncertainty_samples: int = Field(default=256, ge=16, le=MAX_UNCERTAINTY_SAMPLES)
     random_seed: Optional[int] = Field(default=None, description="Deterministic UQ seed.")
     experimental_band: Optional[List[float]] = Field(
@@ -1337,7 +1502,31 @@ class BubbleLatticeRequest(BaseModel):
     gamma_efficiency: Optional[float] = Field(default=None, ge=0, le=1)
     p_4_occupation: Optional[float] = Field(default=None, ge=0, le=1)
     duty_fraction: Optional[float] = Field(default=None, ge=0, le=1)
+    active_volume_m3: Optional[float] = Field(
+        default=None,
+        gt=0,
+        description=(
+            "Active volume (m^3) for expected-event bookkeeping. "
+            "Required, with duty and num_cycles, before N is estimated."
+        ),
+    )
     geometry_mode: Optional[str] = Field(default=None)
+    formation_model: Optional[str] = Field(
+        default=None,
+        description=(
+            "Trapped-state formation model: 'legacy_n_sites_p_occ_inv_tau' or "
+            "'q_tsc_times_eta' (not_computable until q_tsc_m3_s is supplied)."
+        ),
+    )
+    q_tsc_m3_s: Optional[float] = Field(
+        default=None,
+        ge=0,
+        description="Explicit TSC formation-rate density Q_tsc (m⁻³ s⁻¹); no default.",
+    )
+    yield_model: Optional[str] = Field(
+        default=None,
+        description="Per-cluster yield η model: legacy_wkb_rectangle or unit_yield_paper_estimate.",
+    )
     stimulation: Optional[StimulationConfig] = Field(default=None)
     persist_session_id: Optional[str] = Field(
         default=None,
@@ -1405,13 +1594,45 @@ class BubbleLatticeResponse(BaseModel):
             "Melt / P_* heating modes stay null until Prefer-merged."
         ),
     )
+    pressure_fields: Dict[str, Any] = Field(
+        default_factory=dict,
+        description=(
+            "Additive separated pressure fields (static absolute, acoustic amplitude, "
+            "internal gas, vapor) with the 500 K-style temperature reference and a "
+            "phase verdict that stays 'unknown' when underspecified (Review 03 M05)."
+        ),
+    )
     collapse_trajectory: Dict[str, Any] = Field(
         default_factory=dict,
         description=(
             "Additive downsampled Rayleigh-Plesset trajectory (time, radius, "
             "wall velocity) from the integrated solution the peak conditions "
             "came from. Previously the series never left the engine, so no "
-            "client could plot the actual collapse curve."
+            "client could plot the actual collapse curve. Endpoints, radius "
+            "extrema, signed wall-speed extrema, and fitted vertices are kept "
+            "before the stride fills the budget (Review 06/07 retention)."
+        ),
+    )
+    pressure_trace: Dict[str, Any] = Field(
+        default_factory=dict,
+        description=(
+            "Additive per-sample pressure trace on the retained collapse grid "
+            "(Review 06): solver gas law, reporting proxy, and wall terms. "
+            "Blank cells are JSON null. Not an enhancement input."
+        ),
+    )
+    pressure_basis: Dict[str, Any] = Field(
+        default_factory=dict,
+        description=(
+            "Additive names and laws for each pressure series, including which "
+            "quantity enhancement currently consumes."
+        ),
+    )
+    schedule_provenance: Dict[str, Any] = Field(
+        default_factory=dict,
+        description=(
+            "Additive presentation-schedule provenance: phase names, MINIMUM "
+            "anchoring, and timeline seconds. Phase names are not motion labels."
         ),
     )
     collapse_uncertainty: Dict[str, Any] = Field(
@@ -1421,6 +1642,41 @@ class BubbleLatticeResponse(BaseModel):
             "observables and the mechanism breakdown. Populated only when "
             "include_uncertainty is true; previously only the reaction rate "
             "carried an interval while peak T/P/R_min were bare point estimates."
+        ),
+    )
+    dynamics_comparison: Dict[str, Any] = Field(
+        default_factory=dict,
+        description=(
+            "Additive, opt-in RP vs KM comparison on identical inputs "
+            "(rp-km-comparison-v1, Review 03 M06): resolved extrema with their own "
+            "times, refinement table, energy residual, solver-switch check and a "
+            "synchronized rate timeline. Populated only when "
+            "include_dynamics_comparison is true."
+        ),
+    )
+    km_wall_term_study: Dict[str, Any] = Field(
+        default_factory=dict,
+        description=(
+            "Additive, opt-in Keller–Miksis wall-term derivative study "
+            "(km-wall-term-study-v1, Review 06 §03). Populated only when "
+            "include_km_wall_term_study is true. Production KM stays gas-term only."
+        ),
+    )
+    enhancement_pressure_choice: Dict[str, Any] = Field(
+        default_factory=dict,
+        description=(
+            "Additive versioned enhancement pressure-choice provenance "
+            "(lenr-enhancement-pressure-choice-v1, Review 06 item 9). Names the "
+            "active enhancement input; default remains reporting_proxy."
+        ),
+    )
+    zero_drive_diagnostic: Dict[str, Any] = Field(
+        default_factory=dict,
+        description=(
+            "Additive, opt-in Review 06 engine-only zero-drive initial-state "
+            "diagnostic (zero-drive-initial-state-v1). Populated only when "
+            "include_zero_drive_diagnostic is true. Uses Pa = 0 inside the "
+            "diagnostic only; HTTP driving_pressure_bar floor stays 0.1 bar."
         ),
     )
     peak_conditions: Dict[str, Any]  # Changed from Dict[str, float] to allow enhancement_breakdown dict
@@ -1451,6 +1707,9 @@ class BubbleLatticeResponse(BaseModel):
             "Additive researcher virtual lab (lenr-open-questions-v1). "
             "Does not change contract_version. Never LENR_PROVED."
         ),
+    )
+    reaction_spec: Dict[str, Any] = Field(
+        default_factory=dict, description=_REACTION_SPEC_DESCRIPTION
     )
 
 
@@ -1637,6 +1896,11 @@ def _compute_bubble_lattice_simulation(request: BubbleLatticeRequest) -> BubbleL
         # bulk_modulus must be copied through: Casimir strain is P/K, and Li's K is
         # ~16x softer than Pd — dropping it silently forced every host onto Pd.
         base = LatticeParameters.for_material(request.material.host_material)
+        reaction_identity = reaction_identity_for_request(
+            host_material=request.material.host_material,
+            reactant=request.material.reactant,
+            loading_ratio=request.lattice.loading_ratio,
+        )
         lattice_params = LatticeParameters(
             host_material=request.material.host_material,
             loading_ratio=request.lattice.loading_ratio,
@@ -1649,13 +1913,16 @@ def _compute_bubble_lattice_simulation(request: BubbleLatticeRequest) -> BubbleL
             fermi_energy=base.fermi_energy,
             screening_potential=base.screening_potential,
             bulk_modulus=base.bulk_modulus,
+            reaction=reaction_identity.spec if reaction_identity.spec.has_kinematics else None,
         )
         
         # Run bubble collapse simulation. When the caller left the default
         # Rayleigh-Plesset mode and peak Mach exceeds the compressibility
         # threshold, re-run with Keller-Miksis so bounds and peak conditions
         # reflect acoustic radiation damping (EQ-BBL-LIM-01 / §9C.11).
-        _KM_AUTO_MACH_THRESHOLD = 0.3
+        from app.physics_engine.rp_km_comparison import (
+            KM_AUTO_MACH_THRESHOLD as _KM_AUTO_MACH_THRESHOLD,
+        )
         model = BubbleLatticeInteraction(bubble_params, lattice_params)
         collapse_result = model.simulate_collapse(num_cycles=request.num_cycles)
         bounds_solver_used = dynamics_mode
@@ -1712,12 +1979,35 @@ def _compute_bubble_lattice_simulation(request: BubbleLatticeRequest) -> BubbleL
             "ionic_strength_proxy": ionic_strength_proxy,
         })
 
+        from app.physics_engine.pressure_choice import (
+            build_enhancement_pressure_choice,
+            normalize_enhancement_pressure_choice,
+            resolve_enhancement_pressure_pa,
+        )
+
+        pressure_choice = normalize_enhancement_pressure_choice(
+            request.enhancement_pressure_choice
+        )
+        enhancement_pressure_choice_block = build_enhancement_pressure_choice(
+            pressure_choice
+        )
+        # Peak display pressure (max_pressure_bar) stays the reporting proxy.
+        # Enhancement may opt into the solver gas law via the versioned choice.
+        peak_conditions_for_choice = model.conditions_at_radius(
+            float(collapse_result.min_radius)
+        )
+        peak_enhancement_pressure_pa = resolve_enhancement_pressure_pa(
+            model, peak_conditions_for_choice, pressure_choice
+        )
+        if pressure_choice == "reporting_proxy":
+            peak_enhancement_pressure_pa = float(collapse_result.max_pressure)
+
         # Calculate enhancement breakdown at peak conditions. Fold the electrolyte
         # multiplier into the same product as the other mechanisms so
         # peak_conditions.enhancement_factor and enhancement_breakdown.total agree.
         peak_enhancement_breakdown = model._calculate_enhancement_breakdown(
             collapse_result.max_temperature,
-            collapse_result.max_pressure,
+            peak_enhancement_pressure_pa,
             collapse_result.double_layer_field_peak,
             collapse_result.compression_ratio
         )
@@ -1727,12 +2017,16 @@ def _compute_bubble_lattice_simulation(request: BubbleLatticeRequest) -> BubbleL
         # were used, and whether the Casimir term is inside its continuum domain.
         # Both were previously unreported, so a client could not tell that every
         # host screened identically or that Casimir was being extrapolated.
-        from app.physics_engine.screening_kernel import compute_screening_enhancement
+        from app.physics_engine.screening_kernel import (
+            compute_screening_enhancement,
+            screening_omission_annotation,
+        )
 
         peak_screening = compute_screening_enhancement(
             temperature_k=collapse_result.max_temperature,
             material=request.material.host_material,
             screening_potential_ev=lattice_params.screening_potential,
+            reaction=lattice_params.reaction,
         )
         mechanism_provenance = {
             "screening": {
@@ -1755,13 +2049,24 @@ def _compute_bubble_lattice_simulation(request: BubbleLatticeRequest) -> BubbleL
                 "accuracy_licensed": peak_screening["accuracy_licensed"],
                 "accuracy_max_ue_over_e": peak_screening["accuracy_max_ue_over_e"],
                 "approximation_license": peak_screening["approximation_license"],
-                "declared_approximation_relative_error": peak_screening[
-                    "declared_approximation_relative_error"
-                ],
+                "expansion_parameter": peak_screening["expansion_parameter"],
+                # Review 03 P0-05: uncapped physical value, its status, and the
+                # presentation ceiling / scenario constraint kept apart.
                 "physical_enhancement": peak_screening["physical_enhancement"],
+                "physical_log10_enhancement": peak_screening["physical_log10_enhancement"],
+                "physical_status": peak_screening["physical_status"],
+                "presentation_ceiling": peak_screening["presentation_ceiling"],
+                "scenario_constraint_id": peak_screening["scenario_constraint_id"],
+                "scenario_max_enhancement": peak_screening["scenario_max_enhancement"],
+                "physical_exceeds_scenario_max": peak_screening[
+                    "physical_exceeds_scenario_max"
+                ],
                 "accuracy_equation_id": peak_screening["accuracy_equation_id"],
                 "exceeds_adiabatic_limit": peak_screening["exceeds_adiabatic_limit"],
                 "citations": peak_screening["citations"],
+                "reaction_id": peak_screening["reaction_id"],
+                "reaction_source": peak_screening["reaction_source"],
+                "reduced_mass_amu": peak_screening["reduced_mass_amu"],
             },
             "casimir": model.casimir_domain_validity(collapse_result.max_pressure),
             "qed": {
@@ -1786,6 +2091,9 @@ def _compute_bubble_lattice_simulation(request: BubbleLatticeRequest) -> BubbleL
             MAX_ENHANCEMENT_FACTOR,
             mechanism_raw_log10={
                 "screening": peak_screening["log10_enhancement_raw"],
+            },
+            mechanism_annotations={
+                "screening": screening_omission_annotation(peak_screening),
             },
         )
         capped_enhancement = float(
@@ -1838,18 +2146,23 @@ def _compute_bubble_lattice_simulation(request: BubbleLatticeRequest) -> BubbleL
             return sanitized
         
         timeline = []
+        timeline_duration_s = float(request.num_cycles) / float(bubble_params.frequency)
         for t in np.linspace(0, 1, 50):
-            instant = model.calculate_instantaneous_enhancement(t)
-            # Pressure comes from thermo-consistent conditions — never from
-            # ambient_temperature_k (that bug overstated timeline pressure ~300x
-            # and corrupted Casimir on the chart).
-            pressure_pa = float(
+            instant = model.calculate_instantaneous_enhancement(
+                t, pressure_choice=pressure_choice
+            )
+            # Display pressure_bar stays the reporting proxy (Review 06 labels).
+            # Enhancement uses the versioned pressure choice (default: proxy).
+            display_pressure_pa = float(
                 instant["conditions"].get("pressure")
                 or (
                     bubble_params.ambient_pressure
                     * instant["conditions"]["compression"]
                     ** (3.0 * bubble_params.polytropic_index)
                 )
+            )
+            pressure_pa = float(
+                instant.get("enhancement_pressure_pa") or display_pressure_pa
             )
             instant_breakdown = model._calculate_enhancement_breakdown(
                 instant["conditions"]["temperature"],
@@ -1862,12 +2175,16 @@ def _compute_bubble_lattice_simulation(request: BubbleLatticeRequest) -> BubbleL
                 temperature_k=instant["conditions"]["temperature"],
                 material=request.material.host_material,
                 screening_potential_ev=lattice_params.screening_potential,
+                reaction=lattice_params.reaction,
             )
             capped_instant_breakdown, instant_saturation = _finalize_enhancement_breakdown(
                 instant_breakdown,
                 MAX_ENHANCEMENT_FACTOR,
                 mechanism_raw_log10={
                     "screening": instant_screening["log10_enhancement_raw"],
+                },
+                mechanism_annotations={
+                    "screening": screening_omission_annotation(instant_screening),
                 },
             )
             capped_instant_enhancement = float(
@@ -1877,6 +2194,9 @@ def _compute_bubble_lattice_simulation(request: BubbleLatticeRequest) -> BubbleL
             )
             timeline.append({
                 "normalized_time": sanitize_float(t, 0.0),
+                # Absolute seconds on the simulated span. Additive; normalized_time stays.
+                "time_s": sanitize_float(float(t) * timeline_duration_s, 0.0),
+                "reaction_id": reaction_identity.spec.reaction_id,
                 "phase": instant["phase"],
                 "enhancement": sanitize_float(capped_instant_enhancement, 1.0),
                 # Uncapped magnitude, so a timeline plot is not a flat line at the
@@ -1906,7 +2226,11 @@ def _compute_bubble_lattice_simulation(request: BubbleLatticeRequest) -> BubbleL
                 "temperature_k": sanitize_float(instant["conditions"]["temperature"], 300.0),
                 "electric_field": sanitize_float(instant["conditions"]["electric_field"], 0.0),
                 "electric_field_v_m": sanitize_float(instant["conditions"]["electric_field"], 0.0),
-                "pressure_bar": sanitize_float(pressure_pa / 1e5, 1.0),
+                # Always the reporting proxy for display / CSV honesty labels.
+                "pressure_bar": sanitize_float(display_pressure_pa / 1e5, 1.0),
+                # Additive: which pressure fed this row's enhancement product.
+                "enhancement_pressure_pa": sanitize_float(pressure_pa, 0.0),
+                "enhancement_pressure_choice": pressure_choice,
             })
 
         # Compact spacetime buffer for UBLV scrub/player (HIP-06 / VIZ-02).
@@ -1967,6 +2291,55 @@ def _compute_bubble_lattice_simulation(request: BubbleLatticeRequest) -> BubbleL
             except Exception:
                 logger.exception("Collapse UQ failed; continuing without it")
 
+        dynamics_comparison: Dict[str, Any] = {}
+        if request.include_dynamics_comparison:
+            try:
+                from app.physics_engine.rp_km_comparison import compare_rp_km
+
+                dynamics_comparison = compare_rp_km(
+                    bubble_params, lattice_params, num_cycles=request.num_cycles
+                )
+            except Exception:
+                logger.exception("RP/KM comparison failed; continuing without it")
+
+        km_wall_term_study: Dict[str, Any] = {}
+        if request.include_km_wall_term_study:
+            try:
+                from app.physics_engine.km_wall_term_study import run_km_wall_term_study
+
+                km_wall_term_study = run_km_wall_term_study(
+                    bubble_params, lattice_params, num_cycles=request.num_cycles
+                )
+            except Exception:
+                logger.exception("KM wall-term study failed; continuing without it")
+
+        zero_drive_diagnostic: Dict[str, Any] = {}
+        if request.include_zero_drive_diagnostic:
+            try:
+                from app.physics_engine.initial_state import run_zero_drive_diagnostic
+
+                zero_drive_diagnostic = run_zero_drive_diagnostic(
+                    bubble_params, lattice_params
+                )
+            except Exception:
+                logger.exception("Zero-drive diagnostic failed; continuing without it")
+
+        drive_period_s = 1.0 / bubble_params.frequency
+        time_basis = {
+            "simulated_duration_s": sanitize_float(request.num_cycles * drive_period_s, 0.0),
+            "drive_period_s": sanitize_float(drive_period_s, 0.0),
+            "num_cycles": int(request.num_cycles),
+            "collapse_event_time_s": sanitize_float(collapse_result.collapse_time, 0.0),
+            "peak_wall_speed_time_s": sanitize_float(
+                bubble_dynamics_report.get("peak_wall_speed_time_s", 0.0), 0.0
+            ),
+            "enhancement_timeline_basis": "normalized_time in [0, 1] spans simulated_duration_s",
+            "animation_time": (
+                "Client playback is slowed and normalized; animation seconds are "
+                "not physical seconds."
+            ),
+        }
+
         validated_window, soft_window, outside_supported_range = classify_molarity_window(molarity)
 
         # Parkhomov transmutation validation (v0.3.6-beta §3B)
@@ -2007,6 +2380,8 @@ def _compute_bubble_lattice_simulation(request: BubbleLatticeRequest) -> BubbleL
             loading_ratio=float(request.lattice.loading_ratio),
             total_time=float(request.num_cycles),
             duty_fraction=request.duty_fraction,
+            active_volume_m3=request.active_volume_m3,
+            time_basis_supplied=True,
             geometry_mode=request.geometry_mode,
             stimulation=(
                 {**(request.stimulation.model_dump() if request.stimulation else {}),
@@ -2016,6 +2391,29 @@ def _compute_bubble_lattice_simulation(request: BubbleLatticeRequest) -> BubbleL
                 (reaction_rate_engine_block.get("kgrp") or {}).get("is_locked")
             ),
         )
+
+        collapse_trajectory = model.get_collapse_trajectory()
+        pressure_trace: Dict[str, Any] = {}
+        pressure_basis: Dict[str, Any] = {}
+        schedule_provenance: Dict[str, Any] = {}
+        try:
+            from app.physics_engine.pressure_trace import (
+                build_pressure_basis,
+                build_pressure_trace,
+                build_schedule_provenance,
+            )
+
+            pressure_trace = build_pressure_trace(model, collapse_trajectory)
+            pressure_basis = build_pressure_basis(
+                enhancement_pressure_choice=pressure_choice
+            )
+            schedule_provenance = build_schedule_provenance(
+                simulated_duration_s=float(time_basis["simulated_duration_s"]),
+                num_cycles=int(request.num_cycles),
+                frequency_hz=float(bubble_params.frequency),
+            )
+        except Exception:
+            logger.exception("Pressure trace build failed; continuing without it")
 
         # Sanitize all float values to ensure JSON compliance
         response = BubbleLatticeResponse(
@@ -2038,19 +2436,54 @@ def _compute_bubble_lattice_simulation(request: BubbleLatticeRequest) -> BubbleL
                 # Solver, dynamics model and peak wall Mach number, so a client can
                 # tell whether the incompressible model was admissible.
                 "bubble_dynamics": sanitize_dict(bubble_dynamics_report, 0.0),
+                # Simulated duration vs event times vs animation time (Review 03 M06).
+                "time_basis": time_basis,
             },
             proton_phases=corrected_proton_phases,
             enhancement_timeline=timeline,
             spacetime_sample_buffer=spacetime_sample_buffer,
             viz_channels=viz_channels,
             # Additive: the integrated collapse curve behind the peak conditions.
-            collapse_trajectory=model.get_collapse_trajectory(),
+            collapse_trajectory=collapse_trajectory,
+            pressure_trace=pressure_trace,
+            pressure_basis=pressure_basis,
+            schedule_provenance=schedule_provenance,
             collapse_uncertainty=collapse_uncertainty,
+            pressure_fields=sanitize_dict(
+                build_pressure_fields(
+                    PressureFieldsInput(
+                        ambient_temperature_k=float(request.bubble.ambient_temperature_k),
+                        acoustic_amplitude_pa=float(bubble_params.driving_pressure),
+                        solver_static_pressure_pa=float(bubble_params.ambient_pressure),
+                        initial_gas_pressure_pa=float(
+                            bubble_params.ambient_pressure
+                            + 2.0 * bubble_params.surface_tension / bubble_params.initial_radius
+                        ),
+                        solvent_type=str(solvent_type or "unknown"),
+                        electrolyte_molarity_mol_l=molarity,
+                        declared_static_pressure_pa=(
+                            None
+                            if request.bubble.static_pressure_bar is None
+                            else float(request.bubble.static_pressure_bar) * 1e5
+                        ),
+                        temperature_scope=(request.bubble.temperature_scope or "").strip().lower() or None,
+                    )
+                ),
+                0.0,
+            ),
+            dynamics_comparison=dynamics_comparison,
+            km_wall_term_study=km_wall_term_study,
+            enhancement_pressure_choice=enhancement_pressure_choice_block,
+            zero_drive_diagnostic=zero_drive_diagnostic,
             peak_conditions={
                 "temperature_k": sanitize_float(collapse_result.max_temperature, 300.0),
                 "pressure_gpa": sanitize_float(collapse_result.max_pressure / 1e9, 0.0001),
                 "electric_field_v_m": sanitize_float(collapse_result.double_layer_field_peak, 0.0),
                 "enhancement_factor": sanitize_float(capped_enhancement, 1.0),
+                "enhancement_pressure_pa": sanitize_float(
+                    peak_enhancement_pressure_pa, 0.0
+                ),
+                "enhancement_pressure_choice": pressure_choice,
                 "enhancement_breakdown": sanitize_dict(
                     {**peak_enhancement_breakdown, "saturation": peak_saturation}, 1.0
                 ),
@@ -2110,6 +2543,9 @@ def _compute_bubble_lattice_simulation(request: BubbleLatticeRequest) -> BubbleL
             transmutation_validation=transmutation_validation,
             reaction_rate_engine=reaction_rate_engine_block,
             open_questions=open_questions,
+            reaction_spec=_reaction_spec_block(
+                reaction_identity, request.material.reactant
+            ),
         )
         return response
         
@@ -2176,6 +2612,11 @@ async def bubble_lattice_websocket(websocket: WebSocket):
         )
         
         base = LatticeParameters.for_material(params["material"]["host_material"])
+        stream_reaction = reaction_identity_for_request(
+            host_material=params["material"]["host_material"],
+            reactant=params["material"].get("reactant", "deuterium"),
+            loading_ratio=params["lattice"]["loading_ratio"],
+        ).spec
         lattice_params = LatticeParameters(
             host_material=params["material"]["host_material"],
             loading_ratio=params["lattice"]["loading_ratio"],
@@ -2188,6 +2629,7 @@ async def bubble_lattice_websocket(websocket: WebSocket):
             fermi_energy=base.fermi_energy,
             screening_potential=base.screening_potential,
             bulk_modulus=base.bulk_modulus,
+            reaction=stream_reaction if stream_reaction.has_kinematics else None,
         )
         electrolyte_payload = params.get("electrolyte", {}) or {}
         lattice_payload = params.get("lattice", {}) or {}
@@ -2217,6 +2659,7 @@ async def bubble_lattice_websocket(websocket: WebSocket):
         except (TypeError, ValueError):
             requested_cycles = 2
         num_cycles = max(1, min(MAX_WS_NUM_CYCLES, requested_cycles))
+        stream_duration_s = float(num_cycles) / float(bubble_params.frequency)
         
         for cycle in range(num_cycles):
             for i in range(num_points):
@@ -2242,7 +2685,9 @@ async def bubble_lattice_websocket(websocket: WebSocket):
                 )
                 breakdown["electrolyte"] = float(electrolyte_multiplier)
                 breakdown, breakdown_saturation = _finalize_enhancement_breakdown(
-                    breakdown, MAX_ENHANCEMENT_FACTOR
+                    breakdown,
+                    MAX_ENHANCEMENT_FACTOR,
+                    mechanism_annotations={"screening": instant["screening"]},
                 )
                 
                 # Send update
@@ -2263,6 +2708,8 @@ async def bubble_lattice_websocket(websocket: WebSocket):
                     "contract_version": CONTRACT_VERSION,
                     "cycle": cycle,
                     "normalized_time": normalized_time,
+                    "time_s": float(normalized_time) * stream_duration_s,
+                    "reaction_id": stream_reaction.reaction_id,
                     "phase": instant["phase"],
                     "enhancement": float(claim_total),
                     "enhancement_log10_raw": raw_log10,

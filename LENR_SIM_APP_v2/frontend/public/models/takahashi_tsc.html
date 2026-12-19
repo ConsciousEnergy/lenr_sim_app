@@ -4,7 +4,7 @@
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>Takahashi TSC (Tetrahedral Symmetric Condensate) — LENR-Sim model</title>
-  <meta name="description" content="Four deuterons simultaneously tunnel at a tetrahedral interstitial site in the FCC lattice via a coherent 4-body quantum state (TSC). Produces 2 He-4 + 47.6 MeV with no neutrons or gamma rays." />
+  <meta name="description" content="Simulator surrogate for Takahashi&#x27;s hypothesis that four deuterons condense into a tetrahedral symmetric condensate (TSC) at an interstitial site of the metal lattice. The hypothesis claims the end state fuses to 2 He-4 + 47.6 MeV without neutrons or primary gamma rays; this is the hypothesis&#x27;s clai" />
   <link rel="canonical" href="/models/takahashi_tsc.html" />
   <style>
     :root {
@@ -77,7 +77,7 @@
       <a href="/">Interactive app</a>
     </nav>
     <h1>Takahashi TSC (Tetrahedral Symmetric Condensate) — LENR-Sim model</h1>
-    <p class="meta">Four deuterons simultaneously tunnel at a tetrahedral interstitial site in the FCC lattice via a coherent 4-body quantum state (TSC). Produces 2 He-4 + 47.6 MeV with no neutrons or gamma rays.</p>
+    <p class="meta">Simulator surrogate for Takahashi&#x27;s hypothesis that four deuterons condense into a tetrahedral symmetric condensate (TSC) at an interstitial site of the metal lattice. The hypothesis claims the end state fuses to 2 He-4 + 47.6 MeV without neutrons or primary gamma rays; this is the hypothesis&#x27;s clai</p>
   </header>
   <main>
 
@@ -94,7 +94,7 @@
 </section>
 
 <h2>What does this theory claim?</h2>
-<p>Four deuterons simultaneously tunnel at a tetrahedral interstitial site in the FCC lattice via a coherent 4-body quantum state (TSC). Produces 2 He-4 + 47.6 MeV with no neutrons or gamma rays.</p>
+<p>Simulator surrogate for Takahashi&#x27;s hypothesis that four deuterons condense into a tetrahedral symmetric condensate (TSC) at an interstitial site of the metal lattice. The hypothesis claims the end state fuses to 2 He-4 + 47.6 MeV without neutrons or primary gamma rays; this is the hypothesis&#x27;s claim, not an established result (Takahashi 2014 allows weak 1-10 keV electromagnetic transitions, and the Be-8* spin-parity is unresolved). The rate here is a surrogate, not the published EQPET/Langevin model.</p>
 
 <h2>Predicted signatures</h2>
 <ul>
@@ -133,11 +133,33 @@ support describes evidence for the claim. Neither proves LENR.</p>
 <p class="note">Interactive run: open the SPA Theory Testbed and enable
 <span class="mono">takahashi_tsc</span>. Static page is the no-JS audit surface.</p>
 
+<h2>Paper benchmark — Takahashi TSC</h2>
+<section class="panel">
+  <p>The interactive panel at <a href="/paper-benchmark-tsc">/paper-benchmark-tsc</a>
+  shows deterministic base-Langevin trajectories and EQPET / GWF2 / HMEQPET
+  comparisons. Both face rules are shown side by side. Force modes
+  <span class="mono">listing_faithful</span> (as published) and
+  <span class="mono">gradient_consistent</span> are both reported.</p>
+  <p><strong>Chips:</strong> Paper model estimate — not a measurement;
+  Formation rate unconstrained; Does not affect scoring or EQ-OPEN.</p>
+  <p>Q_tsc has no default. The required-rate calculator reports
+  Q_tsc,req = P/(ε·Q·η) on the 4D/TSC 47.6 MeV channel as a conditional
+  requirement, not a predicted yield. The author&#x27;s speculated
+  ≈6×10<sup>19</sup> TSC s<sup>−1</sup> mol<sup>−1</sup> Ni is documentation
+  only and is not a preset.</p>
+  <p>Diadon chose to land the Langevin benchmark with tolerance misses
+  recorded, not retuned. Against the agreed ±5% times and ±2% lengths,
+  listing-faithful new-face time, muonic length, and D3+ length are
+  recorded misses. They are not successful reproductions. DDL2 end-state
+  reproduction stays parked. These figures do not feed scoring, EQ-OPEN
+  discharge, claim tiers, or <span class="mono">lenr_proved</span>.</p>
+</section>
+
   </main>
   <footer>
     <p>Static documentation surface for independent audit and indexing.
     LENR-Sim is a comparative hypothesis workbench — not a proof of LENR.
-    Generated 2026-10-14 20:00Z.</p>
+    Generated 2026-12-12 18:44Z.</p>
   </footer>
 </body>
 </html>

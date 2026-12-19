@@ -23,11 +23,66 @@ describe('ResultsPanel epistemic posture', () => {
     ).toBeInTheDocument();
   });
 
+  test('withholds quantitative proxy pressure on schematic preview', () => {
+    render(
+      <ResultsPanel
+        simulationData={{
+          ...SIM,
+          validation: { route_mode: 'local_fallback' },
+          collapse_results: { ...SIM.collapse_results, max_pressure_bar: null },
+        }}
+        parameters={{}}
+        onOpenGlossary={() => {}}
+      />,
+    );
+    expect(screen.getByTestId('preview-provenance-banner')).toHaveTextContent(
+      /Schematic preview · API unavailable/,
+    );
+    expect(screen.getByTestId('max-reporting-proxy-pressure')).toHaveTextContent(
+      /withheld on schematic preview/,
+    );
+  });
+
+  test('labels the collapse peak as the reporting proxy, not solver gas-law pressure', () => {
+    render(<ResultsPanel simulationData={SIM} parameters={{}} onOpenGlossary={() => {}} />);
+    expect(screen.getByTestId('max-reporting-proxy-pressure')).toHaveTextContent(
+      /Max reporting-proxy pressure: 1000 bar/,
+    );
+    expect(screen.getByTestId('reporting-proxy-explanation')).toHaveTextContent(
+      /not the solver gas-law pressure/i,
+    );
+    expect(screen.queryByText(/^Max Pressure:/)).not.toBeInTheDocument();
+  });
+
   test('frames the force-regime narrative as an exploratory model', () => {
     render(<ResultsPanel simulationData={SIM} parameters={{}} onOpenGlossary={() => {}} />);
     const note = screen.getByTestId('results-exploratory-model-note');
     expect(note).toHaveTextContent(/exploratory model/);
     expect(note).toHaveTextContent(/not proof of nuclear rates/);
     expect(note).toHaveTextContent(/lenr_proved stays false/);
+  });
+
+  test('Explorer leads with the scientific conclusion and hides proton phases', () => {
+    render(<ResultsPanel simulationData={SIM} parameters={{}} onOpenGlossary={() => {}} />);
+    expect(screen.getByTestId('first-result-card')).toBeInTheDocument();
+    expect(screen.queryByText('Peak Proton Phases')).not.toBeInTheDocument();
+    expect(screen.getByTestId('formal-audit-details')).toBeInTheDocument();
+  });
+
+  test('Researcher shows proton phases and keeps formal IDs behind the expander', () => {
+    render(
+      <ResultsPanel
+        simulationData={{
+          ...SIM,
+          proton_phases: { FREE: 0.5, SCREENED: 0.3, CAPTURE_READY: 0.15, NUCLEAR: 0.05 },
+          open_questions: { schema: 'lenr-open-questions-v1', determination: { status: 'OPEN' } },
+        }}
+        parameters={{}}
+        onOpenGlossary={() => {}}
+        detailLevel="researcher"
+      />,
+    );
+    expect(screen.getByText('Peak Proton Phases')).toBeInTheDocument();
+    expect(screen.getByTestId('formal-audit-details')).toBeInTheDocument();
   });
 });

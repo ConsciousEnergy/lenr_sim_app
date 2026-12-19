@@ -649,12 +649,10 @@ def _simulate_bubble_fusion_ode(
         idx = np.arange(0, len(t), step)
         time_us = (np.asarray(t)[idx] * 1e6).tolist()
         radius_um = (np.asarray(R)[idx] * 1e6).tolist()
-        # Temperature/pressure along the full ODE path are not stored; fill peaks only.
+        # Temperature/pressure along the full ODE path are not stored yet. Keep ambient
+        # placeholders in the series; peaks stay scalar events on collapse_results.
         temperature_k = [ambient_temperature_k] * len(time_us)
         pressure_bar = [ambient_pressure_bar] * len(time_us)
-        if temperature_k:
-            temperature_k[-1] = float(collapse.max_temperature)
-            pressure_bar[-1] = float(collapse.max_pressure) / 1e5
     else:
         time_us, radius_um, temperature_k, pressure_bar = [], [], [], []
 
@@ -693,6 +691,13 @@ def _simulate_bubble_fusion_ode(
             "radius_um": radius_um,
             "temperature_k": temperature_k,
             "pressure_bar": pressure_bar,
+            "series_coverage": {
+                "time_us": "ode_subsampled",
+                "radius_um": "ode_subsampled",
+                "temperature_k": "ambient_placeholder",
+                "pressure_bar": "ambient_placeholder",
+            },
+            "peak_scalar_events_on_collapse_results": True,
         },
         "parameters": {
             "initial_radius_um": initial_radius_um,

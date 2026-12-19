@@ -1,5 +1,8 @@
-import React from 'react';
+import React, { useEffect, useState } from 'react';
 import {
+  Accordion,
+  AccordionDetails,
+  AccordionSummary,
   Alert,
   Box,
   Chip,
@@ -9,6 +12,7 @@ import {
   Tooltip,
   Typography,
 } from '@mui/material';
+import ExpandMoreIcon from '@mui/icons-material/ExpandMore';
 import Grid from '@mui/material/Grid';
 import HelpOutlineIcon from '@mui/icons-material/HelpOutline';
 import {
@@ -33,6 +37,20 @@ import {
   getMechanismUncertaintyFanData,
   getUncertaintyFanData,
 } from '../../utils/unifiedTheoryCharts';
+import {
+  formatPhysicsGovernedLabel,
+  formatTransmutationValidationChip,
+} from '../../utils/review03BadgeLabels';
+import { missingReactantName, normalizeDetailLevel } from '../../utils/review03ProgressiveDisclosure';
+import FirstResultCard from './FirstResultCard';
+import PressureIdentificationPanel from './PressureIdentificationPanel';
+import PreviewProvenanceBanner from './PreviewProvenanceBanner';
+import { REPORTING_PROXY_PEAK_LABEL } from '../../utils/pressureReportingLabels';
+import {
+  isStreamPreviewRoute,
+  routeModeFromSimulation,
+  showQuantitativeReportingProxy,
+} from '../../utils/previewBoundaries';
 
 const REGIME_MAX_TEMPERATURE_K = 2.0e6;
 
@@ -51,23 +69,65 @@ export default function ResultsPanel({
   simulationData,
   parameters,
   onOpenGlossary,
+  eventBasis,
+  onEventBasisChange,
+  onRecomputeEvents,
+  detailLevel = 'explorer',
+  showFirstResultCard = true,
 }) {
   const fanData = getUncertaintyFanData(simulationData);
   const mechanismFanData = getMechanismUncertaintyFanData(simulationData);
-  const isLocalFallback = simulationData?.validation?.route_mode === 'local_fallback';
+  const routeMode = routeModeFromSimulation(simulationData);
+  const isLocalFallback = routeMode === 'local_fallback';
+  const isStreamPreview = isStreamPreviewRoute(routeMode);
+  const showProxyPressure = showQuantitativeReportingProxy(simulationData);
+  const streamPreview = simulationData?.stream_preview;
+  const level = normalizeDetailLevel(detailLevel);
+  const isExplorer = level === 'explorer';
+  const isDeveloper = level === 'developer';
+  const missingReactant = missingReactantName(simulationData, parameters);
+  const showResearcherBlocks = !isExplorer;
+  const [auditOpen, setAuditOpen] = useState(isDeveloper);
+  const [provenanceOpen, setProvenanceOpen] = useState(isDeveloper);
+  useEffect(() => {
+    setAuditOpen(isDeveloper);
+    setProvenanceOpen(isDeveloper);
+  }, [isDeveloper]);
   return (
 <Grid container spacing={2}>
-  {isLocalFallback && (
+  {showFirstResultCard && (
+  <Grid size={12}>
+    <FirstResultCard
+      simulationData={simulationData}
+      parameters={parameters}
+      eventBasis={eventBasis}
+    />
+  </Grid>
+  )}
+  {(isLocalFallback || isStreamPreview) && (
     <Grid size={{ xs: 12 }}>
-      <Alert severity="warning">
-        Offline placeholder values: the backend was unreachable, so these
-        numbers come from a schematic client-side fallback, not the physics
-        engine. Do not cite them as simulation output.
-      </Alert>
+      <PreviewProvenanceBanner simulationData={simulationData} sx={{ mb: 0 }} />
     </Grid>
   )}
   <Grid size={12}>
-    <OpenQuestionsVirtualLab simulationData={simulationData} />
+    <Accordion
+      disableGutters
+      expanded={auditOpen}
+      onChange={(_event, open) => setAuditOpen(open)}
+      data-testid="formal-audit-details"
+    >
+      <AccordionSummary expandIcon={<ExpandMoreIcon />}>
+        <Typography>Open questions, formal identifiers, and research links</Typography>
+      </AccordionSummary>
+      <AccordionDetails>
+        <OpenQuestionsVirtualLab
+          simulationData={simulationData}
+          eventBasis={eventBasis}
+          onEventBasisChange={onEventBasisChange}
+          onRecomputeEvents={onRecomputeEvents}
+        />
+      </AccordionDetails>
+    </Accordion>
   </Grid>
   <Grid size={{ xs: 12, md: 6 }}>
     <Paper sx={{ p: 2 }} variant="outlined">
@@ -83,7 +143,7 @@ export default function ResultsPanel({
       </Box>
       <Typography variant="caption" color="text.secondary" display="block" sx={{ mb: 1 }}>
         Hydrodynamic collapse outputs are {CAMPAIGN_EVIDENCE.hydro_label} — not nuclear-rate
-        evidence. EQ-OPEN-* stay OPEN.
+        evidence.{isExplorer ? '' : ' EQ-OPEN-* stay OPEN.'}
       </Typography>
       <Divider sx={{ mb: 2 }} />
       <Box sx={{ display: 'grid', gap: 1 }}>
@@ -104,7 +164,29 @@ export default function ResultsPanel({
             );
           })()}
         </Typography>
-        <Typography>Max Pressure: <strong>{simulationData.collapse_results?.max_pressure_bar?.toFixed(0)} bar</strong></Typography>
+        <Typography data-testid="max-reporting-proxy-pressure">
+          {REPORTING_PROXY_PEAK_LABEL}:{' '}
+          <strong>
+            {showProxyPressure
+              ? `${simulationData.collapse_results?.max_pressure_bar?.toFixed(0)} bar`
+              : 'withheld on schematic preview'}
+          </strong>
+        </Typography>
+        {isStreamPreview && streamPreview && (
+          <Typography variant="body2" color="text.secondary" data-testid="stream-preview-extrema">
+            Stream analytic envelope — {streamPreview.frame_count} frames.
+            Peak enhancement {streamPreview.peak_enhancement?.value?.toExponential(2) ?? 'n/a'}
+            {streamPreview.peak_enhancement?.normalized_time != null
+              ? ` @ t_norm ${streamPreview.peak_enhancement.normalized_time}`
+              : ''}
+            ; last frame {streamPreview.last_frame_enhancement?.value?.toExponential(2) ?? 'n/a'}
+            {streamPreview.last_frame_enhancement?.normalized_time != null
+              ? ` @ t_norm ${streamPreview.last_frame_enhancement.normalized_time}`
+              : ''}
+            . Run Physics Simulation for integrated collapse.
+          </Typography>
+        )}
+        <PressureIdentificationPanel simulationData={simulationData} />
         <Typography>Compression Ratio: <strong>{simulationData.collapse_results?.compression_ratio?.toFixed(1)}x</strong></Typography>
         {simulationData.collapse_results?.bubble_dynamics?.peak_mach != null && (
           <Typography>
@@ -135,14 +217,52 @@ export default function ResultsPanel({
   </Grid>
   {simulationData.collapse_results?.mechanism_provenance?.screening && (
     <Grid size={12}>
-      <ScreeningProvenancePanel
-        screening={simulationData.collapse_results.mechanism_provenance.screening}
-      />
+      <Accordion
+        disableGutters
+        expanded={provenanceOpen}
+        onChange={(_event, open) => setProvenanceOpen(open)}
+        data-testid="provenance-schema-details"
+      >
+        <AccordionSummary expandIcon={<ExpandMoreIcon />}>
+          <Typography>Provenance and schema diagnostics</Typography>
+        </AccordionSummary>
+        <AccordionDetails>
+          <ScreeningProvenancePanel
+            screening={simulationData.collapse_results.mechanism_provenance.screening}
+          />
+          {isDeveloper && (
+            <Box sx={{ mt: 2 }} data-testid="schema-diagnostics">
+              <Typography variant="subtitle2">Schema diagnostics</Typography>
+              <Typography variant="body2">
+                contract_version: {simulationData.contract_version || 'not reported'}
+              </Typography>
+              <Typography variant="body2">
+                reaction_spec.schema: {simulationData.reaction_spec?.schema || 'not reported'}
+              </Typography>
+              <Typography variant="body2">
+                open_questions.schema: {simulationData.open_questions?.schema || 'not reported'}
+              </Typography>
+              <Typography variant="body2">
+                model_id: {simulationData.reaction_rate_engine?.rate?.model_id || 'not reported'}
+              </Typography>
+              <Typography variant="body2">
+                route_mode: {simulationData.validation?.route_mode || 'not reported'}
+              </Typography>
+            </Box>
+          )}
+        </AccordionDetails>
+      </Accordion>
     </Grid>
   )}
+  {showResearcherBlocks && (
+  <>
   <Grid size={{ xs: 12, md: 6 }}>
     <Paper sx={{ p: 2 }} variant="outlined">
-      <Typography variant="h6" gutterBottom>Peak Proton Phases</Typography><Typography variant="caption" color="text.secondary" display="block" sx={{ mb: 1 }}>Proton phases influenced by delocalized interface electrons at lattice-electrolyte boundaries.</Typography>
+      <Typography variant="h6" gutterBottom>Peak Proton Phases</Typography>
+      <Typography variant="caption" color="text.secondary" display="block" sx={{ mb: 1 }}>
+        Illustrative model states (interface-electron force regimes); shares sum to 100% of labelled
+        protons in this classifier — not measured nuclear fractions.
+      </Typography>
       <Divider sx={{ mb: 2 }} />
       <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 1 }}>
         {simulationData.proton_phases && Object.entries(simulationData.proton_phases).map(([phase, fraction]) => (
@@ -241,6 +361,7 @@ export default function ResultsPanel({
   })()}
 
   {/* Reaction-Rate Engine governance (v0.3.6-beta) */}
+  {!missingReactant && (
   <Grid size={12}>
     <Paper sx={{ p: 0 }} variant="outlined">
       <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', px: 2, pt: 2 }}>
@@ -258,6 +379,7 @@ export default function ResultsPanel({
       />
     </Paper>
   </Grid>
+  )}
 
   <Grid size={12}>
     <Paper sx={{ p: 2 }} variant="outlined">
@@ -314,7 +436,7 @@ export default function ResultsPanel({
             <Box sx={{ mt: 2, display: 'flex', gap: 1, flexWrap: 'wrap' }}>
               {typeof governedTotal === 'number' && (
                 <Chip
-                  label={`Physics governed: ${governedTotal.toExponential(2)}`}
+                  label={formatPhysicsGovernedLabel(governedTotal, prediction?.physics_governed?.total_log10)}
                   color="primary"
                   size="small"
                 />
@@ -333,15 +455,13 @@ export default function ResultsPanel({
       <Paper sx={{ p: 2 }} variant="outlined">
         <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', mb: 1 }}>
           <Typography variant="h6" gutterBottom>
-            Transmutation Validation
+            Reaction database match
           </Typography>
           {(() => {
             const match = simulationData.transmutation_validation.parkhomov_match || 'none';
             const total = simulationData.transmutation_validation.total_candidates || 0;
             const color = match === 'exact' ? 'success' : match === 'partial' ? 'warning' : 'default';
-            const label = match === 'none'
-              ? 'Parkhomov: no match'
-              : `Parkhomov: ${total} ${match} match${total === 1 ? '' : 'es'}`;
+            const label = formatTransmutationValidationChip(match, total);
             return <Chip label={label} color={color} size="small" />;
           })()}
         </Box>
@@ -383,15 +503,25 @@ export default function ResultsPanel({
           </Box>
         ) : (
           <Typography variant="body2" color="text.secondary">
-            No Parkhomov reactions matched the inferred host/reactant pathway. This
-            does not invalidate the simulation — the curated table only covers
-            common Pd-D, Ni-H, Li-H, and Ti-D channels.
+            No curated reaction-database entries matched the inferred host/reactant pathway
+            (branch, source, and missing conservation products are not asserted). The table
+            covers common Pd-D, Ni-H, Li-H, and Ti-D channels only.
           </Typography>
         )}
         <Typography variant="caption" color="text.secondary" display="block" sx={{ mt: 1 }}>
           Data: Dr. Alexander Parkhomov (2018), LENR Academy (curated subset).
         </Typography>
       </Paper>
+    </Grid>
+  )}
+  </>
+  )}
+
+  {missingReactant && showResearcherBlocks && (
+    <Grid size={12}>
+      <Alert severity="warning" data-testid="rate-withheld-missing-reactant">
+        Missing reactant: {missingReactant}. Identify the loaded isotope before any rate is shown.
+      </Alert>
     </Grid>
   )}
 
@@ -402,8 +532,8 @@ export default function ResultsPanel({
         collapsing onto hydrogen-loaded lattice materials. In this model, protons are labelled by
         force regime: <strong>EM {'->'} Screened {'->'} Weak Capture {'->'} Nuclear</strong>.
         Modelled enhancement peaks at minimum bubble radius when compression maximizes field strength.
-        Collapse hydro is {CAMPAIGN_EVIDENCE.hydro_label}, not proof of nuclear rates; EQ-OPEN-* stay
-        OPEN and lenr_proved stays false.
+        Collapse hydro is {CAMPAIGN_EVIDENCE.hydro_label}, not proof of nuclear rates
+        {isExplorer ? '' : '; EQ-OPEN-* stay OPEN'} and lenr_proved stays false.
       </Typography>
     </Alert>
   </Grid>

@@ -1,0 +1,91 @@
+import React from 'react';
+import { render, screen } from '../../tests/test-utils';
+import FirstResultCard from './FirstResultCard';
+import {
+  PAPER_BENCHMARK_FIXED_EXPOSURE,
+  SCREENING_OUTSIDE_RANGE,
+  TWO_BODY_BELOW_DISPLAY,
+} from '../../utils/review03ProgressiveDisclosure';
+
+const UNDERFLOW_RUN = {
+  reaction_spec: {
+    requested_reactant: 'deuterium',
+    loaded_isotope: 'D',
+    reaction_id: 'D(d,n)He3',
+    rate_status: 'computed',
+  },
+  reaction_rate_engine: {
+    rate: {
+      mode: 'two_body',
+      rate_status: 'computed',
+      rate_per_m3_s: 0,
+      claim_tier: 'established_reference',
+      provenance: { rate_value_status: 'underflow' },
+    },
+  },
+  collapse_results: {
+    mechanism_provenance: {
+      screening: { accuracy_licensed: false, approximation_license: 'approximation_not_licensed' },
+    },
+  },
+  open_questions: {
+    determination: { status: 'RATE_BUDGET_DOES_NOT_CLOSE' },
+    when: { paper_benchmark: { compact_sum: '23+12+5−80' } },
+  },
+};
+
+describe('FirstResultCard', () => {
+  test('shows Review 03 copy only when those statuses apply', () => {
+    render(
+      <FirstResultCard
+        simulationData={UNDERFLOW_RUN}
+        parameters={{ reactant: 'deuterium' }}
+        eventBasis={{}}
+      />,
+    );
+    const copy = screen.getByTestId('first-result-copy');
+    expect(copy).toHaveTextContent(TWO_BODY_BELOW_DISPLAY);
+    expect(copy).toHaveTextContent(SCREENING_OUTSIDE_RANGE);
+    expect(copy).toHaveTextContent(PAPER_BENCHMARK_FIXED_EXPOSURE);
+    expect(copy.textContent).not.toMatch(/EQ-OPEN|AFFIRM|EQ-ASSEN/);
+  });
+
+  test('omits screening sentence when the approximation is licensed', () => {
+    render(
+      <FirstResultCard
+        simulationData={{
+          ...UNDERFLOW_RUN,
+          collapse_results: {
+            mechanism_provenance: {
+              screening: { accuracy_licensed: true, approximation_license: 'licensed' },
+            },
+          },
+        }}
+        parameters={{ reactant: 'deuterium' }}
+      />,
+    );
+    expect(screen.getByTestId('first-result-copy')).not.toHaveTextContent(SCREENING_OUTSIDE_RANGE);
+  });
+
+  test('names a missing reactant before any rate', () => {
+    render(
+      <FirstResultCard
+        simulationData={{
+          reaction_spec: {
+            requested_reactant: 'tritium',
+            loaded_isotope: null,
+            reaction_id: 'unresolved',
+            rate_status: 'loaded_isotope_unknown',
+          },
+          reaction_rate_engine: {
+            rate: { mode: 'two_body', rate_status: 'loaded_isotope_unknown', rate_per_m3_s: 0 },
+          },
+        }}
+        parameters={{ reactant: 'tritium' }}
+      />,
+    );
+    expect(screen.getByTestId('missing-reactant-alert')).toHaveTextContent('Missing reactant: tritium');
+    expect(screen.queryByText(/Point estimate/i)).not.toBeInTheDocument();
+    expect(screen.queryByText(/reactions·m/i)).not.toBeInTheDocument();
+  });
+});

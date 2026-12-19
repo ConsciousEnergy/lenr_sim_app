@@ -56,7 +56,7 @@ describe('pickFiniteNumber', () => {
 
 
 describe('buildSchematicBubbleFusionPayload', () => {
-  it('marks schematic provenance and zero fusion probability', () => {
+  it('marks schematic provenance without inventing fusion probability', () => {
     const payload = buildSchematicBubbleFusionPayload(
       { initialRadius: 10, drivingPressureAmplitude: 1.2, frequency: 20 },
       {
@@ -69,7 +69,7 @@ describe('buildSchematicBubbleFusionPayload', () => {
       },
     );
     expect(payload.provenance).toBe(BF_PROVENANCE.SCHEMATIC_FALLBACK);
-    expect(payload.collapse_results.fusion_probability).toBe(0);
+    expect(payload.collapse_results.fusion_probability).toBeNull();
     expect(payload.schematic_note).toMatch(/Not POST/i);
   });
 });

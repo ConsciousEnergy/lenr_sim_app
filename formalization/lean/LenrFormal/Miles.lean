@@ -16,7 +16,7 @@ theorem q_adopted_keV : qDD_He4_keV = 23800 := rfl
 
 theorem miles_code_in_band :
     260 ≤ milesRate_div_1e9 ∧ milesRate_div_1e9 ≤ 266 := by
-  native_decide
+  decide
 
 /--
 Algebraic conversion check using e (CODATA) scaled:
@@ -29,7 +29,7 @@ def conversionMilliRate : Nat := 2627  -- ×10⁸ atoms/s/W
 
 theorem conversion_band :
     2600 ≤ conversionMilliRate ∧ conversionMilliRate ≤ 2660 := by
-  native_decide
+  decide
 
 theorem code_matches_conversion_rounding :
     milesRate_div_1e9 = 263 := rfl

@@ -21,11 +21,11 @@ OUT_HTML = PAPER_DIR / "A_Unified_Theoretical_Framework_for_LENR.html"
 REPO_HTML = OUT_HTML
 
 TITLE = (
-    "A Unified Theoretical and Mathematical Framework for "
-    "Low-Energy Nuclear Reactions (LENR)"
+    "A Computational Framework for Evaluating Proposed Low-Energy Nuclear "
+    "Reaction Mechanisms in Hydrogen-Loaded Condensed Matter"
 )
-SHORT_TITLE = "Unified Theoretical Framework for LENR"
-SUBTITLE = "Coupling is all you need"
+SHORT_TITLE = "Computational Framework for LENR Mechanisms"
+SUBTITLE = ""
 CANONICAL = "https://lenr-sim-beta.conscious.energy/theory-paper"
 OG_IMAGE = (
     "https://conscious.energy/wp-content/uploads/2022/10/"
@@ -35,7 +35,7 @@ SITE = "https://www.conscious.energy"
 BETA = "https://lenr-sim-beta.conscious.energy"
 BETA_PAPER = f"{BETA}/theory-paper"
 DATE_PUBLISHED = "2026-02-14"
-DATE_MODIFIED = "2026-11-12"
+DATE_MODIFIED = "2026-12-16"
 
 # Brand from live CE favicon / featured image (oceanic blue, energy accent)
 CE_NAVY = "#001848"
@@ -531,9 +531,9 @@ def build_html(meta: dict, body_html: str, toc_html: str) -> str:
     }
 
     how_to_cite = (
-        "Acs, D. (2026). <em>A Unified Theoretical and Mathematical Framework "
-        "for Low-Energy Nuclear Reactions (LENR)</em> [Preprint companion "
-        "software]. Conscious Energies. "
+        "Acs, D. (2026). <em>A Computational Framework for Evaluating Proposed "
+        "Low-Energy Nuclear Reaction Mechanisms in Hydrogen-Loaded Condensed Matter</em> "
+        "[Preprint companion software]. Conscious Energies. "
         f'<a href="{html.escape(CANONICAL)}">{html.escape(CANONICAL)}</a>. '
         "DOI: none (preprint companion software). "
         "<code>lenr_proved</code> remains false; all <code>EQ-OPEN-*</code> remain OPEN."
@@ -942,7 +942,7 @@ section.abstract h2 {{
     </div>
     <p class="pdf-cover-kicker">Research preprint companion · LENR_SIM</p>
     <p class="pdf-cover-title">{html.escape(TITLE)}</p>
-    <p class="pdf-cover-sub">{html.escape(meta["subtitle"])}</p>
+    {f'<p class="pdf-cover-sub">{html.escape(meta["subtitle"])}</p>' if meta.get("subtitle") else ""}
     <p class="pdf-cover-authors">Diadon Acs (lead, Conscious Energies)</p>
     <p class="pdf-cover-date">{DATE_PUBLISHED} · revised {DATE_MODIFIED}</p>
     <p class="pdf-cover-id">DOI: none — preprint companion software</p>
@@ -955,7 +955,7 @@ section.abstract h2 {{
 <div class="masthead">
   <p class="masthead-kicker">Conscious Energies · Research preprint companion</p>
   <h1>{html.escape(TITLE)}</h1>
-  <p class="subtitle">{html.escape(meta["subtitle"])}</p>
+  {f'<p class="subtitle">{html.escape(meta["subtitle"])}</p>' if meta.get("subtitle") else ""}
   <div class="meta-grid">
     <div><strong>Authors:</strong> {html.escape(meta["authors"] or "Diadon Acs (lead, Conscious Energies)")}</div>
     <div><strong>Organization:</strong> {html.escape(meta["org"])}</div>

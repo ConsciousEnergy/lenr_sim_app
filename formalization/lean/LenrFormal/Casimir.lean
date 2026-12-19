@@ -18,7 +18,7 @@ def forceLo_uN : Nat := casimirForce_uN - casimirBandHalf_uN
 def forceHi_uN : Nat := casimirForce_uN + casimirBandHalf_uN
 
 theorem band_lo_hi : forceLo_uN = 1235 ∧ forceHi_uN = 1365 := by
-  native_decide
+  decide
 
 theorem mid_is_1p3_mN : force_uN casimirForce_uN = 1300 := by
   rfl
@@ -35,6 +35,6 @@ theorem geometry_exp : casimirGeometryExp = 24 := rfl
 
 /-- 10²⁴ is positive (well-defined geometry factor). -/
 theorem geometry_factor_pos : 0 < (10 : Nat) ^ casimirGeometryExp := by
-  native_decide
+  decide
 
 end LenrFormal.Casimir

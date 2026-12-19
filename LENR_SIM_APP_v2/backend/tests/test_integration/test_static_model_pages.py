@@ -52,6 +52,16 @@ def test_every_registered_theory_has_static_page(theory_ids) -> None:
     assert not missing, f"missing static pages for: {missing}"
 
 
+def test_takahashi_static_page_describes_paper_benchmark_panel() -> None:
+    text = (MODELS / "takahashi_tsc.html").read_text(encoding="utf-8")
+    assert "Paper benchmark — Takahashi TSC" in text
+    assert "/paper-benchmark-tsc" in text
+    assert "recorded misses" in text
+    assert "not successful reproductions" in text
+    assert "Q_tsc has no default" in text
+    assert "Does not affect scoring or EQ-OPEN" in text
+
+
 def test_model0_baselines_featured_on_index() -> None:
     text = (MODELS / "index.html").read_text(encoding="utf-8")
     for tid in ("quantum_tunneling", "electron_screening", "null_recombination"):

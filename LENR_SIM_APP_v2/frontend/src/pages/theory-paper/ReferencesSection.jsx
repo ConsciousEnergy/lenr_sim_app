@@ -57,8 +57,8 @@ export default function ReferencesSection() {
               </Typography>
               <Typography variant="body2" paragraph>
                 Attention Is All You Need. <em>Advances in Neural Information Processing Systems</em> 30.
-                Methodological metaphor only—not a LENR physics source. The subtitle &quot;Coupling is all you need&quot;
-                deliberately echoes this framing of coupled multi-agent representations.
+                Methodological metaphor only—not a LENR physics source. The outreach phrase &quot;Coupling is all you need&quot;
+                echoes this framing of coupled multi-agent representations. It is not a scientific subtitle of the manuscript.
               </Typography>
               <MuiLink
                 href="https://arxiv.org/abs/1706.03762"
@@ -329,9 +329,8 @@ export default function ReferencesSection() {
                 [18] Acs, D. et al. (2025–2026)
               </Typography>
               <Typography variant="body2" paragraph>
-                A Unified Theoretical Framework for Low-Energy Nuclear Reactions:
-                Coupling is all you need.
-                <em> Conscious Energies</em> (v0.3.6-beta, revised 2026-07-22).
+                A Computational Framework for Evaluating Proposed Low-Energy Nuclear Reaction Mechanisms in Hydrogen-Loaded Condensed Matter.
+                <em> Conscious Energies</em> (manuscript honesty sync 2026-12-18; companion software 0.4.3-beta).
               </Typography>
               <MuiLink
                 href={PUBLIC_GITHUB_MAIN}
@@ -564,6 +563,84 @@ export default function ReferencesSection() {
 
             <ListItem sx={{ flexDirection: 'column', alignItems: 'flex-start', mb: 2 }}>
               <Typography variant="body1" sx={{ fontWeight: 'bold', mb: 0.5 }}>
+                [takahashi2004] Takahashi, A. (2003)
+              </Typography>
+              <Typography variant="body2" paragraph>
+                Mechanism of Deuteron Cluster Fusion by EQPET Model. <em>Proc. ICCF-10</em> (2003), pp. 809–818. EQPET multi-body barrier paper (the key keeps its legacy 2004 suffix; this is not the 2005 <em>Recent Res. Devel. Phys.</em> review).
+              </Typography>
+              <MuiLink href="https://doi.org/10.1142/9789812701510_0074" target="_blank" rel="noopener noreferrer" sx={{ fontSize: '0.875rem' }}>
+                DOI: 10.1142/9789812701510_0074
+              </MuiLink>
+            </ListItem>
+
+            <ListItem sx={{ flexDirection: 'column', alignItems: 'flex-start', mb: 2 }}>
+              <Typography variant="body1" sx={{ fontWeight: 'bold', mb: 0.5 }}>
+                [takahashi2007bosonized] Takahashi, A. (2007)
+              </Typography>
+              <Typography variant="body2" paragraph>
+                Fusion Rates of Bosonized Condensates. <em>Journal of Condensed Matter Nuclear Science</em>, 1, 106–128. Volume 1 of JCMNS is 2007; the older key takahashi2008 (JCMNS 1, 86–96) refers to the same volume.
+              </Typography>
+              <MuiLink href="https://doi.org/10.70923/001c.72106" target="_blank" rel="noopener noreferrer" sx={{ fontSize: '0.875rem' }}>
+                DOI: 10.70923/001c.72106
+              </MuiLink>
+            </ListItem>
+
+            <ListItem sx={{ flexDirection: 'column', alignItems: 'flex-start', mb: 2 }}>
+              <Typography variant="body1" sx={{ fontWeight: 'bold', mb: 0.5 }}>
+                [takahashi2008langevin] Takahashi, A. &amp; Yabuuchi, N. (2008)
+              </Typography>
+              <Typography variant="body2" paragraph>
+                Study on 4D/TSC Condensation Motion by Non-Linear Langevin Equation. <em>ACS Symposium Series 998</em> (Low-Energy Nuclear Reactions Sourcebook, vol. 1), ch. 4, pp. 57–83. Condensation-motion model estimate; not a measurement.
+              </Typography>
+              <MuiLink href="https://doi.org/10.1021/bk-2008-0998.ch004" target="_blank" rel="noopener noreferrer" sx={{ fontSize: '0.875rem' }}>
+                DOI: 10.1021/bk-2008-0998.ch004
+              </MuiLink>
+            </ListItem>
+
+            <ListItem sx={{ flexDirection: 'column', alignItems: 'flex-start', mb: 2 }}>
+              <Typography variant="body1" sx={{ fontWeight: 'bold', mb: 0.5 }}>
+                [takahashi2009langevin] Takahashi, A. (2009)
+              </Typography>
+              <Typography variant="body2" paragraph>
+                The Basics of Deuteron-Cluster Dynamics as Shown by a Langevin Equation. <em>ACS Symposium Series 1029</em> (Low-Energy Nuclear Reactions Sourcebook, vol. 2), ch. 11, pp. 193–217. Notes that the final-state interaction of ⁸Be* is complicated by unknown spin-parity and isospin states.
+              </Typography>
+              <MuiLink href="https://doi.org/10.1021/bk-2009-1029.ch011" target="_blank" rel="noopener noreferrer" sx={{ fontSize: '0.875rem' }}>
+                DOI: 10.1021/bk-2009-1029.ch011
+              </MuiLink>
+            </ListItem>
+
+            <ListItem sx={{ flexDirection: 'column', alignItems: 'flex-start', mb: 2 }}>
+              <Typography variant="body1" sx={{ fontWeight: 'bold', mb: 0.5 }}>
+                [takahashi2014] Takahashi, A. (2014)
+              </Typography>
+              <Typography variant="body2" paragraph>
+                Physics of Cold Fusion by TSC Theory. <em>Journal of Condensed Matter Nuclear Science</em>, 13, 565–578. Allows weak 1–10 keV electromagnetic transitions from the deformed ⁸Be* band; states that no formula for the D(H)-cluster formation rate has been given.
+              </Typography>
+              <MuiLink href="https://doi.org/10.70923/001c.72286" target="_blank" rel="noopener noreferrer" sx={{ fontSize: '0.875rem' }}>
+                DOI: 10.70923/001c.72286
+              </MuiLink>
+            </ListItem>
+
+            <ListItem sx={{ flexDirection: 'column', alignItems: 'flex-start', mb: 2 }}>
+              <Typography variant="body1" sx={{ fontWeight: 'bold', mb: 0.5 }}>
+                [takahashirocha2014] Takahashi, A. &amp; Rocha, D. (2014)
+              </Typography>
+              <Typography variant="body2" paragraph>
+                D(H)-Cluster Langevin Code and Some Calculated Results. <em>Proc. JCF-14</em>, pp. 113–140. Published BASIC Langevin code listing (the base code behind later DDL variants); reproduction is a separate task, not implemented here.
+              </Typography>
+            </ListItem>
+
+            <ListItem sx={{ flexDirection: 'column', alignItems: 'flex-start', mb: 2 }}>
+              <Typography variant="body1" sx={{ fontWeight: 'bold', mb: 0.5 }}>
+                [takahashi2016jcf16] Takahashi, A. (2016)
+              </Typography>
+              <Typography variant="body2" paragraph>
+                Chaotic End-State Oscillation of 4H/TSC and WS Fusion. <em>Proc. JCF16</em> (Kyoto, 11–12 Dec 2015), pp. 41–65. The weak-strong (WS) yield is the author’s estimate, conditional on an assumed end-state lifetime.
+              </Typography>
+            </ListItem>
+
+            <ListItem sx={{ flexDirection: 'column', alignItems: 'flex-start', mb: 2 }}>
+              <Typography variant="body1" sx={{ fontWeight: 'bold', mb: 0.5 }}>
                 [takahashi2016] Takahashi, A. (2016)
               </Typography>
               <Typography variant="body2" paragraph>
@@ -579,7 +656,7 @@ export default function ReferencesSection() {
                 [takahashi2026brief] Takahashi, A. (2026)
               </Typography>
               <Typography variant="body2" paragraph>
-                4HTSC WS Fusion Theory in brief view (Weak-Strong protium channel; not Woods–Saxon). ResearchGate publication 412949900. Cited as literature context for the existing Takahashi TSC module; not implemented as a separate theory_id.
+                4HTSC WS Fusion Theory in brief view (Weak-Strong protium channel; not Woods–Saxon). ResearchGate publication 412949900. Cited as literature context for the existing Takahashi TSC module; not implemented as a separate theory_id. The WS yield is the author’s estimate, conditional on an assumed end-state lifetime and on an unresolved weak-capture threshold (272 keV in the decks vs 0.782 MeV for capture by a free proton).
               </Typography>
               <MuiLink href="https://www.researchgate.net/publication/412949900_4HTSC_WS_Fusion_Theory_in_brief_view" target="_blank" rel="noopener noreferrer" sx={{ fontSize: '0.875rem' }}>
                 ResearchGate 412949900

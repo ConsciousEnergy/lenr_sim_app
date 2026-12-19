@@ -35,7 +35,7 @@ theorem gF_anchor : gF_x1e8 = 1166 := rfl
 def gF2_x1e16 : Nat := 1359556
 
 theorem gF2_is_square : gF2_x1e16 = gF_x1e8 * gF_x1e8 := by
-  native_decide
+  decide
 
 /-- EQ-EC-THRESH-01: \(p+e^-\to n+\nu_e\) threshold \(0.782\,\mathrm{MeV}\) in eV.
     Matches Python `THRESHOLD_ELECTRON_MEV`. -/
@@ -46,7 +46,7 @@ def threshold_keV : Nat := 782
 theorem threshold_is_782000_eV : threshold_eV = 782000 := rfl
 
 theorem threshold_eV_from_keV : threshold_eV = threshold_keV * 1000 := by
-  native_decide
+  decide
 
 /-- Reference neutrino / equivalent energy \(1\,\mathrm{MeV}\) in eV
     (Python `calculate_weak_interaction_cross_section(1e6)`). -/
@@ -66,7 +66,7 @@ theorem sigma_monotone_in_energy_sq
 
 theorem sigma_at_1MeV_energy_sq :
     eNu_1MeV_eV * eNu_1MeV_eV = 1000000000000 := by
-  native_decide
+  decide
 
 /-- EQ-EC-RATE-01: room-temperature \(k_B T \approx 0.026\,\mathrm{eV} = 26\,\mathrm{meV}\). -/
 def kT_room_meV : Nat := 26
@@ -81,11 +81,11 @@ def boltzmannExponentFloor : Nat := 30000
 
 theorem thermal_exponent_room_from_inputs :
     thermalExponentRoom = threshold_eV * 1000 / kT_room_meV := by
-  native_decide
+  decide
 
 theorem thermal_boltzmann_exponent_meets_floor :
     boltzmannExponentFloor ≤ thermalExponentRoom := by
-  native_decide
+  decide
 
 /-- Thermal free-electron EC rate is Boltzmann-suppressed under the stated
     room-temperature bookkeeping. Does **not** close Q4. -/

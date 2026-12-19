@@ -6,16 +6,18 @@ from typing import Any, Dict, Mapping
 
 from scipy import constants as const
 
-from app.physics.weak_interaction import THRESHOLD_ELECTRON_MEV
+from app.physics.weak_interaction import (
+    THRESHOLD_ELECTRON_MEV,
+    ULM_MASS_THRESHOLD,
+    is_ulm_mass_sufficient,
+)
 from app.physics_engine.decision_oracle import MILES_MEV_MAX, MILES_MEV_MIN
 from app.physics_engine.theories.miles_heat_helium import MILES_RATE_PER_WATT
 from app.physics_engine.unified_lenr_model.reaction_rate_engine import (
     DEFAULT_MASS_RENORMALIZATION,
 )
 
-_ELECTRON_CAPTURE_MASS_THRESHOLD_RATIO = (
-    const.m_n - const.m_p
-) / const.m_e
+_ELECTRON_CAPTURE_MASS_THRESHOLD_RATIO = ULM_MASS_THRESHOLD.total_mass_ratio
 _ELECTRON_REST_ENERGY_MEV = const.m_e * const.c**2 / (1e6 * const.e)
 # Integer-scaled Lean OpenQuestionBounds bookkeeping (would-close-if; still OPEN).
 # EQ-OPEN-AFFIRM-01: legacy numeric halves alone are not affirmative Eligible —
@@ -97,7 +99,7 @@ def build_electron_capture_question(
     )
     threshold_ratio = float(_ELECTRON_CAPTURE_MASS_THRESHOLD_RATIO)
     threshold_gap = max(threshold_ratio - mass_ratio, 0.0)
-    threshold_met = mass_ratio >= threshold_ratio
+    threshold_met = is_ulm_mass_sufficient(mass_ratio)
     energy_deficit_mev = threshold_gap * _ELECTRON_REST_ENERGY_MEV
 
     if not threshold_met:
@@ -152,7 +154,9 @@ def build_electron_capture_question(
             "threshold_energy_source": (
                 "app.physics.weak_interaction.THRESHOLD_ELECTRON_MEV"
             ),
-            "mass_threshold_source": "scipy.constants CODATA masses",
+            "mass_threshold_source": (
+                "app.physics.weak_interaction.ulm_mass_threshold (CODATA masses)"
+            ),
             "validation_status": "open_speculative_threshold_only",
         },
         "references": ["widomlarsen2006", "tennfors2013"],

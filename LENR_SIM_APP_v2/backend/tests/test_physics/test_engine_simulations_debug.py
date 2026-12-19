@@ -134,7 +134,7 @@ class TestRateAndScreeningEngineDebug:
 
         rate = compute_reaction_rate(
             SimulationConfig(temperature=320.0, loading_ratio=0.9),
-            tunneling_prob=1.0,
+            enhancement=1.0,
             mode="two_body",
         )
         value = _assert_finite(rate.rate_per_m3_s, "reaction_rate.rate_per_m3_s")

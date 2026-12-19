@@ -31,7 +31,7 @@ import {
 } from '../config/publicLinks';
 
 /** Manuscript chip on Theory Paper — aligned to live app train for public visitors. */
-const MANUSCRIPT_REVISION_LABEL = `v${APP_VERSION} (revised 2026-12-10, Review 02 paper/UX appendix)`;
+const MANUSCRIPT_REVISION_LABEL = `v${APP_VERSION} (revised 2026-12-18, Review 03/07 honesty sync)`;
 
 const AboutPage = () => {
   return (
@@ -74,6 +74,11 @@ const AboutPage = () => {
           <Typography variant="body2" color="text.secondary" paragraph>
             Version map: hosted app build <strong>{APP_VERSION}</strong>; companion manuscript revision
             label is <strong>{MANUSCRIPT_REVISION_LABEL}</strong> on the Theory Paper page.
+          </Typography>
+          <Typography variant="body2" color="text.secondary" paragraph data-testid="about-outreach-coupling-phrase">
+            Outreach phrase, not a scientific subtitle: <em>Coupling is all you need</em>. The scientific
+            manuscript title is <em>A Computational Framework for Evaluating Proposed Low-Energy Nuclear Reaction
+            Mechanisms in Hydrogen-Loaded Condensed Matter</em>.
           </Typography>
         </Box>
 

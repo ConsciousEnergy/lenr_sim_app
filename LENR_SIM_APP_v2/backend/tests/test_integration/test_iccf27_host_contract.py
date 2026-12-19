@@ -32,10 +32,17 @@ def test_graphite_simulate_is_additive_and_not_pd_fallback() -> None:
     data = resp.json()
     assert data["contract_version"].endswith("-science-gate-1")
     assert data["open_questions"]["lenr_proved"] is False
+    spec = data["reaction_spec"]
+    assert spec["host_material"] == "Graphite"
+    assert spec["loaded_isotope"] == "H"
+    # Review 03 P0-02: protium loading is p + p, which has no tabulated
+    # S-factor, so neither the point rate nor its UQ is computed.
+    assert spec["reaction_id"] == "p(p,e+nu)d"
+    assert spec["rate_status"] == "unsupported_channel"
     uq = (data.get("reaction_rate_engine") or {}).get("uncertainty") or {}
-    ci = uq.get("credible_interval") or {}
-    assert ci.get("p05") is not None
-    assert ci["p05"] <= ci.get("p50", ci["p05"]) <= ci.get("p95", ci["p05"])
+    assert uq.get("status") == "unavailable"
+    assert uq.get("reason") == "unsupported_channel"
+    assert "credible_interval" not in uq
 
 
 def test_zirconium_beam_cell_does_not_raise_claim_tier() -> None:

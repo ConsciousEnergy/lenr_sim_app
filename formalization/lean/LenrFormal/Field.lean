@@ -20,9 +20,9 @@ def E_field_example : Nat := 100000000
 
 theorem double_layer_identity :
     (deltaV_tenths * 10 ^ 8) / d_nm = E_field_example := by
-  native_decide
+  decide
 
 theorem ten_pow_eight : (10 : Nat) ^ 8 = 100000000 := by
-  native_decide
+  decide
 
 end LenrFormal.Field

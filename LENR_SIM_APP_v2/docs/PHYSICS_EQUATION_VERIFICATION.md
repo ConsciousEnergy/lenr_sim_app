@@ -646,6 +646,21 @@ host screened identically; and the `9.2` exponent cap was a magic number
 exponent is capped at `ln(MAX_ENHANCEMENT_FACTOR) = 11.5129`, so the only limit is the
 governance ceiling. `log10_enhancement_raw` reports the uncapped magnitude, because
 `exp(exponent_raw)` overflows float64 at collapse temperatures (the exponent reaches ~200).
+**Review 03 P0-05 (field separation).** The ceiling caps only the presentation value
+`enhancement` (`presentation_ceiling`). The physical value `physical_enhancement` /
+`physical_log10_enhancement` is the uncapped `exp(pi eta x)` and is emitted only when the
+F07 license holds (`physical_status = computed`); otherwise it is omitted
+(`omitted_not_licensed`, or `omitted_overflow` when licensed but beyond float64).
+`MAX_ENHANCEMENT_FACTOR` is reported separately as the scenario constraint
+(`scenario_max_enhancement`, `physical_exceeds_scenario_max`) and is applied only by
+composers to their product. `x = U_e/E` is reported as `expansion_parameter` (formerly
+`declared_approximation_relative_error`). It is the small parameter of the linearized log
+enhancement, not an error bound: against a constant-shift barrier,
+`ln f_lin - ln f_shift = pi eta x - 2 pi eta [1 - (1+x)^(-1/2)] = (3/4) pi eta x^2 + O(x^3)`.
+At E = 100 eV, U_e = 9.9 eV (x = 0.099, eta = 15.80, D + D) the relative difference is
+`expm1(Δ) = 0.40107`, about four times x. Negative or nonfinite temperature, `U_e`, mass
+and ceiling are rejected with `ValueError`. Diff note:
+`docs/v0.4.3-beta/REVIEW03_P0_05_SCREENING_FIELDS_DIFF.md`.
 **Reference:** Assenbaum, Langanke & Rolfs, *Z. Phys. A* **327**, 461 (1987);
 potentials per Raiola 2002 / Huke 2008 / Czerski 2023.
 
@@ -858,7 +873,9 @@ The bubble-lattice route computes screening via `compute_screening_enhancement()
 | `mechanism_provenance.screening.thermal_energy_ev` | ~0.05 eV at collapse | 1.5 kT |
 | `mechanism_provenance.screening.log10_enhancement_raw` | ~10⁷ | True uncapped magnitude |
 | `enhancement_breakdown.screening` | 1e5 | Claim-tier display ceiling |
-| `saturation.mechanisms.screening.log10_value_raw` | matches provenance | Uncapped log₁₀ (not the capped breakdown input) |
+| `saturation.mechanisms.screening.log10_value_raw` | matches provenance | Uncapped sensitivity log₁₀ (not the capped breakdown input) |
+| `saturation.mechanisms.screening.physical_status` / `entered_product` / `applied_value` | `omitted_not_licensed` / `false` / `1.0` | What actually entered the product: identity means omitted, not measured absence (Review 03 P0-05) |
+| `mechanism_provenance.screening.physical_status`, `expansion_parameter`, `presentation_ceiling`, `scenario_max_enhancement` | `omitted_not_licensed`, `null`, `1e5`, `1e5` | Physical, presentation and scenario fields kept apart |
 
 **Screening visibility FAQ — "Why do I see 1e5 and not U_e?"**
 
@@ -923,6 +940,17 @@ v = c·sqrt(8 kT / (π μ c²)) ≈ 2.5×10³ m/s for D-D at 300 K
 **Reference:** Bosch & Hale (1992) Nucl. Fusion 32, 611 — D(d,n)He3: computed 2.96e-21 / 5.07e-19 cm³/s at 2 / 10 keV vs tabulated 3.11e-21 / 6.02e-19 (within ~20%)  
 **Note:** the quadrature ran over E in keV with a joule-valued integrand, overestimating ⟨σv⟩ by ~6×10¹⁵. Gate: `TestSigmaVReferenceGate` (verified 2026-08-10)
 
+**Two-body reference ⟨σv⟩ in log space (Review 03 P1-06).**
+```
+⟨σv⟩ = v̄ · ∫ x e^(−x) σ(x·kT + U_e) dx,   v̄ = sqrt(8kT/(πμ)),   x = E/kT
+σ(E) = S(E)/E · exp(−sqrt(E_G/E)),   E_G = 2μc²(παZ1Z2)²,   1 keV·b = 1.602176634e-44 J·m²
+```
+**Status:** ✅ VERIFIED (numerical integral) / APPROXIMATION (constant S0 below 0.5 keV)
+**Code:** `maxwellian_sigmav`, `log_maxwellian_integral` (file: physics_engine/unified_lenr_model/thermal_sigmav.py); trapezoid in ln x with log-sum-exp, so ln⟨σv⟩ stays finite where ⟨σv⟩ underflows
+**Independent check (2026-12-13):** mpmath at 30 digits, no app imports (`tests/test_physics/maxwellian_reference.py`; WolframAlpha MCP unavailable in this agent environment). D + D, neutral-atom μ = 2.01410177811 u / 2, S0 = 52.9 keV·b: log10 ⟨σv⟩ = −293.0959 (300 K), −272.2300 (380 K), −28.4059 (1e7 K), −24.3121 (1.16045e8 K); engine agrees to 2e-13 dex. Gamow-peak saddle point with 1 + 5/(12τ) agrees to 1.5e-7 dex at 380 K. Constant σ0 gives σ0·v̄ to 1e-12.
+**Range:** Bosch & Hale (1992) fit 0.5–4900 keV c.m.; the integrand window is below 0.5 keV at lattice temperatures, so `s_factor_extrapolated` is true there. σ(kT)·v̄ (`two_body_rate_terms`) is kept as the labelled single-energy proxy; at 320 K it is 2328 decades below ⟨σv⟩ because the Gamow peak is at ~200 kT.
+**Reference:** Clayton, *Principles of Stellar Evolution and Nucleosynthesis* (1968) eq. 4-54; Bosch & Hale (1992) Nucl. Fusion 32, 611, doi:10.1088/0029-5515/32/4/I07. Diff note: `docs/v0.4.3-beta/REVIEW03_P1_06_THERMAL_SIGMAV_DIFF.md`
+
 ### 9D.5 Casimir classical (high-temperature) limit
 ```
 F/A = −ζ(3) k_B T / (8π d³)  for d ≫ λ_T
@@ -936,9 +964,9 @@ F/A = −ζ(3) k_B T / (8π d³)  for d ≫ λ_T
 m* ≥ (m_n − m_p) ≈ 2.531 m_e
 ```
 **Status:** 📖 REFERENCE (Widom & Larsen 2006, Eur. Phys. J. C 46, 107)  
-**Code:** `m_threshold = MN - MP` (file: app/physics_engine/theories/widom_larsen.py)  
-**Check:** scipy CODATA: (m_n − m_p)/m_e = 2.531  
-**Note:** previous code added an extra m_e (3.531 m_e); the 10¹⁰ rate-to-enhancement bridge is now a named, labelled model assumption. Gate: `TestWidomLarsenThresholdGate` (verified 2026-08-10)
+**Code:** `ulm_mass_threshold()` / `is_ulm_mass_sufficient()` (file: app/physics/weak_interaction.py), shared by `theories/widom_larsen.py`, `unified_lenr_model/reaction_rate_engine.py` (three_body) and `open_question_details.py` (Q4)  
+**Check:** scipy CODATA: (m_n − m_p)/m_e = 2.531 (total m*/m_e); (m_n − m_p − m_e)/m_e = 1.531 (added mass); (m_n − m_p − m_e)c² = 0.78233 MeV  
+**Note:** previous code added an extra m_e (3.531 m_e); the 10¹⁰ rate-to-enhancement bridge is now a named, labelled model assumption. Gate: `TestWidomLarsenThresholdGate` (verified 2026-08-10). Review 03 P0-04: the three_body engine still used 3.531 until it moved to the shared function; its sub-threshold Boltzmann factor is now carried in log10 with a status instead of an exp(−700) clamp. Gates: `tests/test_physics/test_review03_ulm_threshold.py`
 
 ### 9D.7 Free-electron Fermi energies (materials table)
 ```
@@ -951,6 +979,67 @@ E_F = (ħ²/2m_e)(3π² n_e)^(2/3): Pd 6.1 eV (n_e=6.8e28), Ni 7.4 eV (9.1e28), 
 ### 9D.8 Log self-corrections
 - §4.2 Thomas-Fermi length: restored the factor 2 (λ_TF = sqrt(2ε₀E_F/(3n_e e²))), matching the code.
 - §4.5 Adiabatic limit: coefficient corrected to 13.6 eV (≈27.2 eV for D+D), matching the code; the log previously doubled it.
+
+## 9E. Review 03 constants check (2026-12-16)
+
+Constants and conversions that the Review 03 train relies on (ULM threshold,
+Gamow and rate prefactors in the Takahashi paper benchmarks, the Langevin mass
+factor, the Fermi coupling in `weak_interaction.py`).
+
+**WolframAlpha was not run.** No WolframAlpha tool was available in this
+session, so none of the rows below has a WolframAlpha result. Each row is a
+local arithmetic check from CODATA 2018 constants (the repo's scipy values),
+done by hand with plain Python. That is an independent recomputation, not the
+Wolfram oracle the verification skill asks for. Every row is therefore marked
+**WOLFRAM PENDING**. Re-run each query below when the WolframAlpha server is
+reachable, and replace the status only with what it returns.
+
+| # | Quantity | Value in the code or paper | Local CODATA 2018 recomputation | Gap | Status |
+|---|----------|----------------------------|----------------------------------|-----|--------|
+| 1 | ULM threshold `(m_n − m_p)/m_e` | 2.53098857 (Review 03, CODATA 2022); gate `abs_tol 1e-6` | 2.5309883 (CODATA 2018); 2.5309886 with CODATA 2022 masses | 2.8e−7 relative, a CODATA revision | ⚠️ WOLFRAM PENDING (local check agrees) |
+| 2 | Added-mass deficit `(m_n − m_p − m_e)c²` | 0.782 MeV | 0.78233 MeV (`m_n − m_p` = 1.29333 MeV) | rounding only | ⚠️ WOLFRAM PENDING (local check agrees) |
+| 3 | Gamow energy `E_G = 2μc²(παZ₁Z₂)²`, D+D | ≈ 985.8 keV (§9D.1) | 985.77 keV with the bare deuteron mass; 986.03 keV with the neutral-atom mass the repo's `ReactionSpec` uses | 0.03% between mass conventions | ⚠️ WOLFRAM PENDING (local check agrees; mass convention named) |
+| 4 | Rate prefactor in `λ = 3.04e21·P·⟨W⟩` (`2/ħ`, s⁻¹ MeV⁻¹) | 3.04e21 (EQPET listing) | 3.0385e21 | 0.05%, print rounding | ⚠️ WOLFRAM PENDING (local check agrees) |
+| 5 | Gamow coefficient `√(2μc²)/(ħc)` at μ = 1 amu (MeV, fm) | 0.218 (EQPET listing) | 0.21874 | 0.34%, three-figure print | ⚠️ WOLFRAM PENDING (local check agrees within print rounding) |
+| 6 | `fmrev` = c²/(m_d c²), c in pm/fs and m_d c² in keV (so `ED = V²/(2·fmrev)` is in keV) | 4.77e4 (Langevin listing) | 4.7918e4 (bare deuteron); 4.7905e4 (neutral atom) | **−0.45%**, larger than print rounding of a 3-figure constant | ⚠️ WOLFRAM PENDING. **Local check disagrees slightly with the listing.** The benchmark keeps the listing value and does not retune it. |
+| 7 | Kinetic constant `ħ²/(2μ)` at μ = 1 amu | 2.090e-2 keV·pm² (corrected mode) | 2.0901e-2 keV·pm² | rounding only | ⚠️ WOLFRAM PENDING (local check agrees) |
+| 8 | GWF2 `HPM = 1.059e-4/μ` (listing) vs row 7 | 1.059e-4 | `ħc/(2μc²)` at μ = 1 amu = 1.0592e-4 pm. Times `ħc` = 197.327 keV·pm this gives 2.0901e-2 keV·pm². | The listing constant has units of length (pm), not keV·pm². Its ratio to row 7 is `ħc` = 197.3, not 1. | ⚠️ WOLFRAM PENDING. The listing number reproduces the printed GWF2 outputs (`RGS 76.69`, `EGS −3.51406375627276e-2`) only in the listing's own units; the corrected mode uses row 7. |
+| 9 | `G_F (ħc)³` | ≈ 89.6 eV·fm³ (plan) | 89.62 eV·fm³ with `G_F` = 1.1663788e-5 GeV⁻²; 89.59 with the repo's 1.166e-5 | 0.03% from the repo's 3-figure `G_F` | ⚠️ WOLFRAM PENDING (local check agrees) |
+
+The repo's `weak_interaction.py` carries `G_F` = 1.166e-5 GeV⁻² (three figures).
+Nothing here changes a code constant, a scored rate or a claim tier. Rows 1–2
+extend §9D.6; rows 4–8 back the benchmark modules `eqpet_benchmark` and
+`langevin_benchmark`, whose outputs stay tagged `paper_model_estimate` and
+`not_a_measurement`.
+
+Suggested Wolfram queries (not yet run):
+
+- row 1: `(neutron mass - proton mass)/electron mass`
+- row 2: `(neutron mass - proton mass - electron mass) c^2 in MeV`
+- row 3: `2 * (deuteron mass/2) c^2 * (pi * fine-structure constant)^2 in keV`
+- row 4: `2/(reduced Planck constant) in 1/(MeV s)`
+- row 5: `sqrt(2 * atomic mass unit c^2) / (reduced Planck constant * speed of light) in 1/(sqrt(MeV) fm)`
+- row 6: `(speed of light in pm/fs)^2 / (deuteron mass c^2 in keV)` (units: (pm/fs)² per keV)
+- row 7: `(reduced Planck constant * speed of light)^2 / (2 atomic mass unit c^2) in keV pm^2`
+- row 8: `reduced Planck constant * speed of light / (2 atomic mass unit c^2) in pm`
+- row 9: `1.1663788e-5 GeV^-2 * (reduced Planck constant * speed of light)^3 in eV fm^3`
+
+## 9F. Review 06/07 zero-drive check (2026-12-18)
+
+The only number in the Review 06/07 train that depends on a physical constant is
+the zero-drive diagnostic's Maxwell stress `P_E = ε0·E²/2` at the shipped
+`E0 = 1e8 V/m` (#638). The `E ∝ (R0/R)²` scaling, the sign of the term and the use
+of vacuum permittivity are code assumptions, not verified physics.
+
+**WolframAlpha was not run** (no tool available in this session). Local check with
+CODATA ε0 = 8.8541878128e-12 F/m: ε0 × (1e8)² / 2 = 44,270.94 Pa, matching the
+code's ~44,270.94 Pa. Status: ⚠️ WOLFRAM PENDING (local check agrees).
+
+Suggested Wolfram query (not yet run):
+`vacuum permittivity * (1e8 V/m)^2 / 2 in pascals`
+
+No constant, scored rate or claim tier changes. The other Review 06/07 items
+(#639–#647) add no equations or constants.
 
 ## 10. Known Limitations
 
@@ -1071,15 +1160,17 @@ n_D = 6.8e28 m^-3 (PdD x≈1) ⇒ n_D V_dicke ≈ 0.0332 < 1 ⇒ N_coh^max = flo
 ### 12.11 Q3 closure demand vs engine cap (EQ-WH-CAP-01)
 ```
 R_obs = P/(Q V) = 1 W / (23.8 MeV × 1.602e-13 J/MeV × 1e-6 m^3) ≈ 2.62e17 m^-3 s^-1
-n_sites = 0.5 × (n_e/Z) × loading = 0.5 × (6.8e28/46) × 0.9 ≈ 6.65e26 m^-3   (engine convention)
+n_sites = 0.5 × (4/a³) × loading = 0.5 × 6.795e28 × 0.9 ≈ 3.06e28 m^-3   (fcc Pd, Review 03 P0-03)
 Γ_tun(trap 25 pm) ≈ 6.8e-37;  Γ_tun(FCC tetrahedral 137.5 pm) ≈ 1.4e-85
-required P_occ f_nuc C_lin / τ = R_obs / (n_sites Γ_tun) ≈ 5.78e26 s^-1
-engine cap product = 1 × 1 × 1e6 / 1e-20 s = 1e26 s^-1  <  5.78e26 ⇒ demand unmet
-R_max(trap 25 pm) = n_sites Γ_tun × 1e26 ≈ 4.5e16 m^-3 s^-1  (factor ≈ 5.8 short, does not cross)
-R_max(fcc tetrahedral) ≈ 1e-32 m^-3 s^-1                     (≈ 49 decades short)
-scenario grid (θ, τ, f_nuc; C_lin = 1): max log10(R_mode/R_obs) = −7.4
+required P_occ f_nuc C_lin / τ = R_obs / (n_sites Γ_tun) ≈ 1.26e25 s^-1
+engine cap product = 1 × 1 × 1e6 / 1e-20 s = 1e26 s^-1  >  1.26e25 ⇒ caps alone do not exclude the demand
+R_max(trap 25 pm) = n_sites Γ_tun × 1e26 ≈ 2.1e18 m^-3 s^-1  (≈ 8× above R_obs, crosses)
+R_max(fcc tetrahedral) ≈ 4.4e-31 m^-3 s^-1                   (≈ 48 decades short)
+scenario grid (θ, τ, f_nuc; C_lin = 1): max log10(R_mode/R_obs) = −5.7
 ```
-**Status:** ✅ VERIFIED (R_obs, required product, cap comparison, R_max from CODATA constants); ⚠️ APPROXIMATION (25 pm trap, τ = 1e-20 s, f_nuc, P_occ are model assumptions; n_sites follows the engine's `_reactant_number_density` convention and is ≈ 46× below 0.5 n_D at the physical Pd atom density used in §12.10 — recorded in `closure_demand.n_sites_convention`, not hidden)
+Before P0-03 the engine used n_sites = 0.5 × (n_e/Z) × loading = 0.5 × (6.8e28/46) × 0.9 ≈ 6.65e26 m^-3, giving required product 5.78e26 s^-1 (above the cap), R_max(25 pm) ≈ 4.5e16 (≈ 5.8× short) and grid max −7.4. Old → new: `docs/v0.4.3-beta/REVIEW03_P0_03_DENSITIES_DIFF.md`.
+
+**Status:** ✅ VERIFIED (R_obs, required product, cap comparison, R_max from CODATA constants); ⚠️ APPROXIMATION (25 pm trap, τ = 1e-20 s, f_nuc, P_occ are model assumptions; a crossing ceiling sets every free factor at its cap and is not a prediction; n_sites follows `_reactant_number_density`, recorded in `closure_demand.n_sites_convention`)
 **Code:** `closure_demand()` (`many_body/wh_bounds_q3.py`); caps from `reaction_rate_engine` (`P_occ ≤ 1`, `f_nuc ≤ 1`, `C_lin ≤ 1e6`, `τ ≥ 1e-20 s`); Lean `engine_cap_bound`, `engine_cap_excludes_demand`, `would_close_if_within_cap`
 **Independent:** WolframAlpha MCP unavailable; verified with `scipy.constants` (e, m_p, ħ). The grid is a scenario table, not a posterior; `two_body` baseline (log10 N = −40, §12.2) untouched. Does not close EQ-OPEN-RATE-01.
 
