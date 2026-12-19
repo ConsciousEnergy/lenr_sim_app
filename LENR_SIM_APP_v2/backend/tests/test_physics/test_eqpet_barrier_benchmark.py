@@ -244,8 +244,8 @@ def test_markers_and_open_questions_unchanged() -> None:
         REPO / "LENR_SIM_APP_v2" / "infrastructure" / "docker" / "Dockerfile.backend",
     )
     for path in markers:
-        assert "0.4.3-beta" in path.read_text(encoding="utf-8")
-        assert "0.4.4" not in path.read_text(encoding="utf-8")
+        assert "0.4.4-beta" in path.read_text(encoding="utf-8")
+        assert "0.4.5" not in path.read_text(encoding="utf-8")
     block = build_open_questions(route_mode="legacy_unified_model")
     assert block["lenr_proved"] is False
     assert block["open_ids"] == [

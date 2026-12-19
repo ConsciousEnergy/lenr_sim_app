@@ -7,7 +7,7 @@ import { test, expect } from './fixtures.js';
 
 const LABELLED_RESPONSE = {
   success: true,
-  contract_version: 'v0.4.3-beta-science-gate-1',
+  contract_version: 'v0.4.4-beta-science-gate-1',
   collapse_results: {
     min_radius_um: 8.205203,
     max_temperature_k: 380,

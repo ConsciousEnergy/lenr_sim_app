@@ -14,7 +14,7 @@
 
 <p align="center">
   <a href="https://lenr-sim-beta.conscious.energy"><img src="https://img.shields.io/badge/live%20beta-0.4.3--beta-005490?style=flat-square" alt="Live beta 0.4.3-beta" /></a>
-  <a href="CHANGELOG.md"><img src="https://img.shields.io/badge/markers-0.4.3--beta-185f97?style=flat-square" alt="Version markers 0.4.3-beta" /></a>
+  <a href="CHANGELOG.md"><img src="https://img.shields.io/badge/markers-0.4.4--beta-185f97?style=flat-square" alt="Version markers 0.4.4-beta" /></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/License-GPLv3-002454?style=flat-square" alt="License GPL v3" /></a>
   <a href="https://lenr-sim-beta.conscious.energy"><img src="https://img.shields.io/badge/status-public%20beta-e87722?style=flat-square" alt="Public beta" /></a>
 </p>

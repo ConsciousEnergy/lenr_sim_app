@@ -6,21 +6,21 @@ import {
 
 describe('version config (R2-12)', () => {
   test('exposes locked release marker and build id', () => {
-    expect(APP_VERSION).toBe('0.4.3-beta');
+    expect(APP_VERSION).toBe('0.4.4-beta');
     expect(FRONTEND_BUILD_ID).toBeTruthy();
   });
 
   test('detectVersionMismatch warns only on mixed markers', () => {
     expect(
       detectVersionMismatch({
-        frontendVersion: '0.4.3-beta',
-        backendVersion: '0.4.3-beta',
+        frontendVersion: '0.4.4-beta',
+        backendVersion: '0.4.4-beta',
       }).mismatched,
     ).toBe(false);
 
     const mixed = detectVersionMismatch({
-      frontendVersion: '0.4.3-beta',
-      backendVersion: '0.4.2-beta',
+      frontendVersion: '0.4.4-beta',
+      backendVersion: '0.4.3-beta',
     });
     expect(mixed.mismatched).toBe(true);
     expect(mixed.reason).toBe('version_mismatch');
