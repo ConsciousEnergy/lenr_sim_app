@@ -118,9 +118,9 @@ export default function EnhancementIndicator({ simulationData, parameters }) {
       </Box>
 
       <Box sx={{ display: 'flex', justifyContent: 'space-between', mt: 1, gap: 2, flexWrap: 'wrap' }}>
-        <Tooltip title="Peak multiplicative enhancement at collapse minimum (exploratory product)">
-          <Typography variant="caption" sx={{ color: 'text.secondary' }}>
-            Peak: {enhancementMetrics.peakEnhancement.toExponential(2)}×
+        <Tooltip title="Peak multiplicative enhancement at the production output-grid collapse minimum (exploratory product)">
+          <Typography variant="caption" sx={{ color: 'text.secondary' }} data-testid="peak-enhancement-follows-production">
+            Peak (production): {enhancementMetrics.peakEnhancement.toExponential(2)}×
           </Typography>
         </Tooltip>
         <Tooltip title="Fixed internal scenario reference for charts; not an experimental detectability threshold">

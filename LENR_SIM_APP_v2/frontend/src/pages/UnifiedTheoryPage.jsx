@@ -2019,12 +2019,12 @@ function UnifiedTheoryPage() {
                 <Stack direction="row" spacing={2} flexWrap="wrap" useFlexGap>
                   <Chip
                     icon={<BoltIcon />}
-                    label={`Peak Enhancement: ${simulationData.peak_conditions?.enhancement_factor?.toExponential(2) || 'N/A'}`}
+                    label={`Peak Enhancement (production): ${simulationData.peak_conditions?.enhancement_factor?.toExponential(2) || 'N/A'}`}
                     color="primary"
                   />
                   <Chip
                     icon={<ThermostatIcon />}
-                    label={`Peak Temp: ${simulationData.collapse_results?.max_temperature_k?.toFixed(0) || 'N/A'} K`}
+                    label={`Peak Temp (production): ${simulationData.collapse_results?.max_temperature_k?.toFixed(0) || 'N/A'} K`}
                     color="warning"
                   />
                   <Chip
@@ -2058,6 +2058,9 @@ function UnifiedTheoryPage() {
                     color="default"
                   />
                 </Stack>
+                <Typography variant="caption" color="text.secondary" display="block" sx={{ mt: 1 }} data-testid="peak-conditions-follow-production-chip-note">
+                  Peak temperature, pressure, field, and enhancement follow the production output-grid extremum.
+                </Typography>
                 <Stack direction="row" spacing={1} sx={{ mt: 1 }} flexWrap="wrap" useFlexGap>
                   <Chip
                     size="small"

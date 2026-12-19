@@ -2324,6 +2324,21 @@ def _compute_bubble_lattice_simulation(request: BubbleLatticeRequest) -> BubbleL
             except Exception:
                 logger.exception("Zero-drive diagnostic failed; continuing without it")
 
+        collapse_extrema_readout: Dict[str, Any] = {}
+        try:
+            from app.physics_engine.collapse_extrema_readout import (
+                build_collapse_extrema_readout,
+            )
+
+            collapse_extrema_readout = sanitize_dict(
+                build_collapse_extrema_readout(
+                    model, collapse_result, num_cycles=request.num_cycles
+                ),
+                0.0,
+            )
+        except Exception:
+            logger.exception("Resolved collapse readout failed; continuing without it")
+
         drive_period_s = 1.0 / bubble_params.frequency
         time_basis = {
             "simulated_duration_s": sanitize_float(request.num_cycles * drive_period_s, 0.0),
@@ -2438,6 +2453,10 @@ def _compute_bubble_lattice_simulation(request: BubbleLatticeRequest) -> BubbleL
                 "bubble_dynamics": sanitize_dict(bubble_dynamics_report, 0.0),
                 # Simulated duration vs event times vs animation time (Review 03 M06).
                 "time_basis": time_basis,
+                # Additive dual readout. Production extrema stay on the output
+                # grid; resolved integrator extrema sit beside them with their
+                # own times. Peak T/P/field/enhancement still follow production.
+                "collapse_extrema_readout": collapse_extrema_readout,
             },
             proton_phases=corrected_proton_phases,
             enhancement_timeline=timeline,

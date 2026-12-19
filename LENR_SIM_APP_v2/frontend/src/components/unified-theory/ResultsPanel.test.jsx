@@ -43,6 +43,47 @@ describe('ResultsPanel epistemic posture', () => {
     );
   });
 
+  test('shows production and resolved collapse extrema side by side', () => {
+    render(
+      <ResultsPanel
+        simulationData={{
+          ...SIM,
+          collapse_results: {
+            ...SIM.collapse_results,
+            min_radius_um: 8.205203,
+            peak_field_v_m: 1.48e8,
+            peak_enhancement: 40.3,
+            collapse_extrema_readout: {
+              production: {
+                min_radius_m: { value: 8.205203e-6, value_um: 8.205203, time_s: 12.064007e-6 },
+                peak_wall_speed_m_s: { value: 324.28, time_s: 65.533e-6 },
+                peak_mach: { value: 0.219, time_s: 65.533e-6 },
+              },
+              resolved: {
+                min_radius_m: { value: 7.653e-8, value_um: 0.07653, time_s: 65.543941e-6 },
+                peak_wall_speed_m_s: { value: 1.446e5, time_s: 65.543941e-6 },
+                peak_mach: { value: 97.67, time_s: 65.543941e-6 },
+                validity: { within_validity: false },
+              },
+            },
+          },
+        }}
+        parameters={{}}
+        onOpenGlossary={() => {}}
+      />,
+    );
+    expect(screen.getByTestId('production-min-radius')).toHaveTextContent('8.205 μm');
+    expect(screen.getByTestId('resolved-min-radius')).toHaveTextContent('0.077 μm');
+    expect(screen.getByText(/Max Temperature \(follows production extremum\)/)).toBeInTheDocument();
+    expect(screen.getByTestId('max-reporting-proxy-pressure')).toHaveTextContent(
+      /follows production extremum/,
+    );
+    expect(screen.getByTestId('peak-field-production')).toHaveTextContent(/follows production extremum/);
+    expect(screen.getByTestId('peak-enhancement-production')).toHaveTextContent(
+      /follows production extremum/,
+    );
+  });
+
   test('labels the collapse peak as the reporting proxy, not solver gas-law pressure', () => {
     render(<ResultsPanel simulationData={SIM} parameters={{}} onOpenGlossary={() => {}} />);
     expect(screen.getByTestId('max-reporting-proxy-pressure')).toHaveTextContent(
