@@ -64,7 +64,7 @@ export default function DashboardSystemStatusCard() {
         title="GPU / WebGL"
         chipLabel={gpu.chipLabel}
         color={gpu.color}
-        detail={webglProbe?.detail}
+        detail={gpu.detail}
         testId="dashboard-status-gpu"
       />
       <StatusRow
