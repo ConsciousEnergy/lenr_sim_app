@@ -118,7 +118,7 @@ const TheoryPaperPage = () => {
                 variant="outlined"
               />
               <Chip
-                label={`Date: 2026-02-14 (revised 2026-12-16, Review 03 manuscript wording, v${APP_VERSION})`}
+                label={`Date: 2026-02-14 (revised 2026-12-18, Review 03/07 honesty sync, v${APP_VERSION})`}
                 size="small"
                 variant="outlined"
                 data-testid="manuscript-revision-chip"
@@ -151,7 +151,7 @@ const TheoryPaperPage = () => {
             <AlertTitle><strong>App / manuscript version map</strong></AlertTitle>
             <Typography variant="body2">
               Hosted application build: <strong>{APP_VERSION}</strong>. This manuscript revision
-              label is <strong>v{APP_VERSION} (revised 2026-12-16, Review 03 manuscript wording)</strong> —
+              label is <strong>v{APP_VERSION} (revised 2026-12-18, Review 03/07 honesty sync)</strong> —
               cite the build and revision date when reporting results. Markers are{' '}
               <strong>{APP_VERSION}</strong> (heading unchanged; not bumped here); no speculative→EMP upgrades; all{' '}
               <code>EQ-OPEN-*</code> remain OPEN; <code>lenr_proved</code> stays false; AFFIRM Eligible is bookkeeping only.
@@ -839,7 +839,9 @@ const TheoryPaperPage = () => {
                   liquid overlays are schematic speculative channels — GAP refuse inventing f_L / power from
                   T or excess heat; never blended Pd/Ni; never nuclear proof. 4D viz remains an
                   engine-sample player with quantitative vs schematic fidelity chips — no bare HUD
-                  nuclear claims. RH / theta-lift language, if present, is aspirational math only.
+                  nuclear claims. Review 07 freezes a completed run under a run ID and shares one
+                  physical clock; preview/fallback frames stay labelled previews. RH / theta-lift
+                  language, if present, is aspirational math only and is never scored.
                 </Typography>
                 <Typography variant="body2">
                   <code>santilli_icnf</code> stays <code>speculative_exploratory</code> (keys{' '}

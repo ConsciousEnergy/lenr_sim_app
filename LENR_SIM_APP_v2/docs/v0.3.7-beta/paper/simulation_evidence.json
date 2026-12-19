@@ -1,8 +1,8 @@
 {
   "schema": "lenr-paper-simulation-evidence-v1",
   "train": "v0.3.7-beta",
-  "paper_revision": "2026-12-10-r2-paper-ux-appendix",
-  "prior_paper_revision": "2026-12-09-r2-paper-units-channels",
+  "paper_revision": "2026-12-18-r03-r07-honesty-sync",
+  "prior_paper_revision": "2026-12-16-review03-manuscript-wording",
   "canonical_paper": "docs/A_Unified_Theoretical_Framework_for_LENR.md",
   "paper_pack": "LENR_SIM_APP_v2/docs/v0.3.7-beta/paper/",
   "companion_software_train": "0.4.3-beta",
@@ -140,9 +140,9 @@
   ],
   "ws_pack_pending": [],
   "manuscript_refresh": {
-    "id": "theory_paper_r2_paper_ux_appendix",
-    "date": "2026-12-10",
-    "note": "Review 02 P2 paper/UX: release/governance chronology moved to SUPPLEMENTARY_METHODS_AND_VERIFICATION.md; readable no-result posture; PaperCrosswalk paperRevision=v0.3.7-beta-2026-12-10-r2-paper-ux-appendix; no new rates; EQ-OPEN-* OPEN; lenr_proved false; markers stay 0.4.3-beta"
+    "id": "theory_paper_r03_r07_honesty_sync",
+    "date": "2026-12-18",
+    "note": "Review 03/07 companion-software honesty sync: host-site densities; Maxwellian <sigma v>; Assenbaum accuracy license; TSC surrogate / RR-006 25 pm; post-P0-03 Q3 numbers; Review 07 run identity. PaperCrosswalk paperRevision=v0.3.7-beta-2026-12-18-r03-r07-honesty-sync; no new rates claimed as measurements; EQ-OPEN-* OPEN; lenr_proved false; markers stay 0.4.3-beta"
   },
   "prior_manuscript_refresh": {
     "id": "theory_paper_r2_units_channels",

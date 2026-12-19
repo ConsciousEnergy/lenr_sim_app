@@ -31,7 +31,7 @@ import {
 } from '../config/publicLinks';
 
 /** Manuscript chip on Theory Paper — aligned to live app train for public visitors. */
-const MANUSCRIPT_REVISION_LABEL = `v${APP_VERSION} (revised 2026-12-16, Review 03 manuscript wording)`;
+const MANUSCRIPT_REVISION_LABEL = `v${APP_VERSION} (revised 2026-12-18, Review 03/07 honesty sync)`;
 
 const AboutPage = () => {
   return (
