@@ -7,6 +7,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Changed
+- Completed Unified bubble runs now show the production output-grid collapse
+  beside the same solver's resolved integrator collapse, each with its own time
+  and peak wall speed / Mach. Peak temperature, reporting-proxy pressure, field,
+  and enhancement stay labelled as following the production extremum. Production
+  numbers are unchanged. Resolved peaks are model output, not a laboratory
+  collapse. `lenr_proved` stays false; `EQ-OPEN-*` stay OPEN.
+
 ### Fixed
 - Unified Theory top-mechanism chips now show the applied screening factor
   (`1.0` / omitted) when Assenbaum screening is outside its accuracy license.

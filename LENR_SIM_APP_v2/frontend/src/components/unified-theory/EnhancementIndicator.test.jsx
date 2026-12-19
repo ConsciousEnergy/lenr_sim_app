@@ -53,5 +53,8 @@ describe('EnhancementIndicator screening chips', () => {
       /Ue\/E 1.63e\+4 vs license 0.1/,
     );
     expect(screen.getByTestId('screening-license-brief')).toHaveTextContent('omitted_not_licensed');
+    expect(screen.getByTestId('peak-enhancement-follows-production')).toHaveTextContent(
+      /Peak \(production\): 4.03e\+1/,
+    );
   });
 });

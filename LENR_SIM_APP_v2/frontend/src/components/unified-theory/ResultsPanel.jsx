@@ -43,6 +43,8 @@ import {
 } from '../../utils/review03BadgeLabels';
 import { missingReactantName, normalizeDetailLevel } from '../../utils/review03ProgressiveDisclosure';
 import FirstResultCard from './FirstResultCard';
+import CollapseExtremaReadout from './CollapseExtremaReadout';
+import { hasCollapseExtremaReadout } from '../../utils/collapseExtremaReadout';
 import PressureIdentificationPanel from './PressureIdentificationPanel';
 import PreviewProvenanceBanner from './PreviewProvenanceBanner';
 import { REPORTING_PROXY_PEAK_LABEL } from '../../utils/pressureReportingLabels';
@@ -86,6 +88,8 @@ export default function ResultsPanel({
   const isExplorer = level === 'explorer';
   const isDeveloper = level === 'developer';
   const missingReactant = missingReactantName(simulationData, parameters);
+  const showDualExtrema = hasCollapseExtremaReadout(simulationData);
+  const followProduction = showDualExtrema ? ' (follows production extremum)' : '';
   const showResearcherBlocks = !isExplorer;
   const [auditOpen, setAuditOpen] = useState(isDeveloper);
   const [provenanceOpen, setProvenanceOpen] = useState(isDeveloper);
@@ -147,9 +151,13 @@ export default function ResultsPanel({
       </Typography>
       <Divider sx={{ mb: 2 }} />
       <Box sx={{ display: 'grid', gap: 1 }}>
-        <Typography>Min Radius: <strong>{simulationData.collapse_results?.min_radius_um?.toFixed(2)} μm</strong></Typography>
+        {showDualExtrema ? (
+          <CollapseExtremaReadout simulationData={simulationData} />
+        ) : (
+          <Typography>Min Radius: <strong>{simulationData.collapse_results?.min_radius_um?.toFixed(2)} μm</strong></Typography>
+        )}
         <Typography component="div">
-          Max Temperature: <strong>{simulationData.collapse_results?.max_temperature_k?.toFixed(0)} K</strong>
+          Max Temperature{followProduction}: <strong>{simulationData.collapse_results?.max_temperature_k?.toFixed(0)} K</strong>
           {(() => {
             const limit = resolveTemperatureLimit(simulationData);
             if (!limit.isSaturated) return null;
@@ -165,7 +173,7 @@ export default function ResultsPanel({
           })()}
         </Typography>
         <Typography data-testid="max-reporting-proxy-pressure">
-          {REPORTING_PROXY_PEAK_LABEL}:{' '}
+          {REPORTING_PROXY_PEAK_LABEL}{followProduction}:{' '}
           <strong>
             {showProxyPressure
               ? `${simulationData.collapse_results?.max_pressure_bar?.toFixed(0)} bar`
@@ -188,7 +196,19 @@ export default function ResultsPanel({
         )}
         <PressureIdentificationPanel simulationData={simulationData} />
         <Typography>Compression Ratio: <strong>{simulationData.collapse_results?.compression_ratio?.toFixed(1)}x</strong></Typography>
-        {simulationData.collapse_results?.bubble_dynamics?.peak_mach != null && (
+        {simulationData.collapse_results?.peak_field_v_m != null && (
+          <Typography data-testid="peak-field-production">
+            Peak field{followProduction}:{' '}
+            <strong>{Number(simulationData.collapse_results.peak_field_v_m).toExponential(2)} V/m</strong>
+          </Typography>
+        )}
+        {simulationData.collapse_results?.peak_enhancement != null && (
+          <Typography data-testid="peak-enhancement-production">
+            Peak enhancement{followProduction}:{' '}
+            <strong>{Number(simulationData.collapse_results.peak_enhancement).toExponential(2)}×</strong>
+          </Typography>
+        )}
+        {!showDualExtrema && simulationData.collapse_results?.bubble_dynamics?.peak_mach != null && (
           <Typography>
             Peak Mach: <strong>{Number(simulationData.collapse_results.bubble_dynamics.peak_mach).toFixed(3)}</strong>
             {simulationData.collapse_results.bubble_dynamics.compressibility_regime
