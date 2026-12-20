@@ -49,8 +49,13 @@ import LiteratureHeatComparison, {
   resolveModelWatts,
 } from '../physics/LiteratureHeatComparison';
 import CollapseExtremaReadout from './CollapseExtremaReadout';
+import SolverGasLabels from './SolverGasLabels';
 import RpKmComparisonPanel from './RpKmComparisonPanel';
 import { hasCollapseExtremaReadout } from '../../utils/collapseExtremaReadout';
+import {
+  formatSolverValidityBand,
+  resolveSolverValidity,
+} from '../../utils/solverGasLabels';
 import { hasRpKmComparison } from '../../utils/rpKmComparison';
 import PressureIdentificationPanel from './PressureIdentificationPanel';
 import PreviewProvenanceBanner from './PreviewProvenanceBanner';
@@ -258,11 +263,13 @@ export default function ResultsPanel({
           </Typography>
         )}
         {!showDualExtrema && simulationData.collapse_results?.bubble_dynamics?.peak_mach != null && (
-          <Typography>
+          <Typography data-testid="results-peak-mach">
             Peak Mach: <strong>{Number(simulationData.collapse_results.bubble_dynamics.peak_mach).toFixed(3)}</strong>
-            {simulationData.collapse_results.bubble_dynamics.compressibility_regime
-              ? ` (${simulationData.collapse_results.bubble_dynamics.compressibility_regime})`
-              : ''}
+            {resolveSolverValidity(simulationData)
+              ? ` (${formatSolverValidityBand(resolveSolverValidity(simulationData))})`
+              : (simulationData.collapse_results.bubble_dynamics.compressibility_regime
+                ? ` (${simulationData.collapse_results.bubble_dynamics.compressibility_regime})`
+                : '')}
           </Typography>
         )}
         {simulationData.collapse_results?.bubble_dynamics?.bounds_solver_used && (
@@ -281,6 +288,7 @@ export default function ResultsPanel({
               : ''}
           </Typography>
         )}
+        <SolverGasLabels simulationData={simulationData} />
       </Box>
     </Paper>
   </Grid>

@@ -43,6 +43,47 @@ describe('ResultsPanel epistemic posture', () => {
     );
   });
 
+  test('labels the solver that ran, its validity band, and the model gas fill', () => {
+    render(
+      <ResultsPanel
+        simulationData={{
+          ...SIM,
+          collapse_results: {
+            ...SIM.collapse_results,
+            bubble_dynamics: {
+              mode: 'keller_miksis',
+              bounds_solver_used: 'keller_miksis',
+              solver_that_ran: 'keller_miksis',
+              km_auto_selected: true,
+              peak_mach: 0.332,
+              compressibility_regime: 'compressibility_significant',
+              solver_validity: {
+                peak_mach: 0.332,
+                regime: 'km_marginal',
+                within_validity: true,
+              },
+              gas_fill: {
+                gas_type: 'deuterium',
+                polytropic_index: 1.399,
+                kind: 'model_label',
+                laboratory_measurement: false,
+              },
+            },
+          },
+        }}
+        parameters={{ reactant: 'hydrogen' }}
+        onOpenGlossary={() => {}}
+      />,
+    );
+    expect(screen.getByTestId('solver-that-ran')).toHaveTextContent('Keller–Miksis');
+    expect(screen.getByTestId('solver-validity-band')).toHaveTextContent('KM marginal band');
+    expect(screen.getByTestId('solver-validity-band')).not.toHaveTextContent(
+      'compressibility_significant',
+    );
+    expect(screen.getByTestId('model-gas-fill')).toHaveTextContent('deuterium');
+    expect(screen.getByTestId('model-gas-fill')).toHaveTextContent(/model gas label/);
+  });
+
   test('shows production and resolved collapse extrema side by side', () => {
     render(
       <ResultsPanel
