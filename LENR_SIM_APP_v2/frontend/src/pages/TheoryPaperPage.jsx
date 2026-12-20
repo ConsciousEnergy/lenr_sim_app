@@ -138,29 +138,46 @@ const TheoryPaperPage = () => {
               variant="outlined"
               data-testid="manuscript-liquid-phase-hold-chip"
             />
-            <Chip
-              label="AFFIRM Eligible = bookkeeping"
-              size="small"
-              color="default"
-              variant="outlined"
-              data-testid="manuscript-affirm-bookkeeping-chip"
-            />
           </Stack>
+          <Typography variant="body2" color="text.secondary" sx={{ mt: 1, textAlign: 'center' }}>
+            Manuscript claims are model estimates, not laboratory measurements.
+            EQ-OPEN stay OPEN. lenr_proved stays false.
+          </Typography>
 
-          <Alert severity="info" sx={{ mt: 2, textAlign: 'left' }} data-testid="app-manuscript-version-map">
-            <AlertTitle><strong>App / manuscript version map</strong></AlertTitle>
-            <Typography variant="body2">
-              Hosted application build: <strong>{APP_VERSION}</strong>. This manuscript revision
-              label is <strong>v{APP_VERSION} (revised 2026-12-18, Review 03/07 honesty sync)</strong> —
-              cite the build and revision date when reporting results. Markers are{' '}
-              <strong>{APP_VERSION}</strong> (heading unchanged; not bumped here); no speculative→EMP upgrades; all{' '}
-              <code>EQ-OPEN-*</code> remain OPEN; <code>lenr_proved</code> stays false; AFFIRM Eligible is bookkeeping only.
-              Release / Prefer-merge chronology lives in the versioned Supplementary Methods companion, not in the
-              core scientific front matter. A negative rate-budget determination (for example{' '}
-              <code>BUDGET_DOES_NOT_CLOSE</code>) is a readable scientific no-result under stated caps — not a blank
-              failure and not empirical proof against every mechanism class.
-            </Typography>
-          </Alert>
+          <Box
+            component="details"
+            data-testid="theory-paper-header-details"
+            sx={{ mt: 2, textAlign: 'left' }}
+          >
+            <Box component="summary" sx={{ cursor: 'pointer' }}>
+              <Typography component="span" variant="subtitle2" sx={{ fontWeight: 600 }}>
+                Details
+              </Typography>
+            </Box>
+            <Stack direction="row" spacing={1} sx={{ mt: 1 }} flexWrap="wrap" useFlexGap>
+              <Chip
+                label="AFFIRM Eligible = bookkeeping"
+                size="small"
+                color="default"
+                variant="outlined"
+                data-testid="manuscript-affirm-bookkeeping-chip"
+              />
+            </Stack>
+            <Alert severity="info" sx={{ mt: 2, textAlign: 'left' }} data-testid="app-manuscript-version-map">
+              <AlertTitle><strong>App / manuscript version map</strong></AlertTitle>
+              <Typography variant="body2">
+                Hosted application build: <strong>{APP_VERSION}</strong>. This manuscript revision
+                label is <strong>v{APP_VERSION} (revised 2026-12-18, Review 03/07 honesty sync)</strong> —
+                cite the build and revision date when reporting results. Markers are{' '}
+                <strong>{APP_VERSION}</strong> (heading unchanged; not bumped here); no speculative→EMP upgrades; all{' '}
+                <code>EQ-OPEN-*</code> remain OPEN; <code>lenr_proved</code> stays false; AFFIRM Eligible is bookkeeping only.
+                Release / Prefer-merge chronology lives in the versioned Supplementary Methods companion, not in the
+                core scientific front matter. A negative rate-budget determination (for example{' '}
+                <code>BUDGET_DOES_NOT_CLOSE</code>) is a readable scientific no-result under stated caps — not a blank
+                failure and not empirical proof against every mechanism class.
+              </Typography>
+            </Alert>
+          </Box>
 
           <Box sx={{ mt: 2, textAlign: 'left' }}>
             <ResearchCrossLinks current="theory-paper" testId="theory-paper-research-crosslinks" />

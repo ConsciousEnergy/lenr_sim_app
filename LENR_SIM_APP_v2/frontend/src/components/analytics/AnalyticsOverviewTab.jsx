@@ -42,10 +42,9 @@ export default function AnalyticsOverviewTab({
   return (
     <>
       <Alert severity="info" sx={{ mb: 2 }} data-testid="model-output-disclaimer">
-        Auto-saved runs are <strong>model outputs</strong>, not laboratory experiments.
-        Scores and avenue rankings are not lab posteriors. More simulations do not raise
-        empirical claim tiers, clear Eligible/AFFIRM bookkeeping into OPEN closed, or meet
-        the ≥5σ discovery-grade bar (cite-gated σ_Q / BDS-302).
+        Auto-saved runs are <strong>model outputs</strong>, not laboratory measurements.
+        Scores are not lab posteriors. Eligible / AFFIRM bookkeeping does not close
+        EQ-OPEN or meet the ≥5σ discovery-grade bar.
       </Alert>
       <Typography variant="h2" sx={{ typography: 'h6', fontWeight: 600, mb: 1 }}>
         SQL session charts

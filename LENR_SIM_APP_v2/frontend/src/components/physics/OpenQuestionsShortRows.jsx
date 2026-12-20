@@ -13,8 +13,7 @@ export default function OpenQuestionsShortRows() {
         Five open questions
       </Typography>
       <Typography variant="caption" color="text.secondary" display="block" sx={{ mb: 1 }}>
-        Every EQ-OPEN row stays OPEN. lenr_proved stays false. These are still-missing
-        lab asks, not a measurement.
+        Every EQ-OPEN row stays OPEN. lenr_proved stays false.
       </Typography>
       <Stack spacing={1}>
         {OPEN_QUESTION_SHORT_ROWS.map((row) => (

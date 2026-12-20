@@ -296,7 +296,10 @@ describe('AnalyticsPage honest metrics', () => {
 
     await userEvent.click(screen.getByRole('tab', { name: /^Evidence$/i }));
     expect(screen.getByTestId('evidence-honesty-blurb')).toHaveTextContent(
-      /Eligible \/ AFFIRM|not lab posteriors/i,
+      /not laboratory measurements/i,
+    );
+    expect(screen.getByTestId('evidence-honesty-details')).toHaveTextContent(
+      /Eligible \/ AFFIRM|lenr_proved/i,
     );
     expect(screen.getByTestId('analytics-science-evidence-panel')).toBeInTheDocument();
     expect(screen.getByTestId('holdout-status-board-panel')).toBeInTheDocument();

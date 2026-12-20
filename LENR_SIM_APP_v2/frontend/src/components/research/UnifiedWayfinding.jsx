@@ -46,8 +46,7 @@ export default function UnifiedWayfinding({ onSelectTab = null }) {
         What to do next
       </Typography>
       <Typography variant="body2" color="text.secondary" sx={{ mb: 1 }}>
-        Named case → Run → result → literature → Open Q. This is a research preview of model
-        outputs, not a laboratory measurement or energetic-freedom claim.
+        Named case → Run → result → literature → Open Q.
       </Typography>
       <Stack
         direction={{ xs: 'column', sm: 'row' }}
@@ -102,7 +101,7 @@ export default function UnifiedWayfinding({ onSelectTab = null }) {
         <MuiLink component={RouterLink} to={CLOSURE_SURFACE_LINKS.analytics_route}>
           Analytics
         </MuiLink>
-        {' — '}scores ≠ lab posteriors; claim tiers required on quantitative claims.
+        .
       </Typography>
     </Box>
   );

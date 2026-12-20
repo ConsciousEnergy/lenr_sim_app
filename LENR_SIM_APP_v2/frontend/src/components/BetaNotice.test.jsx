@@ -26,11 +26,9 @@ describe('BetaNotice', () => {
     expect(screen.getByTestId('beta-banner')).toHaveTextContent(/Public beta/);
     expect(screen.getByTestId('beta-banner')).toHaveTextContent(/model output/);
     expect(screen.getByTestId('beta-banner')).toHaveTextContent(
-      /Beta \/ Approximate \/ Aspirational/,
+      /not a laboratory measurement/,
     );
-    expect(screen.getByTestId('beta-banner')).toHaveTextContent(
-      /LENR is still an experimental inquiry/,
-    );
+    expect(screen.getByTestId('beta-banner')).toHaveTextContent(/Open questions stay OPEN/);
     expect(screen.getByRole('link', { name: 'diadon@conscious.energy' })).toHaveAttribute(
       'href',
       'mailto:diadon@conscious.energy',

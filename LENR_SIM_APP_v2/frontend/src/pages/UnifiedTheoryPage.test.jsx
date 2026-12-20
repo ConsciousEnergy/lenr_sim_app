@@ -107,7 +107,7 @@ describe('UnifiedTheoryPage', () => {
   test('shows compact What to do next wayfinding (Theme C / NAV-02)', () => {
     render(<UnifiedTheoryPage />);
     expect(screen.getByTestId('unified-wayfinding')).toBeInTheDocument();
-    expect(screen.getByText(/research preview of model outputs/i)).toBeInTheDocument();
+    expect(screen.getByText(/Named case → Run → result → literature → Open Q/i)).toBeInTheDocument();
     expect(screen.getByLabelText(/Open Q:/i)).toBeInTheDocument();
   });
 
@@ -233,6 +233,10 @@ describe('UnifiedTheoryPage', () => {
     const named = screen.getByTestId('unified-named-case');
     const result = screen.getByTestId('first-result-card');
     expect(named.compareDocumentPosition(result) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    expect(screen.getByText(/Mode: Schematic preview/)).toBeInTheDocument();
+    expect(screen.queryByText(/bubble_lattice_legacy/)).not.toBeInTheDocument();
+    expect(screen.queryByText(/lenr-run-export-v1/)).not.toBeInTheDocument();
+    expect(screen.getByText(/Save model run freezes/i)).toBeInTheDocument();
   });
 
   test('shows log-scale scenario reference (1e5) after simulation completes', async () => {

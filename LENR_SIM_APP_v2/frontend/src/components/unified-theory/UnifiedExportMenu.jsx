@@ -99,7 +99,7 @@ export default function UnifiedExportMenu({
           </ListItemIcon>
           <ListItemText
             primary="Unified model JSON"
-            secondary="Server lenr-run-export-v1 (honesty gated)"
+            secondary="Honesty-gated model run JSON"
           />
         </MenuItem>
         <MenuItem
@@ -110,7 +110,7 @@ export default function UnifiedExportMenu({
           <ListItemIcon>
             <SaveIcon fontSize="small" />
           </ListItemIcon>
-          <ListItemText primary="Save this run" secondary="Frozen request + response + sample" />
+          <ListItemText primary="Save model run" secondary="Frozen request + response + sample" />
         </MenuItem>
         <Divider />
         <MenuItem

@@ -58,9 +58,8 @@ export default function AnalyticsPageHeader({
           )}
         </Box>
         <Typography variant="body1" color="text.secondary">
-          Analyze simulation results, compare experiments, and export data. Charts plot SQL{' '}
-          <code>experiments</code> fields. Auto-saved runs are model outputs — scores ≠ lab
-          posteriors; Eligible/AFFIRM ≠ OPEN closed.
+          Analyze simulation results, compare experiments, and export data.
+          Charts are model outputs, not laboratory measurements.
         </Typography>
         <ResearchCrossLinks current="analytics" testId="analytics-research-crosslinks" />
         <Accordion
