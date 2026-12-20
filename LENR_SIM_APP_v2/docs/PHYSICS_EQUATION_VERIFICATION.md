@@ -973,8 +973,8 @@ m* ≥ (m_n − m_p) ≈ 2.531 m_e
 E_F = (ħ²/2m_e)(3π² n_e)^(2/3): Pd 6.1 eV (n_e=6.8e28), Ni 7.4 eV (9.1e28), Ti 7.9 eV (1.0e29), Pt 6.0 eV (6.6e28)
 ```
 **Status:** ⚠️ APPROXIMATION (free-electron model; self-consistent with the stored n_e consumed by the TF formulas)  
-**Code:** `MATERIALS` (file: app/physics/core_constants.py) and `DEFAULT_CONFIG` (file: app/physics_engine/constants.py)  
-**Note:** Pd/Ni previously carried 11.7 eV — aluminium's textbook value (verified 2026-08-10)
+**Code:** `MATERIALS` (file: app/physics/core_constants.py), `DEFAULT_CONFIG` (file: app/physics_engine/constants.py), and bubble-lattice `LatticeParameters` (file: app/physics_engine/bubble_lattice_interaction.py)  
+**Note:** Pd/Ni previously carried 11.7 eV — aluminium's textbook value (verified 2026-08-10). Live bubble-lattice Pd/Ni now use the same 6.1 / 7.4 eV free-electron values. Matching these handbook numbers is not a LENR claim.
 
 ### 9D.8 Log self-corrections
 - §4.2 Thomas-Fermi length: restored the factor 2 (λ_TF = sqrt(2ε₀E_F/(3n_e e²))), matching the code.

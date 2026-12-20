@@ -8,6 +8,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 ### Changed
+- Live host tables now agree on Pd/Ni Fermi energy (**6.1 / 7.4 eV**) and
+  nickel Debye temperature (**450 K**). The loading sigmoid still uses
+  **0.85**, labelled as the McKubre Pd-D literature correlation wherever it
+  is reused. Theory Testbed electron density follows the selected host
+  (Ni-H **9.1e28 m⁻³**). Unified Debye phonon factors on the named Pd-D /
+  Ni-H presets are unchanged. Matching handbook constants is not a LENR
+  claim. `lenr_proved` stays false; `EQ-OPEN-*` stay OPEN.
 - Completed Unified bubble runs now show the production output-grid collapse
   beside the same solver's resolved integrator collapse, each with its own time
   and peak wall speed / Mach. Peak temperature, reporting-proxy pressure, field,

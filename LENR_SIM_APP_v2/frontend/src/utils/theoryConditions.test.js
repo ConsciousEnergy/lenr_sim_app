@@ -89,4 +89,19 @@ describe('buildTheoryConditions', () => {
     expect(zr.beam_energy_kev).toBe(2);
     expect(zr.molecular_beam_species).toBe('D1');
   });
+
+  it('uses the nickel host electron density when the Unified chip is Ni-H', () => {
+    const ni = buildTheoryConditions({
+      parameters: { hostMaterial: 'nickel' },
+    });
+    expect(ni.host_material).toBe('nickel');
+    expect(ni.electron_density).toBe(9.1e28);
+  });
+
+  it('keeps the Pd electron density for the default dashboard host', () => {
+    expect(buildTheoryConditions().electron_density).toBe(6.8e28);
+    expect(
+      buildTheoryConditions({ parameters: { hostMaterial: 'palladium' } }).electron_density,
+    ).toBe(6.8e28);
+  });
 });

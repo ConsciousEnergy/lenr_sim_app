@@ -55,6 +55,16 @@ PHYSICAL_CONSTANTS = {
 # 10^5.5). See app.physics_engine.rate_factor_dag.
 MAX_ENHANCEMENT_FACTOR: float = 1e5
 
+# McKubre Pd-D literature correlation: excess-heat reports cluster above
+# loading ~0.85–0.9. Reused as a sigmoid / gate centre on other hosts because
+# the corpus does not supply host-specific loading curves. Not a universal
+# host law, not a LENR claim, and not EQ-OPEN-YIELD discharge.
+PD_D_LOADING_CORRELATION: float = 0.85
+PD_D_LOADING_CORRELATION_LABEL: str = (
+    "McKubre Pd-D literature correlation (loading 0.85); "
+    "reused on other hosts; not a host-specific loading curve"
+)
+
 # Schwinger critical field E_cr = m_e^2 c^3 / (e hbar) ≈ 1.323285e18 V/m.
 # Derived from CODATA via scipy.constants (see PHYSICS_EQUATION_VERIFICATION §9C.2).
 SCHWINGER_CRITICAL_FIELD_V_M: float = (

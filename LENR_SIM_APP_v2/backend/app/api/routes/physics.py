@@ -402,7 +402,11 @@ class TheoryConditions(BaseModel):
     """Physical conditions passed to theory modules."""
     temperature: float = Field(300.0, description="Temperature in Kelvin", ge=0)
     pressure: float = Field(101325.0, description="Pressure in Pascal", ge=0)
-    electron_density: float = Field(6.8e28, description="Electron density in m⁻³", ge=0)
+    electron_density: float = Field(
+        6.8e28,
+        description="Electron density in m⁻³. Default is Pd; host_material fills the host table when this Pd default is left in place.",
+        ge=0,
+    )
     electric_field: float = Field(1e6, description="Electric field in V/m", ge=0)
     loading_ratio: float = Field(0.9, description="Hydrogen / metal loading ratio", ge=0, le=1.0)
     surface_roughness: float = Field(5e-9, description="Surface roughness (m)", ge=0)
@@ -509,6 +513,8 @@ async def run_theories(request: TheoryRunRequest) -> Dict[str, Any]:
         for k, v in request.conditions.dict().items()
         if v is not None
     }
+    from app.physics_engine.host_conditions import apply_host_electron_density
+    apply_host_electron_density(conditions)
     try:
         async with heavy_compute_slot("physics/theories/run"):
             result = await run_in_threadpool(
@@ -553,6 +559,8 @@ async def run_single_theory(
         for k, v in request.conditions.dict().items()
         if v is not None
     }
+    from app.physics_engine.host_conditions import apply_host_electron_density
+    apply_host_electron_density(conditions)
     try:
         async with heavy_compute_slot(f"physics/theories/{theory_id}/run"):
             contribution = await run_in_threadpool(

@@ -1665,6 +1665,7 @@ function UnifiedTheoryPage() {
               />
               <Typography variant="caption" color="text.secondary" sx={{ mt: 0.5, display: 'block' }}>
                 {parameters.loadingRatio > 0.9 ? '  Higher modeled enhancement expected' : 'Loading affects reaction sites'}
+                {' '}The 0.85 loading gate is the McKubre Pd-D literature correlation, reused on every host.
               </Typography>
             </Box>
 

@@ -22,7 +22,10 @@ from typing import Any, Dict, Mapping, Optional
 
 from scipy import constants as const
 
-from app.physics_engine.constants import MAX_ENHANCEMENT_FACTOR
+from app.physics_engine.constants import (
+    MAX_ENHANCEMENT_FACTOR,
+    PD_D_LOADING_CORRELATION,
+)
 from app.physics_engine.decision_oracle import (
     MILES_MEV_MAX,
     MILES_MEV_MIN,
@@ -31,7 +34,8 @@ from app.physics_engine.decision_oracle import (
 )
 
 # EMP / association-screen loading gate (Miles / McKubre class).
-LOADING_EMP_THRESHOLD = 0.85
+# 0.85 is the McKubre Pd-D literature correlation, reused on other hosts.
+LOADING_EMP_THRESHOLD = PD_D_LOADING_CORRELATION
 LOADING_EMP_SPAN = 0.10  # 0.85 → 0.95
 
 HONESTY_NOTE = (
