@@ -38,6 +38,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   collapse. `lenr_proved` stays false; `EQ-OPEN-*` stay OPEN.
 
 ### Fixed
+- Paper benchmark `/paper-benchmark-tsc` now parses the printed EQPET token
+  `-2.59E+02` and compares the listing evaluation `-258.765` eV at printed
+  precision / the 2% band, so that row is no longer labelled a recorded miss.
+  True EQPET and Langevin misses stay misses. The Langevin land-policy banner
+  now says the table includes both force modes; EQPET comparisons stay in
+  their own table. Paper-model estimates only; `lenr_proved` stays false;
+  `EQ-OPEN-*` stay OPEN.
 - Unified Theory top-mechanism chips now show the applied screening factor
   (`1.0` / omitted) when Assenbaum screening is outside its accuracy license.
   The `1e5` presentation ceiling stays in saturation bookkeeping. The first
