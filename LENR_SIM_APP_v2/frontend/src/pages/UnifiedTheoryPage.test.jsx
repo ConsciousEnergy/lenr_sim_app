@@ -76,12 +76,28 @@ describe('UnifiedTheoryPage', () => {
     global.fetch = originalFetch;
   });
 
-  test('renders page with main header and system configuration', () => {
+  test('renders page with main header and named case first', () => {
     render(<UnifiedTheoryPage />);
     expect(screen.getByText('Unified Bubble-Lattice LENR Simulation')).toBeInTheDocument();
-    expect(screen.getByText('System Configuration')).toBeInTheDocument();
+    expect(screen.getByText('Named case')).toBeInTheDocument();
+    expect(screen.getByText('Palladium-Deuterium')).toBeInTheDocument();
+    expect(screen.getByTestId('run-physics-simulation')).toBeInTheDocument();
+    expect(screen.getByTestId('first-result-empty')).toHaveTextContent(/not a laboratory measurement/i);
+    const named = screen.getByTestId('unified-named-case');
+    const empty = screen.getByTestId('first-result-empty');
+    const details = screen.getByTestId('unified-case-details');
+    expect(named.compareDocumentPosition(empty) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    expect(empty.compareDocumentPosition(details) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    expect(screen.getByRole('button', { name: /case details/i })).toHaveAttribute('aria-expanded', 'false');
+  });
+
+  test('folds engine legend, electrolyte, and sliders under Case details', () => {
+    render(<UnifiedTheoryPage />);
+    fireEvent.click(screen.getByRole('button', { name: /case details/i }));
+    expect(screen.getByTestId('engine-maturity-legend')).toBeInTheDocument();
     expect(screen.getByText('Electrolyte System')).toBeInTheDocument();
-    expect(screen.getByText('50 μs · ~2.5s vis')).toBeInTheDocument();
+    expect(screen.getAllByText(/50 μs/).length).toBeGreaterThan(0);
+    expect(screen.getByText(/Loading Ratio:/)).toBeInTheDocument();
   });
 
   test('shows compact What to do next wayfinding (Theme C / NAV-02)', () => {
@@ -180,6 +196,22 @@ describe('UnifiedTheoryPage', () => {
       expect(global.fetch.mock.calls.some(([, init]) => init?.method === 'POST')).toBe(true);
     });
     expect(screen.getByText(/Prefer-engine: HUD bound to engine samples/i)).toBeInTheDocument();
+  });
+
+  test('keeps modelled-scenario honesty and literature heat on the first result after Run', async () => {
+    render(<UnifiedTheoryPage />);
+    fireEvent.click(screen.getByRole('button', { name: /Run Physics Simulation/i }));
+    await waitFor(() => {
+      expect(screen.getByTestId('first-result-card')).toBeInTheDocument();
+    });
+    expect(screen.getByTestId('first-result-card')).toHaveTextContent(
+      'Modelled scenario estimate. This is not a laboratory measurement.',
+    );
+    expect(screen.getByTestId('first-result-claim-tier')).toBeInTheDocument();
+    expect(screen.getByTestId('first-result-literature-heat')).toBeInTheDocument();
+    const named = screen.getByTestId('unified-named-case');
+    const result = screen.getByTestId('first-result-card');
+    expect(named.compareDocumentPosition(result) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
   });
 
   test('shows log-scale scenario reference (1e5) after simulation completes', async () => {

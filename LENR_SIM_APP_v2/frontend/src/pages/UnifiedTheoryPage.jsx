@@ -12,7 +12,6 @@ import {
   Container,
   Paper,
   Typography,
-  Divider,
   Button,
   Tabs,
   Tab,
@@ -22,30 +21,19 @@ import {
   CircularProgress,
   Chip,
   Stack,
-  Slider,
-  Accordion,
-  AccordionSummary,
-  AccordionDetails,
   FormControl,
   InputLabel,
   Select,
   MenuItem,
-  FormControlLabel,
-  Switch,
 } from '@mui/material';
-import Grid from '@mui/material/Grid';
 import PlayArrowIcon from '@mui/icons-material/PlayArrow';
 import ScienceIcon from '@mui/icons-material/Science';
 import BoltIcon from '@mui/icons-material/Bolt';
-import EngineMaturityBadge from '../components/EngineMaturityBadge';
-import EngineMaturityLegend from '../components/EngineMaturityLegend';
 import ThermostatIcon from '@mui/icons-material/Thermostat';
 import BubbleChartIcon from '@mui/icons-material/BubbleChart';
 import MenuBookIcon from '@mui/icons-material/MenuBook';
-import ExpandMoreIcon from '@mui/icons-material/ExpandMore';
 import SaveIcon from '@mui/icons-material/Save';
 import HelpOutlineIcon from '@mui/icons-material/HelpOutline';
-import TextField from '@mui/material/TextField';
 import IconButton from '@mui/material/IconButton';
 import { Link as RouterLink, useSearchParams } from 'react-router-dom';
 import { analyticsApi } from '../services/analyticsApi';
@@ -55,6 +43,7 @@ import ProtonPhasesPanel from '../components/unified-theory/ProtonPhasesPanel';
 import ResultsPanel from '../components/unified-theory/ResultsPanel';
 import DetailLevelToggle from '../components/unified-theory/DetailLevelToggle';
 import FirstResultCard from '../components/unified-theory/FirstResultCard';
+import UnifiedCaseDetails from '../components/unified-theory/UnifiedCaseDetails';
 import EnhancementIndicator from '../components/unified-theory/EnhancementIndicator';
 import { normalizeDetailLevel } from '../utils/review03ProgressiveDisclosure';
 import TheoryTestbedPanel from '../components/unified-theory/TheoryTestbedPanel';
@@ -67,10 +56,8 @@ import {
   buildBubbleLatticePayload,
   framesToStreamPreview,
 } from '../utils/bubbleLatticePayload';
-import { formatCycleTimeChip } from '../utils/bubblePhaseSchedule';
 import {
   formatElectrolyteSupportChip,
-  formatPreviewElectrolyteSupport,
   formatUncertaintyBandLabel,
   hasComputedUncertainty,
 } from '../utils/review03BadgeLabels';
@@ -345,25 +332,6 @@ function applyAnalogHostUncertainty(systemKey, setIncludeUncertainty, setUncerta
   }
 }
 
-const ELECTROLYTE_SPECIES_BY_FAMILY = {
-  li: [
-    { value: 'lioh', label: 'LiOH (hydroxide)' },
-    { value: 'li2co3', label: 'Li2CO3 (carbonate)' },
-  ],
-  na: [
-    { value: 'naoh', label: 'NaOH (hydroxide)' },
-    { value: 'na2co3', label: 'Na2CO3 (carbonate)' },
-  ],
-  k: [
-    { value: 'koh', label: 'KOH (hydroxide)' },
-    { value: 'k2co3', label: 'K2CO3 (carbonate)' },
-  ],
-  rb: [{ value: 'other', label: 'Other Rb species (low support)' }],
-  cs: [{ value: 'other', label: 'Other Cs species (low support)' }],
-  mixed: [{ value: 'mixed', label: 'Mixed electrolyte blend' }],
-  other: [{ value: 'other', label: 'Other / custom species' }],
-};
-
 // Tab param to index mapping (tab order: 0=3D Viz, 1=Timeline, 2=Proton Phases, 3=Results, 4=Theory Testbed, 5=Theory)
 const TAB_PARAM_MAP = {
   tunneling: 4,
@@ -426,6 +394,7 @@ function UnifiedTheoryPage() {
     sampleIndex: 0,
   });
   const [committedRun, setCommittedRun] = useState(null);
+  const [caseDetailsOpen, setCaseDetailsOpen] = useState(false);
 
   const currentDraftFingerprint = React.useMemo(
     () => buildDraftFingerprint({
@@ -515,9 +484,11 @@ function UnifiedTheoryPage() {
         setIncludeUncertainty,
         setUncertaintySamples,
       );
+      if (restored.selectedSystem === 'custom') setCaseDetailsOpen(true);
     } else if (systemParam && SYSTEM_PRESETS[systemParam]) {
       setSelectedSystem(systemParam);
       applyAnalogHostUncertainty(systemParam, setIncludeUncertainty, setUncertaintySamples);
+      if (systemParam === 'custom') setCaseDetailsOpen(true);
     }
 
     if (hasShareOverrides) {
@@ -717,6 +688,7 @@ function UnifiedTheoryPage() {
     setCommittedRun(null);
     setTheoryResult(null);
     applyAnalogHostUncertainty(systemKey, setIncludeUncertainty, setUncertaintySamples);
+    setCaseDetailsOpen(systemKey === 'custom');
   }, [setTheoryResult]);
 
   const restoreCommittedInputs = useCallback(() => {
@@ -1420,46 +1392,28 @@ function UnifiedTheoryPage() {
         parameters={resultsParameters}
         registerSelectionRef={physicalClockSelectionRef}
       >
-      <RunIdentityBanner
-        inputsChanged={inputsChanged}
-        lastRunLabel={formatLastRunFrequencyKhz(exportCommittedRun || committedRun)}
-        runId={exportCommittedRun?.run_id || committedRun?.run_id}
-        onRunAgain={() => runSimulation()}
-        onRestoreInputs={restoreCommittedInputs}
-        isLoading={isLoading}
-      />
-      {simulationData && (
-        <PreviewProvenanceBanner simulationData={simulationData} sx={{ mb: 2 }} />
-      )}
-      {showScientificRecordNote && (
-        <Alert severity="info" sx={{ mb: 2 }} data-testid="scientific-record-separate-note">
-          On-screen results are a preview record ({displayRouteMode}). CSV, Analytics,
-          Share, and Save this run still use integrated run{' '}
-          <strong>{exportCommittedRun.run_id.slice(0, 8)}</strong> until a new integrated
-          simulation completes.
-        </Alert>
-      )}
-      {/* Header */}
-      <Box sx={{ mb: 3 }}>
-        <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', flexWrap: 'wrap', gap: 2 }}>
+      {/* Compact header: first viewport leads with named case, Run, and result */}
+      <Box sx={{ mb: { xs: 1, sm: 2 } }}>
+        <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', flexWrap: 'wrap', gap: { xs: 1, sm: 2 } }}>
           <Box>
-            <Typography variant="h4" component="h1" gutterBottom sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
+            <Typography
+              variant="h4"
+              component="h1"
+              gutterBottom
+              sx={{
+                display: 'flex',
+                alignItems: 'center',
+                gap: 1,
+                fontSize: { xs: '1.25rem', sm: undefined },
+                mb: { xs: 0.5, sm: 1 },
+              }}
+            >
               <BubbleChartIcon color="primary" fontSize="large" />
               Unified Bubble-Lattice LENR Simulation
             </Typography>
-            <Typography variant="body1" color="text.secondary">
+            <Typography variant="body2" color="text.secondary" sx={{ display: { xs: 'none', sm: 'block' } }}>
               Electrodynamic ionic double-layer bubble collapse onto lattice-loaded materials with proton phase transitions
             </Typography>
-            <Stack direction="row" spacing={1} flexWrap="wrap" useFlexGap sx={{ mt: 1 }}>
-              <EngineMaturityBadge engineId="ENG-WKB-01" />
-              <EngineMaturityBadge engineId="ENG-RP-KM-01" />
-              <EngineMaturityBadge engineId="ENG-THEORY-PIPELINE-01" />
-              <EngineMaturityBadge engineId="ENG-ASPIRATIONAL-FEM-01" />
-            </Stack>
-            <Typography variant="caption" color="text.secondary" sx={{ display: 'block', mt: 1 }} data-testid="unified-aspirational-note">
-              FEM / Poisson–Schrödinger continuum solvers are aspirational — not running on this page.
-            </Typography>
-            <EngineMaturityLegend dense sx={{ mt: 1.5, maxWidth: 720 }} />
           </Box>
           <Stack direction="row" spacing={1} alignItems="center">
             <Tooltip title="Governance glossary: claim tiers & evidence classes">
@@ -1482,13 +1436,21 @@ function UnifiedTheoryPage() {
             </Button>
           </Stack>
         </Box>
-        <UnifiedWayfinding onSelectTab={handleWayfindingTab} />
       </Box>
 
-      {/* System Selection */}
-      <Paper sx={{ p: 2, mb: 3 }}>
-        <Typography variant="h6" gutterBottom>System Configuration</Typography>
-        <Stack direction="row" spacing={2} flexWrap="wrap" useFlexGap>
+      {/* Named case + single Run */}
+      <Paper sx={{ p: { xs: 1.5, sm: 2 }, mb: 2 }} data-testid="unified-named-case">
+        <Typography variant="h6" gutterBottom>Named case</Typography>
+        <Stack
+          direction="row"
+          spacing={1}
+          useFlexGap
+          sx={{
+            flexWrap: { xs: 'nowrap', sm: 'wrap' },
+            overflowX: { xs: 'auto', sm: 'visible' },
+            pb: { xs: 0.5, sm: 0 },
+          }}
+        >
           {Object.entries(SYSTEM_PRESETS).map(([key, preset]) => (
             <Chip
               key={key}
@@ -1497,121 +1459,14 @@ function UnifiedTheoryPage() {
               color={selectedSystem === key ? 'primary' : 'default'}
               variant={selectedSystem === key ? 'filled' : 'outlined'}
               icon={<ScienceIcon />}
-              sx={{ py: 2.5 }}
+              size="small"
+              sx={{ flexShrink: 0 }}
             />
           ))}
         </Stack>
         <Typography variant="body2" color="text.secondary" sx={{ mt: 1 }}>
           {SYSTEM_PRESETS[selectedSystem].description}
         </Typography>
-        <Divider sx={{ my: 2 }} />
-        <Typography variant="subtitle2" gutterBottom>Electrolyte System</Typography>
-        <Grid container spacing={2}>
-          <Grid size={{ xs: 12, md: 4 }}>
-            <FormControl size="small" fullWidth>
-              <InputLabel>Family</InputLabel>
-              <Select
-                value={parameters.electrolyteFamily || 'li'}
-                label="Family"
-                onChange={(e) => handleParameterChange('electrolyteFamily', e.target.value)}
-                disabled={isLoading}
-              >
-                <MenuItem value="li">Li</MenuItem>
-                <MenuItem value="na">Na</MenuItem>
-                <MenuItem value="k">K</MenuItem>
-                <MenuItem value="rb">Rb (low support)</MenuItem>
-                <MenuItem value="cs">Cs (low support)</MenuItem>
-                <MenuItem value="mixed">Mixed</MenuItem>
-                <MenuItem value="other">Other</MenuItem>
-              </Select>
-            </FormControl>
-          </Grid>
-          <Grid size={{ xs: 12, md: 4 }}>
-            <FormControl size="small" fullWidth>
-              <InputLabel>Species</InputLabel>
-              <Select
-                value={resolveElectrolyteSpecies(parameters.electrolyteFamily || 'li', parameters.electrolyteSpecies)}
-                label="Species"
-                onChange={(e) => handleParameterChange('electrolyteSpecies', e.target.value)}
-                disabled={isLoading}
-              >
-                {(ELECTROLYTE_SPECIES_BY_FAMILY[parameters.electrolyteFamily || 'li'] || ELECTROLYTE_SPECIES_BY_FAMILY.other).map((option) => (
-                  <MenuItem key={option.value} value={option.value}>{option.label}</MenuItem>
-                ))}
-              </Select>
-            </FormControl>
-          </Grid>
-          <Grid size={{ xs: 12, md: 4 }}>
-            <Typography variant="caption" color="text.secondary">
-              Electrolyte Molarity: {(parameters.electrolyteMolarityMolL || 0.3).toFixed(2)} mol/L
-            </Typography>
-            <Slider
-              value={parameters.electrolyteMolarityMolL || 0.3}
-              onChange={(_, v) => handleParameterChange('electrolyteMolarityMolL', v)}
-              min={0.01}
-              max={2.0}
-              step={0.01}
-              disabled={isLoading}
-              size="small"
-            />
-            {(() => {
-              // Real-time support-level indicator mirroring the backend's
-              // scientific_guardrails thresholds (VALIDATED / SOFT_EXTRAPOLATION
-              // / unsupported) and ELECTROLYTE_EVIDENCE_WEIGHT family weights.
-              const molarity = parameters.electrolyteMolarityMolL || 0.3;
-              const family = parameters.electrolyteFamily || 'li';
-              const FAMILY_WEIGHTS = {
-                li: 1.0, na: 0.82, k: 0.76, rb: 0.45, cs: 0.4, mixed: 0.7, other: 0.55,
-              };
-              let level = 'validated';
-              let color = 'success';
-              let message = 'Electrolyte concentration within configured range (0.01–1.00 mol/L).';
-              if (molarity > 2.0) {
-                level = 'unsupported';
-                color = 'error';
-                message = 'Outside supported range (> 2.0 mol/L). Confidence penalties apply.';
-              } else if (molarity > 1.0) {
-                level = 'soft extrapolation';
-                color = 'warning';
-                message = 'Soft extrapolation window (1.0–2.0 mol/L). Results less trustworthy.';
-              } else if (molarity < 0.01) {
-                level = 'unsupported';
-                color = 'error';
-                message = 'Below supported minimum (0.01 mol/L).';
-              }
-              const familyWeight = FAMILY_WEIGHTS[family] ?? 0.55;
-              return (
-                <Box sx={{ mt: 0.5, display: 'flex', flexWrap: 'wrap', gap: 0.5, alignItems: 'center' }}>
-                  <Tooltip title={message} arrow>
-                    <Chip
-                      label={formatPreviewElectrolyteSupport(level)}
-                      size="small"
-                      color={color}
-                      sx={{ height: 18, fontSize: '0.65rem' }}
-                    />
-                  </Tooltip>
-                  <Tooltip
-                    title={`Family evidence weight: ${familyWeight.toFixed(2)}× (${family.toUpperCase()}). Li has the strongest empirical support; other families are down-weighted.`}
-                    arrow
-                  >
-                    <Chip
-                      label={`${family.toUpperCase()} weight: ${familyWeight.toFixed(2)}×`}
-                      size="small"
-                      variant="outlined"
-                      color={familyWeight >= 0.8 ? 'success' : familyWeight >= 0.6 ? 'info' : 'warning'}
-                      sx={{ height: 18, fontSize: '0.65rem' }}
-                    />
-                  </Tooltip>
-                </Box>
-              );
-            })()}
-            <Typography variant="caption" color="text.secondary" sx={{ display: 'block', mt: 0.5 }}>
-              Configured range 0.01–1.00 mol/L; soft extrapolation up to 2.00 mol/L.
-            </Typography>
-          </Grid>
-        </Grid>
-
-        {/* Custom preset: host/reactant selectors */}
         {selectedSystem === 'custom' && (
           <Stack direction="row" spacing={2} sx={{ mt: 2 }} flexWrap="wrap" useFlexGap>
             <FormControl size="small" sx={{ minWidth: 140 }}>
@@ -1642,546 +1497,332 @@ function UnifiedTheoryPage() {
             </FormControl>
           </Stack>
         )}
+        <Button
+          variant="contained"
+          color="primary"
+          startIcon={isLoading ? <CircularProgress size={20} /> : <PlayArrowIcon />}
+          onClick={() => runSimulation()}
+          disabled={isLoading || maintenanceHideRun}
+          data-testid="run-physics-simulation"
+          sx={{ mt: 2 }}
+        >
+          {isLoading
+            ? 'Calculating...'
+            : maintenanceHideRun
+              ? 'Runs paused (maintenance)'
+              : 'Run Physics Simulation'}
+        </Button>
       </Paper>
 
-      <Grid container spacing={3}>
-        {/* Left Column - Parameters */}
-        <Grid size={{ xs: 12, md: 3 }} sx={{ minWidth: 0 }}>
-          <Paper sx={{ p: 2, minWidth: 0 }}>
-            <Typography variant="h6" gutterBottom>Parameters</Typography>
-            
-            <Box sx={{ mb: 3 }}>
-              <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', mb: 0.5 }}>
-                <Typography variant="subtitle2">Loading Ratio: {parameters.loadingRatio}</Typography>
-                {parameters.loadingRatio > 0.9 && (
-                  <Chip label="High Loading" size="small" color="success" sx={{ fontSize: '0.65rem' }} />
-                )}
-              </Box>
-              <Slider
-                value={parameters.loadingRatio}
-                onChange={(_, v) => handleParameterChange('loadingRatio', v)}
-                min={selectedSystem === 'custom' ? 0 : 0.5}
-                max={1.0}
-                step={0.05}
-                marks={[{value: 0.9, label: '0.9'}]}
-                disabled={isLoading}
-              />
-              <Typography variant="caption" color="text.secondary" sx={{ mt: 0.5, display: 'block' }}>
-                {parameters.loadingRatio > 0.9 ? '  Higher modeled enhancement expected' : 'Loading affects reaction sites'}
-                {' '}The 0.85 loading gate is the McKubre Pd-D literature correlation, reused on every host.
-              </Typography>
-            </Box>
-
-            <Box sx={{ mb: 3 }}>
-              <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', mb: 0.5 }}>
-                <Typography variant="subtitle2">Temperature: {parameters.temperature} K</Typography>
-                {parameters.temperature > 400 && (
-                  <Chip label="High Temp" size="small" color="warning" sx={{ fontSize: '0.65rem' }} />
-                )}
-              </Box>
-              <Slider
-                value={parameters.temperature}
-                onChange={(_, v) => handleParameterChange('temperature', v)}
-                min={selectedSystem === 'custom' ? 100 : 200}
-                max={selectedSystem === 'custom' ? 2000 : 800}
-                step={10}
-                disabled={isLoading}
-              />
-              <Typography variant="caption" color="text.secondary" sx={{ mt: 0.5, display: 'block' }}>
-                {parameters.temperature > 400 ? '  Affects screening length & enhancement' : 'Lower temp = longer screening length'}
-              </Typography>
-            </Box>
-
-            <Box sx={{ mb: 3 }}>
-              <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', mb: 0.5 }}>
-                <Typography variant="subtitle2">Driving Pressure: {parameters.drivingPressure} bar</Typography>
-                {parameters.drivingPressure > 2.0 && (
-                  <Chip label="High Pressure" size="small" color="error" sx={{ fontSize: '0.65rem' }} />
-                )}
-              </Box>
-              <Slider
-                value={parameters.drivingPressure}
-                onChange={(_, v) => handleParameterChange('drivingPressure', v)}
-                min={selectedSystem === 'custom' ? 0.1 : 0.5}
-                max={selectedSystem === 'custom' ? 10 : 5.0}
-                step={0.1}
-                disabled={isLoading}
-              />
-              <Typography variant="caption" color="text.secondary" sx={{ mt: 0.5, display: 'block' }}>
-                {parameters.drivingPressure > 2.0 ? '  Faster collapse, higher compression' : 'Controls bubble collapse rate'}
-              </Typography>
-            </Box>
-
-            <Box sx={{ mb: 3 }}>
-              <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', mb: 0.5 }}>
-                <Typography variant="subtitle2">Frequency: {parameters.frequency} kHz</Typography>
-                <Chip 
-                  label={formatCycleTimeChip(parameters.frequency)} 
-                  size="small" 
-                  color="info" 
-                  sx={{ fontSize: '0.65rem' }} 
-                />
-              </Box>
-              <Slider
-                value={parameters.frequency}
-                onChange={(_, v) => handleParameterChange('frequency', v)}
-                min={selectedSystem === 'custom' ? 1 : 5}
-                max={selectedSystem === 'custom' ? 100 : 50}
-                step={1}
-                disabled={isLoading}
-                aria-label="Frequency kHz"
-              />
-              <Typography variant="caption" color="text.secondary" sx={{ mt: 0.5, display: 'block' }}>
-                Higher frequency shortens the physical period (20 kHz = 50 μs). The 3D cycle is stretched to a few seconds so Expansion → Collapse → Minimum → Rebound can be watched.
-              </Typography>
-            </Box>
-
-            {/* Advanced Parameters (v0.3.2-beta) */}
-            <Accordion sx={{ mb: 2, '&:before': { display: 'none' } }} disableGutters>
-              <AccordionSummary expandIcon={<ExpandMoreIcon />} sx={{ minHeight: 36, '& .MuiAccordionSummary-content': { my: 0.5 } }}>
-                <Typography variant="subtitle2" color="text.secondary">Advanced Parameters</Typography>
-              </AccordionSummary>
-              <AccordionDetails sx={{ pt: 0 }}>
-                {/* Initial Bubble Radius */}
-                <Box sx={{ mb: 2 }}>
-                  <Typography variant="caption" color="text.secondary">
-                    Initial Bubble Radius: {parameters.initialBubbleRadius} μm
-                  </Typography>
-                  <Slider
-                    value={parameters.initialBubbleRadius}
-                    onChange={(_, v) => handleParameterChange('initialBubbleRadius', v)}
-                    min={1}
-                    max={50}
-                    step={0.1}
-                    disabled={isLoading}
-                    size="small"
-                  />
-                </Box>
-                {/* Defect Density */}
-                <Box sx={{ mb: 2 }}>
-                  <Typography variant="caption" color="text.secondary">
-                    Defect Density: {(parameters.defectDensity || 1e16).toExponential(0)} m^-3
-                  </Typography>
-                  <Slider
-                    value={Math.log10(parameters.defectDensity || 1e16)}
-                    onChange={(_, v) => handleParameterChange('defectDensity', Math.pow(10, v))}
-                    min={14}
-                    max={18}
-                    step={0.5}
-                    disabled={isLoading}
-                    size="small"
-                  />
-                </Box>
-                {/* Surface Roughness */}
-                <Box sx={{ mb: 2 }}>
-                  <Typography variant="caption" color="text.secondary">
-                    Surface Roughness: {((parameters.surfaceRoughness || 5e-9) * 1e9).toFixed(1)} nm
-                  </Typography>
-                  <Slider
-                    value={Math.log10((parameters.surfaceRoughness || 5e-9) * 1e9)}
-                    onChange={(_, v) => handleParameterChange('surfaceRoughness', Math.pow(10, v) * 1e-9)}
-                    min={-1}
-                    max={2}
-                    step={0.1}
-                    disabled={isLoading}
-                    size="small"
-                  />
-                </Box>
-                {/* Grain Size */}
-                <Box sx={{ mb: 2 }}>
-                  <Typography variant="caption" color="text.secondary">
-                    Grain Size: {((parameters.grainSize || 50e-9) * 1e9).toFixed(0)} nm
-                  </Typography>
-                  <Slider
-                    value={(parameters.grainSize || 50e-9) * 1e9}
-                    onChange={(_, v) => handleParameterChange('grainSize', v * 1e-9)}
-                    min={10}
-                    max={500}
-                    step={10}
-                    disabled={isLoading}
-                    size="small"
-                  />
-                </Box>
-                {/* Number of Cycles */}
-                <Box sx={{ mb: 1 }}>
-                  <Typography variant="caption" color="text.secondary">
-                    Acoustic Cycles: {parameters.numCycles || 2}
-                  </Typography>
-                  <Slider
-                    value={parameters.numCycles || 2}
-                    onChange={(_, v) => handleParameterChange('numCycles', v)}
-                    min={1}
-                    max={10}
-                    step={1}
-                    disabled={isLoading}
-                    size="small"
-                    marks={[{ value: 1, label: '1' }, { value: 5, label: '5' }, { value: 10, label: '10' }]}
-                  />
-                </Box>
-              </AccordionDetails>
-            </Accordion>
-
-            {/* Reaction Rate & Uncertainty (v0.3.6-beta) */}
-            <Accordion sx={{ mb: 2, '&:before': { display: 'none' } }} disableGutters>
-              <AccordionSummary expandIcon={<ExpandMoreIcon />} sx={{ minHeight: 36, '& .MuiAccordionSummary-content': { my: 0.5 } }}>
-                <Typography variant="subtitle2" color="text.secondary">Reaction Rate &amp; Uncertainty</Typography>
-              </AccordionSummary>
-              <AccordionDetails sx={{ pt: 0 }}>
-                <FormControl size="small" fullWidth sx={{ mb: 2 }}>
-                  <InputLabel>Rate Formalism</InputLabel>
-                  <Select
-                    value={rateMode}
-                    label="Rate Formalism"
-                    onChange={(e) => setRateMode(e.target.value)}
-                    disabled={isLoading}
-                  >
-                    <MenuItem value="two_body">Two-body (reference baseline)</MenuItem>
-                    <MenuItem value="trapped_state">Trapped-state (speculative TSC)</MenuItem>
-                    <MenuItem value="three_body">Three-body p+e+d (cavitation chain)</MenuItem>
-                  </Select>
-                </FormControl>
-                <Typography variant="caption" color="text.secondary" sx={{ display: 'block', mb: 1.5 }}>
-                  {rateMode === 'trapped_state'
-                    ? 'Speculative: trapped-state cluster rate from simulator assumptions (RR-006; trap separation is not Takahashi\'s TSC minimum). Many orders above the baseline; exploratory only.'
-                    : rateMode === 'three_body'
-                      ? 'Speculative: p+e⁻→n then n+d under cavitation compression (Widom–Larsen class + OP/NASA LCF). Default conversion ≪ 1; not a validated LENR proof.'
-                      : 'Conservative textbook thermonuclear rate; reported as a lower bound.'}
-                </Typography>
-                <FormControlLabel
-                  control={
-                    <Switch
-                      checked={includeUncertainty}
-                      onChange={(e) => setIncludeUncertainty(e.target.checked)}
-                      disabled={isLoading}
-                      size="small"
-                    />
-                  }
-                  label={<Typography variant="caption">Quantify uncertainty (Sobol)</Typography>}
-                />
-                {includeUncertainty && (
-                  <Box sx={{ mt: 1 }}>
-                    <Typography variant="caption" color="text.secondary">
-                      Sobol samples: {uncertaintySamples}
-                    </Typography>
-                    <Slider
-                      value={uncertaintySamples}
-                      onChange={(_, v) => setUncertaintySamples(v)}
-                      min={16}
-                      max={1024}
-                      step={16}
-                      disabled={isLoading}
-                      size="small"
-                      marks={[{ value: 256, label: '256' }, { value: 1024, label: '1024' }]}
-                    />
-                    <TextField
-                      label="Random seed (optional)"
-                      type="number"
-                      size="small"
-                      fullWidth
-                      value={randomSeed}
-                      onChange={(e) => setRandomSeed(e.target.value)}
-                      disabled={isLoading}
-                      placeholder="deterministic if set"
-                      sx={{ mt: 1 }}
-                    />
-                    <Typography variant="caption" color="text.secondary" sx={{ display: 'block', mt: 0.5 }}>
-                      Higher sample counts increase accuracy but add backend time.
-                    </Typography>
-                  </Box>
-                )}
-              </AccordionDetails>
-            </Accordion>
-
-            <Button
-              variant="contained"
-              color="primary"
-              fullWidth
-              startIcon={isLoading ? <CircularProgress size={20} /> : <PlayArrowIcon />}
-              onClick={runSimulation}
-              disabled={isLoading || maintenanceHideRun}
-              data-testid="run-physics-simulation"
-              sx={{ mt: 2 }}
-            >
-              {isLoading
-                ? 'Calculating...'
-                : maintenanceHideRun
-                  ? 'Runs paused (maintenance)'
-                  : 'Run Physics Simulation'}
-            </Button>
-            <Button
-              variant="outlined"
-              color="secondary"
-              fullWidth
-              sx={{ mt: 1 }}
-              startIcon={
-                streamStatus === STREAM_STATUS.streaming || streamStatus === STREAM_STATUS.connecting
-                  ? <CircularProgress size={18} />
-                  : <BoltIcon />
-              }
-              onClick={() => {
-                if (streamStatus === STREAM_STATUS.streaming || streamStatus === STREAM_STATUS.connecting) {
-                  stopStream();
-                  return;
-                }
-                if (maintenanceHideRun) {
-                  setAlertMessage('Live stream is paused during maintenance. Not a physics result.');
-                  setAlertSeverity('warning');
-                  setAlertOpen(true);
-                  return;
-                }
-                setActiveTab(0);
-                startStream();
-              }}
-              disabled={isLoading || maintenanceHideRun}
-              data-testid="live-stream-collapse"
-              aria-label="Preview collapse with simulated frames"
-            >
-              {streamStatus === STREAM_STATUS.streaming || streamStatus === STREAM_STATUS.connecting
-                ? 'Stop preview collapse'
-                : maintenanceHideRun
-                  ? 'Preview collapse paused'
-                  : 'Preview collapse · simulated frames'}
-            </Button>
-
-            
-            {/* Save to Analytics button (v0.2.3-beta) */}
-            {exportCommittedRun && (
-              <Button
-                variant="outlined"
-                color="secondary"
-                fullWidth
-                startIcon={isSaving ? <CircularProgress size={20} /> : <SaveIcon />}
-                onClick={saveToAnalytics}
-                disabled={isSaving || isLoading}
-                sx={{ mt: 1 }}
-                data-testid="save-to-analytics"
-              >
-                {isSaving ? 'Saving...' : 'Save to Analytics'}
-              </Button>
-            )}
-
-            <Box sx={{ mt: 2 }}>
-              <UnifiedExportMenu
-                disabled={isLoading}
-                hasCommittedRun={Boolean(exportCommittedRun)}
-                honestyBusy={honestyBusy}
-                onExportSummaryCsv={exportAsCSV}
-                onExportTrajectoryCsv={exportTrajectoryCsv}
-                onExportUnifiedJson={() => openExportHonesty('export-json')}
-                onSaveThisRun={saveThisRun}
-                onShareLink={generateShareableURL}
-                onScreenshot={captureScreenshot}
-                onBenchmarkPack={() => openExportHonesty('benchmark-pack')}
-              />
-            </Box>
-            <Typography variant="caption" color="text.secondary" display="block" sx={{ mt: 0.5 }}>
-              Unified model JSON = server <code>lenr-run-export-v1</code>. Save this run freezes
-              request+response+sample. Pack = <code>umlenr-benchmark-pack-v1</code>. Model ≠ lab;
-              EQ-OPEN stay OPEN.
-            </Typography>
-
-            {/* Live status */}
-            <Paper sx={{ p: 1.5, mt: 2, bgcolor: 'action.hover' }}>
-              <Typography variant="caption" color="text.secondary">Live Status</Typography>
-              <Box sx={{ mt: 1 }}>
-                <Chip label={`Phase: ${currentPhase}`} size="small" sx={{ mr: 1 }} />
-                <Chip label={`Cycles: ${collapseCount}`} size="small" color="info" />
-              </Box>
-            </Paper>
-          </Paper>
-        </Grid>
-
-        {/* Right Column - Visualization */}
-        <Grid size={{ xs: 12, md: 9 }}>
-          {simulationData && (
-            <Box sx={{ mb: 2 }}>
-              <DetailLevelToggle value={detailLevel} onChange={handleDetailLevelChange} />
-              <FirstResultCard
-                simulationData={simulationData}
-                parameters={resultsParameters}
-                eventBasis={eventBasis}
-                theoryResult={theoryResult}
-              />
-            </Box>
+      {simulationData ? (
+        <Box sx={{ mb: 2 }} data-testid="unified-first-result-block">
+          <FirstResultCard
+            simulationData={simulationData}
+            parameters={resultsParameters}
+            eventBasis={eventBasis}
+            theoryResult={theoryResult}
+          />
+          <DetailLevelToggle value={detailLevel} onChange={handleDetailLevelChange} />
+          <RunIdentityBanner
+            inputsChanged={inputsChanged}
+            lastRunLabel={formatLastRunFrequencyKhz(exportCommittedRun || committedRun)}
+            runId={exportCommittedRun?.run_id || committedRun?.run_id}
+            onRunAgain={() => runSimulation()}
+            onRestoreInputs={restoreCommittedInputs}
+            isLoading={isLoading}
+          />
+          <PreviewProvenanceBanner simulationData={simulationData} sx={{ mb: 2 }} />
+          {showScientificRecordNote && (
+            <Alert severity="info" sx={{ mb: 2 }} data-testid="scientific-record-separate-note">
+              On-screen results are a preview record ({displayRouteMode}). CSV, Analytics,
+              Share, and Save this run still use integrated run{' '}
+              <strong>{exportCommittedRun.run_id.slice(0, 8)}</strong> until a new integrated
+              simulation completes.
+            </Alert>
           )}
-          {/* Enhancement Progress Indicator */}
-          {simulationData && (
-            <EnhancementIndicator 
+        </Box>
+      ) : (
+        <Paper
+          variant="outlined"
+          sx={{ p: 2, mb: 2 }}
+          data-testid="first-result-empty"
+        >
+          <Typography variant="h6">Scientific conclusion</Typography>
+          <Typography variant="body2" color="text.secondary" sx={{ mt: 1 }}>
+            Pick a named case and Run. The modelled scenario estimate appears here.
+            This is not a laboratory measurement.
+          </Typography>
+        </Paper>
+      )}
+
+      <UnifiedCaseDetails
+        expanded={caseDetailsOpen}
+        onExpandedChange={setCaseDetailsOpen}
+        selectedSystem={selectedSystem}
+        parameters={parameters}
+        isLoading={isLoading}
+        onParameterChange={handleParameterChange}
+        rateMode={rateMode}
+        onRateModeChange={setRateMode}
+        includeUncertainty={includeUncertainty}
+        onIncludeUncertaintyChange={setIncludeUncertainty}
+        uncertaintySamples={uncertaintySamples}
+        onUncertaintySamplesChange={setUncertaintySamples}
+        randomSeed={randomSeed}
+        onRandomSeedChange={setRandomSeed}
+      />
+
+      <Paper sx={{ p: 2, mb: 3 }} data-testid="unified-run-adjuncts">
+        <Button
+          variant="outlined"
+          color="secondary"
+          startIcon={
+            streamStatus === STREAM_STATUS.streaming || streamStatus === STREAM_STATUS.connecting
+              ? <CircularProgress size={18} />
+              : <BoltIcon />
+          }
+          onClick={() => {
+            if (streamStatus === STREAM_STATUS.streaming || streamStatus === STREAM_STATUS.connecting) {
+              stopStream();
+              return;
+            }
+            if (maintenanceHideRun) {
+              setAlertMessage('Live stream is paused during maintenance. Not a physics result.');
+              setAlertSeverity('warning');
+              setAlertOpen(true);
+              return;
+            }
+            setActiveTab(0);
+            startStream();
+          }}
+          disabled={isLoading || maintenanceHideRun}
+          data-testid="live-stream-collapse"
+          aria-label="Preview collapse with simulated frames"
+        >
+          {streamStatus === STREAM_STATUS.streaming || streamStatus === STREAM_STATUS.connecting
+            ? 'Stop preview collapse'
+            : maintenanceHideRun
+              ? 'Preview collapse paused'
+              : 'Preview collapse · simulated frames'}
+        </Button>
+        {exportCommittedRun && (
+          <Button
+            variant="outlined"
+            color="secondary"
+            startIcon={isSaving ? <CircularProgress size={20} /> : <SaveIcon />}
+            onClick={saveToAnalytics}
+            disabled={isSaving || isLoading}
+            sx={{ ml: { xs: 0, sm: 1 }, mt: { xs: 1, sm: 0 } }}
+            data-testid="save-to-analytics"
+          >
+            {isSaving ? 'Saving...' : 'Save to Analytics'}
+          </Button>
+        )}
+        <Box sx={{ mt: 2 }}>
+          <UnifiedExportMenu
+            disabled={isLoading}
+            hasCommittedRun={Boolean(exportCommittedRun)}
+            honestyBusy={honestyBusy}
+            onExportSummaryCsv={exportAsCSV}
+            onExportTrajectoryCsv={exportTrajectoryCsv}
+            onExportUnifiedJson={() => openExportHonesty('export-json')}
+            onSaveThisRun={saveThisRun}
+            onShareLink={generateShareableURL}
+            onScreenshot={captureScreenshot}
+            onBenchmarkPack={() => openExportHonesty('benchmark-pack')}
+          />
+        </Box>
+        <Typography variant="caption" color="text.secondary" display="block" sx={{ mt: 0.5 }}>
+          Unified model JSON = server <code>lenr-run-export-v1</code>. Save this run freezes
+          request+response+sample. Pack = <code>umlenr-benchmark-pack-v1</code>. Model ≠ lab;
+          EQ-OPEN stay OPEN.
+        </Typography>
+        <Paper sx={{ p: 1.5, mt: 2, bgcolor: 'action.hover' }}>
+          <Typography variant="caption" color="text.secondary">Live Status</Typography>
+          <Box sx={{ mt: 1 }}>
+            <Chip label={`Phase: ${currentPhase}`} size="small" sx={{ mr: 1 }} />
+            <Chip label={`Cycles: ${collapseCount}`} size="small" color="info" />
+          </Box>
+        </Paper>
+      </Paper>
+
+      <UnifiedWayfinding onSelectTab={handleWayfindingTab} />
+
+      {simulationData && (
+        <EnhancementIndicator
+          simulationData={simulationData}
+          parameters={resultsParameters}
+        />
+      )}
+      {derivedState.contradiction && (
+        <Alert severity="warning" sx={{ mb: 2 }}>
+          {CONTRADICTION_REASON_LABELS[derivedState.contradictionReasonCode] || 'This run is flagged for contradiction review.'}
+        </Alert>
+      )}
+
+      <Paper sx={{ p: 2 }}>
+        {/* Results Summary */}
+        {simulationData && (
+          <Box sx={{ mb: 2 }}>
+            <Stack direction="row" spacing={2} flexWrap="wrap" useFlexGap>
+              <Chip
+                icon={<BoltIcon />}
+                label={`Peak Enhancement (production): ${simulationData.peak_conditions?.enhancement_factor?.toExponential(2) || 'N/A'}`}
+                color="primary"
+              />
+              <Chip
+                icon={<ThermostatIcon />}
+                label={`Peak Temp (production): ${simulationData.collapse_results?.max_temperature_k?.toFixed(0) || 'N/A'} K`}
+                color="warning"
+              />
+              <Chip
+                label={`Compression: ${simulationData.collapse_results?.compression_ratio?.toFixed(1) || 'N/A'}x`}
+                color="success"
+              />
+              <Chip
+                label={`Electrolyte: ${(simulationData.electrolyte_diagnostics?.electrolyte_family || resultsParameters.electrolyteFamily || 'li').toUpperCase()} / ${(simulationData.electrolyte_diagnostics?.electrolyte_species || resolveElectrolyteSpecies(resultsParameters.electrolyteFamily || 'li', resultsParameters.electrolyteSpecies)).toUpperCase()}`}
+                color="info"
+              />
+              <Chip
+                data-testid="electrolyte-range-chip"
+                label={`${formatElectrolyteSupportChip(
+                  simulationData.electrolyte_diagnostics?.support_level || 'validated',
+                  simulationData.regime_validity_flags?.electrolyte_molarity_validated_window,
+                )} · ${(
+                  simulationData.electrolyte_diagnostics?.molarity_mol_l
+                  ?? resultsParameters.electrolyteMolarityMolL
+                  ?? 0.3
+                ).toFixed(2)} mol/L`}
+                color={
+                  simulationData.regime_validity_flags?.electrolyte_molarity_validated_window
+                    ? 'success'
+                    : simulationData.electrolyte_diagnostics?.support_level === 'soft_extrapolation'
+                      ? 'warning'
+                      : 'error'
+                }
+              />
+              <Chip
+                label={`Mode: ${simulationData.validation?.route_mode || 'unknown'}`}
+                color="default"
+              />
+            </Stack>
+            <Typography variant="caption" color="text.secondary" display="block" sx={{ mt: 1 }} data-testid="peak-conditions-follow-production-chip-note">
+              Peak temperature, pressure, field, and enhancement follow the production output-grid extremum.
+            </Typography>
+            <Stack direction="row" spacing={1} sx={{ mt: 1 }} flexWrap="wrap" useFlexGap>
+              <Chip
+                size="small"
+                color={hasComputedUncertainty(simulationData) ? 'info' : 'default'}
+                label={formatUncertaintyBandLabel(simulationData)}
+                data-testid="uncertainty-band-chip"
+              />
+            </Stack>
+            {simulationData.unsupported_extrapolation_flags?.electrolyte_molarity_outside_supported_range && (
+              <Alert severity="warning" sx={{ mt: 1 }}>
+                Electrolyte molarity is outside supported range. Confidence penalties apply.
+              </Alert>
+            )}
+            {simulationData.unsupported_extrapolation_flags?.inconsistent_electrolyte_species_family && (
+              <Alert severity="warning" sx={{ mt: 1 }}>
+                Electrolyte species does not match selected family; diagnostics downgraded to inconsistent pairing.
+              </Alert>
+            )}
+          </Box>
+        )}
+
+        <Tabs
+          value={activeTab}
+          onChange={handleTabChange}
+          variant="scrollable"
+          scrollButtons="auto"
+          allowScrollButtonsMobile
+          aria-label="Unified theory simulation views"
+          sx={{ borderBottom: 1, borderColor: 'divider' }}
+        >
+          <Tab label="3D Visualization" />
+          <Tab label="Enhancement Timeline" />
+          <Tab label="Proton Phases" />
+          <Tab label="Results" />
+          <Tab label="Theory Testbed" icon={<ScienceIcon fontSize="small" />} iconPosition="end" />
+          <Tab label="Theory" icon={<MenuBookIcon fontSize="small" />} iconPosition="end" />
+        </Tabs>
+
+        <Box sx={{ mt: 2, minHeight: 500 }}>
+          {activeTab === 0 && (
+            <Suspense
+              fallback={
+                <Box
+                  sx={{
+                    display: 'flex',
+                    alignItems: 'center',
+                    justifyContent: 'center',
+                    minHeight: 500,
+                  }}
+                >
+                  <CircularProgress aria-label="Loading 3D visualization panel" />
+                </Box>
+              }
+            >
+              <VisualizationPanel
+                parameters={parameters}
+                simulationData={simulationData}
+                streamLatest={streamLatest}
+                streamStatus={streamStatus}
+                onPhaseChange={handlePhaseChange}
+                onCollapseEvent={handleCollapseEvent}
+              />
+            </Suspense>
+          )}
+
+          {activeTab === 1 && simulationData && (
+            <EnhancementTimelinePanel
               simulationData={simulationData}
               parameters={resultsParameters}
             />
           )}
-          {derivedState.contradiction && (
-            <Alert severity="warning" sx={{ mb: 2 }}>
-              {CONTRADICTION_REASON_LABELS[derivedState.contradictionReasonCode] || 'This run is flagged for contradiction review.'}
-            </Alert>
+
+          {activeTab === 2 && simulationData && (
+            <ProtonPhasesPanel simulationData={simulationData} />
           )}
-          
-          <Paper sx={{ p: 2 }}>
-            {/* Results Summary */}
-            {simulationData && (
-              <Box sx={{ mb: 2 }}>
-                <Stack direction="row" spacing={2} flexWrap="wrap" useFlexGap>
-                  <Chip
-                    icon={<BoltIcon />}
-                    label={`Peak Enhancement (production): ${simulationData.peak_conditions?.enhancement_factor?.toExponential(2) || 'N/A'}`}
-                    color="primary"
-                  />
-                  <Chip
-                    icon={<ThermostatIcon />}
-                    label={`Peak Temp (production): ${simulationData.collapse_results?.max_temperature_k?.toFixed(0) || 'N/A'} K`}
-                    color="warning"
-                  />
-                  <Chip
-                    label={`Compression: ${simulationData.collapse_results?.compression_ratio?.toFixed(1) || 'N/A'}x`}
-                    color="success"
-                  />
-                  <Chip
-                    label={`Electrolyte: ${(simulationData.electrolyte_diagnostics?.electrolyte_family || resultsParameters.electrolyteFamily || 'li').toUpperCase()} / ${(simulationData.electrolyte_diagnostics?.electrolyte_species || resolveElectrolyteSpecies(resultsParameters.electrolyteFamily || 'li', resultsParameters.electrolyteSpecies)).toUpperCase()}`}
-                    color="info"
-                  />
-                  <Chip
-                    data-testid="electrolyte-range-chip"
-                    label={`${formatElectrolyteSupportChip(
-                      simulationData.electrolyte_diagnostics?.support_level || 'validated',
-                      simulationData.regime_validity_flags?.electrolyte_molarity_validated_window,
-                    )} · ${(
-                      simulationData.electrolyte_diagnostics?.molarity_mol_l
-                      ?? resultsParameters.electrolyteMolarityMolL
-                      ?? 0.3
-                    ).toFixed(2)} mol/L`}
-                    color={
-                      simulationData.regime_validity_flags?.electrolyte_molarity_validated_window
-                        ? 'success'
-                        : simulationData.electrolyte_diagnostics?.support_level === 'soft_extrapolation'
-                          ? 'warning'
-                          : 'error'
-                    }
-                  />
-                  <Chip
-                    label={`Mode: ${simulationData.validation?.route_mode || 'unknown'}`}
-                    color="default"
-                  />
-                </Stack>
-                <Typography variant="caption" color="text.secondary" display="block" sx={{ mt: 1 }} data-testid="peak-conditions-follow-production-chip-note">
-                  Peak temperature, pressure, field, and enhancement follow the production output-grid extremum.
-                </Typography>
-                <Stack direction="row" spacing={1} sx={{ mt: 1 }} flexWrap="wrap" useFlexGap>
-                  <Chip
-                    size="small"
-                    color={hasComputedUncertainty(simulationData) ? 'info' : 'default'}
-                    label={formatUncertaintyBandLabel(simulationData)}
-                    data-testid="uncertainty-band-chip"
-                  />
-                </Stack>
-                {simulationData.unsupported_extrapolation_flags?.electrolyte_molarity_outside_supported_range && (
-                  <Alert severity="warning" sx={{ mt: 1 }}>
-                    Electrolyte molarity is outside supported range. Confidence penalties apply.
-                  </Alert>
-                )}
-                {simulationData.unsupported_extrapolation_flags?.inconsistent_electrolyte_species_family && (
-                  <Alert severity="warning" sx={{ mt: 1 }}>
-                    Electrolyte species does not match selected family; diagnostics downgraded to inconsistent pairing.
-                  </Alert>
-                )}
-              </Box>
-            )}
 
-            <Tabs
-              value={activeTab}
-              onChange={handleTabChange}
-              variant="scrollable"
-              scrollButtons="auto"
-              allowScrollButtonsMobile
-              aria-label="Unified theory simulation views"
-              sx={{ borderBottom: 1, borderColor: 'divider' }}
-            >
-              <Tab label="3D Visualization" />
-              <Tab label="Enhancement Timeline" />
-              <Tab label="Proton Phases" />
-              <Tab label="Results" />
-              <Tab label="Theory Testbed" icon={<ScienceIcon fontSize="small" />} iconPosition="end" />
-              <Tab label="Theory" icon={<MenuBookIcon fontSize="small" />} iconPosition="end" />
-            </Tabs>
+          {activeTab === 3 && simulationData && (
+            <ResultsPanel
+              simulationData={simulationData}
+              parameters={resultsParameters}
+              theoryResult={theoryResult}
+              detailLevel={detailLevel}
+              showFirstResultCard={false}
+              onOpenGlossary={() => setGlossaryOpen(true)}
+              eventBasis={{
+                ...eventBasis,
+                duration: eventBasis.duration !== ''
+                  ? eventBasis.duration
+                  : String(parameters.numCycles || ''),
+              }}
+              onEventBasisChange={setEventBasis}
+              onRecomputeEvents={() => runSimulation()}
+            />
+          )}
 
-            <Box sx={{ mt: 2, minHeight: 500 }}>
-              {activeTab === 0 && (
-                <Suspense
-                  fallback={
-                    <Box
-                      sx={{
-                        display: 'flex',
-                        alignItems: 'center',
-                        justifyContent: 'center',
-                        minHeight: 500,
-                      }}
-                    >
-                      <CircularProgress aria-label="Loading 3D visualization panel" />
-                    </Box>
-                  }
-                >
-                  <VisualizationPanel
-                    parameters={parameters}
-                    simulationData={simulationData}
-                    streamLatest={streamLatest}
-                    streamStatus={streamStatus}
-                    onPhaseChange={handlePhaseChange}
-                    onCollapseEvent={handleCollapseEvent}
-                  />
-                </Suspense>
-              )}
+          {activeTab === 4 && (
+            <TheoryTestbedPanel
+              parameters={parameters}
+              theoryResult={theoryResult}
+            />
+          )}
 
-              {activeTab === 1 && simulationData && (
-                <EnhancementTimelinePanel
-                  simulationData={simulationData}
-                  parameters={resultsParameters}
-                />
-              )}
+          {activeTab === 5 && (
+            <TheoryDocumentationPanel />
+          )}
 
-              {activeTab === 2 && simulationData && (
-                <ProtonPhasesPanel simulationData={simulationData} />
-              )}
-
-              {activeTab === 3 && simulationData && (
-                <ResultsPanel
-                  simulationData={simulationData}
-                  parameters={resultsParameters}
-                  theoryResult={theoryResult}
-                  detailLevel={detailLevel}
-                  showFirstResultCard={false}
-                  onOpenGlossary={() => setGlossaryOpen(true)}
-                  eventBasis={{
-                    ...eventBasis,
-                    duration: eventBasis.duration !== ''
-                      ? eventBasis.duration
-                      : String(parameters.numCycles || ''),
-                  }}
-                  onEventBasisChange={setEventBasis}
-                  onRecomputeEvents={() => runSimulation()}
-                />
-              )}
-
-              {activeTab === 4 && (
-                <TheoryTestbedPanel
-                  parameters={parameters}
-                  theoryResult={theoryResult}
-                />
-              )}
-
-              {activeTab === 5 && (
-                <TheoryDocumentationPanel />
-              )}
-
-              {!simulationData && activeTab !== 0 && activeTab !== 4 && activeTab !== 5 && (
-                <Box sx={{ height: 400, display: 'flex', alignItems: 'center', justifyContent: 'center', flexDirection: 'column', gap: 2 }}>
-                  <ScienceIcon sx={{ fontSize: 64, color: 'text.disabled' }} />
-                  <Typography color="text.secondary">Run a simulation to see detailed results</Typography>
-                </Box>
-              )}
+          {!simulationData && activeTab !== 0 && activeTab !== 4 && activeTab !== 5 && (
+            <Box sx={{ height: 400, display: 'flex', alignItems: 'center', justifyContent: 'center', flexDirection: 'column', gap: 2 }}>
+              <ScienceIcon sx={{ fontSize: 64, color: 'text.disabled' }} />
+              <Typography color="text.secondary">Run a simulation to see detailed results</Typography>
             </Box>
-          </Paper>
-        </Grid>
-      </Grid>
+          )}
+        </Box>
+      </Paper>
 
       <GovernanceGlossaryDrawer
         open={glossaryOpen}

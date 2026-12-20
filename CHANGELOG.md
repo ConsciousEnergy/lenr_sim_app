@@ -23,6 +23,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   not invented. `lenr_proved` stays false; `EQ-OPEN-*` stay OPEN.
 
 ### Changed
+- Unified Theory `/unified-theory` now leads with the named-case chips, a
+  single Run control, and the first-result card. Engine-maturity legend,
+  electrolyte, and parameter sliders sit under **Case details**. The result
+  card still says modelled scenario estimate, not a laboratory measurement,
+  and keeps the claim-tier chip, screening license line, and Miles / Kasagi /
+  McKubre literature-heat comparison. `lenr_proved` stays false; `EQ-OPEN-*`
+  stay OPEN.
 - Live host tables now agree on Pd/Ni Fermi energy (**6.1 / 7.4 eV**) and
   nickel Debye temperature (**450 K**). The loading sigmoid still uses
   **0.85**, labelled as the McKubre Pd-D literature correlation wherever it
