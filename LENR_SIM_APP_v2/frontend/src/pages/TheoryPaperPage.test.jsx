@@ -15,6 +15,25 @@ describe('TheoryPaperPage', () => {
     expect(screen.getByText(/A Computational Framework for Evaluating Proposed Low-Energy Nuclear Reaction Mechanisms in Hydrogen-Loaded Condensed Matter/)).toBeInTheDocument();
   });
 
+  test('leads the first screen with a plain opening and keeps OPEN and measurement honesty', () => {
+    render(<TheoryPaperPage />);
+    expect(screen.getByTestId('theory-paper-page-title')).toHaveTextContent('Theory Paper');
+    const lead = screen.getByTestId('theory-paper-plain-lead');
+    expect(lead).toHaveTextContent(
+      /computational framework that evaluates proposed low-energy nuclear reaction mechanisms/i,
+    );
+    expect(lead).toHaveTextContent(/All five open questions remain OPEN/i);
+    expect(lead).toHaveTextContent(/not laboratory measurements/i);
+    expect(screen.getByTestId('theory-paper-opening-abstract')).toHaveTextContent(
+      /We present an open computational framework for evaluating proposed LENR mechanisms/,
+    );
+    expect(screen.getByTestId('theory-paper-contributors')).toHaveTextContent(
+      /Composer \(Cursor\)/,
+    );
+    expect(screen.queryByText(/lenr_proved:\s*true/i)).not.toBeInTheDocument();
+    expect(screen.queryByText(/EQ-OPEN-[A-Z]+-01: CLOSED/)).not.toBeInTheDocument();
+  });
+
   test('does not use the outreach phrase as a scientific subtitle', () => {
     render(<TheoryPaperPage />);
     expect(screen.queryByText(/Coupling is all you need/)).not.toBeInTheDocument();
@@ -25,8 +44,8 @@ describe('TheoryPaperPage', () => {
   test('abstract uses the Review 03 proposal wording', () => {
     render(<TheoryPaperPage />);
     fireEvent.click(screen.getByText('Abstract'));
-    expect(screen.getByText(/We present an open computational framework for evaluating proposed LENR mechanisms/)).toBeInTheDocument();
-    expect(screen.getByText(/have yet to demonstrate a mechanism that quantitatively accounts for reported anomalous heat/)).toBeInTheDocument();
+    expect(screen.getAllByText(/We present an open computational framework for evaluating proposed LENR mechanisms/).length).toBeGreaterThan(0);
+    expect(screen.getAllByText(/have yet to demonstrate a mechanism that quantitatively accounts for reported anomalous heat/).length).toBeGreaterThan(0);
   });
 
   test('lists Composer and xAI/Grok among AI contributors', () => {

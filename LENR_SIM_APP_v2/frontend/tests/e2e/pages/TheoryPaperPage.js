@@ -10,6 +10,14 @@ export class TheoryPaperPage {
     await this.page.goto('/theory-paper');
   }
 
+  opening() {
+    return this.page.getByTestId('theory-paper-opening');
+  }
+
+  plainLead() {
+    return this.page.getByTestId('theory-paper-plain-lead');
+  }
+
   scienceEvidenceHeading() {
     return this.page.getByText(
       '5B. Science Evidence (Campaign, Ranking, Formalization)',
