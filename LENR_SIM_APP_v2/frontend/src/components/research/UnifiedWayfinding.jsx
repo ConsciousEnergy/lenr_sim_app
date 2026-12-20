@@ -46,7 +46,7 @@ export default function UnifiedWayfinding({ onSelectTab = null }) {
         What to do next
       </Typography>
       <Typography variant="body2" color="text.secondary" sx={{ mb: 1 }}>
-        Pick a system → Run → scan Visual / Models / Open Q. This is a research preview of model
+        Named case → Run → result → literature → Open Q. This is a research preview of model
         outputs, not a laboratory measurement or energetic-freedom claim.
       </Typography>
       <Stack

@@ -23,6 +23,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   not invented. `lenr_proved` stays false; `EQ-OPEN-*` stay OPEN.
 
 ### Changed
+- First-visit researcher path now starts with a named case, then the model
+  result, then literature comparison, then Open Questions. The dashboard hero
+  leads with **Run a named case**. Quantum Tunneling, Bubble Fusion, and the
+  30-theory Testbed stay available under More simulations. Theory Paper is the
+  manuscript reference after a result. Model outputs stay labelled as not
+  laboratory measurements. `lenr_proved` stays false; `EQ-OPEN-*` stay OPEN.
 - Inspect samples now leads with the stored physical readouts: quantitative
   radius on the orthographic bubble panel and ideal host spacing on the static
   FCC panel. The 3-D nest is labelled illustration. A micron bubble cannot be
