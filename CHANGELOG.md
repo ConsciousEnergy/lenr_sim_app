@@ -7,6 +7,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+- Analytics Evidence now shows a frozen holdout status board for all 19
+  `literature_baselines.v1.json` rows: train / holdout / excluded, typed
+  residual status, and verdict `insufficient_holdout_data` with 0 computable
+  holdout residuals. Seed-scale watts are not measurements; missing `σ_Q` is
+  not invented. `lenr_proved` stays false; `EQ-OPEN-*` stay OPEN.
+
 ### Changed
 - Live host tables now agree on Pd/Ni Fermi energy (**6.1 / 7.4 eV**) and
   nickel Debye temperature (**450 K**). The loading sigmoid still uses
