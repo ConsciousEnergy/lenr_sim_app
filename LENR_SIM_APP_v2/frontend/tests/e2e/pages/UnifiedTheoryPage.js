@@ -92,6 +92,16 @@ export class UnifiedTheoryPage {
     }
   }
 
+  /** Engine legend, electrolyte, and sliders live under collapsed Case details. */
+  async openCaseDetails() {
+    const expander = this.page.getByRole('button', { name: /case details/i });
+    await expander.scrollIntoViewIfNeeded();
+    if (await expander.getAttribute('aria-expanded') !== 'true') {
+      await expander.click();
+    }
+    await this.page.getByTestId('unified-case-details').getByText('Electrolyte System').waitFor();
+  }
+
   firstResultCard() {
     return this.page.getByTestId('first-result-card');
   }

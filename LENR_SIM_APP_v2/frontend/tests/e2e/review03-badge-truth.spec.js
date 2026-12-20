@@ -78,6 +78,7 @@ test.describe('Review 03 badge truth', () => {
     await expect(unifiedTheoryPage.page.getByTestId('uncertainty-band-chip')).toHaveText(
       /Uncertainty not run/i,
     );
+    await unifiedTheoryPage.openCaseDetails();
     await expect(
       unifiedTheoryPage.page.getByText(/Electrolyte concentration within configured range/i).first(),
     ).toBeVisible();
