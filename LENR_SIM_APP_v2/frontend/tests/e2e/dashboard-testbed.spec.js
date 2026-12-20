@@ -80,8 +80,17 @@ test.describe('Dashboard Theory Testbed', () => {
     await stubTheoryApi(page);
   });
 
+  test('first visit keeps the testbed under More simulations', async ({ dashboardPage }) => {
+    await dashboardPage.goto();
+    await expect(dashboardPage.advancedToolsToggle()).toBeVisible();
+    await expect(dashboardPage.testbedHeading()).toBeHidden();
+    await dashboardPage.openAdvancedTools();
+    await expect(dashboardPage.testbedHeading()).toBeVisible();
+  });
+
   test('the hub exposes a runnable testbed', async ({ dashboardPage }) => {
     await dashboardPage.goto();
+    await dashboardPage.openAdvancedTools();
 
     await expect(dashboardPage.testbedHeading()).toBeVisible();
     await expect(dashboardPage.runTheoriesButton()).toBeEnabled();
@@ -91,6 +100,7 @@ test.describe('Dashboard Theory Testbed', () => {
     dashboardPage,
   }) => {
     await dashboardPage.goto();
+    await dashboardPage.openAdvancedTools();
     await expect(dashboardPage.theoryChip('Electron Screening')).toBeVisible();
 
     await dashboardPage.runTheories();
@@ -105,6 +115,7 @@ test.describe('Dashboard Theory Testbed', () => {
     advancedAnalysisPage,
   }) => {
     await dashboardPage.goto();
+    await dashboardPage.openAdvancedTools();
     await expect(dashboardPage.theoryChip('Electron Screening')).toBeVisible();
     await dashboardPage.runTheories();
     await expect(dashboardPage.advancedAnalysisLink()).toBeVisible();
@@ -126,6 +137,7 @@ test.describe('Dashboard Theory Testbed', () => {
     await stubTheoryApi(page, captured);
 
     await dashboardPage.goto();
+    await dashboardPage.openAdvancedTools();
     await expect(dashboardPage.theoryChip('Electron Screening')).toBeVisible();
     await dashboardPage.runTheories();
     await expect(dashboardPage.combinedEnhancement()).toBeVisible();
@@ -142,6 +154,7 @@ test.describe('Dashboard Theory Testbed', () => {
     dashboardPage,
   }) => {
     await dashboardPage.goto();
+    await dashboardPage.openAdvancedTools();
     await expect(dashboardPage.theoryChip('Electron Screening')).toBeVisible();
 
     // Narrow the selection on the hub, then follow the link to the full panel.
@@ -164,6 +177,7 @@ test.describe('Dashboard Theory Testbed', () => {
     dashboardPage,
   }) => {
     await dashboardPage.goto();
+    await dashboardPage.openAdvancedTools();
     await expect(dashboardPage.nonCombinableNotice()).toBeVisible();
   });
 });

@@ -68,7 +68,7 @@ for (const viewport of VIEWPORTS) {
       await page.goto('/');
       await expect(page.getByRole('heading', { name: /LENR Simulation Platform/i })).toBeVisible();
       await expect(page.getByTestId('dashboard-system-status')).toBeVisible();
-      const start = page.getByRole('button', { name: /Start Simulation/i });
+      const start = page.getByRole('button', { name: /Run a named case/i });
       await start.scrollIntoViewIfNeeded();
       await expect(start).toBeVisible();
       const box = await start.boundingBox();

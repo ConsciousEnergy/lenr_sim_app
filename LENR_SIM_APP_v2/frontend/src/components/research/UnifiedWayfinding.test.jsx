@@ -8,6 +8,7 @@ describe('UnifiedWayfinding', () => {
     render(<UnifiedWayfinding />);
     expect(screen.getByTestId('unified-wayfinding')).toBeInTheDocument();
     expect(screen.getByText('What to do next')).toBeInTheDocument();
+    expect(screen.getByText(/Named case → Run → result → literature → Open Q/i)).toBeInTheDocument();
     expect(screen.getByText(/research preview of model outputs/i)).toBeInTheDocument();
     expect(screen.getByLabelText(/Visual:/i)).toBeInTheDocument();
     expect(screen.getByLabelText(/Models:/i)).toBeInTheDocument();
