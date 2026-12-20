@@ -165,6 +165,40 @@ describe('FirstResultCard', () => {
     );
   });
 
+  test('offers RP/KM comparison only after a result and keeps collapse disagreement visible', () => {
+    const onRequest = jest.fn();
+    render(
+      <FirstResultCard
+        simulationData={{
+          ...UNDERFLOW_RUN,
+          validation: { route_mode: 'bubble_lattice_legacy' },
+          collapse_results: {
+            ...UNDERFLOW_RUN.collapse_results,
+            collapse_extrema_readout: {
+              production: {
+                min_radius_m: { value: 8.205203e-6, value_um: 8.205203, time_s: 12.064007e-6 },
+                peak_wall_speed_m_s: { value: 324.28, time_s: 65.533e-6 },
+                peak_mach: { value: 0.219, time_s: 65.533e-6 },
+              },
+              resolved: {
+                min_radius_m: { value: 7.653e-8, value_um: 0.07653, time_s: 65.543941e-6 },
+                peak_wall_speed_m_s: { value: 1.446e5, time_s: 65.543941e-6 },
+                peak_mach: { value: 97.67, time_s: 65.543941e-6 },
+                validity: { within_validity: false },
+              },
+            },
+          },
+        }}
+        parameters={{ reactant: 'deuterium' }}
+        eventBasis={{}}
+        onRequestDynamicsComparison={onRequest}
+      />,
+    );
+    expect(screen.getByTestId('first-result-production-min-radius')).toHaveTextContent('8.205 μm');
+    expect(screen.getByTestId('first-result-rp-km-compare-button')).toBeInTheDocument();
+    expect(screen.queryByTestId('first-result-rp-km-rp-extrema')).not.toBeInTheDocument();
+  });
+
   test('keeps Ni-H unsupported channel identity on the first result after screening copy', () => {
     render(
       <FirstResultCard

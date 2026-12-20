@@ -7,6 +7,7 @@ import LiteratureHeatComparison, {
   resolveModelWatts,
 } from '../physics/LiteratureHeatComparison';
 import CollapseExtremaReadout from './CollapseExtremaReadout';
+import RpKmComparisonPanel from './RpKmComparisonPanel';
 import {
   deriveFirstResultConclusion,
   firstResultPlainText,
@@ -20,6 +21,9 @@ export default function FirstResultCard({
   parameters,
   eventBasis,
   theoryResult,
+  onRequestDynamicsComparison,
+  isComparingDynamics = false,
+  dynamicsComparisonError = '',
 }) {
   const conclusion = deriveFirstResultConclusion(simulationData, parameters, eventBasis);
   const rate = simulationData?.reaction_rate_engine?.rate;
@@ -97,6 +101,15 @@ export default function FirstResultCard({
             testIdPrefix="first-result-"
           />
         </Box>
+      )}
+      {!missing && (
+        <RpKmComparisonPanel
+          simulationData={simulationData}
+          onRequestComparison={onRequestDynamicsComparison}
+          isComparing={isComparingDynamics}
+          comparisonError={dynamicsComparisonError}
+          testIdPrefix="first-result-"
+        />
       )}
       {comparison && (
         <Box sx={{ mt: 1.5 }} data-testid="first-result-literature-heat">

@@ -11,6 +11,7 @@ import { render as rtlRender } from '@testing-library/react';
 import { render, screen, fireEvent, waitFor } from '../tests/test-utils';
 import { PhysicsProvider } from '../contexts/PhysicsContext';
 import UnifiedTheoryPage from './UnifiedTheoryPage';
+import { apiClient } from '../api/client';
 
 const mockSetSimulationResult = jest.fn();
 
@@ -662,3 +663,108 @@ describe('UnifiedTheoryPage run identity (Review 07)', () => {
     expect(screen.getByTestId('unified-export-model-json')).toBeInTheDocument();
   });
 });
+
+describe('UnifiedTheoryPage RP/KM comparison', () => {
+  const originalFetch = global.fetch;
+  const runResponse = {
+    success: true,
+    collapse_results: {
+      max_temperature_k: 300,
+      compression_ratio: 2,
+      min_radius_um: 8.205,
+      max_pressure_bar: 100,
+    },
+    peak_conditions: { enhancement_factor: 1 },
+    enhancement_timeline: [
+      { normalized_time: 0, phase: 'EXPANSION', enhancement: 1, radius_factor: 1, temperature: 300 },
+    ],
+    proton_phases: { FREE: 0.5, SCREENED: 0.3, CAPTURE_READY: 0.15, NUCLEAR: 0.05 },
+    validation: { route_mode: 'bubble_lattice_legacy' },
+  };
+  const comparison = {
+    schema: 'rp-km-comparison-v1',
+    inputs_identical: true,
+    models: {
+      rayleigh_plesset: {
+        refinement: [{
+          extrema: {
+            min_radius_m: { value: 7.653e-8 },
+            peak_wall_speed_m_s: { value: 1.446e5 },
+            peak_mach: { value: 97.67 },
+          },
+        }],
+        validity: {
+          resolved_peak_mach: 97.67,
+          regime: 'rp_outside_validity',
+          within_validity: false,
+        },
+      },
+      keller_miksis: {
+        refinement: [{
+          extrema: {
+            min_radius_m: { value: 6.466e-7 },
+            peak_wall_speed_m_s: { value: 2500 },
+            peak_mach: { value: 1.69 },
+          },
+        }],
+        validity: {
+          resolved_peak_mach: 1.69,
+          regime: 'km_outside_validity',
+          within_validity: false,
+        },
+      },
+    },
+    solver_switch: {
+      threshold_peak_mach: 0.3,
+      rp_engine_peak_mach: 0.219,
+      rp_resolved_peak_mach: 97.67,
+      switches_on_engine_value: false,
+      switches_on_resolved_value: true,
+      decision_stable: false,
+    },
+    synchronized_rate_timeline: { km_over_rp_integral_ratio: 1.47 },
+  };
+
+  beforeEach(() => {
+    jest.clearAllMocks();
+    global.fetch = jest.fn().mockResolvedValue({
+      ok: true,
+      json: async () => runResponse,
+    });
+    apiClient.post.mockResolvedValue({ data: { dynamics_comparison: comparison } });
+  });
+
+  afterEach(() => {
+    global.fetch = originalFetch;
+  });
+
+  test('named-case Run stays production-only until the researcher asks for RP/KM', async () => {
+    render(<UnifiedTheoryPage />);
+    await waitFor(() => {
+      expect(global.fetch.mock.calls.some(([url]) => String(url).includes('/api/health'))).toBe(true);
+    });
+    fireEvent.click(screen.getByRole('button', { name: /Run Physics Simulation/i }));
+    await waitFor(() => expect(screen.getByTestId('first-result-card')).toBeInTheDocument());
+    const runPayload = lastBubbleLatticePayload();
+    expect(runPayload.include_dynamics_comparison).toBeUndefined();
+    expect(screen.getByTestId('first-result-rp-km-compare-button')).toBeInTheDocument();
+    expect(screen.queryByTestId('first-result-rp-km-rp-extrema')).not.toBeInTheDocument();
+
+    fireEvent.click(screen.getByTestId('first-result-rp-km-compare-button'));
+    await waitFor(() => {
+      expect(apiClient.post).toHaveBeenCalled();
+    });
+    const comparisonPayload = apiClient.post.mock.calls[0][1];
+    expect(comparisonPayload.include_dynamics_comparison).toBe(true);
+    await waitFor(() => {
+      expect(screen.getByTestId('first-result-rp-km-rp-extrema')).toHaveTextContent('0.077 μm');
+    });
+    expect(screen.getByTestId('first-result-rp-km-km-extrema')).toHaveTextContent('0.647 μm');
+    expect(screen.getByTestId('first-result-rp-km-auto-switch')).toHaveTextContent('Decision stable: no');
+    expect(screen.getByTestId('first-result-rp-km-integral-ratio')).toHaveTextContent('1.47');
+    await waitFor(() => {
+      expect(screen.queryByTestId('first-result-rp-km-compare-button')).not.toBeInTheDocument();
+    });
+  });
+});
+

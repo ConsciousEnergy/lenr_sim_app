@@ -83,6 +83,15 @@ describe('buildBubbleLatticePayload', () => {
     expect(payload.lattice.h2_absorb_pressure_pa).toBe(250);
   });
 
+  it('omits include_dynamics_comparison unless the researcher asks for the comparison', () => {
+    const omitted = buildBubbleLatticePayload(parameters);
+    expect(omitted.include_dynamics_comparison).toBeUndefined();
+    const supplied = buildBubbleLatticePayload(parameters, {
+      includeDynamicsComparison: true,
+    });
+    expect(supplied.include_dynamics_comparison).toBe(true);
+  });
+
   it('forwards opt-in enhancement_pressure_choice without changing the default payload', () => {
     const omitted = buildBubbleLatticePayload(parameters);
     expect(omitted.enhancement_pressure_choice).toBeUndefined();

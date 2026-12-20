@@ -49,7 +49,9 @@ import LiteratureHeatComparison, {
   resolveModelWatts,
 } from '../physics/LiteratureHeatComparison';
 import CollapseExtremaReadout from './CollapseExtremaReadout';
+import RpKmComparisonPanel from './RpKmComparisonPanel';
 import { hasCollapseExtremaReadout } from '../../utils/collapseExtremaReadout';
+import { hasRpKmComparison } from '../../utils/rpKmComparison';
 import PressureIdentificationPanel from './PressureIdentificationPanel';
 import PreviewProvenanceBanner from './PreviewProvenanceBanner';
 import { REPORTING_PROXY_PEAK_LABEL } from '../../utils/pressureReportingLabels';
@@ -96,6 +98,7 @@ export default function ResultsPanel({
   const isDeveloper = level === 'developer';
   const missingReactant = missingReactantName(simulationData, parameters);
   const showDualExtrema = hasCollapseExtremaReadout(simulationData);
+  const showRpKmComparison = !showFirstResultCard && hasRpKmComparison(simulationData);
   const followProduction = showDualExtrema ? ' (follows production extremum)' : '';
   const showResearcherBlocks = !isExplorer;
   const [auditOpen, setAuditOpen] = useState(isDeveloper || expandOpenQuestions);
@@ -194,6 +197,13 @@ export default function ResultsPanel({
           <CollapseExtremaReadout simulationData={simulationData} />
         ) : (
           <Typography>Min Radius: <strong>{simulationData.collapse_results?.min_radius_um?.toFixed(2)} μm</strong></Typography>
+        )}
+        {showRpKmComparison && (
+          <RpKmComparisonPanel
+            simulationData={simulationData}
+            showRequest={false}
+            testIdPrefix="results-"
+          />
         )}
         <Typography component="div">
           Max Temperature{followProduction}: <strong>{simulationData.collapse_results?.max_temperature_k?.toFixed(0)} K</strong>

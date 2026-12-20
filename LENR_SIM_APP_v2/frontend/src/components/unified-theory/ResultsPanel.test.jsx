@@ -84,6 +84,66 @@ describe('ResultsPanel epistemic posture', () => {
     );
   });
 
+  test('shows the opt-in RP/KM comparison on Results after it has been requested', () => {
+    render(
+      <ResultsPanel
+        simulationData={{
+          ...SIM,
+          validation: { route_mode: 'bubble_lattice_legacy' },
+          dynamics_comparison: {
+            schema: 'rp-km-comparison-v1',
+            inputs_identical: true,
+            models: {
+              rayleigh_plesset: {
+                refinement: [{
+                  extrema: {
+                    min_radius_m: { value: 7.653e-8 },
+                    peak_wall_speed_m_s: { value: 1.446e5 },
+                    peak_mach: { value: 97.67 },
+                  },
+                }],
+                validity: {
+                  resolved_peak_mach: 97.67,
+                  regime: 'rp_outside_validity',
+                  within_validity: false,
+                },
+              },
+              keller_miksis: {
+                refinement: [{
+                  extrema: {
+                    min_radius_m: { value: 6.466e-7 },
+                    peak_wall_speed_m_s: { value: 2500 },
+                    peak_mach: { value: 1.69 },
+                  },
+                }],
+                validity: {
+                  resolved_peak_mach: 1.69,
+                  regime: 'km_outside_validity',
+                  within_validity: false,
+                },
+              },
+            },
+            solver_switch: {
+              threshold_peak_mach: 0.3,
+              rp_engine_peak_mach: 0.219,
+              rp_resolved_peak_mach: 97.67,
+              switches_on_engine_value: false,
+              switches_on_resolved_value: true,
+              decision_stable: false,
+            },
+            synchronized_rate_timeline: { km_over_rp_integral_ratio: 1.47 },
+          },
+        }}
+        parameters={{}}
+        onOpenGlossary={() => {}}
+        showFirstResultCard={false}
+      />,
+    );
+    expect(screen.getByTestId('results-rp-km-rp-extrema')).toHaveTextContent('0.077 μm');
+    expect(screen.getByTestId('results-rp-km-integral-ratio')).toHaveTextContent('1.47');
+    expect(screen.queryByTestId('results-rp-km-compare-button')).not.toBeInTheDocument();
+  });
+
   test('labels the collapse peak as the reporting proxy, not solver gas-law pressure', () => {
     render(<ResultsPanel simulationData={SIM} parameters={{}} onOpenGlossary={() => {}} />);
     expect(screen.getByTestId('max-reporting-proxy-pressure')).toHaveTextContent(

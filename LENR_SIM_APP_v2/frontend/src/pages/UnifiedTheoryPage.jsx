@@ -48,6 +48,12 @@ import {
 } from '../utils/openQuestionsLanding';
 import DetailLevelToggle from '../components/unified-theory/DetailLevelToggle';
 import FirstResultCard from '../components/unified-theory/FirstResultCard';
+import { requestRpKmComparison } from '../utils/requestRpKmComparison';
+import {
+  canRequestRpKmComparison,
+  hasRpKmComparison,
+  withDynamicsComparison,
+} from '../utils/rpKmComparison';
 import UnifiedCaseDetails from '../components/unified-theory/UnifiedCaseDetails';
 import EnhancementIndicator from '../components/unified-theory/EnhancementIndicator';
 import { normalizeDetailLevel } from '../utils/review03ProgressiveDisclosure';
@@ -405,6 +411,8 @@ function UnifiedTheoryPage() {
   });
   const [committedRun, setCommittedRun] = useState(null);
   const [caseDetailsOpen, setCaseDetailsOpen] = useState(false);
+  const [isComparingDynamics, setIsComparingDynamics] = useState(false);
+  const [dynamicsComparisonError, setDynamicsComparisonError] = useState('');
 
   const currentDraftFingerprint = React.useMemo(
     () => buildDraftFingerprint({
@@ -718,6 +726,7 @@ function UnifiedTheoryPage() {
     setSimulationData(null);
     setCommittedRun(null);
     setTheoryResult(null);
+    setDynamicsComparisonError('');
     applyAnalogHostUncertainty(systemKey, setIncludeUncertainty, setUncertaintySamples);
     setCaseDetailsOpen(systemKey === 'custom');
   }, [setTheoryResult]);
@@ -758,6 +767,7 @@ function UnifiedTheoryPage() {
     }
     setIsLoading(true);
     setAlertOpen(false);
+    setDynamicsComparisonError('');
     const simStartedAt = Date.now();
     track.simulationStarted({
       sim_type: 'bubble_lattice',
@@ -946,6 +956,47 @@ function UnifiedTheoryPage() {
       }
     }
   }, [parameters, setSimulationResult, rateMode, includeUncertainty, uncertaintySamples, randomSeed, theoryResult, maintenanceHideRun, eventBasis, commitIntegratedRun]);
+
+  const requestDynamicsComparison = useCallback(async () => {
+    if (isLoading || isComparingDynamics) return;
+    if (!simulationData || !canRequestRpKmComparison(simulationData)) {
+      setDynamicsComparisonError('RP–KM comparison needs an integrated engine run.');
+      return;
+    }
+    if (hasRpKmComparison(simulationData)) return;
+    const committedPayload = committedRun?.request_payload;
+    if (!committedPayload) {
+      setDynamicsComparisonError('RP–KM comparison needs the last committed named-case run.');
+      return;
+    }
+    setIsComparingDynamics(true);
+    setDynamicsComparisonError('');
+    try {
+      const comparison = await requestRpKmComparison(committedPayload);
+      if (!comparison?.schema) {
+        setDynamicsComparisonError('RP–KM comparison did not return a diagnostic block.');
+        return;
+      }
+      const next = withDynamicsComparison(simulationData, comparison);
+      setSimulationData(next);
+      setSimulationResult(next);
+      setCommittedRun((current) => (
+        current ? { ...current, response: withDynamicsComparison(current.response, comparison) } : current
+      ));
+    } catch (error) {
+      setDynamicsComparisonError(
+        error?.message || 'RP–KM comparison failed. Production results stay as shown.',
+      );
+    } finally {
+      setIsComparingDynamics(false);
+    }
+  }, [
+    committedRun,
+    isComparingDynamics,
+    isLoading,
+    setSimulationResult,
+    simulationData,
+  ]);
 
   // Quiet prefer-engine: if /api/health OK, one auto Run so HUD defaults to Engine samples.
   const preferEngineBootstrappedRef = useRef(false);
@@ -1552,6 +1603,9 @@ function UnifiedTheoryPage() {
             parameters={resultsParameters}
             eventBasis={eventBasis}
             theoryResult={theoryResult}
+            onRequestDynamicsComparison={requestDynamicsComparison}
+            isComparingDynamics={isComparingDynamics}
+            dynamicsComparisonError={dynamicsComparisonError}
           />
           <DetailLevelToggle value={detailLevel} onChange={handleDetailLevelChange} />
           <RunIdentityBanner
