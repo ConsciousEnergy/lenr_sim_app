@@ -1,16 +1,19 @@
 import React from 'react';
 import { Alert, Box, Paper, Typography } from '@mui/material';
 import ClaimTierChip from '../analytics/ClaimTierChip';
-import {
-  deriveFirstResultConclusion,
-  firstResultPlainText,
-} from '../../utils/review03ProgressiveDisclosure';
-import { formatScreeningLicenseBrief } from '../../utils/appliedScreeningDisplay';
 import HeatBridgeHonestyChips from '../physics/HeatBridgeHonestyChips';
 import LiteratureHeatComparison, {
   resolveLiteratureHeatComparison,
   resolveModelWatts,
 } from '../physics/LiteratureHeatComparison';
+import CollapseExtremaReadout from './CollapseExtremaReadout';
+import {
+  deriveFirstResultConclusion,
+  firstResultPlainText,
+} from '../../utils/review03ProgressiveDisclosure';
+import { formatScreeningLicenseBrief } from '../../utils/appliedScreeningDisplay';
+import { hasCollapseExtremaReadout } from '../../utils/collapseExtremaReadout';
+import { formatReactionIdentity, reactionIdentityFromRun } from '../../utils/reactionIdentity';
 
 export default function FirstResultCard({
   simulationData,
@@ -37,6 +40,10 @@ export default function FirstResultCard({
     simulationData,
     theoryResult?.total_energy_watts,
   );
+  const reactionIdentity = missing
+    ? null
+    : formatReactionIdentity(reactionIdentityFromRun(simulationData, parameters));
+  const showCollapseReadout = !missing && hasCollapseExtremaReadout(simulationData);
 
   return (
     <Paper
@@ -58,6 +65,17 @@ export default function FirstResultCard({
       <Typography variant="body1" data-testid="first-result-copy">
         {firstResultPlainText(conclusion)}
       </Typography>
+      {reactionIdentity && (
+        <Typography
+          variant="caption"
+          color="text.secondary"
+          display="block"
+          sx={{ mt: 1 }}
+          data-testid="first-result-reaction-identity"
+        >
+          Reaction: {reactionIdentity}
+        </Typography>
+      )}
       {licenseBrief && (
         <Typography
           variant="caption"
@@ -72,6 +90,14 @@ export default function FirstResultCard({
       <Typography variant="caption" color="text.secondary" display="block" sx={{ mt: 1 }}>
         Modelled scenario estimate. This is not a laboratory measurement.
       </Typography>
+      {showCollapseReadout && (
+        <Box sx={{ mt: 1.5 }} data-testid="first-result-collapse-readout">
+          <CollapseExtremaReadout
+            simulationData={simulationData}
+            testIdPrefix="first-result-"
+          />
+        </Box>
+      )}
       {comparison && (
         <Box sx={{ mt: 1.5 }} data-testid="first-result-literature-heat">
           <LiteratureHeatComparison

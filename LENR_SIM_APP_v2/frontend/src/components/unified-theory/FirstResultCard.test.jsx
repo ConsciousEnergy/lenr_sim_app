@@ -124,4 +124,83 @@ describe('FirstResultCard', () => {
       /not the literature wattage/i,
     );
   });
+
+  test('shows production and resolved collapse without hiding the production number', () => {
+    render(
+      <FirstResultCard
+        simulationData={{
+          ...UNDERFLOW_RUN,
+          collapse_results: {
+            ...UNDERFLOW_RUN.collapse_results,
+            collapse_extrema_readout: {
+              production: {
+                min_radius_m: { value: 8.205203e-6, value_um: 8.205203, time_s: 12.064007e-6 },
+                peak_wall_speed_m_s: { value: 324.28, time_s: 65.533e-6 },
+                peak_mach: { value: 0.219, time_s: 65.533e-6 },
+              },
+              resolved: {
+                min_radius_m: { value: 7.653e-8, value_um: 0.07653, time_s: 65.543941e-6 },
+                peak_wall_speed_m_s: { value: 1.446e5, time_s: 65.543941e-6 },
+                peak_mach: { value: 97.67, time_s: 65.543941e-6 },
+                validity: { within_validity: false },
+              },
+            },
+          },
+        }}
+        parameters={{ reactant: 'deuterium' }}
+        eventBasis={{}}
+      />,
+    );
+    expect(screen.getByTestId('first-result-production-min-radius')).toHaveTextContent('8.205 μm');
+    expect(screen.getByTestId('first-result-resolved-min-radius')).toHaveTextContent('0.077 μm');
+    expect(screen.getByTestId('first-result-resolved-min-radius')).toHaveTextContent('Mach 97.7');
+    expect(screen.getByTestId('first-result-peak-conditions-follow-production')).toHaveTextContent(
+      /Peak temperature, reporting-proxy pressure, field, and enhancement use that production extremum/,
+    );
+    expect(screen.getByTestId('first-result-resolved-collapse-honesty')).toHaveTextContent(
+      /not a laboratory collapse/,
+    );
+    expect(screen.getByTestId('first-result-resolved-collapse-honesty')).toHaveTextContent(
+      /validity band/,
+    );
+  });
+
+  test('keeps Ni-H unsupported channel identity on the first result after screening copy', () => {
+    render(
+      <FirstResultCard
+        simulationData={{
+          reaction_spec: {
+            host_material: 'nickel',
+            requested_reactant: 'hydrogen',
+            loaded_isotope: 'H',
+            reaction_id: 'p(p,e+nu)d',
+            rate_status: 'unsupported_channel',
+          },
+          reaction_rate_engine: {
+            rate: {
+              mode: 'two_body',
+              rate_status: 'unsupported_channel',
+              rate_per_m3_s: 0,
+              claim_tier: 'established_reference',
+            },
+          },
+          collapse_results: {
+            mechanism_provenance: {
+              screening: {
+                accuracy_licensed: false,
+                approximation_license: 'approximation_not_licensed',
+              },
+            },
+          },
+        }}
+        parameters={{ hostMaterial: 'nickel', reactant: 'hydrogen' }}
+      />,
+    );
+    expect(screen.getByTestId('first-result-copy')).toHaveTextContent(SCREENING_OUTSIDE_RANGE);
+    expect(screen.getByTestId('first-result-copy')).toHaveTextContent('p(p,e+nu)d');
+    expect(screen.getByTestId('first-result-copy')).toHaveTextContent('unsupported_channel');
+    expect(screen.getByTestId('first-result-reaction-identity')).toHaveTextContent(
+      'p(p,e+nu)d · loaded H in nickel · rate not computed (unsupported channel)',
+    );
+  });
 });

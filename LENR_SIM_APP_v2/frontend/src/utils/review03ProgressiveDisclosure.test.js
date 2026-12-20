@@ -3,6 +3,7 @@ import {
   PAPER_BENCHMARK_SUPPLY_BASIS,
   SCREENING_OUTSIDE_RANGE,
   TWO_BODY_BELOW_DISPLAY,
+  channelNotComputedSentence,
   deriveFirstResultConclusion,
   missingReactantName,
   normalizeDetailLevel,
@@ -126,5 +127,45 @@ describe('review03ProgressiveDisclosure', () => {
     expect(named.showRate).toBe(false);
     expect(named.sentences[0]).toMatch(/Missing reactant: tritium/);
     expect(named.sentences.join(' ')).not.toMatch(/two-body calculation is below/);
+  });
+
+  test('keeps Ni-H channel identity when an earlier sentence already fired', () => {
+    const niH = {
+      reaction_spec: {
+        host_material: 'nickel',
+        requested_reactant: 'hydrogen',
+        loaded_isotope: 'H',
+        reaction_id: 'p(p,e+nu)d',
+        rate_status: 'unsupported_channel',
+      },
+      reaction_rate_engine: {
+        rate: {
+          mode: 'two_body',
+          rate_status: 'unsupported_channel',
+          rate_per_m3_s: 0,
+        },
+      },
+      collapse_results: {
+        mechanism_provenance: {
+          screening: {
+            accuracy_licensed: false,
+            approximation_license: 'approximation_not_licensed',
+          },
+        },
+      },
+      open_questions: {
+        determination: { status: 'RATE_BUDGET_DOES_NOT_CLOSE' },
+        when: { paper_benchmark: { compact_sum: '23+12+5−80' } },
+      },
+    };
+    const conclusion = deriveFirstResultConclusion(niH, { reactant: 'hydrogen' }, {});
+    expect(conclusion.sentences).toContain(SCREENING_OUTSIDE_RANGE);
+    expect(conclusion.sentences).toContain(PAPER_BENCHMARK_FIXED_EXPOSURE);
+    expect(conclusion.sentences.join(' ')).toMatch(/p\(p,e\+nu\)d/);
+    expect(conclusion.sentences.join(' ')).toMatch(/unsupported_channel/);
+    expect(conclusion.showRate).toBe(false);
+    expect(channelNotComputedSentence(niH, { reactant: 'hydrogen' })).toMatch(
+      /p\(p,e\+nu\)d is not computed \(unsupported_channel\)/,
+    );
   });
 });
