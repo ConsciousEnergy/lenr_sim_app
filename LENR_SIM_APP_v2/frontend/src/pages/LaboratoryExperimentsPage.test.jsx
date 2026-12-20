@@ -25,9 +25,33 @@ describe('LaboratoryExperimentsPage (HIP-03)', () => {
     expect(details).toHaveTextContent(/lenr_proved: false/i);
     expect(details).toHaveTextContent(/ask met ≠ discharge/i);
     expect(details).toHaveTextContent(/refuse fabricated σ_Q/i);
-    expect(screen.getByText(/not laboratory measurements/i)).toBeInTheDocument();
+    expect(screen.getAllByText(/not laboratory measurements/i).length).toBeGreaterThan(0);
     expect(screen.queryByText(/lenr_proved:\s*true/i)).not.toBeInTheDocument();
     expect(screen.queryByText(/EQ-OPEN-[A-Z]+-01: CLOSED/)).not.toBeInTheDocument();
+  });
+
+  test('leads the corpus hub in plain language while keeping counts and OPEN', () => {
+    render(<LaboratoryExperimentsPage />);
+    const hub = screen.getByTestId('lab-experiments-corpus-hub');
+    const lead = screen.getByTestId('lab-experiments-corpus-lead');
+    expect(lead).toHaveTextContent(
+      /2 of 26 calorimetry records currently pair a published heat measurement/i,
+    );
+    expect(lead).toHaveTextContent(/Kasagi NiCu and the Kasagi nickel control/i);
+    expect(lead).toHaveTextContent(/Miles, Celani, and De Ninno remain exploratory/i);
+    expect(lead).toHaveTextContent(
+      /does not invent a discovery-grade uncertainty for Iwamura, Mizuno, Arata, or Celani/i,
+    );
+    expect(lead).toHaveTextContent(/All five open questions remain OPEN/i);
+    expect(lead).not.toHaveTextContent(/Cite-gated discovery/i);
+    expect(lead).not.toHaveTextContent(/EQ_OPEN_RUNWAY/);
+    expect(screen.getByTestId('lab-experiments-corpus-count')).toHaveTextContent(
+      'Pairing count: 2/26',
+    );
+    expect(screen.getByTestId('lab-experiments-corpus-status')).toHaveTextContent(
+      'Status: OPEN',
+    );
+    expect(hub).toHaveTextContent(/not laboratory measurements/i);
   });
 
   test('surfaces NEXT_LAB checklist for all five asks', () => {

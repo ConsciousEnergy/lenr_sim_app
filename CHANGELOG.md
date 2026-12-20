@@ -8,6 +8,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 ### Added
+- Laboratory Experiments now leads the literature pairing panel in plain
+  language. Of 26 calorimetry records, 2 currently pair a published heat
+  measurement with a cited uncertainty (Kasagi NiCu and the Kasagi nickel
+  control). The pairing count `2/26` and runway status `OPEN` stay visible.
+  Corpus identifiers sit behind Details. Model outputs stay labelled as not
+  laboratory measurements. `lenr_proved` stays false; `EQ-OPEN-*` stay OPEN.
 - Unified Results now labels the solver that ran, that solver's Mach validity
   band, and the model bubble fill. Ni-H still uses the deuterium model default
   (`γ = 1.399`) while the reactant stays hydrogen. Inspect / MetricReplay keep
