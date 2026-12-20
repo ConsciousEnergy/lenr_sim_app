@@ -55,6 +55,20 @@ describe('chartSourceBadges', () => {
     expect(badges.some((b) => /observation/i.test(b.label))).toBe(false);
   });
 
+  test('inspect scene badges label the 3-D nest as illustration', () => {
+    const badges = buildSimulationSourceBadges({
+      simulationData: {
+        validation: { route_mode: 'bubble_lattice_legacy' },
+        collapse_results: { bubble_dynamics: { mode: 'rayleigh_plesset' } },
+      },
+      presentationMode: 'inspect',
+      surface: 'scene',
+    });
+    expect(badges.some((b) => b.testId === 'simulation-source-inspect-nest-chip')).toBe(true);
+    expect(badges.find((b) => b.testId === 'simulation-source-inspect-nest-chip').label)
+      .toMatch(/illustration/i);
+  });
+
   test('preview routes surface schematic provenance only', () => {
     const badges = buildSimulationSourceBadges({
       simulationData: { validation: { route_mode: 'local_fallback' } },
