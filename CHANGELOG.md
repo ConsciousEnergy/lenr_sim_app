@@ -23,6 +23,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   not invented. `lenr_proved` stays false; `EQ-OPEN-*` stay OPEN.
 
 ### Changed
+- Inspect samples now leads with the stored physical readouts: quantitative
+  radius on the orthographic bubble panel and ideal host spacing on the static
+  FCC panel. The 3-D nest is labelled illustration. A micron bubble cannot be
+  drawn to scale on a nanometre lattice. Nested drawing is simulated geometry,
+  not a microscope image, and is not evidence of lattice-confined fusion.
+  `lenr_proved` stays false; `EQ-OPEN-*` stay OPEN.
 - Unified Theory `/unified-theory` now leads with the named-case chips, a
   single Run control, and the first-result card. Engine-maturity legend,
   electrolyte, and parameter sliders sit under **Case details**. The result

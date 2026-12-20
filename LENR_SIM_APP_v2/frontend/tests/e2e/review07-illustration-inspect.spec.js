@@ -82,7 +82,27 @@ test.describe('Review 07 illustration vs inspect', () => {
 
     await page.getByTestId('viz-presentation-inspect').click();
     await expect(page.getByTestId('illustration-independent-scales-banner')).not.toBeVisible();
+    await expect(page.getByTestId('inspect-physical-readouts')).toBeVisible();
+    await expect(page.getByTestId('inspect-physical-readouts-note')).toContainText(
+      /simulated geometry/i,
+    );
     await expect(page.getByTestId('physical-inspector-ortho')).toBeVisible();
+    await expect(page.getByTestId('physical-inspector-ortho-radius')).toContainText('8.205');
+    await expect(page.getByTestId('static-fcc-reference-lattice-constant')).toContainText('0.3890 nm');
+    await expect(page.getByTestId('inspect-nest-illustration-banner')).toContainText(
+      /cannot be drawn to scale/i,
+    );
+    await expect(page.getByTestId('inspect-nest-illustration-banner')).toContainText(
+      /not evidence of lattice-confined fusion/i,
+    );
+    await expect(page.getByTestId('animated-scene-presentation-note')).toContainText(
+      /3-D nest stays illustration/i,
+    );
+    const readoutsBox = await page.getByTestId('inspect-physical-readouts').boundingBox();
+    const nestBox = await page.getByTestId('inspect-nest-illustration').boundingBox();
+    expect(readoutsBox).toBeTruthy();
+    expect(nestBox).toBeTruthy();
+    expect(readoutsBox.y).toBeLessThan(nestBox.y);
     await expect(page.getByTestId('physical-clock-inspect-readout')).toBeVisible();
     await expect(page.getByTestId('physical-clock-inspect-time')).toContainText('12.064');
     await expect(page.getByTestId('physical-clock-inspect-radius')).toContainText('8.205');
@@ -91,5 +111,30 @@ test.describe('Review 07 illustration vs inspect', () => {
     await page.getByTestId('physical-inspector-next').click();
     await expect(page.getByTestId('physical-clock-inspect-readout')).toContainText('11.2');
     await expect(page.getByTestId('physical-clock-scene-chip')).toContainText('11.2');
+  });
+
+  test('inspect samples lead with physical readouts at 390px', async ({
+    page,
+    unifiedTheoryPage,
+  }) => {
+    await page.setViewportSize({ width: 390, height: 844 });
+    await unifiedTheoryPage.gotoVisualization();
+    await unifiedTheoryPage.runSimulationButton().click();
+    await page.getByTestId('viz-presentation-inspect').click();
+
+    await expect(page.getByTestId('inspect-physical-readouts')).toBeVisible();
+    await expect(page.getByTestId('physical-inspector-ortho-radius')).toContainText('8.205');
+    await expect(page.getByTestId('static-fcc-reference-lattice-constant')).toContainText('0.3890 nm');
+    await expect(page.getByTestId('inspect-nest-illustration-chip')).toContainText(
+      /Illustration only/i,
+    );
+    const orthoBox = await page.getByTestId('physical-inspector-ortho').boundingBox();
+    const fccBox = await page.getByTestId('static-fcc-reference').boundingBox();
+    const nestBox = await page.getByTestId('inspect-nest-illustration').boundingBox();
+    const readoutsBox = await page.getByTestId('inspect-physical-readouts').boundingBox();
+    expect(orthoBox.y).toBeLessThan(fccBox.y);
+    expect(fccBox.y).toBeLessThan(nestBox.y);
+    expect(readoutsBox.y).toBeLessThan(nestBox.y);
+    expect(readoutsBox.width).toBeLessThanOrEqual(390);
   });
 });

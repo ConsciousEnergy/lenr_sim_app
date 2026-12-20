@@ -205,6 +205,20 @@ export function buildSimulationSourceBadges({
     });
   }
 
+  if (
+    surface === 'scene'
+    && presentationMode === VIZ_PRESENTATION_MODES.inspect
+  ) {
+    badges.push({
+      id: 'inspect-nest-illustration',
+      label: '3-D nest · illustration',
+      testId: 'simulation-source-inspect-nest-chip',
+      tooltip: 'Nested drawing is illustration. A micron bubble cannot be drawn to scale on a nanometre lattice.',
+      color: 'warning',
+      variant: 'outlined',
+    });
+  }
+
   if (isPreviewRoute(routeMode)) {
     return badges.filter((b) => b.id === 'preview-route');
   }

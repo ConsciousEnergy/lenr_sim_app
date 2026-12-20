@@ -1,4 +1,4 @@
-import React, { Suspense, lazy, useMemo, useState } from 'react';
+import React, { useMemo, useState } from 'react';
 import {
   Accordion,
   AccordionDetails,
@@ -6,7 +6,6 @@ import {
   Alert,
   Box,
   Chip,
-  CircularProgress,
   Stack,
   Typography,
   useMediaQuery,
@@ -19,26 +18,18 @@ import {
   MOBILE_VISUAL_MAX_WIDTH_PX,
 } from '../controls/TouchControls';
 
-import BubbleLatticeTimelineControls from '../visualizations/BubbleLatticeTimelineControls';
-import IllustrationIndependentScalesBanner from '../visualizations/IllustrationIndependentScalesBanner';
 import IllustrationInspectToggle from '../visualizations/IllustrationInspectToggle';
 import MetricReplay from '../visualizations/MetricReplay';
-import PhysicalClockSceneChip from '../visualizations/PhysicalClockSceneChip';
 import StaticFccReference from '../visualizations/StaticFccReference';
 import {
+  INSPECT_PHYSICAL_READOUTS_NOTE,
   INSPECT_SAMPLES_NOTE,
   VIZ_PRESENTATION_MODES,
 } from '../../utils/vizPresentationMode';
 import PreviewProvenanceBanner from './PreviewProvenanceBanner';
 import SimulationSourceBadges from '../visualizations/SimulationSourceBadges';
-import {
-  detectWebGL,
-  SynchronizedCollapse2DPlots,
-} from '../physics/TscClusterSceneFallback';
-
-const UnifiedBubbleLatticeVisualization = lazy(() =>
-  import('../visualizations/UnifiedBubbleLatticeVisualization')
-);
+import { detectWebGL } from '../physics/TscClusterSceneFallback';
+import VisualizationSceneCanvas from './VisualizationSceneCanvas';
 
 const DESKTOP_CANVAS_HEIGHT = 550;
 
@@ -193,125 +184,83 @@ export default function VisualizationPanel({
         <Box
           sx={{
             display: 'flex',
-            flexDirection: { xs: 'column', md: inspectMode ? 'row-reverse' : 'row' },
+            flexDirection: { xs: 'column', md: inspectMode ? 'column' : 'row' },
             gap: 2,
             alignItems: 'stretch',
             width: '100%',
             minWidth: 0,
           }}
         >
-          <Box
-            sx={{
-              flex: 1,
-              minWidth: 0,
-              minHeight: canvasHeight,
-              // Keep horizontal containment from M1, but allow vertical overflow so
-              // the #409 M4 sticky scrubber is not clipped under this shell.
-              overflowX: 'hidden',
-              overflowY: 'visible',
-              position: 'relative',
-            }}
-          >
-            {!inspectMode && (
-              <IllustrationIndependentScalesBanner parameters={parameters} />
-            )}
-            <Typography
-              variant="caption"
-              color="text.secondary"
-              display="block"
-              sx={{ mb: 1 }}
-              data-testid="animated-scene-presentation-note"
+          {inspectMode && (
+            <Box
+              data-testid="inspect-physical-readouts"
+              sx={{ width: '100%', minWidth: 0 }}
             >
-              {inspectMode ? (
-                <>
-                  Animated scene stays illustrative. Quantitative radius, absolute
-                  time, signed velocity, fixed-scale ruler, and subpixel warnings
-                  live in Inspect samples on the physical inspector.
-                </>
-              ) : (
-                <>
-                  Animated scene: research-preview presentation. Phase names, occupancy
-                  glow, and illustrative emission are explanatory cues. They are not
-                  motion labels. Read direction from signed wall velocity in the
-                  physical inspector. Ideal FCC spacing belongs on the static geometric
-                  FCC reference — not this animated lattice.
-                </>
-              )}
-            </Typography>
-            {!webglAvailable ? (
-              <>
-                <SynchronizedCollapse2DPlots
-                  simulationData={simulationData}
-                  parameters={parameters}
-                  cycleFraction={cycleProgress}
-                  height={canvasHeight}
-                  reason="WebGL is not available in this browser; the bubble–lattice 3D scene is replaced by synchronized 2-D plots of radius, temperature, pressure, wall speed, continuum-domain validity, and log₁₀ enhancement (rate proxy)."
-                />
-                <BubbleLatticeTimelineControls
-                  isPlaying={isPlaying}
-                  onPlayPause={() => setIsPlaying((prev) => !prev)}
-                  onRestart={() => {
-                    setCycleProgress(0);
-                    setIsPlaying(false);
-                  }}
-                  onStepBackward={() => {
-                    setCycleProgress((prev) => Math.max(0, prev - 0.02));
-                    setIsPlaying(false);
-                  }}
-                  onStepForward={() => {
-                    setCycleProgress((prev) => Math.min(1, prev + 0.02));
-                    setIsPlaying(false);
-                  }}
-                  cycleFraction={cycleProgress}
-                  onScrub={(val) => {
-                    setCycleProgress(Math.min(1, Math.max(0, Number(val) || 0)));
-                    setIsPlaying(false);
-                  }}
-                  animationSpeed={animationSpeed}
-                  onSpeedChange={setAnimationSpeed}
-                  frequencyKhz={frequencyKhz}
-                  streamLocked={streamStatus === 'streaming'}
-                  bufferSampleCount={simulationData?.spacetime_sample_buffer?.sample_count || 0}
-                  physicalClockChip={<PhysicalClockSceneChip />}
-                />
-              </>
-            ) : (
-              <Suspense
-                fallback={
-                  <Box
-                    sx={{
-                      display: 'flex',
-                      alignItems: 'center',
-                      justifyContent: 'center',
-                      minHeight: canvasHeight,
-                    }}
-                  >
-                    <CircularProgress aria-label="Loading 3D visualization" />
-                  </Box>
-                }
+              <Typography
+                variant="caption"
+                color="text.secondary"
+                display="block"
+                sx={{ mb: 1 }}
+                data-testid="inspect-physical-readouts-note"
               >
-                <UnifiedBubbleLatticeVisualization
-                  parameters={parameters}
+                {INSPECT_PHYSICAL_READOUTS_NOTE}
+              </Typography>
+              <Box
+                sx={{
+                  display: 'flex',
+                  flexDirection: { xs: 'column', md: 'row' },
+                  gap: 2,
+                  alignItems: 'stretch',
+                }}
+              >
+                <Box sx={{ flex: 1, minWidth: 0 }}>
+                  <MetricReplay
+                    simulationData={simulationData}
+                    parameters={parameters}
+                    presentationMode={presentationMode}
+                    inspectLeadSlot={
+                      isCompact ? <StaticFccReference parameters={parameters} /> : null
+                    }
+                  />
+                </Box>
+                {!isCompact && (
+                  <Box sx={{ width: { xs: '100%', md: 380 }, flexShrink: 0 }}>
+                    <StaticFccReference parameters={parameters} />
+                  </Box>
+                )}
+              </Box>
+            </Box>
+          )}
+          <VisualizationSceneCanvas
+            inspectMode={inspectMode}
+            parameters={parameters}
+            simulationData={simulationData}
+            streamLatest={streamLatest}
+            streamStatus={streamStatus}
+            onPhaseChange={onPhaseChange}
+            onCollapseEvent={onCollapseEvent}
+            canvasHeight={canvasHeight}
+            webglAvailable={webglAvailable}
+            cycleProgress={cycleProgress}
+            setCycleProgress={setCycleProgress}
+            isPlaying={isPlaying}
+            setIsPlaying={setIsPlaying}
+            animationSpeed={animationSpeed}
+            setAnimationSpeed={setAnimationSpeed}
+            frequencyKhz={frequencyKhz}
+          />
+          {!inspectMode && (
+            <Box sx={{ width: { xs: '100%', md: 380 }, flexShrink: 0 }}>
+              <Stack spacing={2}>
+                <MetricReplay
                   simulationData={simulationData}
-                  streamLatest={streamLatest}
-                  streamStatus={streamStatus}
-                  onPhaseChange={onPhaseChange}
-                  onCollapseEvent={onCollapseEvent}
-                  height={canvasHeight}
+                  parameters={parameters}
+                  presentationMode={presentationMode}
                 />
-              </Suspense>
-            )}
-          </Box>
-          <Box sx={{ width: { xs: '100%', md: 380 }, flexShrink: 0 }}>
-            <Stack spacing={2}>
-              <MetricReplay
-                simulationData={simulationData}
-                parameters={parameters}
-                presentationMode={presentationMode}
-              />
-              <StaticFccReference parameters={parameters} />
-            </Stack>
-          </Box>
+                <StaticFccReference parameters={parameters} />
+              </Stack>
+            </Box>
+          )}
         </Box>
       </Box>
     </ErrorBoundary>

@@ -99,6 +99,7 @@ describe('MetricReplay physical inspector', () => {
 
   test('shows an orthographic scale panel with shared ruler and numeric radius', () => {
     renderInspector(<MetricReplay simulationData={RUN} parameters={{ frequency: 20 }} />);
+    expect(screen.getByTestId('physical-inspector-quantitative-lead')).toBeInTheDocument();
     expect(screen.getByTestId('physical-inspector-ortho')).toBeInTheDocument();
     expect(screen.getByTestId('physical-inspector-ortho-radius')).toHaveTextContent('8.205203 µm');
     expect(screen.getByTestId('physical-inspector-ortho-scale')).toHaveTextContent(/µm\/CSS-px/);
