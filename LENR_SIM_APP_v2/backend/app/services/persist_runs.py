@@ -118,7 +118,9 @@ async def persist_unified_simulation(
         duration_seconds=req.get("total_time"),
         parameters=_merge_parameters(
             {
+                "host_material": material,
                 "reactant": (req.get("material") or {}).get("reactant"),
+                "radiant_calorimetry": bool(lattice.get("radiant_calorimetry")),
                 "rate_mode": rate_mode,
                 "use_theory_pipeline": req.get("use_theory_pipeline"),
                 "enabled_theories": req.get("enabled_theories"),
@@ -199,7 +201,9 @@ async def persist_bubble_lattice(
         duration_seconds=None,
         parameters=_merge_parameters(
             {
+                "host_material": material,
                 "reactant": (req.get("material") or {}).get("reactant"),
+                "radiant_calorimetry": bool(lattice.get("radiant_calorimetry")),
                 "rate_mode": req.get("rate_mode"),
                 "frequency_khz": bubble.get("frequency_khz"),
                 "initial_radius_um": bubble.get("initial_radius_um"),
@@ -231,9 +235,14 @@ async def persist_theory_pipeline(
     req = _dump(request)
     payload = result.to_dict() if hasattr(result, "to_dict") else _dump(result)
     conditions = req.get("conditions") or payload.get("conditions") or {}
-    material = str(conditions.get("material_system") or "palladium")
-    if "_" in material:
-        material = material.split("_", 1)[0]
+    material_system = str(conditions.get("material_system") or "")
+    host_from_system = (
+        material_system.split("_", 1)[0] if "_" in material_system else material_system
+    )
+    material = str(conditions.get("host_material") or host_from_system or "palladium")
+    reactant = (
+        material_system.split("_", 1)[1] if "_" in material_system else None
+    )
     temperature = float(conditions.get("temperature") or 300.0)
     provenance = provenance_from_mapping(req)
     combined = payload.get("combined_enhancement")
@@ -260,6 +269,8 @@ async def persist_theory_pipeline(
             {
                 "enabled_theories": req.get("enabled_theories") or payload.get("enabled_theories"),
                 "material_system": conditions.get("material_system"),
+                "host_material": material,
+                "reactant": reactant,
             },
             req,
         ),

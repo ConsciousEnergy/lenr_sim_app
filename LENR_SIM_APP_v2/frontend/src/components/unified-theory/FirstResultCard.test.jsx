@@ -99,4 +99,29 @@ describe('FirstResultCard', () => {
     expect(screen.queryByText(/Point estimate/i)).not.toBeInTheDocument();
     expect(screen.queryByText(/reactions·m/i)).not.toBeInTheDocument();
   });
+
+  test('places Miles two scales beside model watts on a Pd-D run', () => {
+    render(
+      <FirstResultCard
+        simulationData={{
+          ...UNDERFLOW_RUN,
+          observables: { excess_heat_watts: 1e-18 },
+        }}
+        parameters={{ hostMaterial: 'palladium', reactant: 'deuterium' }}
+        eventBasis={{}}
+      />,
+    );
+    expect(screen.getByTestId('first-result-literature-heat-readout-model-watts')).toHaveTextContent(
+      '1.00e-18 W',
+    );
+    expect(screen.getByTestId('first-result-literature-heat-readout-q-miles-1993')).toHaveTextContent(
+      'seed 1 W',
+    );
+    expect(screen.getByTestId('first-result-literature-heat-readout-q-miles-1993')).toHaveTextContent(
+      'literature peak 0.52 W',
+    );
+    expect(screen.getByTestId('first-result-literature-heat-readout-honesty')).toHaveTextContent(
+      /not the literature wattage/i,
+    );
+  });
 });

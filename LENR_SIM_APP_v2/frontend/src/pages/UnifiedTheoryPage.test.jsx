@@ -15,6 +15,7 @@ jest.mock('../contexts/PhysicsContext', () => ({
   usePhysics: () => ({
     setSimulationResult: mockSetSimulationResult,
     theoryResult: null,
+    setTheoryResult: jest.fn(),
   }),
 }));
 

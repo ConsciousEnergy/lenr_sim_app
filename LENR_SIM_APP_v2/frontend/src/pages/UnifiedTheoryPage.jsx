@@ -400,7 +400,7 @@ const CONTRADICTION_REASON_LABELS = {
 
 function UnifiedTheoryPage() {
   const [searchParams, setSearchParams] = useSearchParams();
-  const { setSimulationResult, theoryResult } = usePhysics();
+  const { setSimulationResult, theoryResult, setTheoryResult } = usePhysics();
   // State management
   const [selectedSystem, setSelectedSystem] = useState('pd_d');
   const [parameters, setParameters] = useState(SYSTEM_PRESETS.pd_d);
@@ -638,7 +638,9 @@ function UnifiedTheoryPage() {
         loading_ratio: frozenParams.loadingRatio,
         driving_frequency_khz: frozenParams.frequency,
         parameters: {
+          host_material: frozenParams.hostMaterial,
           reactant: frozenParams.reactant,
+          radiant_calorimetry: Boolean(frozenParams.radiantCalorimetry),
           initial_bubble_radius: frozenParams.initialBubbleRadius,
           selected_system: frozen.selected_system,
           run_id: frozen.run_id,
@@ -713,8 +715,9 @@ function UnifiedTheoryPage() {
     setParameters(SYSTEM_PRESETS[systemKey]);
     setSimulationData(null);
     setCommittedRun(null);
+    setTheoryResult(null);
     applyAnalogHostUncertainty(systemKey, setIncludeUncertainty, setUncertaintySamples);
-  }, []);
+  }, [setTheoryResult]);
 
   const restoreCommittedInputs = useCallback(() => {
     if (!committedRun) return;
@@ -1997,6 +2000,7 @@ function UnifiedTheoryPage() {
                 simulationData={simulationData}
                 parameters={resultsParameters}
                 eventBasis={eventBasis}
+                theoryResult={theoryResult}
               />
             </Box>
           )}
@@ -2142,6 +2146,7 @@ function UnifiedTheoryPage() {
                 <ResultsPanel
                   simulationData={simulationData}
                   parameters={resultsParameters}
+                  theoryResult={theoryResult}
                   detailLevel={detailLevel}
                   showFirstResultCard={false}
                   onOpenGlossary={() => setGlossaryOpen(true)}

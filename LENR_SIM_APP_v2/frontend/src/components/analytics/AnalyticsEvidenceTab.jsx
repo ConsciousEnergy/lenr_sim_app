@@ -34,6 +34,11 @@ import AnalyticsScienceEvidencePanel from './AnalyticsScienceEvidencePanel';
 import ExperimentHonestClosureChips from './ExperimentHonestClosureChips';
 import ExperimentSourceChip from './ExperimentSourceChip';
 import HoldoutStatusBoardPanel from './HoldoutStatusBoardPanel';
+import LiteratureHeatComparisonPanel from './LiteratureHeatComparisonPanel';
+import LiteratureHeatComparison, {
+  resolveLiteratureHeatComparison,
+} from '../physics/LiteratureHeatComparison';
+import { associationFromHistoryRow } from './literatureHeatComparisonFreeze';
 import SHeatLadderPanel from './SHeatLadderPanel';
 import {
   formatAssociation,
@@ -74,6 +79,7 @@ export default function AnalyticsEvidenceTab({
       </Typography>
       <AnalyticsScienceEvidencePanel />
       <HoldoutStatusBoardPanel />
+      <LiteratureHeatComparisonPanel />
       <SHeatLadderPanel />
 
       <Paper sx={{ p: 2 }} data-testid="evidence-history-panel">
@@ -238,8 +244,17 @@ export default function AnalyticsEvidenceTab({
                   <TableCell align="right" data-testid="history-energy-kev">
                     {formatEnergyKev(row.energyOutput)}
                   </TableCell>
-                  <TableCell align="right" data-testid="history-power-watts">
-                    {formatPowerWatts(row.excessHeatWatts)}
+                  <TableCell align="right">
+                    <Box data-testid="history-power-watts">
+                      {formatPowerWatts(row.excessHeatWatts)}
+                    </Box>
+                    <LiteratureHeatComparison
+                      comparison={resolveLiteratureHeatComparison(
+                        associationFromHistoryRow(row),
+                      )}
+                      compact
+                      testIdPrefix={`history-literature-heat-${row.id}`}
+                    />
                   </TableCell>
                   <TableCell>
                     {row.timestamp ? new Date(row.timestamp).toLocaleDateString() : 'N/A'}
