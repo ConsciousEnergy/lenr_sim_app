@@ -299,6 +299,10 @@ describe('AnalyticsPage honest metrics', () => {
       /Eligible \/ AFFIRM|not lab posteriors/i,
     );
     expect(screen.getByTestId('analytics-science-evidence-panel')).toBeInTheDocument();
+    expect(screen.getByTestId('holdout-status-board-panel')).toBeInTheDocument();
+    expect(screen.getByTestId('holdout-status-board-verdict')).toHaveTextContent(
+      'insufficient_holdout_data',
+    );
     expect(screen.getByTestId('analytics-5b-honesty')).toHaveTextContent(
       /lenr_proved: false/i,
     );

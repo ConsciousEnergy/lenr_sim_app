@@ -33,6 +33,7 @@ import {
 import AnalyticsScienceEvidencePanel from './AnalyticsScienceEvidencePanel';
 import ExperimentHonestClosureChips from './ExperimentHonestClosureChips';
 import ExperimentSourceChip from './ExperimentSourceChip';
+import HoldoutStatusBoardPanel from './HoldoutStatusBoardPanel';
 import SHeatLadderPanel from './SHeatLadderPanel';
 import {
   formatAssociation,
@@ -72,6 +73,7 @@ export default function AnalyticsEvidenceTab({
         “≥5σ met”.
       </Typography>
       <AnalyticsScienceEvidencePanel />
+      <HoldoutStatusBoardPanel />
       <SHeatLadderPanel />
 
       <Paper sx={{ p: 2 }} data-testid="evidence-history-panel">
