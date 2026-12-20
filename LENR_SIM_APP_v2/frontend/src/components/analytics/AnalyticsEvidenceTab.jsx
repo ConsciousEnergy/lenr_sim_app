@@ -1,6 +1,6 @@
 /**
- * Evidence tab — σ ladder, science evidence panel, History with honest-closure chips.
- * Primary path: Overview → Evidence (≤2 clicks to σ ladder + closure chips).
+ * Evidence tab — holdout verdict and literature comparison first, then σ ladder,
+ * science evidence, and History with honest-closure chips.
  */
 import React from 'react';
 import {
@@ -69,6 +69,15 @@ export default function AnalyticsEvidenceTab({
   return (
     <Stack spacing={2}>
       <Typography variant="h2" sx={{ typography: 'h6', fontWeight: 600 }}>
+        Holdout verdict and literature comparison
+      </Typography>
+      <Typography variant="body2" color="text.secondary" data-testid="evidence-landing-blurb">
+        The frozen holdout verdict and Miles / Kasagi / McKubre literature heat
+        sit first. SQL session averages and charts stay on Overview.
+      </Typography>
+      <HoldoutStatusBoardPanel />
+      <LiteratureHeatComparisonPanel />
+      <Typography variant="h2" sx={{ typography: 'h6', fontWeight: 600 }}>
         Science evidence & honest closure
       </Typography>
       <Typography variant="body2" color="text.secondary" data-testid="evidence-honesty-blurb">
@@ -91,8 +100,6 @@ export default function AnalyticsEvidenceTab({
         </Typography>
       </Box>
       <AnalyticsScienceEvidencePanel />
-      <HoldoutStatusBoardPanel />
-      <LiteratureHeatComparisonPanel />
       <SHeatLadderPanel />
 
       <Paper sx={{ p: 2 }} data-testid="evidence-history-panel">

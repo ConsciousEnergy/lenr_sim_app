@@ -8,6 +8,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 ### Added
+- Analytics now opens on the frozen holdout verdict and Miles / Kasagi /
+  McKubre literature heat comparison. SQL session charts and Avg Enhancement
+  stay on Overview. `insufficient_holdout_data` and 0 computable residuals
+  stay as recorded. `lenr_proved` stays false; `EQ-OPEN-*` stay OPEN.
 - Named-case Unified results can opt in to the engine’s matched-input
   Rayleigh–Plesset vs Keller–Miksis comparison after the first result. The
   diagnostic shows resolved extrema, validity, auto-switch stability, and the
