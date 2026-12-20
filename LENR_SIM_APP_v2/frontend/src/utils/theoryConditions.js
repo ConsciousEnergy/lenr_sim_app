@@ -112,5 +112,8 @@ export const buildTheoryConditions = ({ parameters } = {}) => {
   if (params.hostMaterial) {
     conditions.host_material = params.hostMaterial;
   }
+  if (params.hostMaterial && params.reactant) {
+    conditions.material_system = `${params.hostMaterial}_${params.reactant}`;
+  }
   return conditions;
 };

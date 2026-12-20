@@ -90,6 +90,14 @@ describe('buildTheoryConditions', () => {
     expect(zr.molecular_beam_species).toBe('D1');
   });
 
+  it('records host and reactant as material_system for literature association', () => {
+    const pdD = buildTheoryConditions({
+      parameters: { hostMaterial: 'palladium', reactant: 'deuterium' },
+    });
+    expect(pdD.material_system).toBe('palladium_deuterium');
+    expect(buildTheoryConditions().material_system).toBeUndefined();
+  });
+
   it('uses the nickel host electron density when the Unified chip is Ni-H', () => {
     const ni = buildTheoryConditions({
       parameters: { hostMaterial: 'nickel' },

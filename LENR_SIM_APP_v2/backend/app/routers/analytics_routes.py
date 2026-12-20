@@ -634,6 +634,31 @@ async def get_holdout_status_board():
     return to_json_safe(board)
 
 
+@router.get("/literature-heat-comparison")
+async def get_literature_heat_comparison():
+    """
+    Read-only Miles / Kasagi / McKubre literature heat comparison catalog.
+
+    Places literature Q, typed MoE class, and pairing status for reviewer
+    comparison. Never fits the engine to literature watts, never invents
+    ``sigma_Q``, never treats seed-scale watts as measurements, never sets
+    ``lenr_proved``.
+    """
+    from app.data.literature_heat_comparison import literature_heat_comparison_board
+
+    try:
+        board = await run_in_threadpool(literature_heat_comparison_board)
+    except Exception as exc:
+        logger.exception("literature-heat-comparison unavailable")
+        raise HTTPException(status_code=500, detail=str(exc)) from exc
+
+    board["closes_eq_open"] = False
+    board["lenr_proved"] = False
+    board["claim_tier_raised"] = False
+    board["live_endpoint"] = "GET /api/analytics/literature-heat-comparison"
+    return to_json_safe(board)
+
+
 @router.get("/s-heat-ladder")
 async def get_s_heat_ladder():
     """

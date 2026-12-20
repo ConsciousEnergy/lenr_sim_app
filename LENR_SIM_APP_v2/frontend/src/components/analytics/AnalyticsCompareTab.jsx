@@ -18,6 +18,10 @@ import {
   formatPowerWatts,
 } from './analyticsFormatters';
 import ClaimTierChip from './ClaimTierChip';
+import LiteratureHeatComparison, {
+  resolveLiteratureHeatComparison,
+} from '../physics/LiteratureHeatComparison';
+import { associationFromHistoryRow } from './literatureHeatComparisonFreeze';
 
 export default function AnalyticsCompareTab({
   selectedSimulations = [],
@@ -99,6 +103,13 @@ export default function AnalyticsCompareTab({
                         {formatPowerWatts(sim.excessHeatWatts)}
                       </Typography>
                     </Box>
+                    <LiteratureHeatComparison
+                      comparison={resolveLiteratureHeatComparison(
+                        associationFromHistoryRow(sim),
+                      )}
+                      compact
+                      testIdPrefix={`compare-literature-heat-${id}`}
+                    />
                     <Box sx={{ display: 'flex', justifyContent: 'space-between' }}>
                       <Typography variant="body2" color="text.secondary">
                         Fusion Rate:

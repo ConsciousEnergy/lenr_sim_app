@@ -8,6 +8,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 ### Added
+- Miles, Kasagi, and McKubre literature Q, typed MoE class, and pairing
+  status now sit beside simulated watts on associated runs and Analytics
+  cells. Miles shows seed **1.0 W** and literature peak **0.52 W** as two
+  scales. Kasagi shows **1.1 W ± 0.08 W** and **0.9 W ± 0.08 W** as the only
+  discovery-grade calorimetry pairs in the tree. Model watts stay model
+  watts; the engine is not fitted to literature heat. Unified unbridged
+  nulls stay labelled as algebraic, not a measured residual of zero and not
+  the literature wattage. `lenr_proved` stays false; `EQ-OPEN-*` stay OPEN.
 - Analytics Evidence now shows a frozen holdout status board for all 19
   `literature_baselines.v1.json` rows: train / holdout / excluded, typed
   residual status, and verdict `insufficient_holdout_data` with 0 computable

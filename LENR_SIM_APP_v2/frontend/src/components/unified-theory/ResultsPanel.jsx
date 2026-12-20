@@ -43,6 +43,11 @@ import {
 } from '../../utils/review03BadgeLabels';
 import { missingReactantName, normalizeDetailLevel } from '../../utils/review03ProgressiveDisclosure';
 import FirstResultCard from './FirstResultCard';
+import HeatBridgeHonestyChips from '../physics/HeatBridgeHonestyChips';
+import LiteratureHeatComparison, {
+  resolveLiteratureHeatComparison,
+  resolveModelWatts,
+} from '../physics/LiteratureHeatComparison';
 import CollapseExtremaReadout from './CollapseExtremaReadout';
 import { hasCollapseExtremaReadout } from '../../utils/collapseExtremaReadout';
 import PressureIdentificationPanel from './PressureIdentificationPanel';
@@ -76,6 +81,7 @@ export default function ResultsPanel({
   onRecomputeEvents,
   detailLevel = 'explorer',
   showFirstResultCard = true,
+  theoryResult,
 }) {
   const fanData = getUncertaintyFanData(simulationData);
   const mechanismFanData = getMechanismUncertaintyFanData(simulationData);
@@ -93,6 +99,18 @@ export default function ResultsPanel({
   const showResearcherBlocks = !isExplorer;
   const [auditOpen, setAuditOpen] = useState(isDeveloper);
   const [provenanceOpen, setProvenanceOpen] = useState(isDeveloper);
+  const literatureHeat = resolveLiteratureHeatComparison({
+    simulationData,
+    literatureId: parameters?.literatureId || parameters?.literature_id,
+    hostMaterial: parameters?.hostMaterial || parameters?.host_material,
+    reactant: parameters?.reactant,
+    radiant: Boolean(parameters?.radiantCalorimetry || parameters?.radiant_calorimetry),
+    heatingMode: parameters?.heatingMode || parameters?.heating_mode,
+  });
+  const modelWatts = resolveModelWatts(
+    simulationData,
+    theoryResult?.total_energy_watts,
+  );
   useEffect(() => {
     setAuditOpen(isDeveloper);
     setProvenanceOpen(isDeveloper);
@@ -107,6 +125,25 @@ export default function ResultsPanel({
       eventBasis={eventBasis}
     />
   </Grid>
+  )}
+  {literatureHeat && (
+    <Grid size={12}>
+      <Paper sx={{ p: 2 }} variant="outlined" data-testid="results-literature-heat">
+        <Typography variant="h6" gutterBottom>
+          Literature heat beside model watts
+        </Typography>
+        <LiteratureHeatComparison
+          comparison={literatureHeat}
+          modelWatts={modelWatts}
+          testIdPrefix="results-literature-heat-readout"
+        />
+        <HeatBridgeHonestyChips
+          observablesBridge={simulationData?.observables_bridge}
+          analyticsTransparency={simulationData?.analytics_transparency}
+          testIdPrefix="results-heat-bridge-honesty"
+        />
+      </Paper>
+    </Grid>
   )}
   {(isLocalFallback || isStreamPreview) && (
     <Grid size={{ xs: 12 }}>
