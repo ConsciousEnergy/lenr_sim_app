@@ -114,6 +114,7 @@ import {
   sanitizeFallbackCollapseResults,
   scientificCommittedRun,
 } from '../utils/previewBoundaries';
+import { formatRouteModeLabel } from '../utils/routeModeDisplay';
 
 const VisualizationPanel = lazy(() => import('../components/unified-theory/VisualizationPanel'));
 
@@ -1182,7 +1183,7 @@ function UnifiedTheoryPage() {
         success: true,
       });
       setAlertMessage(
-        'Server export downloaded (lenr-run-export-v1). Model output ≠ laboratory proof.',
+        'Model run JSON downloaded. Model output is not a laboratory measurement.',
       );
       setAlertSeverity('success');
       setAlertOpen(true);
@@ -1564,8 +1565,8 @@ function UnifiedTheoryPage() {
           <PreviewProvenanceBanner simulationData={simulationData} sx={{ mb: 2 }} />
           {showScientificRecordNote && (
             <Alert severity="info" sx={{ mb: 2 }} data-testid="scientific-record-separate-note">
-              On-screen results are a preview record ({displayRouteMode}). CSV, Analytics,
-              Share, and Save this run still use integrated run{' '}
+              On-screen results are a preview record ({formatRouteModeLabel(displayRouteMode)}). CSV, Analytics,
+              Share, and Save model run still use integrated run{' '}
               <strong>{exportCommittedRun.run_id.slice(0, 8)}</strong> until a new integrated
               simulation completes.
             </Alert>
@@ -1663,9 +1664,8 @@ function UnifiedTheoryPage() {
           />
         </Box>
         <Typography variant="caption" color="text.secondary" display="block" sx={{ mt: 0.5 }}>
-          Unified model JSON = server <code>lenr-run-export-v1</code>. Save this run freezes
-          request+response+sample. Pack = <code>umlenr-benchmark-pack-v1</code>. Model ≠ lab;
-          EQ-OPEN stay OPEN.
+          Unified model JSON saves the committed model run. Save model run freezes
+          request, response, and sample. Model output is not a laboratory measurement.
         </Typography>
         <Paper sx={{ p: 1.5, mt: 2, bgcolor: 'action.hover' }}>
           <Typography variant="caption" color="text.secondary">Live Status</Typography>
@@ -1732,7 +1732,7 @@ function UnifiedTheoryPage() {
                 }
               />
               <Chip
-                label={`Mode: ${simulationData.validation?.route_mode || 'unknown'}`}
+                label={`Mode: ${formatRouteModeLabel(simulationData.validation?.route_mode)}`}
                 color="default"
               />
             </Stack>
@@ -1879,7 +1879,7 @@ function UnifiedTheoryPage() {
         title={
           honestyKind === 'benchmark-pack'
             ? 'Download UMLENR P1–P6 benchmark pack'
-            : 'Download server lenr-run-export-v1'
+            : 'Download model run JSON'
         }
         confirmLabel={honestyKind === 'benchmark-pack' ? 'Download zip' : 'Download JSON'}
         testIdPrefix="unified-export-honesty"

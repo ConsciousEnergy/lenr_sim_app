@@ -587,12 +587,10 @@ export default function ResultsPanel({
   <Grid size={12}>
     <Alert severity="info">
       <Typography variant="body2" data-testid="results-exploratory-model-note">
-        The visualization shows an <strong>exploratory model</strong> of ionic double-layer bubbles
-        collapsing onto hydrogen-loaded lattice materials. In this model, protons are labelled by
-        force regime: <strong>EM {'->'} Screened {'->'} Weak Capture {'->'} Nuclear</strong>.
-        Modelled enhancement peaks at minimum bubble radius when compression maximizes field strength.
-        Collapse hydro is {CAMPAIGN_EVIDENCE.hydro_label}, not proof of nuclear rates
-        {isExplorer ? '' : '; EQ-OPEN-* stay OPEN'} and lenr_proved stays false.
+        This is an exploratory model of ionic double-layer bubbles collapsing onto
+        hydrogen-loaded lattice materials. Collapse hydro is {CAMPAIGN_EVIDENCE.hydro_label},
+        not proof of nuclear rates{isExplorer ? '' : '; EQ-OPEN-* stay OPEN'} and
+        lenr_proved stays false.
       </Typography>
     </Alert>
   </Grid>

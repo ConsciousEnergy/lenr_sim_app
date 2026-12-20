@@ -43,9 +43,8 @@ export default function LaboratoryExperimentsPage() {
           </Typography>
         </Stack>
         <Typography variant="body1" color="text.secondary" paragraph>
-          First-class experimental path for resolving open questions or producing governed positive
-          results — without closing EQ-OPEN-* or flipping <code>lenr_proved</code>. Soft analytics
-          clear ≠ discovery. Lab Ask met ≠ EQ-OPEN discharge.
+          Experimental path for the still-open questions. Model outputs are not
+          laboratory measurements. EQ-OPEN stay OPEN.
         </Typography>
 
         <Stack
@@ -56,32 +55,6 @@ export default function LaboratoryExperimentsPage() {
           sx={{ mb: 2 }}
           data-testid="lab-experiments-honesty-chips"
         >
-          <Chip
-            size="small"
-            color="warning"
-            variant="outlined"
-            label="lenr_proved: false"
-            sx={{ fontFamily: 'monospace', fontSize: '0.65rem' }}
-          />
-          <Chip
-            size="small"
-            color="warning"
-            variant="outlined"
-            label="EQ-OPEN: OPEN"
-            sx={{ fontFamily: 'monospace', fontSize: '0.65rem' }}
-          />
-          <Chip
-            size="small"
-            variant="outlined"
-            label="ask met ≠ discharge"
-            sx={{ fontSize: '0.65rem' }}
-          />
-          <Chip
-            size="small"
-            variant="outlined"
-            label="refuse fabricated σ_Q"
-            sx={{ fontSize: '0.65rem' }}
-          />
           {OPEN_EQ_IDS.map((id) => (
             <Chip
               key={id}
@@ -93,6 +66,49 @@ export default function LaboratoryExperimentsPage() {
             />
           ))}
         </Stack>
+        <Box
+          component="details"
+          data-testid="lab-experiments-header-details"
+          sx={{ mb: 2 }}
+        >
+          <Box component="summary" sx={{ cursor: 'pointer' }}>
+            <Typography component="span" variant="body2" sx={{ fontWeight: 600 }}>
+              Details
+            </Typography>
+          </Box>
+          <Typography variant="body2" color="text.secondary" sx={{ mt: 1, mb: 1 }}>
+            Soft analytics clear is not discovery. Lab Ask met does not discharge
+            EQ-OPEN. lenr_proved stays false.
+          </Typography>
+          <Stack direction="row" spacing={0.5} useFlexGap flexWrap="wrap">
+            <Chip
+              size="small"
+              color="warning"
+              variant="outlined"
+              label="lenr_proved: false"
+              sx={{ fontFamily: 'monospace', fontSize: '0.65rem' }}
+            />
+            <Chip
+              size="small"
+              color="warning"
+              variant="outlined"
+              label="EQ-OPEN: OPEN"
+              sx={{ fontFamily: 'monospace', fontSize: '0.65rem' }}
+            />
+            <Chip
+              size="small"
+              variant="outlined"
+              label="ask met ≠ discharge"
+              sx={{ fontSize: '0.65rem' }}
+            />
+            <Chip
+              size="small"
+              variant="outlined"
+              label="refuse fabricated σ_Q"
+              sx={{ fontSize: '0.65rem' }}
+            />
+          </Stack>
+        </Box>
 
         <Alert severity="info" sx={{ mb: 2 }} data-testid="lab-experiments-corpus-hub">
           <AlertTitle>Corpus honesty hub</AlertTitle>

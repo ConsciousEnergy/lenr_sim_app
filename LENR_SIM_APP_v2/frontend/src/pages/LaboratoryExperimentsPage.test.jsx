@@ -18,12 +18,14 @@ describe('LaboratoryExperimentsPage (HIP-03)', () => {
       /Laboratory Experiments/i,
     );
     const chips = screen.getByTestId('lab-experiments-honesty-chips');
-    expect(chips).toHaveTextContent(/lenr_proved: false/i);
-    expect(chips).toHaveTextContent(/ask met ≠ discharge/i);
-    expect(chips).toHaveTextContent(/refuse fabricated σ_Q/i);
     OPEN_EQ_IDS.forEach((id) => {
       expect(chips).toHaveTextContent(new RegExp(`${id}: OPEN`));
     });
+    const details = screen.getByTestId('lab-experiments-header-details');
+    expect(details).toHaveTextContent(/lenr_proved: false/i);
+    expect(details).toHaveTextContent(/ask met ≠ discharge/i);
+    expect(details).toHaveTextContent(/refuse fabricated σ_Q/i);
+    expect(screen.getByText(/not laboratory measurements/i)).toBeInTheDocument();
     expect(screen.queryByText(/lenr_proved:\s*true/i)).not.toBeInTheDocument();
     expect(screen.queryByText(/EQ-OPEN-[A-Z]+-01: CLOSED/)).not.toBeInTheDocument();
   });

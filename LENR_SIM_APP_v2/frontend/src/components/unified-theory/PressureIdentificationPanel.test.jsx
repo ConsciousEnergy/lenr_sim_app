@@ -29,7 +29,7 @@ describe('PressureIdentificationPanel', () => {
       /lenr-enhancement-pressure-choice-v1/i,
     );
     expect(screen.getByTestId('enhancement-pressure-choice-active')).toHaveTextContent(
-      /reporting_proxy/i,
+      /Reporting-proxy pressure/i,
     );
     expect(screen.queryByTestId('pressure-fields-block')).not.toBeInTheDocument();
   });
@@ -47,7 +47,7 @@ describe('PressureIdentificationPanel', () => {
       />,
     );
     expect(screen.getByTestId('enhancement-pressure-choice-active')).toHaveTextContent(
-      /gas_law/i,
+      /Solver gas-law pressure/i,
     );
   });
 

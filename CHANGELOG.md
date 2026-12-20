@@ -23,6 +23,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   not invented. `lenr_proved` stays false; `EQ-OPEN-*` stay OPEN.
 
 ### Changed
+- Run-path headers keep one model-vs-lab honesty sentence. Repeated
+  `lenr_proved` / AFFIRM / version-map essays sit behind Details on Paper,
+  Analytics Evidence, and Laboratory Experiments. The Unified Mode chip now
+  says **Bubble–lattice model** instead of `bubble_lattice_legacy`. Export
+  controls say **Save model run** and **model run JSON** instead of
+  `lenr-run-export-v1`. Technical IDs stay in the export file and Developer
+  detail. `lenr_proved` stays false; `EQ-OPEN-*` stay OPEN.
 - First-visit researcher path now starts with a named case, then the model
   result, then literature comparison, then Open Questions. The dashboard hero
   leads with **Run a named case**. Quantum Tunneling, Bubble Fusion, and the

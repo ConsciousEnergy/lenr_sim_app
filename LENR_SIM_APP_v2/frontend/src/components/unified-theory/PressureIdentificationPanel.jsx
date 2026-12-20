@@ -16,6 +16,7 @@ import {
   peakFinite,
   sampleAtIndex,
 } from '../../utils/pressureReportingLabels';
+import { formatEnhancementPressureChoiceLabel } from '../../utils/routeModeDisplay';
 
 function FieldLine({ label, value, testId }) {
   return (
@@ -71,7 +72,7 @@ export default function PressureIdentificationPanel({ simulationData }) {
         sx={{ mt: 0.5 }}
         data-testid="enhancement-pressure-choice-active"
       >
-        {ENHANCEMENT_PRESSURE_CHOICE_LABEL}: <strong>{activeChoice}</strong>
+        {ENHANCEMENT_PRESSURE_CHOICE_LABEL}: <strong>{formatEnhancementPressureChoiceLabel(activeChoice)}</strong>
       </Typography>
 
       {gasPeak != null && (

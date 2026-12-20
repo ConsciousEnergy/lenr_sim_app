@@ -33,6 +33,7 @@ import { CLOSURE_SURFACE_LINKS } from '../../config/unifiedTheoryScienceEvidence
 import ResearchCrossLinks from '../research/ResearchCrossLinks';
 import EngineMaturityBadge from '../EngineMaturityBadge';
 import OpenQuestionsShortRows from './OpenQuestionsShortRows';
+import { formatRouteModeLabel } from '../../utils/routeModeDisplay';
 import OpenQuestionsLeanAffirmDetails from './OpenQuestionsLeanAffirmDetails';
 
 // three / @react-three ship in their own chunk; only load them when a WH with
@@ -575,8 +576,7 @@ export default function OpenQuestionsVirtualLab({
       <Typography variant="h6" gutterBottom>Open questions virtual lab</Typography>
       <OpenQuestionsShortRows />
       <Typography variant="body2" color="text.secondary" sx={{ mb: 1 }}>
-        When and how under named conditions and data. Not a nature theorem. EQ-OPEN stay OPEN.
-        lenr_proved stays false.
+        When and how under named conditions. EQ-OPEN stay OPEN. lenr_proved stays false.
       </Typography>
       <OpenQuestionsLeanAffirmDetails openQuestions={oq} />
       <ResearchCrossLinks current="open-questions" testId="open-questions-research-crosslinks" />
@@ -719,7 +719,7 @@ export default function OpenQuestionsVirtualLab({
 
       <Typography variant="subtitle2" sx={{ mt: 2 }}>Composition (three engines, never multiplied)</Typography>
       <Typography variant="body2" color="text.secondary">
-        route_mode: {oq.route_mode || routeMode || 'unknown'} · not combinable
+        Model: {formatRouteModeLabel(oq.route_mode || routeMode)} · not combinable
       </Typography>
       {illegal != null && (
         <Typography

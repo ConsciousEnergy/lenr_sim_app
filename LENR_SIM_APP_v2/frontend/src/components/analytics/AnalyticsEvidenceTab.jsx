@@ -72,11 +72,24 @@ export default function AnalyticsEvidenceTab({
         Science evidence & honest closure
       </Typography>
       <Typography variant="body2" color="text.secondary" data-testid="evidence-honesty-blurb">
-        Scores and avenues are model association, not lab posteriors. Eligible / AFFIRM
-        payloads are bookkeeping only — they do not close EQ-OPEN-* or set{' '}
-        <code>lenr_proved</code>. Soft chips stay <code>analytics_gates_clear</code>, never
-        “≥5σ met”.
+        Scores are model association, not laboratory measurements.
       </Typography>
+      <Box
+        component="details"
+        data-testid="evidence-honesty-details"
+        sx={{ mt: -1 }}
+      >
+        <Box component="summary" sx={{ cursor: 'pointer' }}>
+          <Typography component="span" variant="body2" sx={{ fontWeight: 600 }}>
+            Details
+          </Typography>
+        </Box>
+        <Typography variant="body2" color="text.secondary" sx={{ mt: 0.75 }}>
+          Eligible / AFFIRM payloads are bookkeeping only — they do not close EQ-OPEN-*
+          or set <code>lenr_proved</code>. Soft chips stay <code>analytics_gates_clear</code>,
+          never “≥5σ met”.
+        </Typography>
+      </Box>
       <AnalyticsScienceEvidencePanel />
       <HoldoutStatusBoardPanel />
       <LiteratureHeatComparisonPanel />
