@@ -126,4 +126,35 @@ describe('ResultsPanel epistemic posture', () => {
     expect(screen.getByText('Peak Proton Phases')).toBeInTheDocument();
     expect(screen.getByTestId('formal-audit-details')).toBeInTheDocument();
   });
+
+  test('Open Questions landing expands the five OPEN rows', () => {
+    render(
+      <ResultsPanel
+        simulationData={{
+          ...SIM,
+          open_questions: {
+            schema: 'lenr-open-questions-v1',
+            determination: { status: 'OPEN' },
+            q_mev_gap: { id: 'EQ-OPEN-MEV-01', status: 'OPEN' },
+            q_radiation: { id: 'EQ-OPEN-RAD-01', status: 'OPEN' },
+            q_statistical: { id: 'EQ-OPEN-RATE-01', status: 'OPEN' },
+            q_electron_capture: { id: 'EQ-OPEN-EC-01', status: 'OPEN' },
+            q_integrated_yield: { id: 'EQ-OPEN-YIELD-01', status: 'OPEN' },
+            lenr_proved: false,
+          },
+        }}
+        parameters={{}}
+        onOpenGlossary={() => {}}
+        expandOpenQuestions
+      />,
+    );
+    expect(screen.getByTestId('formal-audit-details')).toHaveAttribute('id', 'open-questions');
+    expect(screen.getByTestId('open-questions-virtual-lab')).toBeVisible();
+    expect(screen.getByTestId('open-questions-short-rows')).toBeInTheDocument();
+    expect(screen.getByTestId('open-questions-short-row-EQ-OPEN-MEV-01')).toHaveTextContent('OPEN');
+    expect(screen.getByTestId('open-questions-short-row-EQ-OPEN-YIELD-01')).toHaveTextContent(
+      /Still missing:/,
+    );
+    expect(screen.getByTestId('open-questions-lean-affirm-details')).toBeInTheDocument();
+  });
 });

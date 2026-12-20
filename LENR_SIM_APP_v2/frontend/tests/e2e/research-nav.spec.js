@@ -15,7 +15,7 @@ test.describe('Researcher nav (Theme C)', () => {
     );
     await expect(page.getByRole('link', { name: /Open Questions/i })).toHaveAttribute(
       'href',
-      '/unified-theory?tab=results',
+      '/unified-theory?tab=open-questions',
     );
     await expect(page.getByRole('link', { name: /Laboratory Experiments/i })).toHaveAttribute(
       'href',

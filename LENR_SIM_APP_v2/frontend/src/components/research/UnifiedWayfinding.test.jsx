@@ -19,6 +19,6 @@ describe('UnifiedWayfinding', () => {
     const onSelectTab = jest.fn();
     render(<UnifiedWayfinding onSelectTab={onSelectTab} />);
     fireEvent.click(screen.getByLabelText(/Open Q:/i));
-    expect(onSelectTab).toHaveBeenCalledWith('results');
+    expect(onSelectTab).toHaveBeenCalledWith('open-questions');
   });
 });

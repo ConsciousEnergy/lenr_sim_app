@@ -32,9 +32,8 @@ import { CLAIM_TIERS } from '../../utils/theoryGovernance';
 import { CLOSURE_SURFACE_LINKS } from '../../config/unifiedTheoryScienceEvidence';
 import ResearchCrossLinks from '../research/ResearchCrossLinks';
 import EngineMaturityBadge from '../EngineMaturityBadge';
-import AffirmativeUnderwriteHonesty, {
-  AFFIRM_ELIGIBLE_BANNER,
-} from './AffirmativeUnderwriteHonesty';
+import OpenQuestionsShortRows from './OpenQuestionsShortRows';
+import OpenQuestionsLeanAffirmDetails from './OpenQuestionsLeanAffirmDetails';
 
 // three / @react-three ship in their own chunk; only load them when a WH with
 // Dicke geometry is actually present. If that chunk fails to evaluate (e.g. the
@@ -233,10 +232,6 @@ function QuestionRow({ title, block, dimmed = false, children }) {
           <LeanId key={id} id={id} />
         ))}
       </Stack>
-      <AffirmativeUnderwriteHonesty
-        underwrite={block.affirmative_underwrite}
-        questionId={block.id}
-      />
       {children}
     </Box>
   );
@@ -578,11 +573,12 @@ export default function OpenQuestionsVirtualLab({
   return (
     <Paper sx={{ p: 2 }} variant="outlined" data-testid="open-questions-virtual-lab">
       <Typography variant="h6" gutterBottom>Open questions virtual lab</Typography>
+      <OpenQuestionsShortRows />
       <Typography variant="body2" color="text.secondary" sx={{ mb: 1 }}>
-        When and how under named conditions and data. Not a nature theorem. Not LENR_PROVED.
-        Model when/how exploration is distinct from corpus NEXT_LAB MoE asks — Lab Ask met ≠
-        EQ-OPEN discharge. {AFFIRM_ELIGIBLE_BANNER}
+        When and how under named conditions and data. Not a nature theorem. EQ-OPEN stay OPEN.
+        lenr_proved stays false.
       </Typography>
+      <OpenQuestionsLeanAffirmDetails openQuestions={oq} />
       <ResearchCrossLinks current="open-questions" testId="open-questions-research-crosslinks" />
       <Stack
         direction="row"

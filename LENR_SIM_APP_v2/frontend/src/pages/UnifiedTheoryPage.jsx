@@ -35,12 +35,17 @@ import MenuBookIcon from '@mui/icons-material/MenuBook';
 import SaveIcon from '@mui/icons-material/Save';
 import HelpOutlineIcon from '@mui/icons-material/HelpOutline';
 import IconButton from '@mui/material/IconButton';
-import { Link as RouterLink, useSearchParams } from 'react-router-dom';
+import { Link as RouterLink, useLocation, useSearchParams } from 'react-router-dom';
 import { analyticsApi } from '../services/analyticsApi';
 import TheoryDocumentationPanel from '../components/physics/TheoryDocumentationPanel';
 import EnhancementTimelinePanel from '../components/unified-theory/EnhancementTimelinePanel';
 import ProtonPhasesPanel from '../components/unified-theory/ProtonPhasesPanel';
 import ResultsPanel from '../components/unified-theory/ResultsPanel';
+import OpenQuestionsLandingPanel from '../components/physics/OpenQuestionsLandingPanel';
+import {
+  isOpenQuestionsLanding,
+  scrollMainToOpenQuestions,
+} from '../utils/openQuestionsLanding';
 import DetailLevelToggle from '../components/unified-theory/DetailLevelToggle';
 import FirstResultCard from '../components/unified-theory/FirstResultCard';
 import UnifiedCaseDetails from '../components/unified-theory/UnifiedCaseDetails';
@@ -368,6 +373,10 @@ const CONTRADICTION_REASON_LABELS = {
 
 function UnifiedTheoryPage() {
   const [searchParams, setSearchParams] = useSearchParams();
+  const location = useLocation();
+  const openQuestionsLanding = isOpenQuestionsLanding(
+    searchParams.get('tab') || searchParams.get('focus'),
+  );
   const { setSimulationResult, theoryResult, setTheoryResult } = usePhysics();
   // State management
   const [selectedSystem, setSelectedSystem] = useState('pd_d');
@@ -468,7 +477,6 @@ function UnifiedTheoryPage() {
         setActiveTab(idx);
       }
     }
-
     const systemParam = searchParams.get('system');
     const shareKeys = ['temp', 'loading', 'pressure', 'freq', 'radius', 'cycles', 'rate'];
     const hasShareOverrides = shareKeys.some((key) => searchParams.has(key));
@@ -510,7 +518,29 @@ function UnifiedTheoryPage() {
     if (detailParam) {
       setDetailLevel(normalizeDetailLevel(detailParam));
     }
-  }, [searchParams]);
+    // Depend on location.search: React Router's searchParams object can keep the
+    // same identity across same-route query changes (sidebar Open Questions).
+  }, [searchParams, location.search]);
+
+  // After layout route-change scroll reset, land on the expanded OPEN rows.
+  useEffect(() => {
+    if (!openQuestionsLanding || activeTab !== 3) return undefined;
+    let cancelled = false;
+    const tryScroll = () => {
+      if (cancelled) return;
+      scrollMainToOpenQuestions();
+    };
+    const frame = window.requestAnimationFrame(() => {
+      tryScroll();
+      window.setTimeout(tryScroll, 50);
+      window.setTimeout(tryScroll, 250);
+      window.setTimeout(tryScroll, 800);
+    });
+    return () => {
+      cancelled = true;
+      window.cancelAnimationFrame(frame);
+    };
+  }, [openQuestionsLanding, activeTab, simulationData]);
 
   const handleDetailLevelChange = useCallback((next) => {
     const level = normalizeDetailLevel(next);
@@ -1792,6 +1822,7 @@ function UnifiedTheoryPage() {
               theoryResult={theoryResult}
               detailLevel={detailLevel}
               showFirstResultCard={false}
+              expandOpenQuestions={openQuestionsLanding}
               onOpenGlossary={() => setGlossaryOpen(true)}
               eventBasis={{
                 ...eventBasis,
@@ -1802,6 +1833,10 @@ function UnifiedTheoryPage() {
               onEventBasisChange={setEventBasis}
               onRecomputeEvents={() => runSimulation()}
             />
+          )}
+
+          {activeTab === 3 && !simulationData && openQuestionsLanding && (
+            <OpenQuestionsLandingPanel />
           )}
 
           {activeTab === 4 && (
@@ -1815,7 +1850,8 @@ function UnifiedTheoryPage() {
             <TheoryDocumentationPanel />
           )}
 
-          {!simulationData && activeTab !== 0 && activeTab !== 4 && activeTab !== 5 && (
+          {!simulationData && activeTab !== 0 && activeTab !== 4 && activeTab !== 5
+            && !(activeTab === 3 && openQuestionsLanding) && (
             <Box sx={{ height: 400, display: 'flex', alignItems: 'center', justifyContent: 'center', flexDirection: 'column', gap: 2 }}>
               <ScienceIcon sx={{ fontSize: 64, color: 'text.disabled' }} />
               <Typography color="text.secondary">Run a simulation to see detailed results</Typography>
