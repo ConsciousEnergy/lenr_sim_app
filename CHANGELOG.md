@@ -30,6 +30,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   not invented. `lenr_proved` stays false; `EQ-OPEN-*` stay OPEN.
 
 ### Changed
+- Named-case first result now shows production-grid collapse beside the
+  resolved-integrator minimum, resolved Mach, and validity. Peak temperature,
+  reporting-proxy pressure, field, and enhancement still follow the production
+  extremum. The production number stays visible. Resolved peaks stay model
+  output, not a laboratory collapse or LENR result. Ni–H first-result copy
+  keeps `p(p,e+nu)d` / `unsupported_channel` even when screening copy already
+  fired. `lenr_proved` stays false; `EQ-OPEN-*` stay OPEN.
 - Run-path headers keep one model-vs-lab honesty sentence. Repeated
   `lenr_proved` / AFFIRM / version-map essays sit behind Details on Paper,
   Analytics Evidence, and Laboratory Experiments. The Unified Mode chip now

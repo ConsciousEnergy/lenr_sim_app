@@ -25,19 +25,24 @@ function ExtremumLine({ testId, label, radius, speed, mach }) {
   );
 }
 
-export default function CollapseExtremaReadout({ simulationData }) {
+function prefixedTestId(testIdPrefix, id) {
+  return testIdPrefix ? `${testIdPrefix}${id}` : id;
+}
+
+export default function CollapseExtremaReadout({ simulationData, testIdPrefix = '' }) {
   if (!hasCollapseExtremaReadout(simulationData)) return null;
   const readout = simulationData.collapse_results.collapse_extrema_readout;
   const production = readout.production;
   const resolved = readout.resolved;
   const resolvedOutside = resolved.validity && resolved.validity.within_validity === false;
+  const tid = (id) => prefixedTestId(testIdPrefix, id);
 
   return (
-    <Box sx={{ display: 'grid', gap: 1 }} data-testid="collapse-extrema-readout">
+    <Box sx={{ display: 'grid', gap: 1 }} data-testid={tid('collapse-extrema-readout')}>
       <Grid container spacing={1}>
         <Grid size={{ xs: 12, md: 6 }}>
           <ExtremumLine
-            testId="production-min-radius"
+            testId={tid('production-min-radius')}
             label="Min radius (production grid)"
             radius={production.min_radius_m}
             speed={production.peak_wall_speed_m_s}
@@ -46,7 +51,7 @@ export default function CollapseExtremaReadout({ simulationData }) {
         </Grid>
         <Grid size={{ xs: 12, md: 6 }}>
           <ExtremumLine
-            testId="resolved-min-radius"
+            testId={tid('resolved-min-radius')}
             label="Min radius (resolved integrator)"
             radius={resolved.min_radius_m}
             speed={resolved.peak_wall_speed_m_s}
@@ -57,11 +62,11 @@ export default function CollapseExtremaReadout({ simulationData }) {
       <Typography variant="caption" color="text.secondary">
         Peak wall speed is a different instant from minimum radius, because the wall is at rest at the minimum.
       </Typography>
-      <Typography variant="caption" color="text.secondary" data-testid="peak-conditions-follow-production">
+      <Typography variant="caption" color="text.secondary" data-testid={tid('peak-conditions-follow-production')}>
         {PRODUCTION_EXTREMUM_FOLLOW_LABEL} Peak temperature, reporting-proxy pressure,
         field, and enhancement use that production extremum.
       </Typography>
-      <Alert severity="info" data-testid="resolved-collapse-honesty">
+      <Alert severity="info" data-testid={tid('resolved-collapse-honesty')}>
         Resolved peaks are model output, not a laboratory collapse, nuclear event, or LENR
         result.
         {resolvedOutside
