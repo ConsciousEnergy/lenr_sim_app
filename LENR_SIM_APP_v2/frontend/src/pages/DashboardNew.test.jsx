@@ -32,6 +32,11 @@ describe('DashboardNew first-visit path', () => {
 
     expect(screen.getByLabelText('Unified LENR Theory')).toBeInTheDocument();
     expect(screen.getByLabelText('Analytics')).toBeInTheDocument();
+    expect(screen.getByTestId('dashboard-research-guide')).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: 'Research guide' })).toBeInTheDocument();
+    const namedCase = screen.getByRole('button', { name: /Run a named case/i });
+    const guide = screen.getByTestId('dashboard-research-guide');
+    expect(namedCase.compareDocumentPosition(guide) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
     expect(screen.queryByLabelText('Quantum Tunneling')).not.toBeInTheDocument();
     expect(screen.queryByLabelText('Bubble Fusion')).not.toBeInTheDocument();
     expect(screen.queryByTestId('theory-testbed-card-stub')).not.toBeInTheDocument();
