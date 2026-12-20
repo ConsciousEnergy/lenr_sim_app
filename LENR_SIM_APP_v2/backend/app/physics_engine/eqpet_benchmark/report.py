@@ -6,7 +6,6 @@ absent the report says so.
 """
 from __future__ import annotations
 
-import math
 from pathlib import Path
 from typing import Dict, List, Optional
 
@@ -35,6 +34,7 @@ from .gamow import (
 from .gwf2 import gwf2_search
 from .hmeqpet import hmeqpet_both_modes
 from .potentials import jcmns_k_without_listing_minus, vs1
+from .printed_compare import paper_computed_match
 
 TRANSCRIPTION_PATH = Path(
     "/cursor/stores/bc-5b00a6aa-1b96-4ba5-8554-8c49079a113f/internal/science/"
@@ -110,9 +110,7 @@ def _record(
     source_kind: str,
     printed_in_uploads: bool,
 ) -> Dict[str, object]:
-    matched = paper_value == computed
-    if isinstance(paper_value, float) and isinstance(computed, float):
-        matched = math.isclose(paper_value, computed, rel_tol=0.02, abs_tol=0.0)
+    matched = paper_computed_match(paper_value, computed)
     return {
         "id": name,
         "paper_value": paper_value,

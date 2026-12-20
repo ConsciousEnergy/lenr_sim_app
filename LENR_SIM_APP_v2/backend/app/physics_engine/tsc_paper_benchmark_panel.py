@@ -41,6 +41,14 @@ LISTING_FAITHFUL_MISSES = (
     "listing_faithful_muonic_gs_vs_0p79pm",
     "listing_faithful_d3_gs_vs_85pm",
 )
+LAND_POLICY = (
+    "Diadon chose to land the Langevin benchmark with tolerance "
+    "misses recorded, not retuned. This Langevin table includes "
+    "both force modes, listing_faithful and gradient_consistent. "
+    "Listing-faithful new-face time, muonic length, and D3+ length "
+    "miss the agreed ±5% / ±2%. All four gradient_consistent rows "
+    "are recorded misses. EQPET comparisons stay in their own table."
+)
 
 
 def _honesty() -> Dict[str, object]:
@@ -235,11 +243,7 @@ def panel_payload() -> Dict[str, object]:
             },
             "mismatches": langevin_rows,
             "listing_faithful_recorded_misses": listing_miss_ids,
-            "land_policy": (
-                "Diadon chose to land the Langevin benchmark with tolerance "
-                "misses recorded, not retuned. New-face time, muonic length, "
-                "and D3+ length miss the agreed ±5% / ±2%."
-            ),
+            "land_policy": LAND_POLICY,
         },
         "eqpet": {
             "benchmark_id": eqpet["benchmark_id"],

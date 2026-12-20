@@ -40,7 +40,7 @@ const PAYLOAD = {
   },
   langevin: {
     land_policy:
-      'Diadon chose to land the Langevin benchmark with tolerance misses recorded, not retuned. New-face time, muonic length, and D3+ length miss the agreed ±5% / ±2%.',
+      'Diadon chose to land the Langevin benchmark with tolerance misses recorded, not retuned. This Langevin table includes both force modes, listing_faithful and gradient_consistent. Listing-faithful new-face time, muonic length, and D3+ length miss the agreed ±5% / ±2%. All four gradient_consistent rows are recorded misses. EQPET comparisons stay in their own table.',
     mismatches: [
       {
         id: 'listing_faithful_new_face_vs_jcf14_3p6fs',
@@ -68,7 +68,18 @@ const PAYLOAD = {
       },
     ],
   },
-  eqpet: { mismatches: [] },
+  eqpet: {
+    mismatches: [
+      {
+        id: 'printed_ddee_token_vs_plan_minus_259',
+        paper_value: '-2.59E+02',
+        computed: -258.765,
+        matched_within_2pct: true,
+        status_label: 'within the benchmark\'s 2% comparison band — still a paper model estimate',
+        successful_reproduction: false,
+      },
+    ],
+  },
   trajectories: {
     listing_faithful: TRAJECTORY,
     gradient_consistent: TRAJECTORY,
@@ -130,6 +141,10 @@ test.describe('Paper benchmark — Takahashi TSC', () => {
       .toContainText(/recorded miss/i);
     await expect(page.getByTestId('tsc-langevin-misses-listing_faithful_muonic_gs_vs_0p79pm'))
       .toContainText(/not a successful reproduction/i);
+    await expect(page.getByTestId('tsc-land-policy')).toContainText(/both force modes/i);
+    await expect(page.getByTestId('tsc-land-policy')).toContainText(/EQPET comparisons stay in their own table/i);
+    await expect(page.getByTestId('tsc-eqpet-misses-printed_ddee_token_vs_plan_minus_259'))
+      .toContainText(/paper model estimate/i);
     await expect(page.getByTestId('tsc-q-tsc')).toHaveValue('');
     await expect(page.getByTestId('tsc-formation-compute')).toBeDisabled();
     await expect(page.getByTestId('tsc-required-compute')).toBeDisabled();

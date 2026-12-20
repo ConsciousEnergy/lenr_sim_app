@@ -55,6 +55,49 @@ def test_trajectories_cover_both_faces_and_modes(payload: dict) -> None:
             assert block["array_cap_applied"] is False
 
 
+def test_eqpet_printed_token_is_not_a_false_miss(payload: dict) -> None:
+    row = next(
+        item
+        for item in payload["eqpet"]["mismatches"]
+        if item["id"] == "printed_ddee_token_vs_plan_minus_259"
+    )
+    assert row["paper_value"] == "-2.59E+02"
+    assert row["computed"] == pytest.approx(-258.765, abs=0.01)
+    assert row["matched_within_2pct"] is True
+    assert "recorded miss" not in row["status_label"]
+    assert "paper model estimate" in row["status_label"]
+    assert row["successful_reproduction"] is False
+    misses = [
+        item["id"]
+        for item in payload["eqpet"]["mismatches"]
+        if not item["matched_within_2pct"]
+    ]
+    assert "hmeqpet_tsc_min_bf4_vs_2008" in misses
+    assert "gwf2_kinetic_vs_listing" in misses
+    assert len(misses) == 5
+
+
+def test_langevin_land_policy_covers_both_force_modes(payload: dict) -> None:
+    policy = payload["langevin"]["land_policy"]
+    assert "both force modes" in policy
+    assert "listing_faithful" in policy
+    assert "gradient_consistent" in policy
+    assert "new-face time" in policy.lower()
+    assert "EQPET" in policy
+    assert "own table" in policy
+    gradient_misses = [
+        row["id"]
+        for row in payload["langevin"]["mismatches"]
+        if row["id"].startswith("gradient_consistent_")
+        and not row["matched_within_diadon_tolerance"]
+    ]
+    assert len(gradient_misses) == 4
+    for row in payload["langevin"]["mismatches"]:
+        if not row["matched_within_diadon_tolerance"]:
+            assert "recorded miss" in row["status_label"]
+            assert row["successful_reproduction"] is False
+
+
 def test_listing_faithful_diadon_misses_stay_recorded(payload: dict) -> None:
     misses = {
         row["id"]: row

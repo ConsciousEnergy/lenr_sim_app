@@ -24,6 +24,18 @@ def test_get_panel_payload_records_langevin_misses() -> None:
     labels = [row["status_label"] for row in data["langevin"]["mismatches"]]
     assert any("recorded miss" in label for label in labels)
     assert all(row["successful_reproduction"] is False for row in data["langevin"]["mismatches"])
+    policy = data["langevin"]["land_policy"]
+    assert "both force modes" in policy
+    assert "EQPET" in policy
+    ddee = next(
+        row
+        for row in data["eqpet"]["mismatches"]
+        if row["id"] == "printed_ddee_token_vs_plan_minus_259"
+    )
+    assert ddee["paper_value"] == "-2.59E+02"
+    assert ddee["matched_within_2pct"] is True
+    assert "recorded miss" not in ddee["status_label"]
+    assert ddee["successful_reproduction"] is False
 
 
 def test_formation_without_q_tsc_is_not_computable() -> None:
