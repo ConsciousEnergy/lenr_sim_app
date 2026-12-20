@@ -8,6 +8,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 ### Added
+- Dashboard Research guide: testable questions for bubble motion, heat balance,
+  and experiment plan, plus a local plan download. Saved 0.6–1.0 bar curves are
+  model examples, not laboratory measurements. The heat teaser withholds a rate
+  until a deposited fraction is chosen and reports a required rate for a
+  hypothetical 1 W budget, distinct from the Miles 0.52 W literature peak. The
+  named-case Unified path stays first. `lenr_proved` stays false; `EQ-OPEN-*`
+  stay OPEN.
 - Miles, Kasagi, and McKubre literature Q, typed MoE class, and pairing
   status now sit beside simulated watts on associated runs and Analytics
   cells. Miles shows seed **1.0 W** and literature peak **0.52 W** as two

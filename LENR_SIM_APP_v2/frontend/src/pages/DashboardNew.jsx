@@ -25,6 +25,7 @@ import {
   Grow
 } from '@mui/material';
 import DashboardSystemStatusCard from '../components/dashboard/DashboardSystemStatusCard';
+import ResearchStart from '../components/dashboard/ResearchStart';
 import Grid from '@mui/material/Grid';
 import { styled } from '@mui/material/styles';
 import { useNavigate } from 'react-router-dom';
@@ -349,6 +350,8 @@ function DashboardNew() {
           ))}
         </Grid>
       </Box>
+
+      <ResearchStart />
 
       <Accordion
         disableGutters
