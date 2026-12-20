@@ -22,6 +22,11 @@ export default function TheoryTestbedPanel({ parameters, theoryResult }) {
           enhancement factor and confidence under the current simulation conditions.
         </Typography>
       </Alert>
+      <Typography variant="caption" color="text.secondary" sx={{ display: 'block', mb: 2 }}>
+        Electron density follows the selected host
+        ({buildTheoryConditions({ parameters }).electron_density.toExponential(2)} m⁻³).
+        Handbook host values are not a LENR claim.
+      </Typography>
       <TheoryTogglePanel conditions={buildTheoryConditions({ parameters })} />
     </Box>
   );

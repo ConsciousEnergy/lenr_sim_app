@@ -43,9 +43,35 @@ export const DEFAULT_THEORY_PARAMETERS = {
   electrolyteMolarityMolL: 0.3,
 };
 
-/** Fixed conditions that are not user-tunable on either host today. */
-const ELECTRON_DENSITY_M3 = 6.8e28; // Pd conduction electrons
+/** Pd conduction electrons. Dashboard default when no host chip is set. */
+const PD_ELECTRON_DENSITY_M3 = 6.8e28;
 const BASELINE_ELECTRIC_FIELD_V_M = 1e6; // pre-collapse double-layer baseline
+
+/**
+ * Host electron densities already stored on the live bubble-lattice table
+ * (and core_constants.MATERIALS for Pd/Ni). Unknown hosts keep the Pd default.
+ */
+const HOST_ELECTRON_DENSITY_M3 = {
+  palladium: 6.8e28,
+  nickel: 9.1e28,
+  titanium: 1.0e29,
+  platinum: 6.6e28,
+  lithium: 4.7e28,
+  graphite: 1.13e29,
+  carbon: 1.13e29,
+  silicon_carbide: 9.6e28,
+  sic: 9.6e28,
+  zirconium: 4.3e28,
+  zr: 4.3e28,
+  constantan: 8.4e28,
+  constantan_cu55ni44mn1: 8.4e28,
+  cu55ni44mn1: 8.4e28,
+};
+
+export const electronDensityForHost = (hostMaterial) => {
+  const key = String(hostMaterial || 'palladium').trim().toLowerCase();
+  return HOST_ELECTRON_DENSITY_M3[key] || PD_ELECTRON_DENSITY_M3;
+};
 
 /**
  * Build the flat conditions dict for POST /api/physics/theories/run.
@@ -65,7 +91,7 @@ export const buildTheoryConditions = ({ parameters } = {}) => {
   const conditions = {
     temperature: params.temperature || 300,
     pressure: (params.drivingPressure || 1.5) * 101325,
-    electron_density: ELECTRON_DENSITY_M3,
+    electron_density: electronDensityForHost(params.hostMaterial),
     electric_field: BASELINE_ELECTRIC_FIELD_V_M,
     loading_ratio: params.loadingRatio || 0.9,
     surface_roughness: params.surfaceRoughness || 5e-9,

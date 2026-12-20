@@ -70,6 +70,7 @@ class TestLatticeParameters:
         assert params.loading_ratio == 0.9
         assert params.lattice_constant == 3.89e-10  # Pd lattice constant
         assert params.electron_density == 6.8e28
+        assert params.fermi_energy == 6.1
     
     def test_custom_material(self):
         """Test setting custom material parameters."""

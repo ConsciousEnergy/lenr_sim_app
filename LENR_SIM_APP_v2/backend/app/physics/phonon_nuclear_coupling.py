@@ -145,7 +145,8 @@ def calculate_for_material(
         "nickel": {
             "phonon_frequency": 6.0e12,
             "coupling_strength": 0.12,
-            "debye_temperature": 375.0,
+            # Matches MATERIALS, LatticeParameters, and unified MaterialProperties.
+            "debye_temperature": 450.0,
             "lattice_constant": 3.52e-10
         },
         "titanium": {

@@ -20,7 +20,10 @@ from enum import Enum
 from scipy import constants as const
 import logging
 
-from app.physics_engine.constants import MAX_ENHANCEMENT_FACTOR
+from app.physics_engine.constants import (
+    MAX_ENHANCEMENT_FACTOR,
+    PD_D_LOADING_CORRELATION,
+)
 
 from app.physics.weak_interaction import (
     calculate_weak_interaction_cross_section,
@@ -49,7 +52,8 @@ class PhaseThresholds:
     # SCREENED -> CAPTURE_READY
     overlap_probability: float = 1e-3  # Section 2.2: P_overlap ~ 10^-3
     electric_field_threshold: float = 1e8  # V/m, Section 2.3
-    capture_loading_ratio: float = 0.85
+    # McKubre Pd-D literature correlation, reused on every host.
+    capture_loading_ratio: float = PD_D_LOADING_CORRELATION
     
     # CAPTURE_READY -> NUCLEAR
     tunneling_enhancement: float = 1e5  # Significant enhancement needed
@@ -247,8 +251,9 @@ class ProtonPhaseModel:
         ) ** 2
 
         # Coherence enhancement (loading dependent)
-        if loading_ratio > 0.85:
-            f_coherence = 1 + 10 * (loading_ratio - 0.85)
+        # Coherence gate reuses the McKubre Pd-D loading correlation (0.85).
+        if loading_ratio > PD_D_LOADING_CORRELATION:
+            f_coherence = 1 + 10 * (loading_ratio - PD_D_LOADING_CORRELATION)
         else:
             f_coherence = 1.0
 

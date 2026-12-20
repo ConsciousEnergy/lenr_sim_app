@@ -203,7 +203,13 @@ class MilesHeatHeliumTheory:
         reaction_rate = expected_he4_rate  # fusions per second
 
         # Confidence: based on how well conditions match experimental regime
-        loading_score = min(max(loading - 0.85, 0) / 0.1, 1.0) if loading > 0.85 else 0.3
+        # McKubre / Miles Pd-D loading correlation (0.85). Not a host-specific curve.
+        from app.physics_engine.constants import PD_D_LOADING_CORRELATION
+        loading_score = (
+            min(max(loading - PD_D_LOADING_CORRELATION, 0) / 0.1, 1.0)
+            if loading > PD_D_LOADING_CORRELATION
+            else 0.3
+        )
         heat_score = 1.0 if excess_heat > 0 else 0.0
         confidence = 0.9 * miles_correlation * loading_score * heat_score
 
