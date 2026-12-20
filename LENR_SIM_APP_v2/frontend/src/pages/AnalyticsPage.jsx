@@ -1,6 +1,6 @@
 /**
  * Scientific Analytics page (≠ PostHog product analytics in src/analytics/*).
- * Theme A IA: Overview / Evidence / Ranking / Compare / Export.
+ * Theme A IA: Evidence (holdout + literature) / Overview / Ranking / Compare / Export.
  * Route-local panels live under components/analytics/.
  */
 import React, { useState, useEffect, useCallback } from 'react';
@@ -13,7 +13,6 @@ import {
   Alert,
   Tabs,
   Tab,
-  Typography,
 } from '@mui/material';
 import { Hub as HubIcon } from '@mui/icons-material';
 import { analyticsApi } from '../services/analyticsApi';
@@ -27,10 +26,10 @@ import AnalyticsRankingTab from '../components/analytics/AnalyticsRankingTab';
 import AnalyticsCompareTab from '../components/analytics/AnalyticsCompareTab';
 import AnalyticsExportTab from '../components/analytics/AnalyticsExportTab';
 
-/** Tab indices — Ranking loads graph on select. */
+/** Tab indices — Evidence is the first screen; Ranking loads graph on select. */
 const TAB = {
-  OVERVIEW: 0,
-  EVIDENCE: 1,
+  EVIDENCE: 0,
+  OVERVIEW: 1,
   RANKING: 2,
   COMPARE: 3,
   EXPORT: 4,
@@ -38,7 +37,7 @@ const TAB = {
 
 const AnalyticsPage = () => {
   const navigate = useNavigate();
-  const [activeTab, setActiveTab] = useState(TAB.OVERVIEW);
+  const [activeTab, setActiveTab] = useState(TAB.EVIDENCE);
   const data = useAnalyticsPageData();
 
   useEffect(() => {
@@ -64,17 +63,11 @@ const AnalyticsPage = () => {
     [navigate, data],
   );
 
-  if (data.loading && !data.stats) {
-    return (
-      <Container maxWidth="xl" sx={{ py: 4 }}>
-        <LinearProgress />
-        <Typography sx={{ mt: 2, textAlign: 'center' }}>Loading analytics...</Typography>
-      </Container>
-    );
-  }
-
   return (
     <Container maxWidth="xl" sx={{ py: 4 }}>
+      {data.loading && !data.stats && (
+        <LinearProgress sx={{ mb: 2 }} data-testid="analytics-sql-loading" />
+      )}
       <AnalyticsPageHeader
         isOffline={data.isOffline}
         includeBaseline={data.includeBaseline}
@@ -83,7 +76,7 @@ const AnalyticsPage = () => {
           data.setPage(0);
         }}
         simulationHistoryLength={data.simulationHistory.length}
-        stats={data.stats}
+        loading={data.loading}
       />
 
       <Paper sx={{ mb: 3 }}>
@@ -93,22 +86,13 @@ const AnalyticsPage = () => {
           variant="scrollable"
           scrollButtons="auto"
         >
-          <Tab id="analytics-tab-0" label="Overview" />
-          <Tab id="analytics-tab-1" label="Evidence" />
+          <Tab id="analytics-tab-0" label="Evidence" />
+          <Tab id="analytics-tab-1" label="Overview" />
           <Tab id="analytics-tab-2" icon={<HubIcon />} iconPosition="start" label="Ranking" />
           <Tab id="analytics-tab-3" label="Compare" />
           <Tab id="analytics-tab-4" label="Export" />
         </Tabs>
       </Paper>
-
-      <AnalyticsTabPanel value={activeTab} index={TAB.OVERVIEW}>
-        <AnalyticsOverviewTab
-          chartData={data.chartData}
-          pieData={data.pieData}
-          sourcePieData={data.sourcePieData}
-          temperatureData={data.temperatureData}
-        />
-      </AnalyticsTabPanel>
 
       <AnalyticsTabPanel value={activeTab} index={TAB.EVIDENCE}>
         <AnalyticsEvidenceTab
@@ -177,6 +161,16 @@ const AnalyticsPage = () => {
             data.setRowsPerPage(parseInt(event.target.value, 10));
             data.setPage(0);
           }}
+        />
+      </AnalyticsTabPanel>
+
+      <AnalyticsTabPanel value={activeTab} index={TAB.OVERVIEW}>
+        <AnalyticsOverviewTab
+          stats={data.stats}
+          chartData={data.chartData}
+          pieData={data.pieData}
+          sourcePieData={data.sourcePieData}
+          temperatureData={data.temperatureData}
         />
       </AnalyticsTabPanel>
 

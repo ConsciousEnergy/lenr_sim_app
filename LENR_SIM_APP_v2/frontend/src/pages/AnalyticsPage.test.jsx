@@ -1,6 +1,6 @@
 /**
- * Analytics Overview labels: completion is not LENR validation.
- * Charts plot SQL experiment fields; Relevance Map can use persisted means.
+ * Analytics lands on holdout and literature. SQL hydrate averages stay on
+ * Overview; completion is not LENR validation.
  */
 
 import React from 'react';
@@ -243,9 +243,40 @@ jest.mock('../services/analyticsApi', () => ({
 }));
 
 describe('AnalyticsPage honest metrics', () => {
+  test('opens on holdout verdict and literature comparison, not SQL averages', async () => {
+    render(<AnalyticsPage />);
+
+    await waitFor(() => {
+      expect(screen.getByTestId('holdout-status-board-verdict')).toHaveTextContent(
+        'insufficient_holdout_data',
+      );
+    });
+    expect(screen.getByRole('tab', { name: /^Evidence$/i })).toHaveAttribute(
+      'aria-selected',
+      'true',
+    );
+    expect(screen.getByTestId('holdout-status-board-computable')).toHaveTextContent(
+      'computable holdout: 0',
+    );
+    expect(screen.getByTestId('literature-heat-comparison-panel')).toBeInTheDocument();
+    expect(screen.getByTestId('evidence-landing-blurb')).toHaveTextContent(
+      /SQL session averages and charts stay on Overview/i,
+    );
+    expect(screen.queryByText('Avg Enhancement')).not.toBeInTheDocument();
+    expect(screen.queryByText('Total Records')).not.toBeInTheDocument();
+    expect(screen.queryByTestId('enhancement-sql-chart')).not.toBeInTheDocument();
+    expect(screen.queryByTestId('analytics-sql-hydrate-stats')).not.toBeInTheDocument();
+    expect(screen.getByText(/Charts are model outputs, not laboratory measurements/i)).toBeInTheDocument();
+    expect(screen.getByTestId('include-baseline-toggle')).toBeInTheDocument();
+  });
+
   test('labels completion separately from scientific-positive and does not claim LENR is proved', async () => {
     render(<AnalyticsPage />);
 
+    await waitFor(() => {
+      expect(screen.getByTestId('holdout-status-board-panel')).toBeInTheDocument();
+    });
+    await userEvent.click(screen.getByRole('tab', { name: /^Overview$/i }));
     await waitFor(() => {
       expect(screen.getByText('Completion Rate')).toBeInTheDocument();
     });
@@ -391,10 +422,9 @@ describe('AnalyticsPage honest metrics', () => {
     render(<AnalyticsPage />);
 
     await waitFor(() => {
-      expect(screen.getByText('Total Records')).toBeInTheDocument();
+      expect(screen.getByText('FAILED Unified palladium')).toBeInTheDocument();
     });
 
-    await userEvent.click(screen.getByRole('tab', { name: /^Evidence$/i }));
     expect(screen.getByText('Name')).toBeInTheDocument();
     expect(screen.getByText('FAILED Unified palladium')).toBeInTheDocument();
     expect(screen.getByText('Google/ARPA-E null')).toBeInTheDocument();
@@ -501,16 +531,16 @@ describe('AnalyticsPage honest metrics', () => {
       );
     });
     expect(screen.getByTestId('include-baseline-toggle')).toBeInTheDocument();
-    expect(screen.getByText('Total Records')).toBeInTheDocument();
     expect(screen.getByText(/Include published literature baselines/i)).toBeInTheDocument();
+    await userEvent.click(screen.getByRole('tab', { name: /^Overview$/i }));
+    expect(screen.getByText('Total Records')).toBeInTheDocument();
   });
 
   test('history sort and source-class chips pass query params', async () => {
     render(<AnalyticsPage />);
     await waitFor(() => {
-      expect(screen.getByText('Total Records')).toBeInTheDocument();
+      expect(screen.getByTestId('history-source-chip-campaign')).toBeInTheDocument();
     });
-    await userEvent.click(screen.getByRole('tab', { name: /^Evidence$/i }));
     await userEvent.click(screen.getByTestId('history-source-chip-campaign'));
     await waitFor(() => {
       expect(analyticsApi.getExperiments).toHaveBeenCalledWith(
@@ -547,10 +577,14 @@ describe('AnalyticsPage honest metrics', () => {
     render(<AnalyticsPage />);
 
     await waitFor(() => {
-      expect(screen.getByText('Total Records')).toBeInTheDocument();
+      expect(screen.getByTestId('holdout-status-board-verdict')).toBeInTheDocument();
     });
     expect(screen.queryByTestId('analytics-seed-only-banner')).not.toBeInTheDocument();
     expect(screen.queryByText(/seed_database --force --hydrate-demo/)).not.toBeInTheDocument();
+    await userEvent.click(screen.getByRole('tab', { name: /^Overview$/i }));
+    await waitFor(() => {
+      expect(screen.getByText('Total Records')).toBeInTheDocument();
+    });
     expect(screen.getByTestId('completion-vs-scientific-note')).toHaveTextContent(
       /not a hydrated campaign/i
     );
