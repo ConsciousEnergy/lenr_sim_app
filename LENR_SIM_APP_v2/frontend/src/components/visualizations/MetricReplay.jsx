@@ -41,6 +41,7 @@ import {
 } from '../../utils/physicalClockSelector';
 import { VIZ_PRESENTATION_MODES } from '../../utils/vizPresentationMode';
 import PhysicalClockInspectReadout from './PhysicalClockInspectReadout';
+import { resolvedReadoutPointer } from '../../utils/solverGasLabels';
 
 const RADIUS_TIER = CLAIM_TIERS.empirical_lenr_correlation;
 
@@ -101,6 +102,7 @@ export default function MetricReplay({
     : inspected.ok
       ? inspected.samples[clampedIndex]
       : null;
+  const resolvedPointer = resolvedReadoutPointer(simulationData);
 
   const stepTo = (nextIndex) => {
     setTimeFraction(null);
@@ -150,6 +152,11 @@ export default function MetricReplay({
           simulationData={simulationData}
           parameters={parameters}
         />
+      )}
+      {resolvedPointer && (
+        <Alert severity="info" sx={{ mt: 1 }} data-testid="inspect-resolved-readout-pointer">
+          {resolvedPointer.text}
+        </Alert>
       )}
       {inspectMode && inspected.ok && sample && (
         <Box sx={{ mt: 1 }} data-testid="physical-inspector-quantitative-lead">

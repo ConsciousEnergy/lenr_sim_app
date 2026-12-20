@@ -8,6 +8,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 ### Added
+- Unified Results now labels the solver that ran, that solver's Mach validity
+  band, and the model bubble fill. Ni-H still uses the deuterium model default
+  (`γ = 1.399`) while the reactant stays hydrogen. Inspect / MetricReplay keep
+  the production fitted minimum and point at the resolved readout on Results.
+  Compressibility labels stay model bookkeeping, not laboratory bubble
+  measurements. `lenr_proved` stays false; `EQ-OPEN-*` stay OPEN.
 - Analytics now opens on the frozen holdout verdict and Miles / Kasagi /
   McKubre literature heat comparison. SQL session charts and Avg Enhancement
   stay on Overview. `insufficient_holdout_data` and 0 computable residuals

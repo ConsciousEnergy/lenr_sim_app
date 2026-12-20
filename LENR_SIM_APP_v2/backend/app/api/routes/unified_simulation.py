@@ -2005,6 +2005,15 @@ def _compute_bubble_lattice_simulation(request: BubbleLatticeRequest) -> BubbleL
         bubble_dynamics_report = dict(collapse_result.bubble_dynamics or {})
         bubble_dynamics_report["bounds_solver_used"] = bounds_solver_used
         bubble_dynamics_report["km_auto_selected"] = km_auto_selected
+        from app.physics_engine.solver_gas_labels import attach_solver_gas_labels
+
+        # Additive labels only. Do not set gas_type from the reactant, and do
+        # not replace compressibility_regime or production solver selection.
+        bubble_dynamics_report = attach_solver_gas_labels(
+            bubble_dynamics_report,
+            bubble_params,
+            bounds_solver_used,
+        )
         
         # Clamp peak enhancement to the theory-level cap (constants.py)
         # Canonical electrolyte source is top-level request.electrolyte; lattice fields

@@ -43,7 +43,8 @@ def _timed_um(radius_m: float, time_s: float) -> Dict[str, float]:
     return entry
 
 
-def _validity_at_peak_mach(mode: str, peak_mach: float) -> Dict[str, Any]:
+def validity_at_peak_mach(mode: str, peak_mach: float) -> Dict[str, Any]:
+    """Solver-specific Mach band. Model bookkeeping, not a laboratory measurement."""
     bands = _VALIDITY_BANDS.get(mode, _VALIDITY_BANDS["rayleigh_plesset"])
     outside = _OUTSIDE_VALIDITY.get(mode, "rp_outside_validity")
     regime = next((label for bound, label in bands if peak_mach < bound), outside)
@@ -53,6 +54,10 @@ def _validity_at_peak_mach(mode: str, peak_mach: float) -> Dict[str, Any]:
         "within_validity": regime != outside,
         "both_models_can_leave_validity_at_resolved_mach": True,
     }
+
+
+# Internal alias kept so existing readout builders stay unchanged.
+_validity_at_peak_mach = validity_at_peak_mach
 
 
 def _production_block(collapse_result: Any) -> Dict[str, Any]:
@@ -145,4 +150,5 @@ __all__ = [
     "PEAK_CONDITIONS_FOLLOW",
     "build_collapse_extrema_readout",
     "resolve_model_extrema",
+    "validity_at_peak_mach",
 ]
