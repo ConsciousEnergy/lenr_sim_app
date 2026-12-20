@@ -82,6 +82,7 @@ export default function ResultsPanel({
   detailLevel = 'explorer',
   showFirstResultCard = true,
   theoryResult,
+  expandOpenQuestions = false,
 }) {
   const fanData = getUncertaintyFanData(simulationData);
   const mechanismFanData = getMechanismUncertaintyFanData(simulationData);
@@ -97,7 +98,7 @@ export default function ResultsPanel({
   const showDualExtrema = hasCollapseExtremaReadout(simulationData);
   const followProduction = showDualExtrema ? ' (follows production extremum)' : '';
   const showResearcherBlocks = !isExplorer;
-  const [auditOpen, setAuditOpen] = useState(isDeveloper);
+  const [auditOpen, setAuditOpen] = useState(isDeveloper || expandOpenQuestions);
   const [provenanceOpen, setProvenanceOpen] = useState(isDeveloper);
   const literatureHeat = resolveLiteratureHeatComparison({
     simulationData,
@@ -112,9 +113,9 @@ export default function ResultsPanel({
     theoryResult?.total_energy_watts,
   );
   useEffect(() => {
-    setAuditOpen(isDeveloper);
+    setAuditOpen(isDeveloper || expandOpenQuestions);
     setProvenanceOpen(isDeveloper);
-  }, [isDeveloper]);
+  }, [isDeveloper, expandOpenQuestions]);
   return (
 <Grid container spacing={2}>
   {showFirstResultCard && (
@@ -156,6 +157,7 @@ export default function ResultsPanel({
       expanded={auditOpen}
       onChange={(_event, open) => setAuditOpen(open)}
       data-testid="formal-audit-details"
+      id="open-questions"
     >
       <AccordionSummary expandIcon={<ExpandMoreIcon />}>
         <Typography>Open questions, formal identifiers, and research links</Typography>

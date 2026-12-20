@@ -211,9 +211,29 @@ describe('OpenQuestionsVirtualLab', () => {
     );
   });
 
+  test('leads with five OPEN still-missing rows and parks Lean / AFFIRM behind Details', () => {
+    render(<OpenQuestionsVirtualLab openQuestions={TWO_BODY_OQ} />);
+    expect(screen.getByTestId('open-questions-short-rows')).toBeInTheDocument();
+    [
+      'EQ-OPEN-MEV-01',
+      'EQ-OPEN-RAD-01',
+      'EQ-OPEN-RATE-01',
+      'EQ-OPEN-EC-01',
+      'EQ-OPEN-YIELD-01',
+    ].forEach((id) => {
+      const row = screen.getByTestId(`open-questions-short-row-${id}`);
+      expect(row).toHaveTextContent(id);
+      expect(row).toHaveTextContent('OPEN');
+      expect(row).toHaveTextContent(/Still missing:/);
+    });
+    expect(screen.getByTestId('open-questions-lean-affirm-details')).toBeInTheDocument();
+    expect(screen.getAllByText(/lenr_proved stays false/i).length).toBeGreaterThan(0);
+    expect(screen.queryByText(/lenr_proved:\s*true/i)).not.toBeInTheDocument();
+  });
+
   test('prints when/how header and two-body does not close', () => {
     render(<OpenQuestionsVirtualLab openQuestions={TWO_BODY_OQ} />);
-    expect(screen.getByText(/When and how under named conditions/i)).toBeInTheDocument();
+    expect(screen.getAllByText(/When and how under named conditions/i).length).toBeGreaterThan(0);
     expect(screen.getByText(/Oracle A \/ B status:\s*RATE BUDGET DOES NOT CLOSE/i)).toBeInTheDocument();
     expect(screen.getByTestId('oracle-b-panel')).toBeInTheDocument();
     expect(screen.getByTestId('next-measurement-ivg')).toBeInTheDocument();
@@ -397,7 +417,9 @@ describe('OpenQuestionsVirtualLab', () => {
         simulationData={{ validation: { route_mode: 'local_fallback' } }}
       />,
     );
-    expect(screen.getAllByText('OPEN').length).toBe(5);
+    expect(screen.getAllByText('OPEN').length).toBe(10);
+    expect(screen.getByTestId('open-questions-short-row-EQ-OPEN-MEV-01')).toHaveTextContent('OPEN');
+    expect(screen.getByTestId('open-questions-short-row-EQ-OPEN-YIELD-01')).toHaveTextContent('OPEN');
     expect(screen.getAllByText('Speculative / exploratory').length).toBe(4);
     expect(screen.getByText('Empirical LENR correlation')).toBeInTheDocument();
     expect(screen.queryByTestId(/^obligation-open-/)).not.toBeInTheDocument();

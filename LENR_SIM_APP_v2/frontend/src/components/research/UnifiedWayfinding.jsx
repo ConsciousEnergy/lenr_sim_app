@@ -23,8 +23,8 @@ const TAB_LEGEND = Object.freeze([
   {
     id: 'open-q',
     label: 'Open Q',
-    hint: 'Results — Open Questions virtual lab (EQ-OPEN stay OPEN)',
-    tabQuery: 'results',
+    hint: 'Results — five OPEN rows (EQ-OPEN stay OPEN)',
+    tabQuery: 'open-questions',
   },
 ]);
 

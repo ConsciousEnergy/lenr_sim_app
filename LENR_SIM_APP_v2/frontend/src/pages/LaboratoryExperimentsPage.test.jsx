@@ -74,7 +74,7 @@ describe('LaboratoryExperimentsPage (HIP-03)', () => {
     render(<LaboratoryExperimentsPage />);
     expect(screen.getByTestId('lab-experiments-virtual-lab-link')).toHaveAttribute(
       'href',
-      '/unified-theory?tab=results',
+      '/unified-theory?tab=open-questions',
     );
     expect(screen.getByTestId('lab-experiments-analytics-link')).toHaveAttribute(
       'href',

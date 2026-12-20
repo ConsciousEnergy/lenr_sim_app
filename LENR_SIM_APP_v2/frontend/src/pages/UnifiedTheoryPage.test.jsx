@@ -5,7 +5,11 @@
  */
 
 import React from 'react';
+import { MemoryRouter } from 'react-router-dom';
+import { ThemeProvider, createTheme } from '@mui/material/styles';
+import { render as rtlRender } from '@testing-library/react';
 import { render, screen, fireEvent, waitFor } from '../tests/test-utils';
+import { PhysicsProvider } from '../contexts/PhysicsContext';
 import UnifiedTheoryPage from './UnifiedTheoryPage';
 
 const mockSetSimulationResult = jest.fn();
@@ -105,6 +109,23 @@ describe('UnifiedTheoryPage', () => {
     expect(screen.getByTestId('unified-wayfinding')).toBeInTheDocument();
     expect(screen.getByText(/research preview of model outputs/i)).toBeInTheDocument();
     expect(screen.getByLabelText(/Open Q:/i)).toBeInTheDocument();
+  });
+
+  test('Open Questions landing shows five OPEN rows before a run', () => {
+    rtlRender(
+      <ThemeProvider theme={createTheme()}>
+        <PhysicsProvider>
+          <MemoryRouter initialEntries={['/unified-theory?tab=open-questions']}>
+            <UnifiedTheoryPage />
+          </MemoryRouter>
+        </PhysicsProvider>
+      </ThemeProvider>,
+    );
+    expect(screen.getByRole('tab', { name: /^results$/i })).toHaveAttribute('aria-selected', 'true');
+    expect(screen.getByTestId('open-questions-landing')).toBeInTheDocument();
+    expect(screen.getByTestId('open-questions-short-row-EQ-OPEN-RATE-01')).toHaveTextContent('OPEN');
+    expect(screen.getByTestId('unified-named-case')).toBeInTheDocument();
+    expect(screen.getByTestId('run-physics-simulation')).toBeInTheDocument();
   });
 
   test('includes electrolyte_species in bubble-lattice payload', async () => {

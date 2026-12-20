@@ -301,11 +301,12 @@ function AppLayoutFixed({ children, darkMode = false, toggleDarkMode = null }) {
   }, [location.pathname, location.search]);
 
   useEffect(() => {
-    // Auto-close drawer on mobile when route changes
+    // Auto-close drawer on mobile when route or query changes.
+    // Sidebar Open Questions stays on /unified-theory and only changes ?tab=.
     if (isMobile) {
       setOpen(false);
     }
-  }, [location.pathname, isMobile]);
+  }, [location.pathname, location.search, isMobile]);
 
   // Reset Main scroll on route change (scroll lives on Main, not window)
   useEffect(() => {

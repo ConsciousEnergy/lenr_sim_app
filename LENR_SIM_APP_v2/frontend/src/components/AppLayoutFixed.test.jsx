@@ -126,7 +126,7 @@ describe('AppLayoutFixed Research nav (Theme C / NAV-01)', () => {
     expect(paper).toHaveAttribute('href', '/theory-paper');
     expect(screen.getByRole('link', { name: /Open Questions/i })).toHaveAttribute(
       'href',
-      '/unified-theory?tab=results',
+      '/unified-theory?tab=open-questions',
     );
     expect(screen.getByRole('link', { name: /Laboratory Experiments/i })).toHaveAttribute(
       'href',
