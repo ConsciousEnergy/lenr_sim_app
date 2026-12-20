@@ -8,6 +8,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 ### Added
+- Named-case Unified results can opt in to the engine’s matched-input
+  Rayleigh–Plesset vs Keller–Miksis comparison after the first result. The
+  diagnostic shows resolved extrema, validity, auto-switch stability, and the
+  KM/RP enhancement-integral ratio. Named-case Run stays production-only.
+  Disagreement is not a nuclear-rate claim or a winning solver.
+  `lenr_proved` stays false; `EQ-OPEN-*` stay OPEN.
 - Dashboard Research guide: testable questions for bubble motion, heat balance,
   and experiment plan, plus a local plan download. Saved 0.6–1.0 bar curves are
   model examples, not laboratory measurements. The heat teaser withholds a rate
