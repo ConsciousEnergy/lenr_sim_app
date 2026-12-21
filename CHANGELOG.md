@@ -8,6 +8,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 ### Added
+- Theory Paper now leads with a short plain opening: the page is the in-app
+  manuscript, all five open questions remain OPEN, and model outputs are not
+  laboratory measurements. The manuscript title, abstract, and contributor list
+  stay available. `lenr_proved` stays false; `EQ-OPEN-*` stay OPEN.
 - Laboratory Experiments now leads the literature pairing panel in plain
   language. Of 26 calorimetry records, 2 currently pair a published heat
   measurement with a cited uncertainty (Kasagi NiCu and the Kasagi nickel
