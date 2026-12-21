@@ -83,7 +83,10 @@ test.describe('Review 06 orthographic scale panel', () => {
     await expect(page.getByTestId('physical-inspector-ortho')).toContainText(
       /Glow and flashes stay off/i,
     );
-    await expect(page.getByTestId('animated-scene-presentation-note')).toBeVisible();
+    await expect(page.getByTestId('inspect-nest-illustration-banner')).toBeVisible();
+    await expect(page.getByTestId('animated-scene-presentation-note')).toContainText(
+      /3-D nest stays illustration/i,
+    );
 
     await page.getByTestId('physical-inspector-min').click();
     await expect(page.getByTestId('physical-inspector-radius')).toContainText('0.100000 µm');

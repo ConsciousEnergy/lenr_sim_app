@@ -4,6 +4,48 @@ import {
   formatUncertaintyBandLabel,
   hasComputedUncertainty,
 } from './review03BadgeLabels';
+import {
+  appliedScreeningFactor,
+  deriveTopMechanismChips,
+  formatScreeningLicenseBrief,
+  formatScreeningMechanismChipLabel,
+} from './appliedScreeningDisplay';
+
+const UNLICENSED_PD_RUN = {
+  peak_conditions: {
+    enhancement_factor: 40.3,
+    enhancement_breakdown: {
+      total: 40.3,
+      screening: 1e5,
+      phonon: 7.1,
+      loading: 2.5,
+      qed: 1.01,
+      saturation: {
+        mechanisms: {
+          screening: {
+            value: 1e5,
+            applied_value: 1.0,
+            entered_product: false,
+            physical_status: 'omitted_not_licensed',
+          },
+        },
+      },
+    },
+  },
+  collapse_results: {
+    mechanism_provenance: {
+      screening: {
+        ue_over_e: 16280.57,
+        accuracy_max_ue_over_e: 0.1,
+        accuracy_licensed: false,
+        approximation_license: 'approximation_not_licensed',
+        physical_enhancement: null,
+        physical_status: 'omitted_not_licensed',
+        presentation_ceiling: 1e5,
+      },
+    },
+  },
+};
 
 describe('review03BadgeLabels', () => {
   test('linear vs log gauge: 40.3× vs 1e5 reference is not log10 ratio percent', () => {
@@ -36,6 +78,46 @@ describe('review03BadgeLabels', () => {
     };
     expect(hasComputedUncertainty(data)).toBe(true);
     expect(formatUncertaintyBandLabel(data)).toMatch(/Confidence band: collapse UQ \(64 samples\)/);
+  });
+
+  test('unlicensed screening chips use applied 1.0, not the 1e5 presentation ceiling', () => {
+    expect(appliedScreeningFactor(UNLICENSED_PD_RUN)).toBe(1.0);
+    expect(formatScreeningMechanismChipLabel(UNLICENSED_PD_RUN)).toBe('screening: 1.0 omitted');
+    const chips = deriveTopMechanismChips(UNLICENSED_PD_RUN);
+    expect(chips[0].label).toBe('screening: 1.0 omitted');
+    expect(chips.map((chip) => chip.label).join(' ')).not.toMatch(/1\.0e\+5/);
+    expect(chips.map((chip) => chip.name)).toEqual(['screening', 'phonon', 'loading', 'qed']);
+  });
+
+  test('licensed screening chips show the applied physical factor', () => {
+    const licensed = {
+      peak_conditions: {
+        enhancement_breakdown: {
+          total: 40.3,
+          screening: 1e5,
+          phonon: 7.1,
+        },
+      },
+      collapse_results: {
+        mechanism_provenance: {
+          screening: {
+            accuracy_licensed: true,
+            approximation_license: 'licensed',
+            physical_status: 'computed',
+            physical_enhancement: 12.4,
+          },
+        },
+      },
+    };
+    expect(appliedScreeningFactor(licensed)).toBe(12.4);
+    expect(formatScreeningMechanismChipLabel(licensed)).toBe('screening: 1.2e+1');
+    expect(deriveTopMechanismChips(licensed)[0].label).toBe('screening: 1.2e+1');
+  });
+
+  test('license brief names Ue/E, the 0.1 ceiling, and omitted_not_licensed', () => {
+    expect(formatScreeningLicenseBrief(UNLICENSED_PD_RUN)).toBe(
+      'Ue/E 1.63e+4 vs license 0.1; physical screening omitted_not_licensed (applied 1.0).',
+    );
   });
 
   test('rate quantiles count only when they carry the point model ID (Review 03 P0-01)', () => {

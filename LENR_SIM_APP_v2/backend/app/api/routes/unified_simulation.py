@@ -103,6 +103,64 @@ def _hip04_transparency_fields(
     }
 
 
+def _literature_heat_comparison_stamp(
+    *,
+    request: Any,
+    result: Any = None,
+    simulated_watts: Optional[float] = None,
+    bridged: Optional[bool] = None,
+) -> Dict[str, Any]:
+    """Additive literature Q beside model watts; never a fit target."""
+    from app.data.literature_heat_comparison import associate_run_literature_heat
+
+    heating_mode = None
+    stimulation = getattr(request, "stimulation", None)
+    if stimulation is not None:
+        heating_mode = getattr(stimulation, "heating_mode", None)
+    coupled: Dict[str, Any] = {}
+    bridge = getattr(result, "observables_bridge", None) if result is not None else None
+    if not isinstance(bridge, dict):
+        bridge = {}
+    coupled = bridge.get("coupled_heat_he") or {}
+    if not heating_mode:
+        heating_mode = coupled.get("heating_mode") or (
+            (bridge.get("excess_heat") or {}).get("heating_mode")
+        )
+    watts = simulated_watts
+    if watts is None and result is not None and hasattr(result, "excess_heat_watts"):
+        watts = float(getattr(result, "excess_heat_watts", 0.0) or 0.0)
+    if bridged is None and coupled:
+        bridged = bool(coupled.get("bridged"))
+    material = getattr(request, "material", None)
+    lattice = getattr(request, "lattice", None)
+    return associate_run_literature_heat(
+        literature_id=getattr(request, "literature_id", None),
+        host_material=getattr(material, "host_material", None),
+        reactant=getattr(material, "reactant", None),
+        radiant=bool(getattr(lattice, "radiant_calorimetry", False)),
+        heating_mode=heating_mode,
+        simulated_watts=watts,
+        bridged=bridged,
+        enabled_theories=getattr(request, "enabled_theories", None),
+    )
+
+
+def _bubble_lattice_literature_heat_stamp(request: Any) -> Dict[str, Any]:
+    """Stamp literature comparison on the Unified bubble-lattice route."""
+    theory = getattr(request, "theory_result", None) or {}
+    watts = None
+    if isinstance(theory, dict) and theory.get("total_energy_watts") is not None:
+        try:
+            watts = float(theory["total_energy_watts"])
+        except (TypeError, ValueError):
+            watts = None
+    return _literature_heat_comparison_stamp(
+        request=request,
+        simulated_watts=watts,
+        bridged=False if watts is None else None,
+    )
+
+
 def _finalize_enhancement_breakdown(
     raw_breakdown: Dict[str, Any],
     ceiling: float = MAX_ENHANCEMENT_FACTOR,
@@ -759,6 +817,10 @@ def _compute_unified_simulation(request: SimulationRequest):
                     )
                 ),
                 "miles_heat_scale": hip04_fields.get("miles_heat_scale"),
+                "literature_heat_comparison": _literature_heat_comparison_stamp(
+                    request=request,
+                    result=result,
+                ),
             },
             analytics_transparency={
                 "model_version": settings.APP_VERSION,
@@ -773,6 +835,10 @@ def _compute_unified_simulation(request: SimulationRequest):
                 ),
                 "model_q_ne_literature_q": True,
                 "lenr_proved": False,
+                "literature_heat_comparison": _literature_heat_comparison_stamp(
+                    request=request,
+                    result=result,
+                ),
                 **hip04_fields,
             },
             uncertainty_interval=result.uncertainty_interval,
@@ -1939,6 +2005,15 @@ def _compute_bubble_lattice_simulation(request: BubbleLatticeRequest) -> BubbleL
         bubble_dynamics_report = dict(collapse_result.bubble_dynamics or {})
         bubble_dynamics_report["bounds_solver_used"] = bounds_solver_used
         bubble_dynamics_report["km_auto_selected"] = km_auto_selected
+        from app.physics_engine.solver_gas_labels import attach_solver_gas_labels
+
+        # Additive labels only. Do not set gas_type from the reactant, and do
+        # not replace compressibility_regime or production solver selection.
+        bubble_dynamics_report = attach_solver_gas_labels(
+            bubble_dynamics_report,
+            bubble_params,
+            bounds_solver_used,
+        )
         
         # Clamp peak enhancement to the theory-level cap (constants.py)
         # Canonical electrolyte source is top-level request.electrolyte; lattice fields
@@ -2324,6 +2399,21 @@ def _compute_bubble_lattice_simulation(request: BubbleLatticeRequest) -> BubbleL
             except Exception:
                 logger.exception("Zero-drive diagnostic failed; continuing without it")
 
+        collapse_extrema_readout: Dict[str, Any] = {}
+        try:
+            from app.physics_engine.collapse_extrema_readout import (
+                build_collapse_extrema_readout,
+            )
+
+            collapse_extrema_readout = sanitize_dict(
+                build_collapse_extrema_readout(
+                    model, collapse_result, num_cycles=request.num_cycles
+                ),
+                0.0,
+            )
+        except Exception:
+            logger.exception("Resolved collapse readout failed; continuing without it")
+
         drive_period_s = 1.0 / bubble_params.frequency
         time_basis = {
             "simulated_duration_s": sanitize_float(request.num_cycles * drive_period_s, 0.0),
@@ -2438,6 +2528,10 @@ def _compute_bubble_lattice_simulation(request: BubbleLatticeRequest) -> BubbleL
                 "bubble_dynamics": sanitize_dict(bubble_dynamics_report, 0.0),
                 # Simulated duration vs event times vs animation time (Review 03 M06).
                 "time_basis": time_basis,
+                # Additive dual readout. Production extrema stay on the output
+                # grid; resolved integrator extrema sit beside them with their
+                # own times. Peak T/P/field/enhancement still follow production.
+                "collapse_extrema_readout": collapse_extrema_readout,
             },
             proton_phases=corrected_proton_phases,
             enhancement_timeline=timeline,
@@ -2496,6 +2590,9 @@ def _compute_bubble_lattice_simulation(request: BubbleLatticeRequest) -> BubbleL
             electrolyte_diagnostics=electrolyte_diagnostics,
             validation={
                 "route_mode": "bubble_lattice_legacy",
+                "literature_heat_comparison": _bubble_lattice_literature_heat_stamp(
+                    request
+                ),
                 "contradiction": has_contradiction,
                 "contradiction_reason_code": contradiction_reason_code,
                 "nuclear_threshold_policy": "nuclear_fraction > 0 expected when enhancement_factor >= 1e5",

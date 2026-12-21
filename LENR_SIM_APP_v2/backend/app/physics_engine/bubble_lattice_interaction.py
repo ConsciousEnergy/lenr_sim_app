@@ -162,7 +162,9 @@ class LatticeParameters:
     electron_density: float = 6.8e28  # m⁻³
     debye_temperature: float = 275.0  # K (Pd)
     work_function: float = 5.12  # eV (Pd)
-    fermi_energy: float = 11.7  # eV (Pd)
+    # Free-electron E_F from n_e = 6.8e28 m^-3. Matches MATERIALS / §9D.7.
+    # 11.7 eV is aluminium's textbook value, not Pd.
+    fermi_energy: float = 6.1  # eV (Pd)
     # eV. Typical (point-estimate) value for Pd-D. The cited material-dependent
     # range lives in unified_lenr_model/screening_data.py (RR-007); Pd spans
     # ~250-800 eV, up to ~18 keV in hard targets. UQ should sample the range.
@@ -197,7 +199,8 @@ class LatticeParameters:
                 "electron_density": 6.8e28,     # m^-3
                 "debye_temperature": 275.0,     # K
                 "work_function": 5.12,          # eV
-                "fermi_energy": 11.7,           # eV
+                # Free-electron E_F from n_e (core_constants.MATERIALS / §9D.7).
+                "fermi_energy": 6.1,            # eV
                 "screening_potential": 800.0,   # eV (D-D in Pd)
                 "bulk_modulus": 1.80e11,        # Pa (CRC Handbook)
             },
@@ -206,7 +209,8 @@ class LatticeParameters:
                 "electron_density": 9.1e28,     # m^-3
                 "debye_temperature": 450.0,     # K
                 "work_function": 5.15,          # eV
-                "fermi_energy": 11.7,           # eV
+                # Free-electron E_F from n_e (core_constants.MATERIALS / §9D.7).
+                "fermi_energy": 7.4,            # eV
                 "screening_potential": 500.0,   # eV (H-H in Ni, estimate)
                 "bulk_modulus": 1.80e11,        # Pa (CRC Handbook)
             },
@@ -1136,11 +1140,12 @@ class BubbleLatticeInteraction:
         # paths no longer disagree by eight orders of magnitude.
         rydberg_factor = self._calculate_rydberg_enhancement(temperature)
         
-        # Loading ratio enhancement using smooth sigmoid function
-        # Enhancement increases significantly above critical loading (~0.85 for Pd-D)
-        # Physics: Higher loading increases hydrogen density and coherent screening
-        # Reference: McKubre et al., loading ratios above 0.85-0.9 correlate with excess heat
-        critical_loading = 0.85
+        # Loading ratio enhancement using smooth sigmoid function.
+        # Physics: higher loading increases hydrogen density and coherent screening.
+        # The 0.85 centre is the McKubre Pd-D literature correlation, reused on
+        # every host. It is not a host-specific loading curve.
+        from app.physics_engine.constants import PD_D_LOADING_CORRELATION
+        critical_loading = PD_D_LOADING_CORRELATION
         steepness = 20.0  # Controls sharpness of transition
         max_enhancement = 3.0  # Maximum loading factor
         

@@ -88,10 +88,9 @@ export default function BetaNotice({ monitorApi = true }) {
           <AlertTitle>Public beta {APP_VERSION} - research preview</AlertTitle>
           <Typography variant="body2" component="span">
             Every number here is a <strong>model output</strong>, not a laboratory measurement.
-            Engine maturity chips (Beta / Approximate / Aspirational) mark what is live vs research-only — see{' '}
+            Open questions stay OPEN. Engine maturity is on{' '}
             <Link component={RouterLink} to="/theory?tab=methods">Theory Methods</Link>.
-            LENR is still an experimental inquiry; open questions and claim tiers are on the{' '}
-            <Link component={RouterLink} to="/about">About</Link> page. Found a problem? Email{' '}
+            Found a problem? Email{' '}
             <Link href={FEEDBACK_EMAIL}>diadon@conscious.energy</Link>
             {' '}or open a{' '}
             <Link href={PUBLIC_GITHUB_ISSUES} target="_blank" rel="noopener noreferrer">

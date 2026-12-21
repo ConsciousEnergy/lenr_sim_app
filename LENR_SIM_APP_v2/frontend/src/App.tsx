@@ -114,6 +114,11 @@ const AppContent = () => {
       <SnackbarProvider maxSnack={3}>
         <PhysicsProvider>
           <Router
+          // RR7 wraps location updates in startTransition. The Unified 3D tab
+          // can keep that transition from committing, so sidebar Open Questions
+          // changed the URL while Results stayed unselected. Commit query
+          // navigation immediately so the five OPEN rows can land.
+          useTransitions={false}
           future={{
             v7_startTransition: true,
             v7_relativeSplatPath: true

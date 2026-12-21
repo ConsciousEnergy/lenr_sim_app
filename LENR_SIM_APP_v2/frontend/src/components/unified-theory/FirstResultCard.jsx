@@ -1,16 +1,53 @@
 import React from 'react';
 import { Alert, Box, Paper, Typography } from '@mui/material';
 import ClaimTierChip from '../analytics/ClaimTierChip';
+import HeatBridgeHonestyChips from '../physics/HeatBridgeHonestyChips';
+import LiteratureHeatComparison, {
+  resolveLiteratureHeatComparison,
+  resolveModelWatts,
+} from '../physics/LiteratureHeatComparison';
+import CollapseExtremaReadout from './CollapseExtremaReadout';
+import RpKmComparisonPanel from './RpKmComparisonPanel';
 import {
   deriveFirstResultConclusion,
   firstResultPlainText,
 } from '../../utils/review03ProgressiveDisclosure';
+import { formatScreeningLicenseBrief } from '../../utils/appliedScreeningDisplay';
+import { hasCollapseExtremaReadout } from '../../utils/collapseExtremaReadout';
+import { formatReactionIdentity, reactionIdentityFromRun } from '../../utils/reactionIdentity';
 
-export default function FirstResultCard({ simulationData, parameters, eventBasis }) {
+export default function FirstResultCard({
+  simulationData,
+  parameters,
+  eventBasis,
+  theoryResult,
+  onRequestDynamicsComparison,
+  isComparingDynamics = false,
+  dynamicsComparisonError = '',
+}) {
   const conclusion = deriveFirstResultConclusion(simulationData, parameters, eventBasis);
   const rate = simulationData?.reaction_rate_engine?.rate;
   const claimTier = rate?.claim_tier || 'established_reference';
   const missing = conclusion.kind === 'missing_reactant';
+  const licenseBrief = missing ? null : formatScreeningLicenseBrief(simulationData);
+  const comparison = missing
+    ? null
+    : resolveLiteratureHeatComparison({
+      simulationData,
+      literatureId: parameters?.literatureId || parameters?.literature_id,
+      hostMaterial: parameters?.hostMaterial || parameters?.host_material,
+      reactant: parameters?.reactant,
+      radiant: Boolean(parameters?.radiantCalorimetry || parameters?.radiant_calorimetry),
+      heatingMode: parameters?.heatingMode || parameters?.heating_mode,
+    });
+  const modelWatts = resolveModelWatts(
+    simulationData,
+    theoryResult?.total_energy_watts,
+  );
+  const reactionIdentity = missing
+    ? null
+    : formatReactionIdentity(reactionIdentityFromRun(simulationData, parameters));
+  const showCollapseReadout = !missing && hasCollapseExtremaReadout(simulationData);
 
   return (
     <Paper
@@ -32,9 +69,62 @@ export default function FirstResultCard({ simulationData, parameters, eventBasis
       <Typography variant="body1" data-testid="first-result-copy">
         {firstResultPlainText(conclusion)}
       </Typography>
+      {reactionIdentity && (
+        <Typography
+          variant="caption"
+          color="text.secondary"
+          display="block"
+          sx={{ mt: 1 }}
+          data-testid="first-result-reaction-identity"
+        >
+          Reaction: {reactionIdentity}
+        </Typography>
+      )}
+      {licenseBrief && (
+        <Typography
+          variant="caption"
+          color="text.secondary"
+          display="block"
+          sx={{ mt: 1 }}
+          data-testid="first-result-screening-license"
+        >
+          {licenseBrief}
+        </Typography>
+      )}
       <Typography variant="caption" color="text.secondary" display="block" sx={{ mt: 1 }}>
         Modelled scenario estimate. This is not a laboratory measurement.
       </Typography>
+      {showCollapseReadout && (
+        <Box sx={{ mt: 1.5 }} data-testid="first-result-collapse-readout">
+          <CollapseExtremaReadout
+            simulationData={simulationData}
+            testIdPrefix="first-result-"
+          />
+        </Box>
+      )}
+      {!missing && (
+        <RpKmComparisonPanel
+          simulationData={simulationData}
+          onRequestComparison={onRequestDynamicsComparison}
+          isComparing={isComparingDynamics}
+          comparisonError={dynamicsComparisonError}
+          testIdPrefix="first-result-"
+        />
+      )}
+      {comparison && (
+        <Box sx={{ mt: 1.5 }} data-testid="first-result-literature-heat">
+          <LiteratureHeatComparison
+            comparison={comparison}
+            modelWatts={modelWatts}
+            testIdPrefix="first-result-literature-heat-readout"
+          />
+          <HeatBridgeHonestyChips
+            observablesBridge={simulationData?.observables_bridge}
+            analyticsTransparency={simulationData?.analytics_transparency}
+            testIdPrefix="first-result-heat-bridge-honesty"
+          />
+        </Box>
+      )}
     </Paper>
   );
 }

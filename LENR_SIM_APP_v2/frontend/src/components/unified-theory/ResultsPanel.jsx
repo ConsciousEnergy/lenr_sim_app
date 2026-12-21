@@ -43,6 +43,20 @@ import {
 } from '../../utils/review03BadgeLabels';
 import { missingReactantName, normalizeDetailLevel } from '../../utils/review03ProgressiveDisclosure';
 import FirstResultCard from './FirstResultCard';
+import HeatBridgeHonestyChips from '../physics/HeatBridgeHonestyChips';
+import LiteratureHeatComparison, {
+  resolveLiteratureHeatComparison,
+  resolveModelWatts,
+} from '../physics/LiteratureHeatComparison';
+import CollapseExtremaReadout from './CollapseExtremaReadout';
+import SolverGasLabels from './SolverGasLabels';
+import RpKmComparisonPanel from './RpKmComparisonPanel';
+import { hasCollapseExtremaReadout } from '../../utils/collapseExtremaReadout';
+import {
+  formatSolverValidityBand,
+  resolveSolverValidity,
+} from '../../utils/solverGasLabels';
+import { hasRpKmComparison } from '../../utils/rpKmComparison';
 import PressureIdentificationPanel from './PressureIdentificationPanel';
 import PreviewProvenanceBanner from './PreviewProvenanceBanner';
 import { REPORTING_PROXY_PEAK_LABEL } from '../../utils/pressureReportingLabels';
@@ -74,6 +88,8 @@ export default function ResultsPanel({
   onRecomputeEvents,
   detailLevel = 'explorer',
   showFirstResultCard = true,
+  theoryResult,
+  expandOpenQuestions = false,
 }) {
   const fanData = getUncertaintyFanData(simulationData);
   const mechanismFanData = getMechanismUncertaintyFanData(simulationData);
@@ -86,13 +102,28 @@ export default function ResultsPanel({
   const isExplorer = level === 'explorer';
   const isDeveloper = level === 'developer';
   const missingReactant = missingReactantName(simulationData, parameters);
+  const showDualExtrema = hasCollapseExtremaReadout(simulationData);
+  const showRpKmComparison = !showFirstResultCard && hasRpKmComparison(simulationData);
+  const followProduction = showDualExtrema ? ' (follows production extremum)' : '';
   const showResearcherBlocks = !isExplorer;
-  const [auditOpen, setAuditOpen] = useState(isDeveloper);
+  const [auditOpen, setAuditOpen] = useState(isDeveloper || expandOpenQuestions);
   const [provenanceOpen, setProvenanceOpen] = useState(isDeveloper);
+  const literatureHeat = resolveLiteratureHeatComparison({
+    simulationData,
+    literatureId: parameters?.literatureId || parameters?.literature_id,
+    hostMaterial: parameters?.hostMaterial || parameters?.host_material,
+    reactant: parameters?.reactant,
+    radiant: Boolean(parameters?.radiantCalorimetry || parameters?.radiant_calorimetry),
+    heatingMode: parameters?.heatingMode || parameters?.heating_mode,
+  });
+  const modelWatts = resolveModelWatts(
+    simulationData,
+    theoryResult?.total_energy_watts,
+  );
   useEffect(() => {
-    setAuditOpen(isDeveloper);
+    setAuditOpen(isDeveloper || expandOpenQuestions);
     setProvenanceOpen(isDeveloper);
-  }, [isDeveloper]);
+  }, [isDeveloper, expandOpenQuestions]);
   return (
 <Grid container spacing={2}>
   {showFirstResultCard && (
@@ -103,6 +134,25 @@ export default function ResultsPanel({
       eventBasis={eventBasis}
     />
   </Grid>
+  )}
+  {literatureHeat && (
+    <Grid size={12}>
+      <Paper sx={{ p: 2 }} variant="outlined" data-testid="results-literature-heat">
+        <Typography variant="h6" gutterBottom>
+          Literature heat beside model watts
+        </Typography>
+        <LiteratureHeatComparison
+          comparison={literatureHeat}
+          modelWatts={modelWatts}
+          testIdPrefix="results-literature-heat-readout"
+        />
+        <HeatBridgeHonestyChips
+          observablesBridge={simulationData?.observables_bridge}
+          analyticsTransparency={simulationData?.analytics_transparency}
+          testIdPrefix="results-heat-bridge-honesty"
+        />
+      </Paper>
+    </Grid>
   )}
   {(isLocalFallback || isStreamPreview) && (
     <Grid size={{ xs: 12 }}>
@@ -115,6 +165,7 @@ export default function ResultsPanel({
       expanded={auditOpen}
       onChange={(_event, open) => setAuditOpen(open)}
       data-testid="formal-audit-details"
+      id="open-questions"
     >
       <AccordionSummary expandIcon={<ExpandMoreIcon />}>
         <Typography>Open questions, formal identifiers, and research links</Typography>
@@ -147,9 +198,20 @@ export default function ResultsPanel({
       </Typography>
       <Divider sx={{ mb: 2 }} />
       <Box sx={{ display: 'grid', gap: 1 }}>
-        <Typography>Min Radius: <strong>{simulationData.collapse_results?.min_radius_um?.toFixed(2)} μm</strong></Typography>
+        {showDualExtrema ? (
+          <CollapseExtremaReadout simulationData={simulationData} />
+        ) : (
+          <Typography>Min Radius: <strong>{simulationData.collapse_results?.min_radius_um?.toFixed(2)} μm</strong></Typography>
+        )}
+        {showRpKmComparison && (
+          <RpKmComparisonPanel
+            simulationData={simulationData}
+            showRequest={false}
+            testIdPrefix="results-"
+          />
+        )}
         <Typography component="div">
-          Max Temperature: <strong>{simulationData.collapse_results?.max_temperature_k?.toFixed(0)} K</strong>
+          Max Temperature{followProduction}: <strong>{simulationData.collapse_results?.max_temperature_k?.toFixed(0)} K</strong>
           {(() => {
             const limit = resolveTemperatureLimit(simulationData);
             if (!limit.isSaturated) return null;
@@ -165,7 +227,7 @@ export default function ResultsPanel({
           })()}
         </Typography>
         <Typography data-testid="max-reporting-proxy-pressure">
-          {REPORTING_PROXY_PEAK_LABEL}:{' '}
+          {REPORTING_PROXY_PEAK_LABEL}{followProduction}:{' '}
           <strong>
             {showProxyPressure
               ? `${simulationData.collapse_results?.max_pressure_bar?.toFixed(0)} bar`
@@ -188,12 +250,26 @@ export default function ResultsPanel({
         )}
         <PressureIdentificationPanel simulationData={simulationData} />
         <Typography>Compression Ratio: <strong>{simulationData.collapse_results?.compression_ratio?.toFixed(1)}x</strong></Typography>
-        {simulationData.collapse_results?.bubble_dynamics?.peak_mach != null && (
-          <Typography>
+        {simulationData.collapse_results?.peak_field_v_m != null && (
+          <Typography data-testid="peak-field-production">
+            Peak field{followProduction}:{' '}
+            <strong>{Number(simulationData.collapse_results.peak_field_v_m).toExponential(2)} V/m</strong>
+          </Typography>
+        )}
+        {simulationData.collapse_results?.peak_enhancement != null && (
+          <Typography data-testid="peak-enhancement-production">
+            Peak enhancement{followProduction}:{' '}
+            <strong>{Number(simulationData.collapse_results.peak_enhancement).toExponential(2)}×</strong>
+          </Typography>
+        )}
+        {!showDualExtrema && simulationData.collapse_results?.bubble_dynamics?.peak_mach != null && (
+          <Typography data-testid="results-peak-mach">
             Peak Mach: <strong>{Number(simulationData.collapse_results.bubble_dynamics.peak_mach).toFixed(3)}</strong>
-            {simulationData.collapse_results.bubble_dynamics.compressibility_regime
-              ? ` (${simulationData.collapse_results.bubble_dynamics.compressibility_regime})`
-              : ''}
+            {resolveSolverValidity(simulationData)
+              ? ` (${formatSolverValidityBand(resolveSolverValidity(simulationData))})`
+              : (simulationData.collapse_results.bubble_dynamics.compressibility_regime
+                ? ` (${simulationData.collapse_results.bubble_dynamics.compressibility_regime})`
+                : '')}
           </Typography>
         )}
         {simulationData.collapse_results?.bubble_dynamics?.bounds_solver_used && (
@@ -212,6 +288,7 @@ export default function ResultsPanel({
               : ''}
           </Typography>
         )}
+        <SolverGasLabels simulationData={simulationData} />
       </Box>
     </Paper>
   </Grid>
@@ -528,12 +605,10 @@ export default function ResultsPanel({
   <Grid size={12}>
     <Alert severity="info">
       <Typography variant="body2" data-testid="results-exploratory-model-note">
-        The visualization shows an <strong>exploratory model</strong> of ionic double-layer bubbles
-        collapsing onto hydrogen-loaded lattice materials. In this model, protons are labelled by
-        force regime: <strong>EM {'->'} Screened {'->'} Weak Capture {'->'} Nuclear</strong>.
-        Modelled enhancement peaks at minimum bubble radius when compression maximizes field strength.
-        Collapse hydro is {CAMPAIGN_EVIDENCE.hydro_label}, not proof of nuclear rates
-        {isExplorer ? '' : '; EQ-OPEN-* stay OPEN'} and lenr_proved stays false.
+        This is an exploratory model of ionic double-layer bubbles collapsing onto
+        hydrogen-loaded lattice materials. Collapse hydro is {CAMPAIGN_EVIDENCE.hydro_label},
+        not proof of nuclear rates{isExplorer ? '' : '; EQ-OPEN-* stay OPEN'} and
+        lenr_proved stays false.
       </Typography>
     </Alert>
   </Grid>

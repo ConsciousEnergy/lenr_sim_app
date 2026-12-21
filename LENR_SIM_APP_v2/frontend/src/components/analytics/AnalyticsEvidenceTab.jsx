@@ -1,6 +1,6 @@
 /**
- * Evidence tab — σ ladder, science evidence panel, History with honest-closure chips.
- * Primary path: Overview → Evidence (≤2 clicks to σ ladder + closure chips).
+ * Evidence tab — holdout verdict and literature comparison first, then σ ladder,
+ * science evidence, and History with honest-closure chips.
  */
 import React from 'react';
 import {
@@ -33,6 +33,12 @@ import {
 import AnalyticsScienceEvidencePanel from './AnalyticsScienceEvidencePanel';
 import ExperimentHonestClosureChips from './ExperimentHonestClosureChips';
 import ExperimentSourceChip from './ExperimentSourceChip';
+import HoldoutStatusBoardPanel from './HoldoutStatusBoardPanel';
+import LiteratureHeatComparisonPanel from './LiteratureHeatComparisonPanel';
+import LiteratureHeatComparison, {
+  resolveLiteratureHeatComparison,
+} from '../physics/LiteratureHeatComparison';
+import { associationFromHistoryRow } from './literatureHeatComparisonFreeze';
 import SHeatLadderPanel from './SHeatLadderPanel';
 import {
   formatAssociation,
@@ -63,14 +69,36 @@ export default function AnalyticsEvidenceTab({
   return (
     <Stack spacing={2}>
       <Typography variant="h2" sx={{ typography: 'h6', fontWeight: 600 }}>
+        Holdout verdict and literature comparison
+      </Typography>
+      <Typography variant="body2" color="text.secondary" data-testid="evidence-landing-blurb">
+        The frozen holdout verdict and Miles / Kasagi / McKubre literature heat
+        sit first. SQL session averages and charts stay on Overview.
+      </Typography>
+      <HoldoutStatusBoardPanel />
+      <LiteratureHeatComparisonPanel />
+      <Typography variant="h2" sx={{ typography: 'h6', fontWeight: 600 }}>
         Science evidence & honest closure
       </Typography>
       <Typography variant="body2" color="text.secondary" data-testid="evidence-honesty-blurb">
-        Scores and avenues are model association, not lab posteriors. Eligible / AFFIRM
-        payloads are bookkeeping only — they do not close EQ-OPEN-* or set{' '}
-        <code>lenr_proved</code>. Soft chips stay <code>analytics_gates_clear</code>, never
-        “≥5σ met”.
+        Scores are model association, not laboratory measurements.
       </Typography>
+      <Box
+        component="details"
+        data-testid="evidence-honesty-details"
+        sx={{ mt: -1 }}
+      >
+        <Box component="summary" sx={{ cursor: 'pointer' }}>
+          <Typography component="span" variant="body2" sx={{ fontWeight: 600 }}>
+            Details
+          </Typography>
+        </Box>
+        <Typography variant="body2" color="text.secondary" sx={{ mt: 0.75 }}>
+          Eligible / AFFIRM payloads are bookkeeping only — they do not close EQ-OPEN-*
+          or set <code>lenr_proved</code>. Soft chips stay <code>analytics_gates_clear</code>,
+          never “≥5σ met”.
+        </Typography>
+      </Box>
       <AnalyticsScienceEvidencePanel />
       <SHeatLadderPanel />
 
@@ -236,8 +264,17 @@ export default function AnalyticsEvidenceTab({
                   <TableCell align="right" data-testid="history-energy-kev">
                     {formatEnergyKev(row.energyOutput)}
                   </TableCell>
-                  <TableCell align="right" data-testid="history-power-watts">
-                    {formatPowerWatts(row.excessHeatWatts)}
+                  <TableCell align="right">
+                    <Box data-testid="history-power-watts">
+                      {formatPowerWatts(row.excessHeatWatts)}
+                    </Box>
+                    <LiteratureHeatComparison
+                      comparison={resolveLiteratureHeatComparison(
+                        associationFromHistoryRow(row),
+                      )}
+                      compact
+                      testIdPrefix={`history-literature-heat-${row.id}`}
+                    />
                   </TableCell>
                   <TableCell>
                     {row.timestamp ? new Date(row.timestamp).toLocaleDateString() : 'N/A'}

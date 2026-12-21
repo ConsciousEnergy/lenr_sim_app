@@ -5,8 +5,13 @@
  */
 
 import React from 'react';
+import { MemoryRouter } from 'react-router-dom';
+import { ThemeProvider, createTheme } from '@mui/material/styles';
+import { render as rtlRender } from '@testing-library/react';
 import { render, screen, fireEvent, waitFor } from '../tests/test-utils';
+import { PhysicsProvider } from '../contexts/PhysicsContext';
 import UnifiedTheoryPage from './UnifiedTheoryPage';
+import { apiClient } from '../api/client';
 
 const mockSetSimulationResult = jest.fn();
 
@@ -15,6 +20,7 @@ jest.mock('../contexts/PhysicsContext', () => ({
   usePhysics: () => ({
     setSimulationResult: mockSetSimulationResult,
     theoryResult: null,
+    setTheoryResult: jest.fn(),
   }),
 }));
 
@@ -75,19 +81,52 @@ describe('UnifiedTheoryPage', () => {
     global.fetch = originalFetch;
   });
 
-  test('renders page with main header and system configuration', () => {
+  test('renders page with main header and named case first', () => {
     render(<UnifiedTheoryPage />);
     expect(screen.getByText('Unified Bubble-Lattice LENR Simulation')).toBeInTheDocument();
-    expect(screen.getByText('System Configuration')).toBeInTheDocument();
+    expect(screen.getByText('Named case')).toBeInTheDocument();
+    expect(screen.getByText('Palladium-Deuterium')).toBeInTheDocument();
+    expect(screen.getByTestId('run-physics-simulation')).toBeInTheDocument();
+    expect(screen.getByTestId('first-result-empty')).toHaveTextContent(/not a laboratory measurement/i);
+    const named = screen.getByTestId('unified-named-case');
+    const empty = screen.getByTestId('first-result-empty');
+    const details = screen.getByTestId('unified-case-details');
+    expect(named.compareDocumentPosition(empty) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    expect(empty.compareDocumentPosition(details) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    expect(screen.getByRole('button', { name: /case details/i })).toHaveAttribute('aria-expanded', 'false');
+  });
+
+  test('folds engine legend, electrolyte, and sliders under Case details', () => {
+    render(<UnifiedTheoryPage />);
+    fireEvent.click(screen.getByRole('button', { name: /case details/i }));
+    expect(screen.getByTestId('engine-maturity-legend')).toBeInTheDocument();
     expect(screen.getByText('Electrolyte System')).toBeInTheDocument();
-    expect(screen.getByText('50 μs · ~2.5s vis')).toBeInTheDocument();
+    expect(screen.getAllByText(/50 μs/).length).toBeGreaterThan(0);
+    expect(screen.getByText(/Loading Ratio:/)).toBeInTheDocument();
   });
 
   test('shows compact What to do next wayfinding (Theme C / NAV-02)', () => {
     render(<UnifiedTheoryPage />);
     expect(screen.getByTestId('unified-wayfinding')).toBeInTheDocument();
-    expect(screen.getByText(/research preview of model outputs/i)).toBeInTheDocument();
+    expect(screen.getByText(/Named case → Run → result → literature → Open Q/i)).toBeInTheDocument();
     expect(screen.getByLabelText(/Open Q:/i)).toBeInTheDocument();
+  });
+
+  test('Open Questions landing shows five OPEN rows before a run', () => {
+    rtlRender(
+      <ThemeProvider theme={createTheme()}>
+        <PhysicsProvider>
+          <MemoryRouter initialEntries={['/unified-theory?tab=open-questions']}>
+            <UnifiedTheoryPage />
+          </MemoryRouter>
+        </PhysicsProvider>
+      </ThemeProvider>,
+    );
+    expect(screen.getByRole('tab', { name: /^results$/i })).toHaveAttribute('aria-selected', 'true');
+    expect(screen.getByTestId('open-questions-landing')).toBeInTheDocument();
+    expect(screen.getByTestId('open-questions-short-row-EQ-OPEN-RATE-01')).toHaveTextContent('OPEN');
+    expect(screen.getByTestId('unified-named-case')).toBeInTheDocument();
+    expect(screen.getByTestId('run-physics-simulation')).toBeInTheDocument();
   });
 
   test('includes electrolyte_species in bubble-lattice payload', async () => {
@@ -179,6 +218,26 @@ describe('UnifiedTheoryPage', () => {
       expect(global.fetch.mock.calls.some(([, init]) => init?.method === 'POST')).toBe(true);
     });
     expect(screen.getByText(/Prefer-engine: HUD bound to engine samples/i)).toBeInTheDocument();
+  });
+
+  test('keeps modelled-scenario honesty and literature heat on the first result after Run', async () => {
+    render(<UnifiedTheoryPage />);
+    fireEvent.click(screen.getByRole('button', { name: /Run Physics Simulation/i }));
+    await waitFor(() => {
+      expect(screen.getByTestId('first-result-card')).toBeInTheDocument();
+    });
+    expect(screen.getByTestId('first-result-card')).toHaveTextContent(
+      'Modelled scenario estimate. This is not a laboratory measurement.',
+    );
+    expect(screen.getByTestId('first-result-claim-tier')).toBeInTheDocument();
+    expect(screen.getByTestId('first-result-literature-heat')).toBeInTheDocument();
+    const named = screen.getByTestId('unified-named-case');
+    const result = screen.getByTestId('first-result-card');
+    expect(named.compareDocumentPosition(result) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    expect(screen.getByText(/Mode: Schematic preview/)).toBeInTheDocument();
+    expect(screen.queryByText(/bubble_lattice_legacy/)).not.toBeInTheDocument();
+    expect(screen.queryByText(/lenr-run-export-v1/)).not.toBeInTheDocument();
+    expect(screen.getByText(/Save model run freezes/i)).toBeInTheDocument();
   });
 
   test('shows log-scale scenario reference (1e5) after simulation completes', async () => {
@@ -604,3 +663,108 @@ describe('UnifiedTheoryPage run identity (Review 07)', () => {
     expect(screen.getByTestId('unified-export-model-json')).toBeInTheDocument();
   });
 });
+
+describe('UnifiedTheoryPage RP/KM comparison', () => {
+  const originalFetch = global.fetch;
+  const runResponse = {
+    success: true,
+    collapse_results: {
+      max_temperature_k: 300,
+      compression_ratio: 2,
+      min_radius_um: 8.205,
+      max_pressure_bar: 100,
+    },
+    peak_conditions: { enhancement_factor: 1 },
+    enhancement_timeline: [
+      { normalized_time: 0, phase: 'EXPANSION', enhancement: 1, radius_factor: 1, temperature: 300 },
+    ],
+    proton_phases: { FREE: 0.5, SCREENED: 0.3, CAPTURE_READY: 0.15, NUCLEAR: 0.05 },
+    validation: { route_mode: 'bubble_lattice_legacy' },
+  };
+  const comparison = {
+    schema: 'rp-km-comparison-v1',
+    inputs_identical: true,
+    models: {
+      rayleigh_plesset: {
+        refinement: [{
+          extrema: {
+            min_radius_m: { value: 7.653e-8 },
+            peak_wall_speed_m_s: { value: 1.446e5 },
+            peak_mach: { value: 97.67 },
+          },
+        }],
+        validity: {
+          resolved_peak_mach: 97.67,
+          regime: 'rp_outside_validity',
+          within_validity: false,
+        },
+      },
+      keller_miksis: {
+        refinement: [{
+          extrema: {
+            min_radius_m: { value: 6.466e-7 },
+            peak_wall_speed_m_s: { value: 2500 },
+            peak_mach: { value: 1.69 },
+          },
+        }],
+        validity: {
+          resolved_peak_mach: 1.69,
+          regime: 'km_outside_validity',
+          within_validity: false,
+        },
+      },
+    },
+    solver_switch: {
+      threshold_peak_mach: 0.3,
+      rp_engine_peak_mach: 0.219,
+      rp_resolved_peak_mach: 97.67,
+      switches_on_engine_value: false,
+      switches_on_resolved_value: true,
+      decision_stable: false,
+    },
+    synchronized_rate_timeline: { km_over_rp_integral_ratio: 1.47 },
+  };
+
+  beforeEach(() => {
+    jest.clearAllMocks();
+    global.fetch = jest.fn().mockResolvedValue({
+      ok: true,
+      json: async () => runResponse,
+    });
+    apiClient.post.mockResolvedValue({ data: { dynamics_comparison: comparison } });
+  });
+
+  afterEach(() => {
+    global.fetch = originalFetch;
+  });
+
+  test('named-case Run stays production-only until the researcher asks for RP/KM', async () => {
+    render(<UnifiedTheoryPage />);
+    await waitFor(() => {
+      expect(global.fetch.mock.calls.some(([url]) => String(url).includes('/api/health'))).toBe(true);
+    });
+    fireEvent.click(screen.getByRole('button', { name: /Run Physics Simulation/i }));
+    await waitFor(() => expect(screen.getByTestId('first-result-card')).toBeInTheDocument());
+    const runPayload = lastBubbleLatticePayload();
+    expect(runPayload.include_dynamics_comparison).toBeUndefined();
+    expect(screen.getByTestId('first-result-rp-km-compare-button')).toBeInTheDocument();
+    expect(screen.queryByTestId('first-result-rp-km-rp-extrema')).not.toBeInTheDocument();
+
+    fireEvent.click(screen.getByTestId('first-result-rp-km-compare-button'));
+    await waitFor(() => {
+      expect(apiClient.post).toHaveBeenCalled();
+    });
+    const comparisonPayload = apiClient.post.mock.calls[0][1];
+    expect(comparisonPayload.include_dynamics_comparison).toBe(true);
+    await waitFor(() => {
+      expect(screen.getByTestId('first-result-rp-km-rp-extrema')).toHaveTextContent('0.077 μm');
+    });
+    expect(screen.getByTestId('first-result-rp-km-km-extrema')).toHaveTextContent('0.647 μm');
+    expect(screen.getByTestId('first-result-rp-km-auto-switch')).toHaveTextContent('Decision stable: no');
+    expect(screen.getByTestId('first-result-rp-km-integral-ratio')).toHaveTextContent('1.47');
+    await waitFor(() => {
+      expect(screen.queryByTestId('first-result-rp-km-compare-button')).not.toBeInTheDocument();
+    });
+  });
+});
+

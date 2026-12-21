@@ -25,7 +25,12 @@ const PAYLOAD = {
     notes: 'Formation rate unconstrained.',
   },
   langevin: {
-    land_policy: 'New-face time, muonic length, and D3+ length miss the agreed ±5% / ±2%.',
+    land_policy: (
+      'Diadon chose to land the Langevin benchmark with tolerance misses recorded, not retuned. '
+      + 'This Langevin table includes both force modes, listing_faithful and gradient_consistent. '
+      + 'Listing-faithful new-face time, muonic length, and D3+ length miss the agreed ±5% / ±2%. '
+      + 'All four gradient_consistent rows are recorded misses. EQPET comparisons stay in their own table.'
+    ),
     mismatches: [
       {
         id: 'listing_faithful_new_face_vs_jcf14_3p6fs',
@@ -36,7 +41,18 @@ const PAYLOAD = {
       },
     ],
   },
-  eqpet: { mismatches: [] },
+  eqpet: {
+    mismatches: [
+      {
+        id: 'printed_ddee_token_vs_plan_minus_259',
+        paper_value: '-2.59E+02',
+        computed: -258.765,
+        matched_within_2pct: true,
+        status_label: 'within the benchmark\'s 2% comparison band — still a paper model estimate',
+        successful_reproduction: false,
+      },
+    ],
+  },
   trajectories: {
     listing_faithful: {
       old: {
@@ -88,6 +104,12 @@ describe('TscPaperBenchmarkPanel', () => {
     expect(screen.getByTestId('tsc-face-new-ed')).toBeInTheDocument();
     expect(screen.getByTestId('tsc-langevin-misses-listing_faithful_new_face_vs_jcf14_3p6fs'))
       .toHaveTextContent(/recorded miss/i);
+    expect(screen.getByTestId('tsc-land-policy')).toHaveTextContent(/both force modes/i);
+    expect(screen.getByTestId('tsc-land-policy')).toHaveTextContent(/EQPET comparisons stay in their own table/i);
+    expect(screen.getByTestId('tsc-eqpet-misses-printed_ddee_token_vs_plan_minus_259'))
+      .toHaveTextContent(/paper model estimate/i);
+    expect(screen.getByTestId('tsc-eqpet-misses-printed_ddee_token_vs_plan_minus_259'))
+      .not.toHaveTextContent(/recorded miss/i);
     expect(screen.getByTestId('tsc-q-tsc')).toHaveValue('');
     expect(screen.getByTestId('tsc-formation-compute')).toBeDisabled();
     expect(screen.getByTestId('tsc-required-compute')).toBeDisabled();

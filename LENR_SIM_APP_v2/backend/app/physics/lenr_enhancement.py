@@ -335,8 +335,11 @@ class LENREnhancementCalculator:
         loading = min(loading, 2.0)
         
         # Enhancement scales approximately as loading^2 for binary collisions
-        # with a critical loading threshold
-        critical_loading = 0.85
+        # with a critical loading threshold. 0.85 is the McKubre Pd-D
+        # literature correlation, reused for every host; not a host-specific
+        # loading curve.
+        from app.physics_engine.constants import PD_D_LOADING_CORRELATION
+        critical_loading = PD_D_LOADING_CORRELATION
         
         if loading >= critical_loading:
             # Super-stoichiometric loading gives additional enhancement

@@ -369,6 +369,7 @@ export type CollapseHudMeta = {
   temperature_ceiling_k: number | null;
   temperature_value_raw: number | null;
   compressibility_regime: string | null;
+  solver_validity_regime: string | null;
   km_auto_selected: boolean;
 };
 
@@ -386,6 +387,7 @@ export function buildCollapseHudChannels(
     temperature_ceiling_k: null,
     temperature_value_raw: null,
     compressibility_regime: null,
+    solver_validity_regime: null,
     km_auto_selected: false,
   };
   if (!collapseResults || typeof collapseResults !== 'object') {
@@ -447,6 +449,10 @@ export function buildCollapseHudChannels(
       compressibility_regime:
         typeof dynamics.compressibility_regime === 'string'
           ? (dynamics.compressibility_regime as string)
+          : null,
+      solver_validity_regime:
+        typeof (dynamics.solver_validity as { regime?: unknown } | undefined)?.regime === 'string'
+          ? ((dynamics.solver_validity as { regime: string }).regime)
           : null,
       km_auto_selected: Boolean(dynamics.km_auto_selected),
     },

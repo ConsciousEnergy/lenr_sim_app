@@ -9,7 +9,11 @@ import UnifiedTheoryPage from './UnifiedTheoryPage';
 
 jest.mock('../contexts/PhysicsContext', () => ({
   ...jest.requireActual('../contexts/PhysicsContext'),
-  usePhysics: () => ({ setSimulationResult: jest.fn(), theoryResult: null }),
+  usePhysics: () => ({
+    setSimulationResult: jest.fn(),
+    theoryResult: null,
+    setTheoryResult: jest.fn(),
+  }),
 }));
 jest.mock('../components/visualizations/UnifiedBubbleLatticeVisualization', () => () => (
   <div data-testid="mock-unified-visualization">Mock Visualization</div>

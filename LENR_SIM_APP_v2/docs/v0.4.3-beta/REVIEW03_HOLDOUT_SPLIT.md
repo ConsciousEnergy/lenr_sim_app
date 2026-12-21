@@ -24,6 +24,8 @@ Null model `chemical_thermal_null_v1`: expected excess power is zero once chemic
 
 **Current result:** the frozen holdout (Fleischmann–Pons 1989, SPAWAR ×2, Taleyarkhan 2002, Berlinguette 2019) has **0** computable residuals, so the verdict is `insufficient_holdout_data`. That is the honest state of the corpus, not a gap to fill with invented σ_Q.
 
+Analytics Evidence and `GET /api/analytics/holdout-status-board` show all 19 baseline rows with frozen partition (`train` / `holdout` / `excluded`), typed residual status, and this verdict. `insufficient_holdout_data` is not a null result about nature and not a positive LENR result.
+
 ## Honesty locks
 
 - A holdout pass (or departure) is a model check on a frozen split. It is **not experimental proof**.

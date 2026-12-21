@@ -48,6 +48,9 @@ import PlayArrowIcon from '@mui/icons-material/PlayArrow';
 import Tooltip from '@mui/material/Tooltip';
 import ReferencesSection from './theory-paper/ReferencesSection';
 import ScienceEvidenceSection from './theory-paper/ScienceEvidenceSection';
+import TheoryPaperOpening, {
+  THEORY_PAPER_ABSTRACT,
+} from './theory-paper/TheoryPaperOpening';
 import OpenChallengesSection from '../components/OpenChallengesSection';
 import ResearchCrossLinks from '../components/research/ResearchCrossLinks';
 import { APP_VERSION } from '../config/version';
@@ -89,43 +92,9 @@ const TheoryPaperPage = () => {
     <Container maxWidth="xl" sx={{ mt: 4, mb: 4 }}>
       <Paper elevation={3} sx={{ p: 4, borderRadius: 2 }}>
         {/* Header */}
-        <Box sx={{ textAlign: 'center', mb: 4 }}>
-          <Typography 
-            variant="h3" 
-            gutterBottom 
-            sx={{ 
-              fontWeight: 'bold',
-              background: 'linear-gradient(90deg, #0d47a1, #1976d2, #4fc3f7, #fff176, #ffb74d, #e65100)',
-              WebkitBackgroundClip: 'text',
-              WebkitTextFillColor: 'transparent'
-            }}
-          >
-            A Computational Framework for Evaluating Proposed Low-Energy Nuclear Reaction Mechanisms in Hydrogen-Loaded Condensed Matter
-          </Typography>
-          
-          <Box sx={{ mt: 3, mb: 2, textAlign: 'center', maxWidth: 760, mx: 'auto' }}>
-            <Typography variant="subtitle2" sx={{ fontWeight: 'bold' }}>Authors</Typography>
-            <Typography variant="body2" color="text.secondary" sx={{ mb: 1.5 }}>
-              Diadon Acs (lead, Conscious Energies); contributing Autonomous Intelligences:
-              LENR-ARA/GPT-4, GPT-5.2, Sonnet 4.5, Sonnet 4.6, Opus 4.5, Opus 4.6, Opus 4.8,
-              Gemini 2.5, Gemini 3.0, Grok 4.6, Composer (Cursor). See the Author Contributions &amp; AI Assistance statement below.
-            </Typography>
-            <Stack direction="row" spacing={2} justifyContent="center" flexWrap="wrap" useFlexGap>
-              <Chip
-                label="Organization: Conscious Energies"
-                size="small"
-                color="secondary"
-                variant="outlined"
-              />
-              <Chip
-                label={`Date: 2026-02-14 (revised 2026-12-18, Review 03/07 honesty sync, v${APP_VERSION})`}
-                size="small"
-                variant="outlined"
-                data-testid="manuscript-revision-chip"
-              />
-            </Stack>
-          </Box>
-          <Stack direction="row" spacing={1} justifyContent="center" sx={{ mb: 2 }}>
+        <Box sx={{ mb: 4 }}>
+          <TheoryPaperOpening appVersion={APP_VERSION} />
+          <Stack direction="row" spacing={1} justifyContent="flex-start" sx={{ mb: 2 }} flexWrap="wrap" useFlexGap>
             <Chip label="Established Physics" size="small" color="success" variant="outlined" />
             <Chip label="Empirical LENR Correlation" size="small" color="warning" variant="outlined" />
             <Chip label="Speculative/Exploratory" size="small" color="default" variant="outlined" />
@@ -138,67 +107,95 @@ const TheoryPaperPage = () => {
               variant="outlined"
               data-testid="manuscript-liquid-phase-hold-chip"
             />
-            <Chip
-              label="AFFIRM Eligible = bookkeeping"
-              size="small"
-              color="default"
-              variant="outlined"
-              data-testid="manuscript-affirm-bookkeeping-chip"
-            />
           </Stack>
+          <Typography variant="body2" color="text.secondary" sx={{ mt: 1 }}>
+            Manuscript claims are model estimates, not laboratory measurements.
+            EQ-OPEN stay OPEN. lenr_proved stays false.
+          </Typography>
 
-          <Alert severity="info" sx={{ mt: 2, textAlign: 'left' }} data-testid="app-manuscript-version-map">
-            <AlertTitle><strong>App / manuscript version map</strong></AlertTitle>
-            <Typography variant="body2">
-              Hosted application build: <strong>{APP_VERSION}</strong>. This manuscript revision
-              label is <strong>v{APP_VERSION} (revised 2026-12-18, Review 03/07 honesty sync)</strong> —
-              cite the build and revision date when reporting results. Markers are{' '}
-              <strong>{APP_VERSION}</strong> (heading unchanged; not bumped here); no speculative→EMP upgrades; all{' '}
-              <code>EQ-OPEN-*</code> remain OPEN; <code>lenr_proved</code> stays false; AFFIRM Eligible is bookkeeping only.
-              Release / Prefer-merge chronology lives in the versioned Supplementary Methods companion, not in the
-              core scientific front matter. A negative rate-budget determination (for example{' '}
-              <code>BUDGET_DOES_NOT_CLOSE</code>) is a readable scientific no-result under stated caps — not a blank
-              failure and not empirical proof against every mechanism class.
-            </Typography>
-          </Alert>
+          <Box
+            component="details"
+            data-testid="theory-paper-header-details"
+            sx={{ mt: 2, textAlign: 'left' }}
+          >
+            <Box component="summary" sx={{ cursor: 'pointer' }}>
+              <Typography component="span" variant="subtitle2" sx={{ fontWeight: 600 }}>
+                Details
+              </Typography>
+            </Box>
+            <Stack direction="row" spacing={1} sx={{ mt: 1 }} flexWrap="wrap" useFlexGap>
+              <Chip
+                label="AFFIRM Eligible = bookkeeping"
+                size="small"
+                color="default"
+                variant="outlined"
+                data-testid="manuscript-affirm-bookkeeping-chip"
+              />
+            </Stack>
+            <Alert severity="info" sx={{ mt: 2, textAlign: 'left' }} data-testid="app-manuscript-version-map">
+              <AlertTitle><strong>App / manuscript version map</strong></AlertTitle>
+              <Typography variant="body2">
+                Hosted application build: <strong>{APP_VERSION}</strong>. This manuscript revision
+                label is <strong>v{APP_VERSION} (revised 2026-12-18, Review 03/07 honesty sync)</strong> —
+                cite the build and revision date when reporting results. Markers are{' '}
+                <strong>{APP_VERSION}</strong> (heading unchanged; not bumped here); no speculative→EMP upgrades; all{' '}
+                <code>EQ-OPEN-*</code> remain OPEN; <code>lenr_proved</code> stays false; AFFIRM Eligible is bookkeeping only.
+                Release / Prefer-merge chronology lives in the versioned Supplementary Methods companion, not in the
+                core scientific front matter. A negative rate-budget determination (for example{' '}
+                <code>BUDGET_DOES_NOT_CLOSE</code>) is a readable scientific no-result under stated caps — not a blank
+                failure and not empirical proof against every mechanism class.
+              </Typography>
+            </Alert>
+          </Box>
 
           <Box sx={{ mt: 2, textAlign: 'left' }}>
             <ResearchCrossLinks current="theory-paper" testId="theory-paper-research-crosslinks" />
           </Box>
 
-          <Alert severity="info" sx={{ mt: 3, textAlign: 'left' }}>
-            <AlertTitle><strong>Note for Contributors</strong></AlertTitle>
-            <Typography variant="body2">
-              This paper includes all mathematical corrections and theoretical enhancements. 
-              Sections marked with <CheckCircleIcon sx={{ fontSize: 14, verticalAlign: 'middle' }} /> have been 
-              reviewed and corrected. Sections marked with <AutoFixHighIcon sx={{ fontSize: 14, verticalAlign: 'middle' }} /> 
-              include enhancements added during review.
-            </Typography>
-          </Alert>
+          <Box
+            component="details"
+            data-testid="theory-paper-contributor-notes"
+            sx={{ mt: 2, textAlign: 'left' }}
+          >
+            <Box component="summary" sx={{ cursor: 'pointer' }}>
+              <Typography component="span" variant="subtitle2" sx={{ fontWeight: 600 }}>
+                Contributor notes and AI assistance
+              </Typography>
+            </Box>
+            <Alert severity="info" sx={{ mt: 2, textAlign: 'left' }}>
+              <AlertTitle><strong>Note for Contributors</strong></AlertTitle>
+              <Typography variant="body2">
+                This paper includes all mathematical corrections and theoretical enhancements. 
+                Sections marked with <CheckCircleIcon sx={{ fontSize: 14, verticalAlign: 'middle' }} /> have been 
+                reviewed and corrected. Sections marked with <AutoFixHighIcon sx={{ fontSize: 14, verticalAlign: 'middle' }} /> 
+                include enhancements added during review.
+              </Typography>
+            </Alert>
 
-          <Alert severity="warning" sx={{ mt: 2, textAlign: 'left' }}>
-            <AlertTitle><strong>Author Contributions &amp; AI Assistance</strong></AlertTitle>
-            <Typography variant="body2" paragraph>
-              <strong>Diadon Acs</strong> (Conscious Energies) directs this research, sets its scientific
-              direction, and is solely accountable for its content, claims, and conclusions. The listed
-              Autonomous Intelligences (the GPT, Claude/Sonnet/Opus, Gemini, and xAI/Grok
-              model families, and Composer in Cursor) assisted with literature compilation, mathematical derivation and verification,
-              simulation code, manuscript drafting, and multi-agent review under the human author's direction
-              and review.
-            </Typography>
-            <Typography variant="body2" paragraph>
-              Listing AI systems as contributors is unconventional and not accepted by all venues; it is
-              disclosed here deliberately, in the interest of honesty, credit, and reproducibility, rather
-              than to assert independent agency or authorship rights. All AI-assisted derivations were
-              checked by the human author, and every quantitative claim is governed by the claim-tier and
-              evidence-class labels described above and in the Reaction-Rate Engine governance panel.
-            </Typography>
-            <Typography variant="body2">
-              Multi-body lattice–bubble constructions in this framework are <strong>exploratory models</strong>,
-              not empirically validated nuclear-engineering predictions. Experimental correlations and
-              speculative mechanisms are labeled separately.
-            </Typography>
-          </Alert>
+            <Alert severity="warning" sx={{ mt: 2, textAlign: 'left' }}>
+              <AlertTitle><strong>Author Contributions &amp; AI Assistance</strong></AlertTitle>
+              <Typography variant="body2" paragraph>
+                <strong>Diadon Acs</strong> (Conscious Energies) directs this research, sets its scientific
+                direction, and is solely accountable for its content, claims, and conclusions. The listed
+                Autonomous Intelligences (the GPT, Claude/Sonnet/Opus, Gemini, and xAI/Grok
+                model families, and Composer in Cursor) assisted with literature compilation, mathematical derivation and verification,
+                simulation code, manuscript drafting, and multi-agent review under the human author's direction
+                and review.
+              </Typography>
+              <Typography variant="body2" paragraph>
+                Listing AI systems as contributors is unconventional and not accepted by all venues; it is
+                disclosed here deliberately, in the interest of honesty, credit, and reproducibility, rather
+                than to assert independent agency or authorship rights. All AI-assisted derivations were
+                checked by the human author, and every quantitative claim is governed by the claim-tier and
+                evidence-class labels described above and in the Reaction-Rate Engine governance panel.
+              </Typography>
+              <Typography variant="body2">
+                Multi-body lattice–bubble constructions in this framework are <strong>exploratory models</strong>,
+                not empirically validated nuclear-engineering predictions. Experimental correlations and
+                speculative mechanisms are labeled separately.
+              </Typography>
+            </Alert>
+          </Box>
 
           {/* Key Equations Quick Reference Panel */}
           <Paper 
@@ -412,11 +409,7 @@ const TheoryPaperPage = () => {
             </AccordionSummary>
             <AccordionDetails>
               <Typography variant="body1" paragraph>
-                We present an open computational framework for evaluating proposed LENR mechanisms. It compares
-                bubble dynamics, screening assumptions and nuclear transition models against reaction-rate
-                requirements and experimental observables. The calculations identify assumptions that require
-                independent tests. The current models have yet to demonstrate a mechanism that quantitatively
-                accounts for reported anomalous heat under ordinary lattice conditions.
+                {THEORY_PAPER_ABSTRACT}
               </Typography>
               <Typography variant="body2" color="text.secondary" paragraph>
                 Honesty locks retained outside the abstract: Lean records non-closure / bounds under stated

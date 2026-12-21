@@ -20,6 +20,9 @@ import EnhancementWaterfallChart from '../components/physics/EnhancementWaterfal
 import PredictionReadoutPanel from '../components/physics/PredictionReadoutPanel';
 import ScreeningProvenancePanel from '../components/physics/ScreeningProvenancePanel';
 import HeatBridgeHonestyChips from '../components/physics/HeatBridgeHonestyChips';
+import LiteratureHeatComparison, {
+  resolveLiteratureHeatComparison,
+} from '../components/physics/LiteratureHeatComparison';
 import TheoryFidelityHonestySummary from '../components/physics/TheoryFidelityHonestySummary';
 
 function TabPanel(props) {
@@ -636,6 +639,22 @@ const AdvancedAnalysisPage = () => {
               <Typography variant="body1">
                 Total Energy Output: {formatNumber(theoryResult.total_energy_watts)} W
               </Typography>
+              <LiteratureHeatComparison
+                comparison={resolveLiteratureHeatComparison({
+                  simulationData: simulationResult || theoryResult,
+                  literatureId:
+                    simulationResult?.literature_id
+                    || theoryResult?.literature_id,
+                  hostMaterial:
+                    simulationResult?.material?.host_material
+                    || simulationResult?.parameters?.hostMaterial,
+                  reactant:
+                    simulationResult?.material?.reactant
+                    || simulationResult?.parameters?.reactant,
+                })}
+                modelWatts={theoryResult.total_energy_watts}
+                testIdPrefix="analysis-literature-heat"
+              />
             </>
           )}
         </Box>

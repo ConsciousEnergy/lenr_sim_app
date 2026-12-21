@@ -1,7 +1,7 @@
 /**
  * HIP-03 Laboratory Experiments hub (LAB-01…05).
  * First-class experimental path + corpus honesty hub.
- * Ask met ≠ EQ-OPEN discharge; no fabricated σ_Q; markers stay 0.3.9-beta.
+ * Ask met ≠ EQ-OPEN discharge; no fabricated σ_Q; markers stay 0.4.4-beta.
  */
 import React, { useEffect } from 'react';
 import { Link as RouterLink } from 'react-router-dom';
@@ -43,9 +43,8 @@ export default function LaboratoryExperimentsPage() {
           </Typography>
         </Stack>
         <Typography variant="body1" color="text.secondary" paragraph>
-          First-class experimental path for resolving open questions or producing governed positive
-          results — without closing EQ-OPEN-* or flipping <code>lenr_proved</code>. Soft analytics
-          clear ≠ discovery. Lab Ask met ≠ EQ-OPEN discharge.
+          Experimental path for the still-open questions. Model outputs are not
+          laboratory measurements. EQ-OPEN stay OPEN.
         </Typography>
 
         <Stack
@@ -56,32 +55,6 @@ export default function LaboratoryExperimentsPage() {
           sx={{ mb: 2 }}
           data-testid="lab-experiments-honesty-chips"
         >
-          <Chip
-            size="small"
-            color="warning"
-            variant="outlined"
-            label="lenr_proved: false"
-            sx={{ fontFamily: 'monospace', fontSize: '0.65rem' }}
-          />
-          <Chip
-            size="small"
-            color="warning"
-            variant="outlined"
-            label="EQ-OPEN: OPEN"
-            sx={{ fontFamily: 'monospace', fontSize: '0.65rem' }}
-          />
-          <Chip
-            size="small"
-            variant="outlined"
-            label="ask met ≠ discharge"
-            sx={{ fontSize: '0.65rem' }}
-          />
-          <Chip
-            size="small"
-            variant="outlined"
-            label="refuse fabricated σ_Q"
-            sx={{ fontSize: '0.65rem' }}
-          />
           {OPEN_EQ_IDS.map((id) => (
             <Chip
               key={id}
@@ -93,18 +66,99 @@ export default function LaboratoryExperimentsPage() {
             />
           ))}
         </Stack>
+        <Box
+          component="details"
+          data-testid="lab-experiments-header-details"
+          sx={{ mb: 2 }}
+        >
+          <Box component="summary" sx={{ cursor: 'pointer' }}>
+            <Typography component="span" variant="body2" sx={{ fontWeight: 600 }}>
+              Details
+            </Typography>
+          </Box>
+          <Typography variant="body2" color="text.secondary" sx={{ mt: 1, mb: 1 }}>
+            Soft analytics clear is not discovery. Lab Ask met does not discharge
+            EQ-OPEN. lenr_proved stays false.
+          </Typography>
+          <Stack direction="row" spacing={0.5} useFlexGap flexWrap="wrap">
+            <Chip
+              size="small"
+              color="warning"
+              variant="outlined"
+              label="lenr_proved: false"
+              sx={{ fontFamily: 'monospace', fontSize: '0.65rem' }}
+            />
+            <Chip
+              size="small"
+              color="warning"
+              variant="outlined"
+              label="EQ-OPEN: OPEN"
+              sx={{ fontFamily: 'monospace', fontSize: '0.65rem' }}
+            />
+            <Chip
+              size="small"
+              variant="outlined"
+              label="ask met ≠ discharge"
+              sx={{ fontSize: '0.65rem' }}
+            />
+            <Chip
+              size="small"
+              variant="outlined"
+              label="refuse fabricated σ_Q"
+              sx={{ fontSize: '0.65rem' }}
+            />
+          </Stack>
+        </Box>
 
         <Alert severity="info" sx={{ mb: 2 }} data-testid="lab-experiments-corpus-hub">
-          <AlertTitle>Corpus honesty hub</AlertTitle>
-          <Typography variant="body2">
-            Cite-gated discovery stays Kasagi{' '}
-            <code>
-              {CORPUS_MOE_COVERAGE.with_moe_pairing_verified ?? 2}/
-              {CORPUS_MOE_COVERAGE.n_records ?? 26}
-            </code>
-            . Miles / Celani / De Ninno stay exploratory. Iwamura / Mizuno / Arata / Celani discovery
-            σ stay refused. Runway status: <code>{EQ_OPEN_RUNWAY.status}</code>.
+          <AlertTitle>Literature pairing</AlertTitle>
+          <Typography variant="body2" data-testid="lab-experiments-corpus-lead">
+            {CORPUS_MOE_COVERAGE.with_moe_pairing_verified ?? 2} of{' '}
+            {CORPUS_MOE_COVERAGE.n_records ?? 26} calorimetry records currently pair a
+            published heat measurement with a cited uncertainty that can support a
+            discovery-grade comparison. Those two records are Kasagi NiCu and the
+            Kasagi nickel control. Miles, Celani, and De Ninno remain exploratory. This app
+            does not invent a discovery-grade uncertainty for Iwamura, Mizuno, Arata, or
+            Celani. All five open questions remain {EQ_OPEN_RUNWAY.status}. A checklist on
+            this page cannot establish a nuclear reaction. Model outputs here are not
+            laboratory measurements.
           </Typography>
+          <Stack
+            direction="row"
+            spacing={1.5}
+            useFlexGap
+            flexWrap="wrap"
+            sx={{ mt: 1 }}
+          >
+            <Typography variant="body2" data-testid="lab-experiments-corpus-count">
+              {`Pairing count: ${
+                CORPUS_MOE_COVERAGE.with_moe_pairing_verified ?? 2
+              }/${CORPUS_MOE_COVERAGE.n_records ?? 26}`}
+            </Typography>
+            <Typography variant="body2" data-testid="lab-experiments-corpus-status">
+              {`Status: ${EQ_OPEN_RUNWAY.status}`}
+            </Typography>
+          </Stack>
+          <Box
+            component="details"
+            data-testid="lab-experiments-corpus-details"
+            sx={{ mt: 1 }}
+          >
+            <Box component="summary" sx={{ cursor: 'pointer' }}>
+              <Typography component="span" variant="body2" sx={{ fontWeight: 600 }}>
+                Corpus identifiers
+              </Typography>
+            </Box>
+            <Typography variant="body2" color="text.secondary" sx={{ mt: 1 }}>
+              Cite-gated discovery stays Kasagi{' '}
+              <code>
+                {CORPUS_MOE_COVERAGE.with_moe_pairing_verified ?? 2}/
+                {CORPUS_MOE_COVERAGE.n_records ?? 26}
+              </code>
+              . Miles / Celani / De Ninno stay exploratory. Iwamura / Mizuno / Arata / Celani
+              discovery σ stay refused. Runway status: <code>{EQ_OPEN_RUNWAY.status}</code>.
+            </Typography>
+          </Box>
         </Alert>
 
         <Stack direction="row" spacing={1.5} useFlexGap flexWrap="wrap" sx={{ mb: 1 }}>

@@ -25,15 +25,27 @@ describe('ResearchOnboarding', () => {
   it('shows researcher path drawer until dismissed', () => {
     render(<ResearchOnboarding />);
     expect(screen.getByTestId('research-onboarding-drawer')).toBeInTheDocument();
-    expect(screen.getByText(/not energetic freedom/i)).toBeInTheDocument();
+    expect(screen.getByText(/Public research preview/i)).toHaveTextContent(
+      /not a laboratory measurement/i,
+    );
+    expect(screen.getByText(/Public research preview/i)).toHaveTextContent(/EQ-OPEN stay OPEN/i);
+
+    const steps = screen.getByTestId('research-onboarding-steps');
+    const labels = [...steps.querySelectorAll('a')].map((node) => node.textContent);
+    expect(labels).toEqual(['1. Case', '2. Result', '3. Literature', '4. Open Questions']);
+
+    expect(screen.getByRole('link', { name: '1. Case' })).toHaveAttribute('href', '/unified-theory');
+    expect(screen.getByRole('link', { name: '2. Result' })).toHaveAttribute('href', '/unified-theory');
+    expect(screen.getByRole('link', { name: '3. Literature' })).toHaveAttribute('href', '/unified-theory');
+    expect(screen.getByRole('link', { name: '4. Open Questions' })).toHaveAttribute(
+      'href',
+      CLOSURE_SURFACE_LINKS.virtual_lab_route,
+    );
     expect(screen.getByRole('link', { name: /Theory Paper/i })).toHaveAttribute(
       'href',
       CLOSURE_SURFACE_LINKS.theory_paper_route,
     );
-    expect(screen.getByRole('link', { name: /Open Questions/i })).toHaveAttribute(
-      'href',
-      CLOSURE_SURFACE_LINKS.virtual_lab_route,
-    );
+    expect(screen.queryByRole('link', { name: /1\. Theory Paper/i })).not.toBeInTheDocument();
 
     fireEvent.click(screen.getByTestId('research-onboarding-dismiss'));
     expect(window.localStorage.getItem(DISMISS_KEY)).toBe('1');

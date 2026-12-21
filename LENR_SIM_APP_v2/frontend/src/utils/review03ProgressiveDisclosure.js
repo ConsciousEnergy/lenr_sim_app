@@ -97,6 +97,14 @@ export function paperBenchmarkNeedsExposure(simulationData, eventBasis) {
   return hasPaper;
 }
 
+export function channelNotComputedSentence(simulationData, parameters) {
+  const rateStatus = rateStatusOf(simulationData);
+  if (!rateStatus || rateStatus === 'computed') return null;
+  const identity = reactionIdentityFromRun(simulationData, parameters);
+  const reactionPart = identity.reactionId ? ` ${identity.reactionId}` : '';
+  return `The selected channel${reactionPart} is not computed (${String(rateStatus)}). No rate is shown as a physical estimate.`;
+}
+
 export function deriveFirstResultConclusion(simulationData, parameters, eventBasis) {
   const missing = missingReactantName(simulationData, parameters);
   if (missing) {
@@ -123,16 +131,13 @@ export function deriveFirstResultConclusion(simulationData, parameters, eventBas
   }
 
   const rateStatus = rateStatusOf(simulationData);
-  if (sentences.length === 0) {
-    if (rateStatus && rateStatus !== 'computed') {
-      sentences.push(
-        `The selected channel is not computed (${String(rateStatus).split('_').join(' ')}). No rate is shown as a physical estimate.`,
-      );
-    } else {
-      sentences.push(
-        'This run reports modelled collapse and rate outputs. They are scenario estimates, not a laboratory measurement.',
-      );
-    }
+  const channelSentence = channelNotComputedSentence(simulationData, parameters);
+  if (channelSentence) {
+    sentences.push(channelSentence);
+  } else if (sentences.length === 0) {
+    sentences.push(
+      'This run reports modelled collapse and rate outputs. They are scenario estimates, not a laboratory measurement.',
+    );
   }
 
   return {

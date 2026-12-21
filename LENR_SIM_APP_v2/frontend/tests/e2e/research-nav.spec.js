@@ -15,7 +15,7 @@ test.describe('Researcher nav (Theme C)', () => {
     );
     await expect(page.getByRole('link', { name: /Open Questions/i })).toHaveAttribute(
       'href',
-      '/unified-theory?tab=results',
+      '/unified-theory?tab=open-questions',
     );
     await expect(page.getByRole('link', { name: /Laboratory Experiments/i })).toHaveAttribute(
       'href',
@@ -44,5 +44,35 @@ test.describe('Researcher nav (Theme C)', () => {
     // Interactive chrome is clickable again (no modal backdrop)
     await page.getByRole('link', { name: /Unified Theory/i }).click();
     await expect(page).toHaveURL(/\/unified-theory/);
+  });
+
+  test('first-visit onboarding lists Case, Result, Literature, then Open Questions', async ({
+    page,
+  }) => {
+    await page.addInitScript(() => {
+      try {
+        localStorage.removeItem('lenr-research-onboarding-dismissed');
+      } catch (_) {}
+    });
+    await page.goto('/?research_onboarding=1');
+    const steps = page.getByTestId('research-onboarding-steps');
+    await expect(steps.getByRole('link')).toHaveText([
+      '1. Case',
+      '2. Result',
+      '3. Literature',
+      '4. Open Questions',
+    ]);
+    await expect(steps.getByRole('link', { name: '1. Case' })).toHaveAttribute(
+      'href',
+      '/unified-theory',
+    );
+    await expect(steps.getByRole('link', { name: '4. Open Questions' })).toHaveAttribute(
+      'href',
+      '/unified-theory?tab=open-questions',
+    );
+    await expect(page.getByTestId('research-onboarding-reference-paper')).toContainText(
+      'Theory Paper',
+    );
+    await expect(page.getByRole('link', { name: '1. Theory Paper' })).toHaveCount(0);
   });
 });

@@ -22,6 +22,7 @@ import {
  * @param {number} [options.uncertaintySamples]
  * @param {string|number|null} [options.randomSeed]
  * @param {string} [options.enhancementPressureChoice] reporting_proxy (default) or gas_law
+ * @param {boolean} [options.includeDynamicsComparison] Opt-in RP/KM diagnostic. Default omitted.
  * @returns {object} Nested request body matching BubbleLatticeRequest.
  */
 export function buildBubbleLatticePayload(parameters, options = {}) {
@@ -104,6 +105,9 @@ export function buildBubbleLatticePayload(parameters, options = {}) {
   }
   if (options.enhancementPressureChoice) {
     payload.enhancement_pressure_choice = options.enhancementPressureChoice;
+  }
+  if (options.includeDynamicsComparison === true) {
+    payload.include_dynamics_comparison = true;
   }
   if (options.literatureId) {
     payload.literature_id = options.literatureId;

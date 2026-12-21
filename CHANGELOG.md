@@ -7,6 +7,117 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+- Theory Paper now leads with a short plain opening: the page is the in-app
+  manuscript, all five open questions remain OPEN, and model outputs are not
+  laboratory measurements. The manuscript title, abstract, and contributor list
+  stay available. `lenr_proved` stays false; `EQ-OPEN-*` stay OPEN.
+- Laboratory Experiments now leads the literature pairing panel in plain
+  language. Of 26 calorimetry records, 2 currently pair a published heat
+  measurement with a cited uncertainty (Kasagi NiCu and the Kasagi nickel
+  control). The pairing count `2/26` and runway status `OPEN` stay visible.
+  Corpus identifiers sit behind Details. Model outputs stay labelled as not
+  laboratory measurements. `lenr_proved` stays false; `EQ-OPEN-*` stay OPEN.
+- Unified Results now labels the solver that ran, that solver's Mach validity
+  band, and the model bubble fill. Ni-H still uses the deuterium model default
+  (`γ = 1.399`) while the reactant stays hydrogen. Inspect / MetricReplay keep
+  the production fitted minimum and point at the resolved readout on Results.
+  Compressibility labels stay model bookkeeping, not laboratory bubble
+  measurements. `lenr_proved` stays false; `EQ-OPEN-*` stay OPEN.
+- Analytics now opens on the frozen holdout verdict and Miles / Kasagi /
+  McKubre literature heat comparison. SQL session charts and Avg Enhancement
+  stay on Overview. `insufficient_holdout_data` and 0 computable residuals
+  stay as recorded. `lenr_proved` stays false; `EQ-OPEN-*` stay OPEN.
+- Named-case Unified results can opt in to the engine’s matched-input
+  Rayleigh–Plesset vs Keller–Miksis comparison after the first result. The
+  diagnostic shows resolved extrema, validity, auto-switch stability, and the
+  KM/RP enhancement-integral ratio. Named-case Run stays production-only.
+  Disagreement is not a nuclear-rate claim or a winning solver.
+  `lenr_proved` stays false; `EQ-OPEN-*` stay OPEN.
+- Dashboard Research guide: testable questions for bubble motion, heat balance,
+  and experiment plan, plus a local plan download. Saved 0.6–1.0 bar curves are
+  model examples, not laboratory measurements. The heat teaser withholds a rate
+  until a deposited fraction is chosen and reports a required rate for a
+  hypothetical 1 W budget, distinct from the Miles 0.52 W literature peak. The
+  named-case Unified path stays first. `lenr_proved` stays false; `EQ-OPEN-*`
+  stay OPEN.
+- Miles, Kasagi, and McKubre literature Q, typed MoE class, and pairing
+  status now sit beside simulated watts on associated runs and Analytics
+  cells. Miles shows seed **1.0 W** and literature peak **0.52 W** as two
+  scales. Kasagi shows **1.1 W ± 0.08 W** and **0.9 W ± 0.08 W** as the only
+  discovery-grade calorimetry pairs in the tree. Model watts stay model
+  watts; the engine is not fitted to literature heat. Unified unbridged
+  nulls stay labelled as algebraic, not a measured residual of zero and not
+  the literature wattage. `lenr_proved` stays false; `EQ-OPEN-*` stay OPEN.
+- Analytics Evidence now shows a frozen holdout status board for all 19
+  `literature_baselines.v1.json` rows: train / holdout / excluded, typed
+  residual status, and verdict `insufficient_holdout_data` with 0 computable
+  holdout residuals. Seed-scale watts are not measurements; missing `σ_Q` is
+  not invented. `lenr_proved` stays false; `EQ-OPEN-*` stay OPEN.
+
+### Changed
+- Named-case first result now shows production-grid collapse beside the
+  resolved-integrator minimum, resolved Mach, and validity. Peak temperature,
+  reporting-proxy pressure, field, and enhancement still follow the production
+  extremum. The production number stays visible. Resolved peaks stay model
+  output, not a laboratory collapse or LENR result. Ni–H first-result copy
+  keeps `p(p,e+nu)d` / `unsupported_channel` even when screening copy already
+  fired. `lenr_proved` stays false; `EQ-OPEN-*` stay OPEN.
+- Run-path headers keep one model-vs-lab honesty sentence. Repeated
+  `lenr_proved` / AFFIRM / version-map essays sit behind Details on Paper,
+  Analytics Evidence, and Laboratory Experiments. The Unified Mode chip now
+  says **Bubble–lattice model** instead of `bubble_lattice_legacy`. Export
+  controls say **Save model run** and **model run JSON** instead of
+  `lenr-run-export-v1`. Technical IDs stay in the export file and Developer
+  detail. `lenr_proved` stays false; `EQ-OPEN-*` stay OPEN.
+- First-visit researcher path now starts with a named case, then the model
+  result, then literature comparison, then Open Questions. The dashboard hero
+  leads with **Run a named case**. Quantum Tunneling, Bubble Fusion, and the
+  30-theory Testbed stay available under More simulations. Theory Paper is the
+  manuscript reference after a result. Model outputs stay labelled as not
+  laboratory measurements. `lenr_proved` stays false; `EQ-OPEN-*` stay OPEN.
+- Inspect samples now leads with the stored physical readouts: quantitative
+  radius on the orthographic bubble panel and ideal host spacing on the static
+  FCC panel. The 3-D nest is labelled illustration. A micron bubble cannot be
+  drawn to scale on a nanometre lattice. Nested drawing is simulated geometry,
+  not a microscope image, and is not evidence of lattice-confined fusion.
+  `lenr_proved` stays false; `EQ-OPEN-*` stay OPEN.
+- Unified Theory `/unified-theory` now leads with the named-case chips, a
+  single Run control, and the first-result card. Engine-maturity legend,
+  electrolyte, and parameter sliders sit under **Case details**. The result
+  card still says modelled scenario estimate, not a laboratory measurement,
+  and keeps the claim-tier chip, screening license line, and Miles / Kasagi /
+  McKubre literature-heat comparison. `lenr_proved` stays false; `EQ-OPEN-*`
+  stay OPEN.
+- Live host tables now agree on Pd/Ni Fermi energy (**6.1 / 7.4 eV**) and
+  nickel Debye temperature (**450 K**). The loading sigmoid still uses
+  **0.85**, labelled as the McKubre Pd-D literature correlation wherever it
+  is reused. Theory Testbed electron density follows the selected host
+  (Ni-H **9.1e28 m⁻³**). Unified Debye phonon factors on the named Pd-D /
+  Ni-H presets are unchanged. Matching handbook constants is not a LENR
+  claim. `lenr_proved` stays false; `EQ-OPEN-*` stay OPEN.
+- Completed Unified bubble runs now show the production output-grid collapse
+  beside the same solver's resolved integrator collapse, each with its own time
+  and peak wall speed / Mach. Peak temperature, reporting-proxy pressure, field,
+  and enhancement stay labelled as following the production extremum. Production
+  numbers are unchanged. Resolved peaks are model output, not a laboratory
+  collapse. `lenr_proved` stays false; `EQ-OPEN-*` stay OPEN.
+
+### Fixed
+- Paper benchmark `/paper-benchmark-tsc` now parses the printed EQPET token
+  `-2.59E+02` and compares the listing evaluation `-258.765` eV at printed
+  precision / the 2% band, so that row is no longer labelled a recorded miss.
+  True EQPET and Langevin misses stay misses. The Langevin land-policy banner
+  now says the table includes both force modes; EQPET comparisons stay in
+  their own table. Paper-model estimates only; `lenr_proved` stays false;
+  `EQ-OPEN-*` stay OPEN.
+- Unified Theory top-mechanism chips now show the applied screening factor
+  (`1.0` / omitted) when Assenbaum screening is outside its accuracy license.
+  The `1e5` presentation ceiling stays in saturation bookkeeping. The first
+  result card also names `Ue/E`, the `0.1` license, and `omitted_not_licensed`.
+  Physics product and rates are unchanged. `lenr_proved` stays false;
+  `EQ-OPEN-*` stay OPEN.
+
 ### Notes
 - Tip-`main` / tip-`dev` markers are **`0.4.4-beta`** after this promote of
   tip-`dev` `759cc1b` / #651. Live Path B remains **`0.4.3-beta`**

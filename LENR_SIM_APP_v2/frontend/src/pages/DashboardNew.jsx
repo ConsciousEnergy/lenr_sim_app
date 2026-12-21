@@ -15,6 +15,9 @@ import {
   Alert,
   AlertTitle,
   Divider,
+  Accordion,
+  AccordionSummary,
+  AccordionDetails,
   useTheme,
   useMediaQuery,
   alpha,
@@ -22,6 +25,7 @@ import {
   Grow
 } from '@mui/material';
 import DashboardSystemStatusCard from '../components/dashboard/DashboardSystemStatusCard';
+import ResearchStart from '../components/dashboard/ResearchStart';
 import Grid from '@mui/material/Grid';
 import { styled } from '@mui/material/styles';
 import { useNavigate } from 'react-router-dom';
@@ -41,6 +45,7 @@ import ArrowForwardIcon from '@mui/icons-material/ArrowForward';
 import CheckCircleIcon from '@mui/icons-material/CheckCircle';
 import GitHubIcon from '@mui/icons-material/GitHub';
 import EmailIcon from '@mui/icons-material/Email';
+import ExpandMoreIcon from '@mui/icons-material/ExpandMore';
 // import PendingIcon from '@mui/icons-material/Pending'; // Not currently used
 import PlayArrowIcon from '@mui/icons-material/PlayArrow';
 import { FEEDBACK_EMAIL, PUBLIC_GITHUB_MAIN } from '../config/publicLinks';
@@ -113,17 +118,30 @@ const MemoryIndicator = styled(Box)(({ theme }) => ({
   zIndex: 1000,
 }));
 
-// Quick Action data - Unified Theory is now the primary simulation (colors from theme palette)
-const quickActions = [
+// Primary first-visit cards: named Unified case, then Analytics for literature.
+const primaryActions = [
   {
     id: 'unified-theory',
     title: 'Unified LENR Theory',
-    description: 'Comprehensive simulation with all enhancement mechanisms from the unified framework',
+    description: 'Run a named case, then read the model result and literature comparison on the first-result card',
     icon: <HubIcon />,
     colorKey: 'primary',
     path: '/unified-theory',
     status: 'new'
   },
+  {
+    id: 'analytics',
+    title: 'Analytics',
+    description: 'Compare saved model runs with literature baselines. Scores are not laboratory posteriors.',
+    icon: <AssessmentIcon />,
+    colorKey: 'error',
+    path: '/analytics',
+    status: 'ready'
+  }
+];
+
+// Peer simulations stay available; they are not the first-visit path.
+const advancedActions = [
   {
     id: 'quantum-tunneling',
     title: 'Quantum Tunneling',
@@ -141,15 +159,6 @@ const quickActions = [
     colorKey: 'info',
     path: '/bubble-fusion',
     status: 'beta'
-  },
-  {
-    id: 'analytics',
-    title: 'Analytics',
-    description: 'Analyze simulation results and generate reports',
-    icon: <AssessmentIcon />,
-    colorKey: 'error',
-    path: '/analytics',
-    status: 'ready'
   }
   // Legacy simulations (LENR, Fusion) hidden from dashboard - access via direct URL if needed
 ];
@@ -221,13 +230,13 @@ function DashboardNew() {
                   </Typography>
                 </Box>
                 <Typography variant="h6" sx={{ mb: 3, opacity: 0.9 }}>
-                  Advanced modeling and visualization of Low Energy Nuclear Reactions
+                  Run a named case. Then read the model result, literature comparison, and remaining open questions.
                 </Typography>
                 <Stack direction="row" spacing={2.5} flexWrap="wrap" sx={{ rowGap: 1.5 }}>
-                  <FeatureChip label="Physics Simulation" icon={<CheckCircleIcon />} />
-                  <FeatureChip label="3D Visualization" icon={<CheckCircleIcon />} />
-                  <FeatureChip label="Real-time Analysis" icon={<CheckCircleIcon />} />
-                  <FeatureChip label="Export Results" icon={<CheckCircleIcon />} />
+                  <FeatureChip label="Named case" icon={<CheckCircleIcon />} />
+                  <FeatureChip label="Model result" icon={<CheckCircleIcon />} />
+                  <FeatureChip label="Literature comparison" icon={<CheckCircleIcon />} />
+                  <FeatureChip label="Open questions" icon={<CheckCircleIcon />} />
                 </Stack>
                 <Box sx={{ mt: 4 }}>
                   <Button 
@@ -244,7 +253,7 @@ function DashboardNew() {
                     }}
                     onClick={() => handleActionClick('/unified-theory')}
                   >
-                    Start Simulation
+                    Run a named case
                   </Button>
                   <Button 
                     variant="outlined"
@@ -283,9 +292,9 @@ function DashboardNew() {
           Quick Actions
         </Typography>
         <Grid container spacing={3}>
-          {quickActions.map((action, index) => (
+          {primaryActions.map((action, index) => (
             <Grow in={true} timeout={300 + index * 100} key={action.id}>
-              <Grid size={{ xs: 12, sm: 6, md: 4 }}>
+              <Grid size={{ xs: 12, sm: 6, md: 6 }}>
                 <QuickActionCard 
                   onClick={() => handleActionClick(action.path)}
                   elevation={1}
@@ -342,13 +351,82 @@ function DashboardNew() {
         </Grid>
       </Box>
 
-      {/* Theory Testbed - runnable from the hub, no navigation required */}
-      <Box sx={{ mb: 4 }}>
-        <Typography variant="h5" gutterBottom sx={{ mb: 2, fontWeight: 600 }}>
-          Theory Testbed
-        </Typography>
-        <TheoryTestbedCard />
-      </Box>
+      <ResearchStart />
+
+      <Accordion
+        disableGutters
+        TransitionProps={{ unmountOnExit: true }}
+        sx={{ mb: 4 }}
+        data-testid="dashboard-advanced-tools"
+      >
+        <AccordionSummary
+          expandIcon={<ExpandMoreIcon />}
+          aria-controls="dashboard-advanced-tools-content"
+          id="dashboard-advanced-tools-header"
+        >
+          <Typography variant="h5" sx={{ fontWeight: 600 }}>
+            More simulations
+          </Typography>
+        </AccordionSummary>
+        <AccordionDetails id="dashboard-advanced-tools-content">
+          <Typography variant="body2" color="text.secondary" sx={{ mb: 2 }}>
+            Quantum Tunneling, Bubble Fusion, and the 30-theory Testbed stay available here.
+            They are not the first-visit researcher path.
+          </Typography>
+          <Grid container spacing={3} sx={{ mb: 3 }}>
+            {advancedActions.map((action) => (
+              <Grid size={{ xs: 12, sm: 6, md: 4 }} key={action.id}>
+                <QuickActionCard
+                  onClick={() => handleActionClick(action.path)}
+                  elevation={1}
+                  aria-label={action.title}
+                >
+                  <CardContent sx={{ flexGrow: 1 }}>
+                    <Box sx={{ display: 'flex', alignItems: 'flex-start', mb: 2 }}>
+                      <Avatar
+                        sx={{
+                          bgcolor: alpha(theme.palette[action.colorKey].main, 0.1),
+                          color: theme.palette[action.colorKey].main,
+                          transition: 'transform 0.3s',
+                        }}
+                      >
+                        {action.icon}
+                      </Avatar>
+                      {action.status === 'beta' && (
+                        <Chip
+                          label="BETA"
+                          size="small"
+                          sx={{ ml: 'auto' }}
+                          color="warning"
+                        />
+                      )}
+                    </Box>
+                    <Typography variant="h6" gutterBottom sx={{ fontWeight: 600 }}>
+                      {action.title}
+                    </Typography>
+                    <Typography variant="body2" color="text.secondary">
+                      {action.description}
+                    </Typography>
+                  </CardContent>
+                  <CardActions>
+                    <Button
+                      fullWidth
+                      endIcon={<ArrowForwardIcon />}
+                      sx={{ color: theme.palette[action.colorKey].main }}
+                    >
+                      Launch
+                    </Button>
+                  </CardActions>
+                </QuickActionCard>
+              </Grid>
+            ))}
+          </Grid>
+          <Typography variant="h5" gutterBottom sx={{ mb: 2, fontWeight: 600 }}>
+            Theory Testbed
+          </Typography>
+          <TheoryTestbedCard />
+        </AccordionDetails>
+      </Accordion>
 
       {/* Recent Activity / Info Section */}
       <Grid container spacing={3}>
@@ -359,23 +437,26 @@ function DashboardNew() {
             </Typography>
             <Stack spacing={2}>
               <Alert severity="info" icon={<InfoOutlinedIcon />}>
-                <AlertTitle>Welcome to LENR Simulation Platform</AlertTitle>
-                Start by exploring the <strong>Unified LENR Theory</strong> for comprehensive simulations, or choose a specific simulation type below.
+                <AlertTitle>First visit</AlertTitle>
+                Public research preview. Model outputs only, not laboratory measurements. EQ-OPEN stay OPEN.
               </Alert>
               <Box>
-                <Typography variant="subtitle2" gutterBottom>Quick Start Guide:</Typography>
-                <Stack spacing={1} sx={{ ml: 2 }}>
+                <Typography variant="subtitle2" gutterBottom>Researcher path:</Typography>
+                <Stack spacing={1} sx={{ ml: 2 }} data-testid="dashboard-researcher-path">
                   <Typography variant="body2" color="text.secondary">
-                    <strong>🔗 Unified Theory</strong> - Complete LENR model with all enhancement mechanisms (recommended)
+                    <strong>1. Case</strong> — Pick a named preset on Unified Theory, then Run.
                   </Typography>
                   <Typography variant="body2" color="text.secondary">
-                    <strong>⚡ Quantum Tunneling</strong> - Analyze quantum mechanical tunneling effects
+                    <strong>2. Result</strong> — Read the first-result card. This is a modelled scenario estimate, not a laboratory measurement.
                   </Typography>
                   <Typography variant="body2" color="text.secondary">
-                    <strong>💧 Bubble Fusion</strong> - Acoustic cavitation and sonofusion dynamics
+                    <strong>3. Literature</strong> — Compare model watts with Miles, Kasagi, or McKubre when associated. Literature Q stays literature.
                   </Typography>
                   <Typography variant="body2" color="text.secondary">
-                    <strong>📊 Analytics</strong> - Analyze simulation results and generate reports
+                    <strong>4. Open Questions</strong> — Five EQ-OPEN rows, still OPEN, plus what the next lab still needs.
+                  </Typography>
+                  <Typography variant="body2" color="text.secondary">
+                    Theory Paper is the manuscript reference after a result. Quantum Tunneling, Bubble Fusion, and the 30-theory Testbed stay under More simulations.
                   </Typography>
                 </Stack>
               </Box>

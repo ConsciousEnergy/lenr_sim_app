@@ -885,7 +885,7 @@ export const CLOSURE_SURFACE_LINKS = Object.freeze({
   lab_experiments_next_lab: '/lab-experiments#next-lab',
   lab_experiments_discharge: '/lab-experiments#discharge',
   lab_experiments_positive_results: '/lab-experiments#positive-results',
-  virtual_lab_route: '/unified-theory?tab=results',
+  virtual_lab_route: '/unified-theory?tab=open-questions',
   avenue_doc_path: 'LENR_SIM_APP_v2/docs/v0.3.9-beta/AVENUE_RANKING.md',
   runway_doc_path: 'LENR_SIM_APP_v2/docs/v0.3.9-beta/EQ_OPEN_CLOSURE_RUNWAY.md',
   docs_eq_open_runway: '/docs/eq-open-closure-runway',

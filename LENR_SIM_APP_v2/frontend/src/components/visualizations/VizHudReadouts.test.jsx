@@ -12,7 +12,8 @@ describe('VizHudReadouts collapse observables (VIZ-05)', () => {
           temperature_ceiling_k: 2e6,
           temperature_value_raw: 5e6,
           km_auto_selected: true,
-          compressibility_regime: 'weakly_compressible',
+          compressibility_regime: 'compressibility_significant',
+          solver_validity_regime: 'km_marginal',
         }}
         channels={[
           { channel_id: 'bubble.radius_um', value: 1.2, source: 'solver' },
@@ -27,7 +28,7 @@ describe('VizHudReadouts collapse observables (VIZ-05)', () => {
     expect(screen.getByTestId('viz-hud-value-collapse.temperature_k')).toBeInTheDocument();
     expect(screen.getByTestId('viz-hud-temp-ceiling')).toHaveTextContent('AT CEILING');
     expect(screen.getByTestId('viz-hud-value-collapse.peak_mach')).toHaveTextContent(/0\.150/);
-    expect(screen.getByTestId('viz-hud-mach-regime')).toHaveTextContent('weakly_compressible');
+    expect(screen.getByTestId('viz-hud-mach-regime')).toHaveTextContent('km_marginal');
     expect(screen.getByTestId('viz-hud-value-collapse.solver')).toHaveTextContent(/Keller–Miksis/);
     expect(screen.getByTestId('viz-hud-km-auto')).toBeInTheDocument();
     expect(screen.getByTestId('viz-hud-tier-collapse.peak_mach')).toBeInTheDocument();

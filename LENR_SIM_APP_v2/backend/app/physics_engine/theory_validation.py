@@ -129,12 +129,13 @@ def _check_loading_threshold(
     contrib: TheoryContribution,
     conditions: Dict[str, float],
 ) -> ValidationResult:
-    """Onset at loading ratio > 0.85 for Pd-D?"""
+    """Onset at the McKubre Pd-D loading correlation (0.85), reused on other hosts."""
+    from app.physics_engine.constants import PD_D_LOADING_CORRELATION
     loading = conditions.get("loading_ratio", 0)
     is_applicable = contrib.is_applicable
     enhancement = contrib.enhancement_factor
 
-    if loading < 0.85:
+    if loading < PD_D_LOADING_CORRELATION:
         # Below threshold: theory should show minimal enhancement
         if enhancement < 10:
             passed = True
@@ -157,7 +158,7 @@ def _check_loading_threshold(
 
     return ValidationResult(
         check_id="loading_threshold",
-        check_name="Loading Threshold (>0.85 for Pd-D)",
+        check_name="Loading Threshold (>0.85 Pd-D McKubre correlation)",
         passed=passed,
         score=score,
         detail=detail,

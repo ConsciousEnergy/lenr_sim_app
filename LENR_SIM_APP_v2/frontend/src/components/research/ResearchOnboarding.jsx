@@ -3,6 +3,8 @@
  * Research-preview only — not energetic freedom. LocalStorage dismiss; no PostHog
  * capture (autocapture stays off).
  *
+ * First-visit order: Case → Result → Literature → Open Questions.
+ *
  * E2E safety: Playwright sets navigator.webdriver — skip the modal overlay there
  * so specs are not blocked. Force with prop forceOpen or ?research_onboarding=1.
  */
@@ -23,26 +25,31 @@ import { CLOSURE_SURFACE_LINKS } from '../../config/unifiedTheoryScienceEvidence
 export const DISMISS_KEY = 'lenr-research-onboarding-dismissed';
 export const FORCE_QUERY = 'research_onboarding';
 
-const STEPS = Object.freeze([
+export const RESEARCH_ONBOARDING_STEPS = Object.freeze([
   {
-    primary: '1. Theory Paper',
-    secondary: 'Claim-tiered manuscript — EQ-OPEN stay OPEN; AFFIRM Eligible is bookkeeping.',
-    to: CLOSURE_SURFACE_LINKS.theory_paper_route,
-  },
-  {
-    primary: '2. Open Questions',
-    secondary: 'Virtual lab on Unified Results — when/how under named conditions, not proof.',
-    to: CLOSURE_SURFACE_LINKS.virtual_lab_route,
-  },
-  {
-    primary: '3. Unified Theory run',
-    secondary: 'Primary sim — Visual / Models / Open Q tabs. Model outputs only.',
+    id: 'case',
+    primary: '1. Case',
+    secondary: 'Pick a named preset such as Palladium-Deuterium, then Run.',
     to: '/unified-theory',
   },
   {
-    primary: '4. Analytics',
-    secondary: 'Compare runs. Scores ≠ lab posteriors; soft clear ≠ discovery.',
-    to: CLOSURE_SURFACE_LINKS.analytics_route,
+    id: 'result',
+    primary: '2. Result',
+    secondary: 'Read the first-result card. Modelled scenario estimate, not a laboratory measurement.',
+    to: '/unified-theory',
+  },
+  {
+    id: 'literature',
+    primary: '3. Literature',
+    secondary:
+      'Compare model watts with Miles, Kasagi, or McKubre when associated. Literature Q stays literature; seed-scale stays labelled.',
+    to: '/unified-theory',
+  },
+  {
+    id: 'open-questions',
+    primary: '4. Open Questions',
+    secondary: 'Five EQ-OPEN rows, still OPEN, plus what the next lab still needs.',
+    to: CLOSURE_SURFACE_LINKS.virtual_lab_route,
   },
 ]);
 
@@ -107,12 +114,18 @@ export default function ResearchOnboarding({ forceOpen = false }) {
         Researcher path
       </Typography>
       <Typography variant="body2" color="text.secondary" paragraph>
-        Public research preview — not energetic freedom, not a laboratory measurement, and not{' '}
-        <code>lenr_proved</code>. Follow this order the first time:
+        Public research preview — model outputs only, not a laboratory measurement.
+        EQ-OPEN stay OPEN and <code>lenr_proved</code> stays false. Follow this order
+        the first time:
       </Typography>
-      <List dense disablePadding>
-        {STEPS.map((step) => (
-          <ListItem key={step.to} disableGutters sx={{ alignItems: 'flex-start' }}>
+      <List dense disablePadding data-testid="research-onboarding-steps">
+        {RESEARCH_ONBOARDING_STEPS.map((step) => (
+          <ListItem
+            key={step.id}
+            disableGutters
+            sx={{ alignItems: 'flex-start' }}
+            data-testid={`research-onboarding-step-${step.id}`}
+          >
             <ListItemText
               primary={
                 <MuiLink component={RouterLink} to={step.to} onClick={dismiss} underline="hover">
@@ -124,6 +137,23 @@ export default function ResearchOnboarding({ forceOpen = false }) {
           </ListItem>
         ))}
       </List>
+      <Typography
+        variant="body2"
+        color="text.secondary"
+        sx={{ mt: 1.5 }}
+        data-testid="research-onboarding-reference-paper"
+      >
+        After a result,{' '}
+        <MuiLink
+          component={RouterLink}
+          to={CLOSURE_SURFACE_LINKS.theory_paper_route}
+          onClick={dismiss}
+          underline="hover"
+        >
+          Theory Paper
+        </MuiLink>
+        {' '}is the claim-tiered manuscript reference.
+      </Typography>
       <Box sx={{ mt: 2, display: 'flex', justifyContent: 'flex-end' }}>
         <Button
           variant="contained"

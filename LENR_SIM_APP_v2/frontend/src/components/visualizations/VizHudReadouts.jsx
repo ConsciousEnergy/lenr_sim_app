@@ -185,13 +185,14 @@ export default function VizHudReadouts({ channels, showHeldGaps = true, collapse
                 sx={{ fontSize: '0.55rem', height: 18, color: 'white', borderColor: 'rgba(255,255,255,0.4)' }}
               />
             )}
-            {r.channel_id === 'collapse.peak_mach' && collapseMeta?.compressibility_regime && (
+            {r.channel_id === 'collapse.peak_mach'
+              && (collapseMeta?.solver_validity_regime || collapseMeta?.compressibility_regime) && (
               <Typography
                 variant="caption"
                 sx={{ color: 'rgba(255,255,255,0.65)', fontSize: '0.55rem' }}
                 data-testid="viz-hud-mach-regime"
               >
-                {collapseMeta.compressibility_regime}
+                {collapseMeta.solver_validity_regime || collapseMeta.compressibility_regime}
               </Typography>
             )}
           </Box>
@@ -232,6 +233,7 @@ VizHudReadouts.propTypes = {
     temperature_value_raw: PropTypes.number,
     km_auto_selected: PropTypes.bool,
     compressibility_regime: PropTypes.string,
+    solver_validity_regime: PropTypes.string,
   }),
 };
 

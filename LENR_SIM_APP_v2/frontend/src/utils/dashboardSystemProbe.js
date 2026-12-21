@@ -14,11 +14,7 @@ export function probeWebGlAvailability() {
     if (!gl) {
       return { status: 'unavailable', detail: 'WebGL context unavailable' };
     }
-    const dbg = gl.getExtension('WEBGL_debug_renderer_info');
-    const renderer = dbg
-      ? gl.getParameter(dbg.UNMASKED_RENDERER_WEBGL)
-      : 'renderer not disclosed';
-    return { status: 'context_ok', detail: String(renderer) };
+    return { status: 'context_ok', detail: '3-D view can start' };
   } catch (err) {
     return { status: 'error', detail: err?.message || 'probe failed' };
   }
@@ -39,14 +35,19 @@ export function classifyApiHealth(response) {
 
 export function gpuStatusLabel(webglProbe) {
   if (!webglProbe || webglProbe.status === 'not_checked') {
-    return { chipLabel: 'Not checked', color: 'default' };
+    return { chipLabel: 'Not checked', color: 'default', detail: '' };
   }
   if (webglProbe.status === 'unavailable' || webglProbe.status === 'error') {
-    return { chipLabel: 'WebGL unavailable', color: 'warning' };
+    return {
+      chipLabel: 'WebGL unavailable',
+      color: 'warning',
+      detail: webglProbe.detail || 'WebGL context unavailable',
+    };
   }
   return {
-    chipLabel: 'WebGL context OK (not a GPU benchmark)',
+    chipLabel: 'WebGL context OK',
     color: 'info',
+    detail: '3-D view can start',
   };
 }
 

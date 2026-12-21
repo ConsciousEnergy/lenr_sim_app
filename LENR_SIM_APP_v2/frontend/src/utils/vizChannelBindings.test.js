@@ -73,7 +73,8 @@ describe('vizChannelBindings', () => {
         peak_mach: 0.12,
         bounds_solver_used: 'keller_miksis',
         km_auto_selected: true,
-        compressibility_regime: 'weakly_compressible',
+        compressibility_regime: 'compressibility_significant',
+        solver_validity: { regime: 'km_marginal' },
       },
       limits: {
         temperature_k: {
@@ -94,6 +95,8 @@ describe('vizChannelBindings', () => {
     );
     expect(meta.temperature_at_ceiling).toBe(true);
     expect(meta.km_auto_selected).toBe(true);
+    expect(meta.compressibility_regime).toBe('compressibility_significant');
+    expect(meta.solver_validity_regime).toBe('km_marginal');
     expect(BUBBLE_LATTICE_VIZ_CHANNELS['collapse.peak_mach']).toBeTruthy();
     expect(BUBBLE_LATTICE_VIZ_CHANNELS['collapse.solver']).toBeTruthy();
     expect(

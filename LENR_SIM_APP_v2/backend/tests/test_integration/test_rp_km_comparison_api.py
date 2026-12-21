@@ -72,3 +72,12 @@ def test_opt_in_comparison_runs_both_models_on_identical_inputs() -> None:
     assert comparison["inputs_identical"] is True
     assert set(comparison["models"]) == {"rayleigh_plesset", "keller_miksis"}
     assert comparison["time_basis"]["simulated_duration_s"] == pytest.approx(100e-6)
+    for report in comparison["models"].values():
+        extrema = report["refinement"][-1]["extrema"]
+        assert extrema["min_radius_m"]["value"] > 0.0
+        assert "regime" in report["validity"]
+        assert "within_validity" in report["validity"]
+    switch = comparison["solver_switch"]
+    assert "decision_stable" in switch
+    assert comparison["synchronized_rate_timeline"]["km_over_rp_integral_ratio"] is not None
+    assert comparison["kind"] == "solver_diagnostic"

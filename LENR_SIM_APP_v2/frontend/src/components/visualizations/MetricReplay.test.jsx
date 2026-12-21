@@ -50,6 +50,27 @@ describe('MetricReplay physical inspector', () => {
     expect(screen.getByTestId('physical-inspector-empty')).toBeInTheDocument();
   });
 
+  test('points Inspect at the resolved readout already on Results', () => {
+    const withResolved = {
+      ...RUN,
+      collapse_results: {
+        collapse_extrema_readout: {
+          production: { min_radius_m: { value: 8.205203e-6, value_um: 8.205203 } },
+          resolved: { min_radius_m: { value: 7.653e-8, value_um: 0.07653 } },
+        },
+      },
+    };
+    renderInspector(
+      <MetricReplay simulationData={withResolved} parameters={{ frequency: 20 }} />,
+      { simulationData: withResolved },
+    );
+    expect(screen.getByTestId('inspect-resolved-readout-pointer')).toHaveTextContent(
+      /resolved-integrator readout is on Results/,
+    );
+    expect(screen.getByTestId('inspect-resolved-readout-pointer')).toHaveTextContent('0.077 μm');
+    expect(screen.getByTestId('physical-inspector-radius')).toHaveTextContent('8.205203 µm');
+  });
+
   test('loads the fitted minimum by default and flags disagreements on other samples', () => {
     renderInspector(<MetricReplay simulationData={RUN} parameters={{ frequency: 20 }} />);
     expect(screen.getByTestId('physical-inspector-index')).toHaveTextContent('1 of 2');
@@ -99,6 +120,7 @@ describe('MetricReplay physical inspector', () => {
 
   test('shows an orthographic scale panel with shared ruler and numeric radius', () => {
     renderInspector(<MetricReplay simulationData={RUN} parameters={{ frequency: 20 }} />);
+    expect(screen.getByTestId('physical-inspector-quantitative-lead')).toBeInTheDocument();
     expect(screen.getByTestId('physical-inspector-ortho')).toBeInTheDocument();
     expect(screen.getByTestId('physical-inspector-ortho-radius')).toHaveTextContent('8.205203 µm');
     expect(screen.getByTestId('physical-inspector-ortho-scale')).toHaveTextContent(/µm\/CSS-px/);

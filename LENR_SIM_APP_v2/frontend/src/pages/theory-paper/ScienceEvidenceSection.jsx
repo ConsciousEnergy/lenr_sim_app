@@ -487,7 +487,7 @@ export default function ScienceEvidenceSection({ embedded = false }) {
         <MuiLink component={RouterLink} to="/docs/testable-predictions" variant="body2">
           Testable predictions
         </MuiLink>
-        <MuiLink component={RouterLink} to="/unified-theory?tab=results" variant="body2">
+        <MuiLink component={RouterLink} to="/unified-theory?tab=open-questions" variant="body2">
           Open Questions Virtual Lab
         </MuiLink>
       </Stack>

@@ -56,7 +56,14 @@ test.describe('Review 07 run identity', () => {
     page,
     unifiedTheoryPage,
   }) => {
+    // Default Playwright test timeout is 30s. After Run, Case details and the
+    // Frequency slider sit below the first-result card while the 3D tab paints.
+    // scrollIntoViewIfNeeded waits for that slider to be stable; give the same
+    // 90s budget used by other Unified Theory e2e checks that share this page.
+    test.setTimeout(90_000);
+
     await unifiedTheoryPage.goto();
+    await unifiedTheoryPage.openCaseDetails();
     await expect(page.getByText(/Frequency: 20 kHz/)).toBeVisible();
     await unifiedTheoryPage.runSimulationButton().click();
     await expect(page.getByTestId('run-identity-id')).toBeVisible({ timeout: 60_000 });
@@ -64,8 +71,9 @@ test.describe('Review 07 run identity', () => {
     await expect(page.getByTestId('unified-export-save-run')).toBeVisible();
     await page.keyboard.press('Escape');
 
+    await unifiedTheoryPage.openCaseDetails();
     const frequencySlider = page.getByRole('slider', { name: 'Frequency kHz' });
-    await frequencySlider.scrollIntoViewIfNeeded();
+    await frequencySlider.scrollIntoViewIfNeeded({ timeout: 45_000 });
     await frequencySlider.press('ArrowRight');
     await expect(page.getByText(/Frequency: 21 kHz/)).toBeVisible();
     await expect(page.getByTestId('run-identity-changed')).toContainText('last run 20 kHz');

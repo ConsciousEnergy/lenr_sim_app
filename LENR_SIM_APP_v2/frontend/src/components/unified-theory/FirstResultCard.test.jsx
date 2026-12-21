@@ -25,7 +25,14 @@ const UNDERFLOW_RUN = {
   },
   collapse_results: {
     mechanism_provenance: {
-      screening: { accuracy_licensed: false, approximation_license: 'approximation_not_licensed' },
+      screening: {
+        accuracy_licensed: false,
+        approximation_license: 'approximation_not_licensed',
+        ue_over_e: 16280.57,
+        accuracy_max_ue_over_e: 0.1,
+        physical_status: 'omitted_not_licensed',
+        physical_enhancement: null,
+      },
     },
   },
   open_questions: {
@@ -48,6 +55,9 @@ describe('FirstResultCard', () => {
     expect(copy).toHaveTextContent(SCREENING_OUTSIDE_RANGE);
     expect(copy).toHaveTextContent(PAPER_BENCHMARK_FIXED_EXPOSURE);
     expect(copy.textContent).not.toMatch(/EQ-OPEN|AFFIRM|EQ-ASSEN/);
+    expect(screen.getByTestId('first-result-screening-license')).toHaveTextContent(
+      'Ue/E 1.63e+4 vs license 0.1; physical screening omitted_not_licensed (applied 1.0).',
+    );
   });
 
   test('omits screening sentence when the approximation is licensed', () => {
@@ -65,6 +75,7 @@ describe('FirstResultCard', () => {
       />,
     );
     expect(screen.getByTestId('first-result-copy')).not.toHaveTextContent(SCREENING_OUTSIDE_RANGE);
+    expect(screen.queryByTestId('first-result-screening-license')).not.toBeInTheDocument();
   });
 
   test('names a missing reactant before any rate', () => {
@@ -87,5 +98,143 @@ describe('FirstResultCard', () => {
     expect(screen.getByTestId('missing-reactant-alert')).toHaveTextContent('Missing reactant: tritium');
     expect(screen.queryByText(/Point estimate/i)).not.toBeInTheDocument();
     expect(screen.queryByText(/reactions·m/i)).not.toBeInTheDocument();
+  });
+
+  test('places Miles two scales beside model watts on a Pd-D run', () => {
+    render(
+      <FirstResultCard
+        simulationData={{
+          ...UNDERFLOW_RUN,
+          observables: { excess_heat_watts: 1e-18 },
+        }}
+        parameters={{ hostMaterial: 'palladium', reactant: 'deuterium' }}
+        eventBasis={{}}
+      />,
+    );
+    expect(screen.getByTestId('first-result-literature-heat-readout-model-watts')).toHaveTextContent(
+      '1.00e-18 W',
+    );
+    expect(screen.getByTestId('first-result-literature-heat-readout-q-miles-1993')).toHaveTextContent(
+      'seed 1 W',
+    );
+    expect(screen.getByTestId('first-result-literature-heat-readout-q-miles-1993')).toHaveTextContent(
+      'literature peak 0.52 W',
+    );
+    expect(screen.getByTestId('first-result-literature-heat-readout-honesty')).toHaveTextContent(
+      /not the literature wattage/i,
+    );
+  });
+
+  test('shows production and resolved collapse without hiding the production number', () => {
+    render(
+      <FirstResultCard
+        simulationData={{
+          ...UNDERFLOW_RUN,
+          collapse_results: {
+            ...UNDERFLOW_RUN.collapse_results,
+            collapse_extrema_readout: {
+              production: {
+                min_radius_m: { value: 8.205203e-6, value_um: 8.205203, time_s: 12.064007e-6 },
+                peak_wall_speed_m_s: { value: 324.28, time_s: 65.533e-6 },
+                peak_mach: { value: 0.219, time_s: 65.533e-6 },
+              },
+              resolved: {
+                min_radius_m: { value: 7.653e-8, value_um: 0.07653, time_s: 65.543941e-6 },
+                peak_wall_speed_m_s: { value: 1.446e5, time_s: 65.543941e-6 },
+                peak_mach: { value: 97.67, time_s: 65.543941e-6 },
+                validity: { within_validity: false },
+              },
+            },
+          },
+        }}
+        parameters={{ reactant: 'deuterium' }}
+        eventBasis={{}}
+      />,
+    );
+    expect(screen.getByTestId('first-result-production-min-radius')).toHaveTextContent('8.205 μm');
+    expect(screen.getByTestId('first-result-resolved-min-radius')).toHaveTextContent('0.077 μm');
+    expect(screen.getByTestId('first-result-resolved-min-radius')).toHaveTextContent('Mach 97.7');
+    expect(screen.getByTestId('first-result-peak-conditions-follow-production')).toHaveTextContent(
+      /Peak temperature, reporting-proxy pressure, field, and enhancement use that production extremum/,
+    );
+    expect(screen.getByTestId('first-result-resolved-collapse-honesty')).toHaveTextContent(
+      /not a laboratory collapse/,
+    );
+    expect(screen.getByTestId('first-result-resolved-collapse-honesty')).toHaveTextContent(
+      /validity band/,
+    );
+  });
+
+  test('offers RP/KM comparison only after a result and keeps collapse disagreement visible', () => {
+    const onRequest = jest.fn();
+    render(
+      <FirstResultCard
+        simulationData={{
+          ...UNDERFLOW_RUN,
+          validation: { route_mode: 'bubble_lattice_legacy' },
+          collapse_results: {
+            ...UNDERFLOW_RUN.collapse_results,
+            collapse_extrema_readout: {
+              production: {
+                min_radius_m: { value: 8.205203e-6, value_um: 8.205203, time_s: 12.064007e-6 },
+                peak_wall_speed_m_s: { value: 324.28, time_s: 65.533e-6 },
+                peak_mach: { value: 0.219, time_s: 65.533e-6 },
+              },
+              resolved: {
+                min_radius_m: { value: 7.653e-8, value_um: 0.07653, time_s: 65.543941e-6 },
+                peak_wall_speed_m_s: { value: 1.446e5, time_s: 65.543941e-6 },
+                peak_mach: { value: 97.67, time_s: 65.543941e-6 },
+                validity: { within_validity: false },
+              },
+            },
+          },
+        }}
+        parameters={{ reactant: 'deuterium' }}
+        eventBasis={{}}
+        onRequestDynamicsComparison={onRequest}
+      />,
+    );
+    expect(screen.getByTestId('first-result-production-min-radius')).toHaveTextContent('8.205 μm');
+    expect(screen.getByTestId('first-result-rp-km-compare-button')).toBeInTheDocument();
+    expect(screen.queryByTestId('first-result-rp-km-rp-extrema')).not.toBeInTheDocument();
+  });
+
+  test('keeps Ni-H unsupported channel identity on the first result after screening copy', () => {
+    render(
+      <FirstResultCard
+        simulationData={{
+          reaction_spec: {
+            host_material: 'nickel',
+            requested_reactant: 'hydrogen',
+            loaded_isotope: 'H',
+            reaction_id: 'p(p,e+nu)d',
+            rate_status: 'unsupported_channel',
+          },
+          reaction_rate_engine: {
+            rate: {
+              mode: 'two_body',
+              rate_status: 'unsupported_channel',
+              rate_per_m3_s: 0,
+              claim_tier: 'established_reference',
+            },
+          },
+          collapse_results: {
+            mechanism_provenance: {
+              screening: {
+                accuracy_licensed: false,
+                approximation_license: 'approximation_not_licensed',
+              },
+            },
+          },
+        }}
+        parameters={{ hostMaterial: 'nickel', reactant: 'hydrogen' }}
+      />,
+    );
+    expect(screen.getByTestId('first-result-copy')).toHaveTextContent(SCREENING_OUTSIDE_RANGE);
+    expect(screen.getByTestId('first-result-copy')).toHaveTextContent('p(p,e+nu)d');
+    expect(screen.getByTestId('first-result-copy')).toHaveTextContent('unsupported_channel');
+    expect(screen.getByTestId('first-result-reaction-identity')).toHaveTextContent(
+      'p(p,e+nu)d · loaded H in nickel · rate not computed (unsupported channel)',
+    );
   });
 });

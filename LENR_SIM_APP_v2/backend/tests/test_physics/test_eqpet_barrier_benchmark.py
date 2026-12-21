@@ -93,6 +93,13 @@ def test_ddee_unscaled_mesh_matches_printed_nhfe_token() -> None:
     row = next(item for item in report["mismatches"] if item["id"] == "printed_ddee_token_vs_plan_minus_259")
     assert row["paper_value"] == "-2.59E+02"
     assert row["printed_in_uploads"] is True
+    # Computed ≈ −258.765 eV agrees with printed -2.59E+02 at printed precision
+    # and inside the 2% band. The stored paper value stays the printed token.
+    assert row["computed"] == pytest.approx(-258.765, abs=0.01)
+    assert row["matched_within_2pct"] is True
+    assert row["tuned_to_paper"] is False
+    assert row["paper_model_estimate"] is True
+    assert row["not_a_measurement"] is True
 
 
 def test_scaled_dde22_depth_is_recorded_not_tuned() -> None:
@@ -136,6 +143,28 @@ def test_kinetic_constants_are_length_versus_energy_length_squared() -> None:
     # 2.090e-2 is CODATA / plan-review, not a printed paper token.
     assert corrected_hbar2_over_2mu_kev_pm2(1.0) == pytest.approx(2.0901e-2, rel=2e-4)
     assert corrected_gamow_coeff() == pytest.approx(0.21874, rel=2e-4)
+
+
+def test_true_eqpet_misses_stay_unmatched() -> None:
+    report = eqpet_barrier_benchmark_report()
+    unmatched_ids = {
+        "gwf2_kinetic_vs_listing",
+        "hmeqpet_tsc_min_bf4_vs_2008",
+        "hmeqpet_dde22_bf2_vs_2008",
+        "bare_00_plan_review_vs_standard_gamow",
+        "hmeqpet_corrected_tsc_min_bf4",
+    }
+    rows = {item["id"]: item for item in report["mismatches"]}
+    for miss_id in unmatched_ids:
+        row = rows[miss_id]
+        assert row["matched_within_2pct"] is False
+        assert row["tuned_to_paper"] is False
+    matched = [item for item in report["mismatches"] if item["matched_within_2pct"]]
+    assert {item["id"] for item in matched} == {
+        "printed_ddee_token_vs_plan_minus_259",
+        "plan_r6_33p8_pm_not_in_uploads",
+        "scaled_depth_vs_galley_fig10",
+    }
 
 
 def test_hmeqpet_listing_does_not_match_2008_table() -> None:

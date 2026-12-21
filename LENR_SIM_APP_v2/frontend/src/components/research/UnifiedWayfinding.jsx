@@ -23,8 +23,8 @@ const TAB_LEGEND = Object.freeze([
   {
     id: 'open-q',
     label: 'Open Q',
-    hint: 'Results — Open Questions virtual lab (EQ-OPEN stay OPEN)',
-    tabQuery: 'results',
+    hint: 'Results — five OPEN rows (EQ-OPEN stay OPEN)',
+    tabQuery: 'open-questions',
   },
 ]);
 
@@ -46,8 +46,7 @@ export default function UnifiedWayfinding({ onSelectTab = null }) {
         What to do next
       </Typography>
       <Typography variant="body2" color="text.secondary" sx={{ mb: 1 }}>
-        Pick a system → Run → scan Visual / Models / Open Q. This is a research preview of model
-        outputs, not a laboratory measurement or energetic-freedom claim.
+        Named case → Run → result → literature → Open Q.
       </Typography>
       <Stack
         direction={{ xs: 'column', sm: 'row' }}
@@ -102,7 +101,7 @@ export default function UnifiedWayfinding({ onSelectTab = null }) {
         <MuiLink component={RouterLink} to={CLOSURE_SURFACE_LINKS.analytics_route}>
           Analytics
         </MuiLink>
-        {' — '}scores ≠ lab posteriors; claim tiers required on quantitative claims.
+        .
       </Typography>
     </Box>
   );

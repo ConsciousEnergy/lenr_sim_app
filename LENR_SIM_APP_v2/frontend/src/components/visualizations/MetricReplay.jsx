@@ -39,11 +39,9 @@ import {
   PHYSICAL_CLOCK_ANCHORS,
   PHYSICAL_CLOCK_LABELS,
 } from '../../utils/physicalClockSelector';
-import {
-  INSPECT_SAMPLES_NOTE,
-  VIZ_PRESENTATION_MODES,
-} from '../../utils/vizPresentationMode';
+import { VIZ_PRESENTATION_MODES } from '../../utils/vizPresentationMode';
 import PhysicalClockInspectReadout from './PhysicalClockInspectReadout';
+import { resolvedReadoutPointer } from '../../utils/solverGasLabels';
 
 const RADIUS_TIER = CLAIM_TIERS.empirical_lenr_correlation;
 
@@ -65,6 +63,7 @@ export default function MetricReplay({
   simulationData,
   parameters,
   presentationMode = VIZ_PRESENTATION_MODES.inspect,
+  inspectLeadSlot = null,
 }) {
   const inspectMode = presentationMode === VIZ_PRESENTATION_MODES.inspect;
   const {
@@ -103,6 +102,7 @@ export default function MetricReplay({
     : inspected.ok
       ? inspected.samples[clampedIndex]
       : null;
+  const resolvedPointer = resolvedReadoutPointer(simulationData);
 
   const stepTo = (nextIndex) => {
     setTimeFraction(null);
@@ -135,16 +135,11 @@ export default function MetricReplay({
         />
       </Stack>
       {inspectMode ? (
-        <>
-          <Typography variant="caption" color="text.secondary" display="block" sx={{ mt: 0.5 }}>
-            {INSPECT_SAMPLES_NOTE}
-          </Typography>
-          <Typography variant="caption" color="text.secondary" display="block" sx={{ mt: 0.5 }}>
-            Stored radius, absolute seconds, signed wall velocity, and aligned model
-            pressures stay on the retained grid. Glow and illustrative emission stay on
-            the animated scene.
-          </Typography>
-        </>
+        <Typography variant="caption" color="text.secondary" display="block" sx={{ mt: 0.5 }}>
+          Stored radius, absolute seconds, signed wall velocity, and aligned model
+          pressures stay on the retained grid. Glow and illustrative emission stay on
+          the animated scene.
+        </Typography>
       ) : (
         <Typography variant="caption" color="text.secondary" display="block" sx={{ mt: 0.5 }}>
           Switch to Inspect samples for the fixed-scale orthographic panel, ruler, and
@@ -158,6 +153,29 @@ export default function MetricReplay({
           parameters={parameters}
         />
       )}
+      {resolvedPointer && (
+        <Alert severity="info" sx={{ mt: 1 }} data-testid="inspect-resolved-readout-pointer">
+          {resolvedPointer.text}
+        </Alert>
+      )}
+      {inspectMode && inspected.ok && sample && (
+        <Box sx={{ mt: 1 }} data-testid="physical-inspector-quantitative-lead">
+          <Readout
+            label="Stored radius"
+            value={formatRadiusUm(sample.radius_um)}
+            testId="physical-inspector-radius"
+          />
+          <OrthographicScalePanel
+            samples={inspected.samples}
+            radiusUm={sample.radius_um}
+          />
+        </Box>
+      )}
+      {inspectMode && inspectLeadSlot ? (
+        <Box sx={{ mt: 1.5 }} data-testid="physical-inspector-fcc-lead">
+          {inspectLeadSlot}
+        </Box>
+      ) : null}
       <Typography variant="caption" color="text.secondary" display="block" sx={{ mt: 0.5 }}>
         {GAS_LAW_EXPLANATION} {REPORTING_PROXY_EXPLANATION}
       </Typography>
@@ -279,16 +297,11 @@ export default function MetricReplay({
             value={formatStoredSeconds(sample.time_s)}
             testId="physical-inspector-time"
           />
-          <Readout
-            label="Stored radius"
-            value={formatRadiusUm(sample.radius_um)}
-            testId="physical-inspector-radius"
-          />
-
-          {inspectMode && (
-            <OrthographicScalePanel
-              samples={inspected.samples}
-              radiusUm={sample.radius_um}
+          {!inspectMode && (
+            <Readout
+              label="Stored radius"
+              value={formatRadiusUm(sample.radius_um)}
+              testId="physical-inspector-radius"
             />
           )}
 
@@ -358,4 +371,5 @@ MetricReplay.propTypes = {
   simulationData: PropTypes.object,
   parameters: PropTypes.object,
   presentationMode: PropTypes.oneOf(Object.values(VIZ_PRESENTATION_MODES)),
+  inspectLeadSlot: PropTypes.node,
 };

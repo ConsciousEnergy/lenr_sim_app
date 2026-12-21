@@ -13,6 +13,19 @@ export class DashboardPage {
     await this.page.goto('/dashboard');
   }
 
+  advancedToolsToggle() {
+    return this.page.getByTestId('dashboard-advanced-tools').getByRole('button', {
+      name: 'More simulations',
+    });
+  }
+
+  async openAdvancedTools() {
+    const testbed = this.testbedHeading();
+    if (await testbed.isVisible().catch(() => false)) return;
+    await this.advancedToolsToggle().click();
+    await testbed.waitFor({ state: 'visible' });
+  }
+
   testbedHeading() {
     return this.page.getByRole('heading', { name: 'Theory Testbed', level: 5 });
   }
