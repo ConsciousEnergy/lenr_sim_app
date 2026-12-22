@@ -246,17 +246,31 @@ def build_open_questions(
 
     availability = rate_availability(rate)
     raw_rate = rate.get("rate_per_m3_s")
-    rate_per_m3 = float(raw_rate) if raw_rate is not None else 0.0
+    rate_per_m3: Optional[float]
+    if availability["available"] and raw_rate is not None:
+        rate_per_m3 = float(raw_rate)
+    elif availability["available"]:
+        # Underflow / exact zero may omit the linear value and still be usable.
+        rate_per_m3 = 0.0
+    else:
+        rate_per_m3 = None
     event_time_s = float(total_time) if time_basis_supplied else None
     # Fixed paper benchmark stays TWO_BODY_LOG10_N_EVENTS. Active N is separate
     # and is computed only when the rate is available and the basis is supplied.
+    # Keep the availability reason on the event block: a NaN/inf value is invalid
+    # even when the upstream label still says computed or exact_zero.
+    event_rate_status = (
+        rate.get("rate_status")
+        if availability["available"]
+        else availability["status"]
+    )
     active_events = active_expected_events(
         rate_per_m3_s=rate_per_m3,
         volume_m3=active_volume_m3,
         time_s=event_time_s,
         duty_fraction=duty_fraction,
         cycle_averaged=rate_includes_duty(provenance),
-        rate_status=rate.get("rate_status"),
+        rate_status=event_rate_status,
         rate_value_status=provenance.get("rate_value_status"),
         log10_rate_per_m3_s=provenance.get("log10_rate_per_m3_s"),
         rate_basis=rate_basis,
@@ -264,7 +278,12 @@ def build_open_questions(
     active_log10_n = active_events["log10_n_events"]
     threshold_crossed: Optional[bool] = None
     power = obs.get("excess_power_W")
-    if power is not None and float(power) > 0 and availability["available"]:
+    if (
+        power is not None
+        and float(power) > 0
+        and availability["available"]
+        and rate_per_m3 is not None
+    ):
         r_obs = _observed_volumetric_rate_floor(float(power), vol)
         threshold_crossed = rate_per_m3 >= r_obs
 
@@ -361,7 +380,7 @@ def build_open_questions(
     if trapped_ref:
         trapped_prov = dict(trapped_ref.get("provenance") or {})
         trapped_events = active_expected_events(
-            rate_per_m3_s=float(trapped_ref.get("rate_per_m3_s") or 0.0),
+            rate_per_m3_s=trapped_ref.get("rate_per_m3_s"),
             volume_m3=active_volume_m3,
             time_s=event_time_s,
             duty_fraction=duty_fraction,
@@ -545,7 +564,7 @@ def build_open_questions(
         open_remainder_mev=remainder,
         q_total_mev=Q_DD_HE4_MEV,
         naive_ruled_out=bool(phonon.get("naive_ruled_out")),
-        rate_per_m3_s=rate_per_m3,
+        rate_per_m3_s=rate_per_m3 if availability["available"] else None,
         active_volume_m3=vol,
         excess_power_w=float(power) if power is not None else None,
         loading_ratio=float(loading_ratio),

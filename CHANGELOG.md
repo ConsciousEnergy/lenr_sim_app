@@ -14,10 +14,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   `/simulate` contract is unchanged.
 - Unsupported, missing, or invalid rates stay unavailable through event count,
   log count, and threshold verdict. A Ni–H unsupported channel is not reported
-  as an exact zero or as `threshold_crossed: false`. A collapse-peak rate used
-  as a run count is labelled as the peak-rate approximation, not an empirical
-  yield. Drive-cycle controls show cycles, frequency, simulated duration, and
-  on-time with units. `lenr_proved` stays false; `EQ-OPEN-*` stay OPEN.
+  as an exact zero or as `threshold_crossed: false`. An empty rate block, a
+  missing rate, or a non-finite or negative rate stays unavailable, including
+  the Q3 working-hypothesis verdict. A collapse-peak rate used as a run count
+  is labelled as the peak-rate approximation, not an empirical yield. Drive-cycle
+  controls show cycles, frequency, simulated duration, and on-time with units.
+  The Q5 helium-yield window stays the drive time and is labelled as drive time.
+  `lenr_proved` stays false; `EQ-OPEN-*` stay OPEN.
 
 ### Added
 - Theory Paper now leads with a short plain opening: the page is the in-app

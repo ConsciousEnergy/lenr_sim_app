@@ -269,6 +269,9 @@ def test_integrated_yield_uses_miles_conversion_and_duty_cycle() -> None:
     assert q_yield["expected_integrated_he4_yield_atoms"] == pytest.approx(
         2.62e12, rel=0.01
     )
+    assert q_yield["active_duration_s"] == pytest.approx(10.0)
+    assert q_yield["yield_window"] == "drive_time"
+    assert q_yield["yield_window_label"] == "drive time"
     assert q_yield["observed_integrated_he4_yield_atoms"] is None
     assert "time-resolved" in q_yield["retention_time_resolved_caveat"]
     assert q_yield["status"] == "OPEN"

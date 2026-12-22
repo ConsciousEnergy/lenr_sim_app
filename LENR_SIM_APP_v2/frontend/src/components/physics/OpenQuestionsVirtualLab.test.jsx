@@ -132,6 +132,9 @@ const TWO_BODY_OQ = {
     expected_he4_rate_per_s: 2.62e11,
     duty_adjusted_expected_he4_rate_per_s: 1.31e11,
     expected_integrated_he4_yield_atoms: 2.62e12,
+    active_duration_s: 10,
+    yield_window: 'drive_time',
+    yield_window_label: 'drive time',
     observed_integrated_he4_yield_atoms: null,
     observed_integrated_yield_note: 'No observed integrated yield was supplied.',
     reported_integrated_yield_discrepancy: {
@@ -398,6 +401,12 @@ describe('OpenQuestionsVirtualLab', () => {
     );
     expect(screen.getByTestId('q5-computed-fields')).toHaveTextContent(
       /2.62e\+11 atoms\/s active/i,
+    );
+    expect(screen.getByTestId('q5-computed-fields')).toHaveTextContent(
+      /atoms over the drive time \(10 s\)/i,
+    );
+    expect(screen.getByTestId('q5-drive-time-window')).toHaveTextContent(
+      /Integrated yield window: drive time \(10 s\)/i,
     );
     expect(screen.getByTestId('q5-computed-fields')).toHaveTextContent(
       /Reported \/ known integrated-yield shortfall: 1e2–1e4× lower/i,

@@ -209,7 +209,7 @@ def compute_working_hypothesis(
     open_remainder_mev: float,
     q_total_mev: float,
     naive_ruled_out: bool,
-    rate_per_m3_s: float,
+    rate_per_m3_s: Optional[float],
     active_volume_m3: float,
     excess_power_w: Optional[float],
     loading_ratio: float,
@@ -231,8 +231,8 @@ def compute_working_hypothesis(
     r_obs = None
     if excess_power_w is not None and float(excess_power_w) > 0:
         r_obs = float(excess_power_w) / (q_j * vol)
-    r_mode = float(rate_per_m3_s)
-    threshold = None if r_obs is None else r_mode >= r_obs
+    r_mode = None if rate_per_m3_s is None else float(rate_per_m3_s)
+    threshold = None if r_obs is None or r_mode is None else r_mode >= r_obs
     dicke_n = dicke_count(dicke_radius_m=dicke_r)
     franck_condon = franck_condon_tail(q_mev=Q_DD_HE4_MEV, phonon_hz=phonon_hz)
     scan = coupling_scan(

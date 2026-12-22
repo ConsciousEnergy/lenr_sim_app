@@ -138,7 +138,11 @@ def test_unsupported_count_is_unavailable(client) -> None:
 def test_unsupported_has_no_threshold_verdict(client) -> None:
     response = client.post("/api/unified/bubble-lattice", json=NI_H_REQUEST)
     assert response.status_code == 200
-    assert response.json()["open_questions"]["when"]["threshold_crossed"] is None
+    open_questions = response.json()["open_questions"]
+    assert open_questions["when"]["threshold_crossed"] is None
+    assert open_questions["when"]["R_mode_per_m3_s"] is None
+    assert open_questions["working_hypothesis"]["q3"]["threshold_crossed"] is None
+    assert open_questions["working_hypothesis"]["q3"]["R_mode_per_m3_s"] is None
 
 
 def test_neutron_branch_remains_identified(client) -> None:
@@ -211,6 +215,69 @@ def test_synthetic_uniform_rate_counts(
     )
 
 
+def _unavailable_open_questions(rate_block):
+    from app.physics_engine.open_questions import build_open_questions
+
+    return build_open_questions(
+        route_mode="bubble_lattice",
+        rate_mode="two_body",
+        rate_block=rate_block,
+        total_time=1.0e-4,
+        duty_fraction=DUTY,
+        active_volume_m3=VOLUME_M3,
+        time_basis_supplied=True,
+        observations={"excess_power_W": 1.0},
+    )
+
+
+def _assert_rate_stays_unavailable(block, *, status=None) -> None:
+    events = block["when"]["active_expected_events"]
+    assert events["n_events"] is None
+    assert events["log10_n_events"] is None
+    assert events["status"] not in (None, "computed", "exact_zero")
+    if status is not None:
+        assert events["status"] == status
+    assert block["when"]["threshold_crossed"] is None
+    assert block["when"]["R_mode_per_m3_s"] is None
+    assert block["working_hypothesis"]["q3"]["threshold_crossed"] is None
+    assert block["working_hypothesis"]["q3"]["R_mode_per_m3_s"] is None
+    assert block["lenr_proved"] is False
+
+
+def test_empty_rate_block_stays_unavailable() -> None:
+    _assert_rate_stays_unavailable(_unavailable_open_questions({}), status="missing")
+
+
+def test_missing_linear_rate_stays_unavailable() -> None:
+    _assert_rate_stays_unavailable(
+        _unavailable_open_questions(
+            {
+                "rate": {
+                    "rate_status": "computed",
+                    "provenance": {"rate_value_status": "finite"},
+                }
+            }
+        ),
+        status="missing",
+    )
+
+
+@pytest.mark.parametrize("bad_rate", [float("nan"), float("inf"), float("-inf"), -1.0])
+def test_nonfinite_or_negative_rate_stays_unavailable(bad_rate) -> None:
+    _assert_rate_stays_unavailable(
+        _unavailable_open_questions(
+            {
+                "rate": {
+                    "rate_per_m3_s": bad_rate,
+                    "rate_status": "computed",
+                    "provenance": {"rate_value_status": "finite"},
+                }
+            }
+        ),
+        status="invalid",
+    )
+
+
 def test_save_export_fields_follow_corrected_duration(client) -> None:
     response = client.post("/api/unified/bubble-lattice", json=PD_D_REQUEST)
     assert response.status_code == 200
@@ -220,6 +287,10 @@ def test_save_export_fields_follow_corrected_duration(client) -> None:
     )
     events = run["open_questions"]["when"]["active_expected_events"]
     assert events["time_s"] == pytest.approx(1.0e-4)
+    q_yield = run["open_questions"]["q_integrated_yield"]
+    assert q_yield["active_duration_s"] == pytest.approx(5.0e-5)
+    assert q_yield["yield_window"] == "drive_time"
+    assert q_yield["yield_window_label"] == "drive time"
     nih = client.post("/api/unified/bubble-lattice", json=NI_H_REQUEST).json()
     assert nih["open_questions"]["when"]["active_expected_events"]["n_events"] is None
     assert nih["open_questions"]["lenr_proved"] is False

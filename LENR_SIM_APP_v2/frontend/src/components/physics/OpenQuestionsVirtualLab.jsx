@@ -309,6 +309,10 @@ function IntegratedYieldDetails({ block }) {
   const bandLabel = Array.isArray(band) && band.length === 2
     ? `${Number(band[0]).toExponential(0).replace('e+', 'e')}–${Number(band[1]).toExponential(0).replace('e+', 'e')}×`
     : null;
+  const driveTimeLabel = block.yield_window_label || 'drive time';
+  const driveTime = Number.isFinite(Number(block.active_duration_s))
+    ? ` (${formatPhysicalSeconds(block.active_duration_s)})`
+    : '';
 
   return (
     <Box sx={{ mt: 0.75, pl: 1 }} data-testid="q5-computed-fields">
@@ -316,11 +320,16 @@ function IntegratedYieldDetails({ block }) {
         <Typography variant="body2" color="text.secondary">
           Expected He-4 from supplied excess power: {formatScientific(block.expected_he4_rate_per_s)} atoms/s active
           {' · '}{formatScientific(block.duty_adjusted_expected_he4_rate_per_s)} atoms/s duty-adjusted
-          {' · '}{formatScientific(block.expected_integrated_he4_yield_atoms)} atoms over the supplied window
+          {' · '}{formatScientific(block.expected_integrated_he4_yield_atoms)} atoms over the {driveTimeLabel}{driveTime}
         </Typography>
       ) : (
         <Typography variant="body2" color="text.secondary">
           Expected He-4 rate unavailable until excess power is supplied.
+        </Typography>
+      )}
+      {Number.isFinite(Number(block.active_duration_s)) && (
+        <Typography variant="caption" color="text.secondary" display="block" data-testid="q5-drive-time-window">
+          Integrated yield window: {driveTimeLabel}{driveTime}.
         </Typography>
       )}
       {bandLabel && (

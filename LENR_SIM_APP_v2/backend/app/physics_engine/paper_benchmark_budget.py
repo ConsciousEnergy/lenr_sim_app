@@ -136,7 +136,7 @@ def _unavailable_payload(
 
 def active_expected_events(
     *,
-    rate_per_m3_s: float,
+    rate_per_m3_s: Optional[float],
     volume_m3: Optional[float],
     time_s: Optional[float],
     duty_fraction: Optional[float],
@@ -150,6 +150,7 @@ def active_expected_events(
     availability = rate_availability(
         {
             "rate_status": rate_status,
+            "rate_per_m3_s": rate_per_m3_s,
             "provenance": {
                 "rate_value_status": rate_value_status,
                 "log10_rate_per_m3_s": log10_rate_per_m3_s,
@@ -211,6 +212,13 @@ def active_expected_events(
         "note": SUPPLY_BASIS_NOTE,
     }
     if missing:
+        return payload
+
+    if rate_per_m3_s is None:
+        payload["status"] = "missing"
+        payload["note"] = "Active rate is missing; expected events are not estimated."
+        payload["n_events"] = None
+        payload["log10_n_events"] = None
         return payload
 
     rate = float(rate_per_m3_s)
