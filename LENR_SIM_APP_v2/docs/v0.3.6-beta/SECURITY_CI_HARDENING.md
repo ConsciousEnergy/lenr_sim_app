@@ -27,6 +27,7 @@ fails the build. Revisit each in the post-beta maintenance slice.
 | Package | Advisory IDs | Why not fixed yet |
 |---|---|---|
 | `vtk` (via pyvista) | PYSEC-2025-224, PYSEC-2025-225, PYSEC-2025-226 | Transitive via `pyvista`; fix needs vtk bump + rendering revalidation. |
+| `pillow` (via pyvista) | CVE-2026-137940 | Transitive via `pyvista`. Installed `pillow 13.0.0` is PyPI latest. `pip-audit` lists no fix version, and `13.1.0` is not published. Temporary ignore until a patched release exists; drop the ignore then. `pip-audit` stays enabled. |
 
 **Cleared (Starlette / SEC-06):** `fastapi==0.133.1` + `starlette==1.3.1` + `prometheus-fastapi-instrumentator==8.1.0` removes CI ignores for PYSEC-2026-161 / 248 / 249 / 2280 / 2281.
 
