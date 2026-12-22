@@ -63,6 +63,39 @@ def test_active_events_require_volume_exposure_and_time() -> None:
     assert computed["is_paper_benchmark"] is False
 
 
+def test_unsupported_rate_does_not_become_exact_zero() -> None:
+    withheld = active_expected_events(
+        rate_per_m3_s=0.0,
+        volume_m3=1.0e-6,
+        time_s=1.0e-4,
+        duty_fraction=0.5,
+        rate_status="unsupported_channel",
+        rate_value_status="unsupported",
+    )
+    assert withheld["n_events"] is None
+    assert withheld["log10_n_events"] is None
+    assert withheld["status"] == "unsupported_channel"
+
+
+def test_underflow_retains_log_count() -> None:
+    computed = active_expected_events(
+        rate_per_m3_s=0.0,
+        volume_m3=1.0e-6,
+        time_s=1.0e-4,
+        duty_fraction=0.5,
+        rate_status="computed",
+        rate_value_status="underflow",
+        log10_rate_per_m3_s=-400.0,
+    )
+    assert computed["status"] == "computed"
+    assert computed["n_events"] is None
+    assert computed["log10_n_events"] == pytest.approx(
+        -400.0 + __import__("math").log10(1.0e-6)
+        + __import__("math").log10(1.0e-4)
+        + __import__("math").log10(0.5)
+    )
+
+
 def test_cycle_averaged_rate_already_includes_duty() -> None:
     computed = active_expected_events(
         rate_per_m3_s=2.0,

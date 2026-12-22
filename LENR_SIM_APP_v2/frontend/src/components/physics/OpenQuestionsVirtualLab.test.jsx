@@ -244,7 +244,7 @@ describe('OpenQuestionsVirtualLab', () => {
     render(<OpenQuestionsVirtualLab openQuestions={TWO_BODY_OQ} />);
     expect(screen.getByTestId('paper-benchmark-value')).toHaveTextContent('Paper benchmark');
     expect(screen.getByTestId('active-expected-events-withheld')).toHaveTextContent(
-      /Supply active volume, exposure and duration/,
+      /Supply active volume, duty and drive cycles/,
     );
     expect(screen.queryByTestId('active-expected-events')).not.toBeInTheDocument();
   });
@@ -261,6 +261,56 @@ describe('OpenQuestionsVirtualLab', () => {
     expect(screen.getByTestId('active-volume-m3')).toBeInTheDocument();
     expect(screen.getByTestId('exposure-duty-fraction')).toBeInTheDocument();
     expect(screen.getByTestId('time-basis-duration')).toBeInTheDocument();
+    expect(screen.getByLabelText('Drive cycles')).toBeInTheDocument();
+  });
+
+  test('shows drive duration with units and withholds an unsupported Ni-H count', () => {
+    render(
+      <OpenQuestionsVirtualLab
+        openQuestions={{
+          ...TWO_BODY_OQ,
+          when: {
+            ...TWO_BODY_OQ.when,
+            duty_cycle_s: 4e-5,
+            simulated_duration_s: 8e-5,
+            active_expected_events: {
+              status: 'unsupported_channel',
+              n_events: null,
+              log10_n_events: null,
+              duty_fraction: 0.5,
+            },
+          },
+        }}
+        simulationData={{
+          reaction_spec: {
+            reaction_id: 'p(p,e+nu)d',
+            rate_status: 'unsupported_channel',
+          },
+          reaction_rate_engine: {
+            rate: { rate_status: 'unsupported_channel', rate_per_m3_s: 0 },
+          },
+          collapse_results: {
+            time_basis: {
+              simulated_duration_s: 8e-5,
+              num_cycles: 2,
+              drive_period_s: 4e-5,
+            },
+          },
+        }}
+        parameters={{ frequency: 25, numCycles: 2 }}
+        eventBasis={{ volumeM3: '1e-6', dutyFraction: '0.5', duration: '2' }}
+        onEventBasisChange={() => {}}
+      />,
+    );
+    expect(screen.getByTestId('drive-duration-summary')).toHaveTextContent(
+      '2 cycles at 25 kHz',
+    );
+    expect(screen.getByTestId('drive-duration-summary')).toHaveTextContent('80 µs simulated');
+    expect(screen.getByTestId('drive-duration-summary')).toHaveTextContent('40 µs on-time');
+    expect(screen.getByTestId('active-expected-events-withheld')).toHaveTextContent(
+      /proton–proton channel has no rate model/,
+    );
+    expect(screen.queryByTestId('active-volume-m3')).not.toBeInTheDocument();
   });
 
   test('shows active expected events only when the backend marks the basis computed', () => {

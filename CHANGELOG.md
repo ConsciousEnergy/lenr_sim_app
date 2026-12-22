@@ -7,6 +7,18 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Fixed
+- Bubble-lattice expected-event bookkeeping now uses simulated duration in
+  seconds (`num_cycles / frequency_hz`). Two cycles at 20 kHz last 100 µs, not
+  2 s. Duty on-time uses that physical duration. The legacy seconds-based
+  `/simulate` contract is unchanged.
+- Unsupported, missing, or invalid rates stay unavailable through event count,
+  log count, and threshold verdict. A Ni–H unsupported channel is not reported
+  as an exact zero or as `threshold_crossed: false`. A collapse-peak rate used
+  as a run count is labelled as the peak-rate approximation, not an empirical
+  yield. Drive-cycle controls show cycles, frequency, simulated duration, and
+  on-time with units. `lenr_proved` stays false; `EQ-OPEN-*` stay OPEN.
+
 ### Added
 - Theory Paper now leads with a short plain opening: the page is the in-app
   manuscript, all five open questions remain OPEN, and model outputs are not

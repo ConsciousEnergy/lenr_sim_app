@@ -25,6 +25,7 @@ from app.physics_engine.paper_benchmark_budget import (
     paper_benchmark_payload,
     rate_includes_duty,
 )
+from app.physics_engine.rate_availability import rate_availability
 from app.physics_engine.many_body.branching_model import (
     BRANCHING_INCONSISTENT_WITH_NEUTRON_INTERPRETATION,
     DETECTOR_UL_HONESTY_CLASS,
@@ -186,6 +187,9 @@ def build_open_questions(
     active_volume_m3: Optional[float] = None,
     time_basis_supplied: bool = False,
     kgrp_locked: bool = False,
+    rate_basis: Optional[str] = None,
+    num_cycles: Optional[int] = None,
+    drive_frequency_hz: Optional[float] = None,
 ) -> Dict[str, Any]:
     """Assemble the additive open_questions object."""
     enabled = list(enabled_theories or [])
@@ -240,20 +244,27 @@ def build_open_questions(
     stimulation_active = letts or acoustic or bubble_drive
     hagelstein_enabled = "hagelstein_phonon" in enabled
 
-    rate_per_m3 = float(rate.get("rate_per_m3_s") or 0.0)
+    availability = rate_availability(rate)
+    raw_rate = rate.get("rate_per_m3_s")
+    rate_per_m3 = float(raw_rate) if raw_rate is not None else 0.0
+    event_time_s = float(total_time) if time_basis_supplied else None
     # Fixed paper benchmark stays TWO_BODY_LOG10_N_EVENTS. Active N is separate
-    # and is computed only when volume, exposure and time basis are supplied.
+    # and is computed only when the rate is available and the basis is supplied.
     active_events = active_expected_events(
         rate_per_m3_s=rate_per_m3,
         volume_m3=active_volume_m3,
-        time_s=float(total_time) if time_basis_supplied else None,
+        time_s=event_time_s,
         duty_fraction=duty_fraction,
         cycle_averaged=rate_includes_duty(provenance),
+        rate_status=rate.get("rate_status"),
+        rate_value_status=provenance.get("rate_value_status"),
+        log10_rate_per_m3_s=provenance.get("log10_rate_per_m3_s"),
+        rate_basis=rate_basis,
     )
     active_log10_n = active_events["log10_n_events"]
     threshold_crossed: Optional[bool] = None
     power = obs.get("excess_power_W")
-    if power is not None and float(power) > 0:
+    if power is not None and float(power) > 0 and availability["available"]:
         r_obs = _observed_volumetric_rate_floor(float(power), vol)
         threshold_crossed = rate_per_m3 >= r_obs
 
@@ -348,14 +359,17 @@ def build_open_questions(
     trapped_ref = dict((rate_block or {}).get("two_body_reference") or {})
     trapped_log10 = None
     if trapped_ref:
+        trapped_prov = dict(trapped_ref.get("provenance") or {})
         trapped_events = active_expected_events(
             rate_per_m3_s=float(trapped_ref.get("rate_per_m3_s") or 0.0),
             volume_m3=active_volume_m3,
-            time_s=float(total_time) if time_basis_supplied else None,
+            time_s=event_time_s,
             duty_fraction=duty_fraction,
-            cycle_averaged=rate_includes_duty(
-                dict(trapped_ref.get("provenance") or {})
-            ),
+            cycle_averaged=rate_includes_duty(trapped_prov),
+            rate_status=trapped_ref.get("rate_status"),
+            rate_value_status=trapped_prov.get("rate_value_status"),
+            log10_rate_per_m3_s=trapped_prov.get("log10_rate_per_m3_s"),
+            rate_basis=rate_basis,
         )
         trapped_log10 = trapped_events["log10_n_events"]
 
@@ -371,6 +385,13 @@ def build_open_questions(
     when = {
         "threshold_crossed": threshold_crossed,
         "duty_cycle_s": float(total_time) * duty,
+        "simulated_duration_s": float(total_time) if time_basis_supplied else None,
+        "num_cycles": int(num_cycles) if num_cycles is not None else None,
+        "drive_frequency_hz": (
+            float(drive_frequency_hz) if drive_frequency_hz is not None else None
+        ),
+        "rate_basis": rate_basis,
+        "empirical_yield_available": False,
         "loading_ratio": float(loading_ratio),
         "stimulation_active": stimulation_active,
         "stimulation": {

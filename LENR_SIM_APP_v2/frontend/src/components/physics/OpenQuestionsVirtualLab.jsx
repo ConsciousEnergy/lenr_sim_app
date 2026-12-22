@@ -35,6 +35,12 @@ import EngineMaturityBadge from '../EngineMaturityBadge';
 import OpenQuestionsShortRows from './OpenQuestionsShortRows';
 import { formatRouteModeLabel } from '../../utils/routeModeDisplay';
 import OpenQuestionsLeanAffirmDetails from './OpenQuestionsLeanAffirmDetails';
+import {
+  driveDurationSummary,
+  formatPhysicalSeconds,
+  rateChannelUnavailable,
+} from '../../utils/driveDurationDisplay';
+import { NI_H_UNSUPPORTED_FIRST_RESULT } from '../../utils/review03ProgressiveDisclosure';
 
 // three / @react-three ship in their own chunk; only load them when a WH with
 // Dicke geometry is actually present. If that chunk fails to evaluate (e.g. the
@@ -484,14 +490,37 @@ function formatActiveN(events) {
   return Number(events.n_events);
 }
 
-function PaperBenchmarkPanel({ oq, basis, onBasisChange, onRecompute }) {
+function PaperBenchmarkPanel({
+  oq,
+  basis,
+  onBasisChange,
+  onRecompute,
+  simulationData,
+  parameters,
+}) {
   const paper = oq?.when?.paper_benchmark || oq?.q_statistical?.paper_benchmark || {};
   const paperLog = oq?.q_statistical?.n_events_log10_two_body
     ?? oq?.when?.two_body_reference_log10_n
     ?? -40;
   const events = oq?.when?.active_expected_events;
   const activeN = formatActiveN(events);
-  const computed = events?.status === 'computed' && activeN != null;
+  const computed = events?.status === 'computed' && (activeN != null || events.log10_n_events != null);
+  const unavailable = rateChannelUnavailable(simulationData)
+    || (events?.status && !['computed', 'exact_zero', 'basis_not_supplied', 'withheld'].includes(events.status));
+  const timeBasis = simulationData?.collapse_results?.time_basis || {};
+  const durationLine = driveDurationSummary({
+    numCycles: timeBasis.num_cycles ?? parameters?.numCycles ?? basis?.duration,
+    frequencyKhz: parameters?.frequency
+      ?? (timeBasis.drive_period_s ? 1e-3 / timeBasis.drive_period_s : null),
+    simulatedDurationS: timeBasis.simulated_duration_s ?? oq?.when?.simulated_duration_s,
+    dutyFraction: events?.duty_fraction,
+  });
+  const withheldCopy = unavailable
+    ? (simulationData?.reaction_spec?.reaction_id === 'p(p,e+nu)d'
+      || simulationData?.reaction_rate_engine?.rate?.reaction?.reaction_id === 'p(p,e+nu)d'
+      ? NI_H_UNSUPPORTED_FIRST_RESULT
+      : 'The selected channel has no computed rate. Event count and heat comparison are unavailable.')
+    : 'Supply active volume, duty and drive cycles to estimate events for this run.';
   return (
     <Box sx={{ mb: 2 }} data-testid="paper-benchmark-panel">
       <Typography variant="subtitle2">Paper benchmark</Typography>
@@ -501,21 +530,30 @@ function PaperBenchmarkPanel({ oq, basis, onBasisChange, onRecompute }) {
         Fixed §5A.3 exposure. Not the active-run expected-event count.
         EQ-OPEN-RATE-01 stays OPEN.
       </Typography>
+      {durationLine && (
+        <Typography variant="body2" data-testid="drive-duration-summary">
+          {durationLine}. Empirical yield stays unavailable.
+        </Typography>
+      )}
       {computed ? (
         <Typography variant="body2" data-testid="active-expected-events">
-          Active expected events N = {activeN}
+          {events.peak_rate_approximation
+            ? 'If the peak rate persisted throughout the on-time. '
+            : ''}
+          Active expected events N = {activeN != null ? activeN : 'underflow'}
           {events.log10_n_events != null ? ` (log10 N = ${events.log10_n_events})` : ''}
           {events.volume_m3 != null ? `; V = ${events.volume_m3} m³` : ''}
-          {events.time_s != null ? `; Δt = ${events.time_s}` : ''}
+          {events.time_s != null ? `; Δt = ${formatPhysicalSeconds(events.time_s) || `${events.time_s} s`}` : ''}
           {events.duty_fraction != null ? `; exposure d = ${events.duty_fraction}` : ''}
           . Formula: N = ∫ R dV dt, or R·V·Δt·d for a uniform on-state rate.
+          {' '}Not an empirical yield.
         </Typography>
       ) : (
         <Typography variant="body2" data-testid="active-expected-events-withheld">
-          Supply active volume, exposure and duration to estimate events for this run.
+          {withheldCopy}
         </Typography>
       )}
-      {onBasisChange && (
+      {onBasisChange && !unavailable && (
         <Stack direction="row" spacing={1} flexWrap="wrap" useFlexGap sx={{ mt: 1 }}>
           <TextField
             size="small"
@@ -533,7 +571,7 @@ function PaperBenchmarkPanel({ oq, basis, onBasisChange, onRecompute }) {
           />
           <TextField
             size="small"
-            label="Duration (num_cycles)"
+            label="Drive cycles"
             value={basis?.duration ?? ''}
             onChange={(event) => onBasisChange({ ...basis, duration: event.target.value })}
             inputProps={{ 'data-testid': 'time-basis-duration' }}
@@ -555,6 +593,7 @@ export default function OpenQuestionsVirtualLab({
   eventBasis,
   onEventBasisChange,
   onRecomputeEvents,
+  parameters,
 }) {
   const [oracleView, setOracleView] = useState('table');
   const routeMode = simulationData?.validation?.route_mode;
@@ -659,6 +698,8 @@ export default function OpenQuestionsVirtualLab({
         basis={eventBasis}
         onBasisChange={onEventBasisChange}
         onRecompute={onRecomputeEvents}
+        simulationData={simulationData}
+        parameters={parameters}
       />
 
       <WhenHowRow occurrence={oq.occurrence} when={oq.when} how={oq.how} />

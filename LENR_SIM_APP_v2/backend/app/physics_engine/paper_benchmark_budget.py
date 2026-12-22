@@ -8,11 +8,17 @@ Active expected events use ``N = ∫ R dV dt``, or ``R · V · Δt · d`` for a
 uniform on-state rate with duty ``d``. A cycle-averaged rate already includes
 duty. Volume, exposure and time basis must be supplied; none is inferred from
 the paper example or from the nominal calorimetric volume.
+
+Unsupported, missing, or invalid rates stay unavailable. A placeholder 0.0 is
+not an exact zero. A collapse-peak rate used as a run count is labelled as the
+peak-rate approximation, not an empirical yield.
 """
 from __future__ import annotations
 
 import math
-from typing import Any, Dict, Optional
+from typing import Any, Dict, Mapping, Optional
+
+from app.physics_engine.rate_availability import rate_availability
 
 PAPER_BENCHMARK_LABEL = "Paper benchmark"
 PAPER_BENCHMARK_LOG10_N_EVENTS = -40.0
@@ -30,6 +36,10 @@ ACTIVE_EVENTS_FORMULA = (
 )
 SUPPLY_BASIS_NOTE = (
     "Supply active volume, exposure and duration to estimate events for this run."
+)
+PEAK_RATE_APPROXIMATION_NOTE = (
+    "If the peak rate persisted throughout the on-time. "
+    "This is a peak-rate approximation, not an empirical yield."
 )
 
 
@@ -94,6 +104,36 @@ def rate_includes_duty(provenance: Optional[Dict[str, Any]]) -> bool:
     )
 
 
+def _unavailable_payload(
+    *,
+    availability: Mapping[str, Any],
+    volume: Optional[float],
+    time: Optional[float],
+    duty: Optional[float],
+    exposure_kind: Optional[str],
+    rate_per_m3_s: Optional[float],
+    rate_basis: Optional[str],
+) -> Dict[str, Any]:
+    return {
+        "formula": ACTIVE_EVENTS_FORMULA,
+        "status": str(availability.get("status") or "unavailable"),
+        "missing": [],
+        "n_events": None,
+        "log10_n_events": None,
+        "volume_m3": volume,
+        "time_s": time,
+        "duty_fraction": duty,
+        "exposure_kind": exposure_kind,
+        "rate_per_m3_s": rate_per_m3_s,
+        "rate_status": availability.get("status"),
+        "rate_basis": rate_basis,
+        "peak_rate_approximation": rate_basis == "collapse_peak",
+        "empirical_yield_available": False,
+        "is_paper_benchmark": False,
+        "note": availability.get("note"),
+    }
+
+
 def active_expected_events(
     *,
     rate_per_m3_s: float,
@@ -101,8 +141,21 @@ def active_expected_events(
     time_s: Optional[float],
     duty_fraction: Optional[float],
     cycle_averaged: bool = False,
+    rate_status: Optional[str] = None,
+    rate_value_status: Optional[str] = None,
+    log10_rate_per_m3_s: Optional[float] = None,
+    rate_basis: Optional[str] = None,
 ) -> Dict[str, Any]:
-    """Return active N only when volume, exposure and time basis are supplied."""
+    """Return active N only when the rate is available and the basis is supplied."""
+    availability = rate_availability(
+        {
+            "rate_status": rate_status,
+            "provenance": {
+                "rate_value_status": rate_value_status,
+                "log10_rate_per_m3_s": log10_rate_per_m3_s,
+            },
+        }
+    )
     missing: list[str] = []
     volume = _finite_positive(volume_m3)
     time = _finite_positive(time_s)
@@ -122,6 +175,23 @@ def active_expected_events(
         if duty is None:
             missing.append("exposure")
 
+    reported_rate: Optional[float]
+    try:
+        reported_rate = float(rate_per_m3_s)
+    except (TypeError, ValueError):
+        reported_rate = None
+
+    if not availability["available"]:
+        return _unavailable_payload(
+            availability=availability,
+            volume=volume,
+            time=time,
+            duty=None if "exposure" in missing else duty,
+            exposure_kind=exposure_kind,
+            rate_per_m3_s=reported_rate,
+            rate_basis=rate_basis,
+        )
+
     payload: Dict[str, Any] = {
         "formula": ACTIVE_EVENTS_FORMULA,
         "status": "basis_not_supplied",
@@ -132,7 +202,11 @@ def active_expected_events(
         "time_s": time,
         "duty_fraction": None if "exposure" in missing else duty,
         "exposure_kind": exposure_kind,
-        "rate_per_m3_s": float(rate_per_m3_s),
+        "rate_per_m3_s": reported_rate,
+        "rate_status": availability["status"],
+        "rate_basis": rate_basis,
+        "peak_rate_approximation": rate_basis == "collapse_peak",
+        "empirical_yield_available": False,
         "is_paper_benchmark": False,
         "note": SUPPLY_BASIS_NOTE,
     }
@@ -143,22 +217,57 @@ def active_expected_events(
     if not math.isfinite(rate) or rate < 0.0:
         payload["status"] = "invalid"
         payload["note"] = "Active rate is missing or non-finite; expected events are not estimated."
+        payload["n_events"] = None
+        payload["log10_n_events"] = None
         return payload
 
+    log10_rate = availability.get("log10_rate_per_m3_s")
+    value_status = availability.get("value_status")
     n_events = rate * float(volume) * float(time) * float(duty)
-    payload["n_events"] = n_events
     payload["missing"] = []
+
     if n_events > 0.0:
+        payload["n_events"] = n_events
         payload["log10_n_events"] = math.log10(n_events)
         payload["status"] = "computed"
+        payload["note"] = _computed_note(rate_basis)
+        return payload
+
+    if (
+        value_status == "underflow"
+        and log10_rate is not None
+        and float(volume) > 0.0
+        and float(time) > 0.0
+        and float(duty) > 0.0
+    ):
+        payload["n_events"] = None
+        payload["log10_n_events"] = (
+            float(log10_rate)
+            + math.log10(float(volume))
+            + math.log10(float(time))
+            + math.log10(float(duty))
+        )
+        payload["status"] = "computed"
         payload["note"] = (
-            "Active expected events for the supplied volume, exposure and time basis. "
-            "Distinct from the Paper benchmark."
+            "Linear count underflowed; log10 N is retained from the finite log rate. "
+            + _computed_note(rate_basis)
         )
         return payload
+
+    payload["n_events"] = 0.0
+    payload["log10_n_events"] = None
     payload["status"] = "exact_zero"
     payload["note"] = (
         "Active expected events are zero under the supplied basis. "
         "Distinct from the Paper benchmark."
     )
     return payload
+
+
+def _computed_note(rate_basis: Optional[str]) -> str:
+    if rate_basis == "collapse_peak":
+        return PEAK_RATE_APPROXIMATION_NOTE
+    return (
+        "Active expected events for the supplied volume, exposure and time basis. "
+        "Distinct from the Paper benchmark. Not an empirical yield."
+    )
