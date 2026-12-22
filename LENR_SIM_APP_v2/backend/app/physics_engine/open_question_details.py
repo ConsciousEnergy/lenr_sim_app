@@ -205,6 +205,13 @@ def build_integrated_yield_question(
         "supplied_excess_power_w": power_w,
         "duty_fraction": request.duty_fraction,
         "active_duration_s": active_duration_s,
+        "yield_window": "drive_time",
+        "yield_window_label": "drive time",
+        "yield_window_note": (
+            "Expected integrated He-4 yield uses the drive time: "
+            "simulated duration times duty. No separate exposure-time input "
+            "is used."
+        ),
         "miles_he4_atoms_per_s_per_w": float(MILES_RATE_PER_WATT),
         "miles_energy_band_mev_per_he4": [MILES_MEV_MIN, MILES_MEV_MAX],
         "expected_he4_rate_per_s": expected_active_rate,

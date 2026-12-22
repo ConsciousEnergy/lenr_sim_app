@@ -132,6 +132,9 @@ const TWO_BODY_OQ = {
     expected_he4_rate_per_s: 2.62e11,
     duty_adjusted_expected_he4_rate_per_s: 1.31e11,
     expected_integrated_he4_yield_atoms: 2.62e12,
+    active_duration_s: 10,
+    yield_window: 'drive_time',
+    yield_window_label: 'drive time',
     observed_integrated_he4_yield_atoms: null,
     observed_integrated_yield_note: 'No observed integrated yield was supplied.',
     reported_integrated_yield_discrepancy: {
@@ -244,7 +247,7 @@ describe('OpenQuestionsVirtualLab', () => {
     render(<OpenQuestionsVirtualLab openQuestions={TWO_BODY_OQ} />);
     expect(screen.getByTestId('paper-benchmark-value')).toHaveTextContent('Paper benchmark');
     expect(screen.getByTestId('active-expected-events-withheld')).toHaveTextContent(
-      /Supply active volume, exposure and duration/,
+      /Supply active volume, duty and drive cycles/,
     );
     expect(screen.queryByTestId('active-expected-events')).not.toBeInTheDocument();
   });
@@ -261,6 +264,56 @@ describe('OpenQuestionsVirtualLab', () => {
     expect(screen.getByTestId('active-volume-m3')).toBeInTheDocument();
     expect(screen.getByTestId('exposure-duty-fraction')).toBeInTheDocument();
     expect(screen.getByTestId('time-basis-duration')).toBeInTheDocument();
+    expect(screen.getByLabelText('Drive cycles')).toBeInTheDocument();
+  });
+
+  test('shows drive duration with units and withholds an unsupported Ni-H count', () => {
+    render(
+      <OpenQuestionsVirtualLab
+        openQuestions={{
+          ...TWO_BODY_OQ,
+          when: {
+            ...TWO_BODY_OQ.when,
+            duty_cycle_s: 4e-5,
+            simulated_duration_s: 8e-5,
+            active_expected_events: {
+              status: 'unsupported_channel',
+              n_events: null,
+              log10_n_events: null,
+              duty_fraction: 0.5,
+            },
+          },
+        }}
+        simulationData={{
+          reaction_spec: {
+            reaction_id: 'p(p,e+nu)d',
+            rate_status: 'unsupported_channel',
+          },
+          reaction_rate_engine: {
+            rate: { rate_status: 'unsupported_channel', rate_per_m3_s: 0 },
+          },
+          collapse_results: {
+            time_basis: {
+              simulated_duration_s: 8e-5,
+              num_cycles: 2,
+              drive_period_s: 4e-5,
+            },
+          },
+        }}
+        parameters={{ frequency: 25, numCycles: 2 }}
+        eventBasis={{ volumeM3: '1e-6', dutyFraction: '0.5', duration: '2' }}
+        onEventBasisChange={() => {}}
+      />,
+    );
+    expect(screen.getByTestId('drive-duration-summary')).toHaveTextContent(
+      '2 cycles at 25 kHz',
+    );
+    expect(screen.getByTestId('drive-duration-summary')).toHaveTextContent('80 µs simulated');
+    expect(screen.getByTestId('drive-duration-summary')).toHaveTextContent('40 µs on-time');
+    expect(screen.getByTestId('active-expected-events-withheld')).toHaveTextContent(
+      /proton–proton channel has no rate model/,
+    );
+    expect(screen.queryByTestId('active-volume-m3')).not.toBeInTheDocument();
   });
 
   test('shows active expected events only when the backend marks the basis computed', () => {
@@ -348,6 +401,12 @@ describe('OpenQuestionsVirtualLab', () => {
     );
     expect(screen.getByTestId('q5-computed-fields')).toHaveTextContent(
       /2.62e\+11 atoms\/s active/i,
+    );
+    expect(screen.getByTestId('q5-computed-fields')).toHaveTextContent(
+      /atoms over the drive time \(10 s\)/i,
+    );
+    expect(screen.getByTestId('q5-drive-time-window')).toHaveTextContent(
+      /Integrated yield window: drive time \(10 s\)/i,
     );
     expect(screen.getByTestId('q5-computed-fields')).toHaveTextContent(
       /Reported \/ known integrated-yield shortfall: 1e2–1e4× lower/i,

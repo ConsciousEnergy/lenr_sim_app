@@ -278,6 +278,9 @@ def test_q5_computes_miles_rate_and_duty_adjusted_yield() -> None:
     assert q_yield["expected_integrated_he4_yield_atoms"] == pytest.approx(
         10.0 * MILES_RATE_PER_WATT
     )
+    assert q_yield["active_duration_s"] == pytest.approx(10.0)
+    assert q_yield["yield_window"] == "drive_time"
+    assert q_yield["yield_window_label"] == "drive time"
     assert q_yield["observed_integrated_he4_yield_atoms"] is None
     assert "time-resolved" in q_yield["retention_time_resolved_caveat"]
     assert q_yield["occurrence_claimed"] is False

@@ -230,9 +230,13 @@ describe('FirstResultCard', () => {
         parameters={{ hostMaterial: 'nickel', reactant: 'hydrogen' }}
       />,
     );
+    expect(screen.getByTestId('first-result-copy')).toHaveTextContent(
+      /proton–proton channel has no rate model/,
+    );
     expect(screen.getByTestId('first-result-copy')).toHaveTextContent(SCREENING_OUTSIDE_RANGE);
-    expect(screen.getByTestId('first-result-copy')).toHaveTextContent('p(p,e+nu)d');
-    expect(screen.getByTestId('first-result-copy')).toHaveTextContent('unsupported_channel');
+    expect(screen.getByTestId('first-result-copy')).not.toHaveTextContent(
+      /Supply active volume/,
+    );
     expect(screen.getByTestId('first-result-reaction-identity')).toHaveTextContent(
       'p(p,e+nu)d · loaded H in nickel · rate not computed (unsupported channel)',
     );
