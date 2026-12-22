@@ -125,6 +125,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   locks unchanged (`lenr_proved` false; all `EQ-OPEN-*` OPEN; RH/theta
   not into scoring).
 
+### Security
+- Frontend high-audit gate: npm override `parse5` to `^8.1.1` so `jsdom`,
+  `jest-environment-jsdom`, and `@types/jsdom` no longer resolve vulnerable
+  `parse5 7.3.0` (`GHSA-WP8C-JM64-5G84`).
+- Backend `pip-audit`: temporary ignore of `CVE-2026-137940` on transitive
+  `pillow 13.0.0`. PyPI latest is still `13.0.0` and no patched release is
+  published. Drop the ignore when a fixed Pillow version is available.
+  `pip-audit` stays enabled.
+
 ## [v0.4.4-beta] - 2026-12-18
 
 Controlled four-marker bump on tip-`dev`: **`0.4.3-beta` → `0.4.4-beta`**
