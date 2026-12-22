@@ -251,6 +251,41 @@ class TestConvenienceFunctions:
         )
         # With enhancement should give higher rate
         assert result_with['total_enhancement'] >= result_without['total_enhancement']
+    
+    def test_reaction_rate_units_are_per_cm3(self):
+        """Regression: n in cm⁻³, sigma in cm², v in cm/s (was ~1e10x high)."""
+        from app.physics.core_constants import AMU, KEV_TO_J, M_DEUTERON, MATERIALS
+
+        result = calculate_lenr_reaction_rate(
+            temperature_k=400.0,
+            loading_ratio=0.9,
+            material='palladium',
+            volume_cm3=2.0,
+            include_enhancements=False,
+        )
+        # Pd ~12 g/cm³, ~106 g/mol -> ~6.8e22 atoms/cm³; x0.9 loading -> ~6e22
+        n_h = result['hydrogen_density_per_cm3']
+        assert 5e22 < n_h < 7e22
+
+        pd = MATERIALS['palladium']
+        expected_n_h = pd.density / (pd.atomic_mass * AMU) / 1e6 * 0.9
+        assert n_h == pytest.approx(expected_n_h, rel=1e-12)
+
+        # R [cm⁻³ s⁻¹] = 0.5 * n² [cm⁻⁶] * sigma [cm²] * v [cm/s]
+        v_cm_s = np.sqrt(
+            8 * result['thermal_energy_kev'] * KEV_TO_J / (np.pi * M_DEUTERON)
+        ) * 100.0
+        sigma_cm2 = result['base_tunneling_probability'] * 1e-24
+        expected_rate = 0.5 * n_h**2 * sigma_cm2 * v_cm_s
+        assert result['reaction_rate_per_cm3_s'] == pytest.approx(
+            expected_rate, rel=1e-9
+        )
+        assert result['total_reaction_rate_s'] == pytest.approx(
+            2.0 * expected_rate, rel=1e-9
+        )
+        assert result['power_output_w'] == pytest.approx(
+            2.0 * expected_rate * 3.27 * 1.602e-13, rel=1e-9
+        )
 
 
 class TestNumericalStability:

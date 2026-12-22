@@ -509,8 +509,8 @@ def calculate_lenr_reaction_rate(
         density = 12000
         atomic_mass = 100
     
-    # Number density of metal atoms
-    n_metal = (density * 1e6) / (atomic_mass * AMU) / 1e6  # per cm³
+    # Number density of metal atoms: kg/m³ / kg per atom = per m³, then to per cm³
+    n_metal = density / (atomic_mass * AMU) / 1e6  # per cm³
     
     # Number density of hydrogen
     n_h = n_metal * loading_ratio
@@ -548,7 +548,8 @@ def calculate_lenr_reaction_rate(
     # Collision rate (rough estimate)
     # σv ≈ σ * sqrt(8kT/πm)
     from .core_constants import M_DEUTERON
-    v_thermal = np.sqrt(8 * kT_kev * KEV_TO_J / (np.pi * M_DEUTERON))
+    v_thermal = np.sqrt(8 * kT_kev * KEV_TO_J / (np.pi * M_DEUTERON))  # m/s
+    v_thermal_cm_s = v_thermal * 100.0  # cm/s, to match sigma in cm² and n in cm⁻³
     
     # Nuclear cross section at thermal energy (very small)
     # Note: Enhancement is applied to reaction rate, not cross section directly
@@ -557,7 +558,7 @@ def calculate_lenr_reaction_rate(
     # Reaction rate per cm³
     # R = n1 * n2 * <σv> * enhancement
     # Enhancement applied once here to the total rate
-    reaction_rate = 0.5 * n_h**2 * sigma_cm2 * v_thermal * total_enhancement
+    reaction_rate = 0.5 * n_h**2 * sigma_cm2 * v_thermal_cm_s * total_enhancement
     
     # Total reactions in volume
     total_rate = reaction_rate * volume_cm3
