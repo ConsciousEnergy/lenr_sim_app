@@ -66,6 +66,7 @@ def calculate_energy_balance(
     reaction_rate: float = 0.0,
     duration: float = 1.0,
     include_miles_correlation: bool = False,
+    energy_per_reaction_MeV: float = 24.0,
     **kwargs
 ) -> EnergyBalanceResult:
     """
@@ -77,6 +78,7 @@ def calculate_energy_balance(
         loading_ratio: H/M loading ratio
         reaction_rate: Nuclear reaction rate (reactions/s)
         duration: Time duration for balance (s)
+        energy_per_reaction_MeV: Energy released per reaction (MeV)
         
     Returns:
         EnergyBalanceResult with energy balance breakdown
@@ -86,8 +88,8 @@ def calculate_energy_balance(
         # Input energy
         total_input = input_power * duration
         
-        # Estimated nuclear energy (24 MeV per D+D reaction)
-        energy_per_reaction = 24e6 * EV_TO_J  # Joules
+        # Estimated nuclear energy (default 24 MeV per D+D -> He-4 reaction)
+        energy_per_reaction = energy_per_reaction_MeV * 1e6 * EV_TO_J  # Joules
         nuclear_energy = reaction_rate * energy_per_reaction * duration
         
         # Thermal losses (simplified model)
