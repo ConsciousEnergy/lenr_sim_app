@@ -14,6 +14,42 @@ import {
   frameExtremum,
 } from './previewBoundaries';
 
+export const NUM_CYCLES_MIN = 1;
+export const NUM_CYCLES_MAX = 10;
+export const DEFAULT_NUM_CYCLES = 2;
+
+/**
+ * Drive cycles as the backend accepts them (int, 1–10), or null when the
+ * entry is blank, fractional, or out of range.
+ */
+export function parseNumCycles(value) {
+  if (value == null || !/^\s*\d+\s*$/.test(String(value))) return null;
+  const n = Number(value);
+  return n >= NUM_CYCLES_MIN && n <= NUM_CYCLES_MAX ? n : null;
+}
+
+/** True when a drive-cycles entry is filled in but not a valid backend value. */
+export function isInvalidNumCyclesEntry(value) {
+  return value != null && String(value).trim() !== '' && parseNumCycles(value) == null;
+}
+
+/**
+ * User-facing error when the drive cycles that would be sent are invalid:
+ * a filled-in entry the backend would reject, or a bad numCycles (e.g. from
+ * a share link). Null when the request is fine.
+ */
+export function driveCyclesError(parameters, duration) {
+  const sent = isInvalidNumCyclesEntry(duration) ? duration : withDriveCycles(parameters, duration).numCycles;
+  if (sent == null || parseNumCycles(sent) != null) return null;
+  return `Drive cycles must be a whole number from ${NUM_CYCLES_MIN} to ${NUM_CYCLES_MAX}.`;
+}
+
+/** Apply a valid drive-cycles entry to the parameter bag; otherwise leave it unchanged. */
+export function withDriveCycles(parameters, duration) {
+  const cycles = parseNumCycles(duration);
+  return cycles == null ? parameters : { ...parameters, numCycles: cycles };
+}
+
 /**
  * @param {object} parameters UI parameter bag from UnifiedTheoryPage presets.
  * @param {object} [options]
@@ -74,7 +110,7 @@ export function buildBubbleLatticePayload(parameters, options = {}) {
       ph_proxy: electrolytePhProxy,
       ionic_strength_proxy: electrolyteIonicStrengthProxy,
     },
-    num_cycles: parameters.numCycles || 2,
+    num_cycles: parameters.numCycles ?? DEFAULT_NUM_CYCLES,
   };
 
   if (parameters.beamEnergyKev != null) {

@@ -1,6 +1,10 @@
 import {
   buildBubbleLatticePayload,
+  driveCyclesError,
   framesToStreamPreview,
+  isInvalidNumCyclesEntry,
+  parseNumCycles,
+  withDriveCycles,
 } from './bubbleLatticePayload';
 
 describe('buildBubbleLatticePayload', () => {
@@ -150,5 +154,52 @@ describe('framesToStreamPreview', () => {
     expect(preview.stream_preview.last_frame_enhancement.value).toBe(57.5);
     expect(preview.stream_preview.peak_enhancement.frame_index).toBe(1);
     expect(preview.stream_preview.peak_enhancement.normalized_time).toBe(0.4);
+  });
+});
+
+describe('drive cycles (num_cycles: int, 1–10)', () => {
+  it('accepts only whole numbers from 1 to 10', () => {
+    expect(parseNumCycles(1)).toBe(1);
+    expect(parseNumCycles('10')).toBe(10);
+    expect(parseNumCycles('2.5')).toBeNull();
+    expect(parseNumCycles(0)).toBeNull();
+    expect(parseNumCycles(11)).toBeNull();
+    expect(parseNumCycles('')).toBeNull();
+    expect(parseNumCycles(null)).toBeNull();
+    expect(parseNumCycles('abc')).toBeNull();
+    expect(parseNumCycles('1e1')).toBeNull();
+    expect(parseNumCycles('0x3')).toBeNull();
+  });
+
+  it('flags filled-in entries the backend would reject', () => {
+    expect(isInvalidNumCyclesEntry('')).toBe(false);
+    expect(isInvalidNumCyclesEntry(null)).toBe(false);
+    expect(isInvalidNumCyclesEntry('3')).toBe(false);
+    expect(isInvalidNumCyclesEntry('0')).toBe(true);
+    expect(isInvalidNumCyclesEntry('1.5')).toBe(true);
+    expect(isInvalidNumCyclesEntry('50')).toBe(true);
+  });
+
+  it('applies a valid entry and leaves the bag alone otherwise', () => {
+    const bag = { numCycles: 2 };
+    expect(withDriveCycles(bag, '4')).toEqual({ numCycles: 4 });
+    expect(withDriveCycles(bag, '')).toBe(bag);
+    expect(withDriveCycles(bag, '2.5')).toBe(bag);
+  });
+
+  it('defaults only a missing numCycles, not a supplied value', () => {
+    expect(buildBubbleLatticePayload({}).num_cycles).toBe(2);
+    expect(buildBubbleLatticePayload({ numCycles: 5 }).num_cycles).toBe(5);
+    // 0 is passed through (and rejected by the backend), not silently run as 2
+    expect(buildBubbleLatticePayload({ numCycles: 0 }).num_cycles).toBe(0);
+  });
+
+  it('reports an error for whatever invalid value would be sent', () => {
+    expect(driveCyclesError({ numCycles: 2 }, '')).toBeNull();
+    expect(driveCyclesError({ numCycles: 2 }, '4')).toBeNull();
+    expect(driveCyclesError({}, '')).toBeNull();
+    expect(driveCyclesError({ numCycles: 2 }, '50')).toMatch(/whole number from 1 to 10/);
+    expect(driveCyclesError({ numCycles: 0 }, '')).toMatch(/whole number from 1 to 10/);
+    expect(driveCyclesError({ numCycles: 0 }, '3')).toBeNull();
   });
 });
