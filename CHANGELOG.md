@@ -141,6 +141,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   not into scoring).
 
 ### Security
+- Frontend high-audit gate: npm overrides `css-select` to `^7.0.0` and
+  `domutils` to `^4.1.0` so `svgo` no longer resolves vulnerable
+  `css-select 5.2.2` / `domutils 3.2.2` (`GHSA-42H4-GPJH-8XHF`,
+  `GHSA-QX47-VPJG-465W`, `GHSA-F3VC-4W2G-4762`, `GHSA-5PWF-QWQ7-CWXJ`,
+  `GHSA-PVQX-4GHW-X6GP`). The `nth-check` override moves to `^3.0.1`
+  because `css-select` 7 requires it. `domutils` 3.x has no patched
+  release.
 - Frontend high-audit gate: npm override `parse5` to `^8.1.1` so `jsdom`,
   `jest-environment-jsdom`, and `@types/jsdom` no longer resolve vulnerable
   `parse5 7.3.0` (`GHSA-WP8C-JM64-5G84`).
