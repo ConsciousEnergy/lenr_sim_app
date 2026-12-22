@@ -3,6 +3,8 @@
  * Kept out of the page so tab panels stay presentational.
  */
 
+import { finiteNumber } from './pressureReportingLabels';
+
 export const PHASE_COLORS = {
   free: '#3498db',
   screened: '#00ffff',
@@ -146,8 +148,8 @@ export function getEnhancementWaterfallData(breakdown) {
   if (!breakdown) {
     return {
       segments: [],
-      governedLog10: 0,
-      sensitivityLog10: 0,
+      governedLog10: null,
+      sensitivityLog10: null,
       claimTierTotal: 1,
       claimTierLog10: 0,
     };
@@ -156,8 +158,9 @@ export function getEnhancementWaterfallData(breakdown) {
   const prediction = breakdown.prediction || {};
   const saturation = breakdown.saturation || {};
   const governedGroups = prediction.physics_governed?.groups || [];
-  const governedLog10 = Number(prediction.physics_governed?.total_log10) || 0;
-  const sensitivityLog10 = Number(prediction.sensitivity_model?.total_log10) || 0;
+  // Missing stays null (shown as "—"), not 10^0
+  const governedLog10 = finiteNumber(prediction.physics_governed?.total_log10);
+  const sensitivityLog10 = finiteNumber(prediction.sensitivity_model?.total_log10);
   const claimTierTotal = Number(
     prediction.claim_tier_display?.total ?? breakdown.total ?? 1,
   );
@@ -167,7 +170,8 @@ export function getEnhancementWaterfallData(breakdown) {
   const segments = WATERFALL_GROUP_ORDER.flatMap((groupName) => {
     const group = governedGroups.find((row) => row.group === groupName);
     if (!group) return [];
-    const log10Value = Number(group.log10_value) || 0;
+    const log10Value = finiteNumber(group.log10_value);
+    if (log10Value == null) return [];
     const selectedId = group.selected;
     const isSaturated = Boolean(saturation?.mechanisms?.[selectedId]?.is_saturated);
     const segment = {
