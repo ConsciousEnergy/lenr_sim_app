@@ -36,6 +36,7 @@ from typing import Dict, List, Optional, Tuple
 import numpy as np
 from scipy import constants as const
 
+from app.physics_engine.rate_availability import serialized_rate_per_m3_s
 from app.physics.weak_interaction import (
     ULM_FACTOR_EXACT_ZERO,
     ULM_FACTOR_UNDERFLOW,
@@ -120,8 +121,8 @@ class ReactionRateResult:
     references: List[str] = field(default_factory=list)
     provenance: Dict[str, float] = field(default_factory=dict)
     notes: str = ""
-    # "computed", or the ReactionSpec status explaining why rate_per_m3_s is a
-    # placeholder 0.0 rather than a computed zero (Review 03 P0-02).
+    # "computed", or the ReactionSpec status explaining why the kernel keeps a
+    # placeholder 0.0. JSON serialization emits null for an unavailable rate.
     rate_status: str = RATE_COMPUTED
     reaction: Dict[str, object] = field(default_factory=dict)
     # Set by rate_evaluator.evaluate_rate (Review 03 P0-01); empty for direct kernel calls.
@@ -139,6 +140,7 @@ class ReactionRateResult:
             "rate_status": self.rate_status,
             "reaction": dict(self.reaction),
         }
+        out["rate_per_m3_s"] = serialized_rate_per_m3_s(out)
         if self.model:
             out["model_id"] = self.model.get("model_id")
             out["model"] = dict(self.model)
