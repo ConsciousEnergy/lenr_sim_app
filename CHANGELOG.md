@@ -8,6 +8,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 ### Fixed
+- Energy-balance requests that omit `reaction_rate` now use a no-source
+  control (`reaction_rate` default 0). A 10 W electrical-only request no
+  longer inserts 0.038 J of assumed nuclear energy. An explicit nonzero
+  rate remains an assumed source. `lenr_proved` stays false.
 - Bubble-lattice expected-event bookkeeping now uses simulated duration in
   seconds (`num_cycles / frequency_hz`). Two cycles at 20 kHz last 100 µs, not
   2 s. Duty on-time uses that physical duration. The legacy seconds-based

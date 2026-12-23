@@ -1163,7 +1163,14 @@ class PhononNuclearRequest(BaseModel):
 class EnergyBalanceRequest(BaseModel):
     """Request model for energy balance calculation."""
     electrical_input_W: float = Field(..., ge=0, description="Electrical input power in W (required)")
-    reaction_rate: float = Field(1e10, ge=0, description="Nuclear reaction rate in reactions/s")
+    reaction_rate: float = Field(
+        0.0,
+        ge=0,
+        description=(
+            "Nuclear reaction rate in reactions/s. Default 0 is a no-source "
+            "control. A nonzero rate is an assumed source, not a measurement."
+        ),
+    )
     energy_per_reaction_MeV: float = Field(23.8, gt=0, description="Energy per reaction in MeV")
     temperature_K: float = Field(300.0, gt=0, description="System temperature in K")
     loading_ratio: float = Field(0.9, ge=0, description="H/M loading ratio")
@@ -1368,10 +1375,14 @@ async def calculate_energy_balance_endpoint(request: EnergyBalanceRequest):
             "parameters": request.model_dump(),
             "metadata": {
                 "model_output": True,
+                "source_mode": (
+                    "assumed_source" if request.reaction_rate > 0.0 else "no_source_control"
+                ),
                 "basis": (
                     "Simplified bookkeeping: nuclear_energy is the supplied "
                     "reaction_rate x energy_per_reaction_MeV; losses and storage "
-                    "are fixed fractions of input."
+                    "are fixed fractions of input. Omitting reaction_rate is a "
+                    "no-source control, not an implicit nuclear source."
                 ),
                 "unused_inputs": ["volume_m3", "material"],
                 "processing_time_ms": round((time.time() - start_time) * 1000, 2)
