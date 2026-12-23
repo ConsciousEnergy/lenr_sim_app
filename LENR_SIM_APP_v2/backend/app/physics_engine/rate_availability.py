@@ -60,6 +60,17 @@ def _unavailable(
     }
 
 
+def serialized_rate_per_m3_s(rate: Optional[Mapping[str, Any]]) -> Optional[float]:
+    """JSON value for a rate. Unavailable channels serialize as null, not 0.0."""
+    block = dict(rate or {})
+    if not rate_availability(block)["available"]:
+        return None
+    raw = block.get("rate_per_m3_s")
+    if raw is None:
+        return None
+    return float(raw)
+
+
 def rate_availability(rate: Optional[Mapping[str, Any]]) -> Dict[str, Any]:
     """Classify whether a rate block can support a count or threshold."""
     block = dict(rate or {})

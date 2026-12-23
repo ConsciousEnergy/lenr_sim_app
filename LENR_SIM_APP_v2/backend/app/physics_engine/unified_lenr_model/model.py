@@ -7,6 +7,7 @@ import time
 from typing import Dict, Any, Optional, List, Tuple
 
 from app.physics_engine.constants import MAX_ENHANCEMENT_FACTOR
+from app.physics_engine.rate_availability import serialized_rate_per_m3_s
 from app.physics_engine.coupled_heat_he import couple_pipeline_heat_he
 from app.physics_engine.heating_mode import resolve_heating_mode
 from app.physics_engine.scientific_guardrails import (
@@ -39,7 +40,13 @@ def _observable_rate_provenance(result) -> Dict[str, Any]:
         "model": dict(result.model),
         "claim_tier": result.claim_tier,
         "rate_status": result.rate_status,
-        "rate_per_m3_s": float(result.rate_per_m3_s),
+        "rate_per_m3_s": serialized_rate_per_m3_s(
+            {
+                "rate_status": result.rate_status,
+                "rate_per_m3_s": result.rate_per_m3_s,
+                "provenance": provenance,
+            }
+        ),
         "log10_rate_per_m3_s": provenance.get("log10_rate_per_m3_s"),
         "rate_value_status": provenance.get("rate_value_status"),
         "energy_distribution": provenance.get("energy_distribution"),
