@@ -19,6 +19,7 @@ import {
 } from 'recharts';
 import EnergyPartitionFlow from './EnergyPartitionFlow';
 import { formatCompact } from '../../utils/formatCompact';
+import { finiteNumber } from '../../utils/pressureReportingLabels';
 
 const OPEN_COLOR = '#c62828';
 const SPEC_COLOR = '#ef6c00';
@@ -117,43 +118,9 @@ export default function OpenQuestionsCharts({ openQuestions }) {
   }
   radData.push({ name: 'open target 1e11', log10: 11, fill: REF_COLOR });
 
-  const n2 = Number(oq.q_statistical?.n_events_log10_two_body);
-  const when = oq.when || {};
-  const trappedLog10 = when.trapped_state_log10_n;
-  const threeBodyLog10 = when.three_body_log10_n;
-  const activeLog10 = when.active_mode_log10_n;
-  const rateData = [
-    { name: 'Paper benchmark', log10: Number.isFinite(n2) ? n2 : -40, fill: REF_COLOR },
-    { name: '1-event', log10: 0, fill: OPEN_COLOR },
-  ];
-  if (trappedLog10 != null && Number.isFinite(trappedLog10)) {
-    rateData.push({ name: 'trapped_state', log10: trappedLog10, fill: SPEC_COLOR });
-  }
-  if (threeBodyLog10 != null && Number.isFinite(threeBodyLog10)) {
-    rateData.push({ name: 'three_body', log10: threeBodyLog10, fill: SPEC_COLOR });
-  } else if (
-    oq.rate_mode === 'trapped_state'
-    && activeLog10 != null
-    && Number.isFinite(Number(activeLog10))
-  ) {
-    rateData.push({ name: 'trapped_state (active)', log10: Number(activeLog10), fill: SPEC_COLOR });
-  }
-  if (
-    when.active_expected_events?.status === 'computed'
-    && activeLog10 != null
-    && Number.isFinite(Number(activeLog10))
-    && oq.rate_mode !== 'trapped_state'
-  ) {
-    rateData.push({ name: 'active run', log10: Number(activeLog10), fill: SPEC_COLOR });
-  }
+  const rateData = buildRateData(oq);
 
-  const comp = oq.composition || {};
-  const engines = [
-    { name: 'pipeline', value: Number(comp.pipeline_combined_enhancement) || 0 },
-    { name: 'bubble', value: Number(comp.bubble_peak_enhancement) || 0 },
-    { name: 'legacy', value: Number(comp.legacy_geometric_mean) || 0 },
-    { name: 'illegal product', value: Number(comp.illegal_product) || 0 },
-  ].filter((row) => row.value > 0);
+  const engines = buildEngineData(oq.composition);
 
   const mhdData = [
     { name: 'bubble/surface', valid: 1, invalid: 0 },
@@ -229,4 +196,52 @@ export default function OpenQuestionsCharts({ openQuestions }) {
       </Typography>
     </Box>
   );
+}
+
+/** Q3 log10 N_events rows. Exported for tests. */
+export function buildRateData(oq) {
+  const n2 = finiteNumber(oq.q_statistical?.n_events_log10_two_body);
+  const when = oq.when || {};
+  const trappedLog10 = when.trapped_state_log10_n;
+  const threeBodyLog10 = when.three_body_log10_n;
+  const activeLog10 = when.active_mode_log10_n;
+  const rateData = [
+    // Missing benchmark is labelled n/a with no bar, not drawn at 10^0 or 10^-40
+    n2 != null
+      ? { name: 'Paper benchmark', log10: n2, fill: REF_COLOR }
+      : { name: 'Paper benchmark (n/a)', log10: null, fill: REF_COLOR },
+    { name: '1-event', log10: 0, fill: OPEN_COLOR },
+  ];
+  if (trappedLog10 != null && Number.isFinite(trappedLog10)) {
+    rateData.push({ name: 'trapped_state', log10: trappedLog10, fill: SPEC_COLOR });
+  }
+  if (threeBodyLog10 != null && Number.isFinite(threeBodyLog10)) {
+    rateData.push({ name: 'three_body', log10: threeBodyLog10, fill: SPEC_COLOR });
+  } else if (
+    oq.rate_mode === 'trapped_state'
+    && activeLog10 != null
+    && Number.isFinite(Number(activeLog10))
+  ) {
+    rateData.push({ name: 'trapped_state (active)', log10: Number(activeLog10), fill: SPEC_COLOR });
+  }
+  if (
+    when.active_expected_events?.status === 'computed'
+    && activeLog10 != null
+    && Number.isFinite(Number(activeLog10))
+    && oq.rate_mode !== 'trapped_state'
+  ) {
+    rateData.push({ name: 'active run', log10: Number(activeLog10), fill: SPEC_COLOR });
+  }
+  return rateData;
+}
+
+/** Composition engine bars (log axis): missing and non-positive values are skipped. */
+export function buildEngineData(composition) {
+  const comp = composition || {};
+  return [
+    { name: 'pipeline', value: finiteNumber(comp.pipeline_combined_enhancement) },
+    { name: 'bubble', value: finiteNumber(comp.bubble_peak_enhancement) },
+    { name: 'legacy', value: finiteNumber(comp.legacy_geometric_mean) },
+    { name: 'illegal product', value: finiteNumber(comp.illegal_product) },
+  ].filter((row) => row.value != null && row.value > 0);
 }

@@ -173,6 +173,7 @@ export default function ResultsPanel({
       <AccordionDetails>
         <OpenQuestionsVirtualLab
           simulationData={simulationData}
+          parameters={parameters}
           eventBasis={eventBasis}
           onEventBasisChange={onEventBasisChange}
           onRecomputeEvents={onRecomputeEvents}

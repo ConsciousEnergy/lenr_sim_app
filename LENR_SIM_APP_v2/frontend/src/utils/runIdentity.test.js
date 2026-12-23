@@ -131,6 +131,12 @@ describe('runIdentity', () => {
     expect(restored.restoredFields.length).toBeGreaterThan(5);
   });
 
+  test.each(['0', '2.5', '50'])('restoreDraftFromSearchParams ignores invalid cycles=%s', (cycles) => {
+    const restored = restoreDraftFromSearchParams(new URLSearchParams({ cycles }), baseParams);
+    expect(restored.parameters.numCycles).toBe(baseParams.numCycles);
+    expect(restored.restoredFields).not.toContain('cycles');
+  });
+
   test('searchParamsFromCommittedRun round-trips share keys', () => {
     const committed = buildCommittedRunSnapshot({
       runId: 'share-id',

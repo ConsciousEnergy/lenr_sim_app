@@ -148,8 +148,12 @@ test.describe('Named-case first result collapse and channel identity', () => {
     const card = unifiedTheoryPage.firstResultCard();
     await expect(card).toBeVisible();
     await expect(page.getByTestId('first-result-copy')).toContainText(SCREENING_OUTSIDE_RANGE);
-    await expect(page.getByTestId('first-result-copy')).toContainText('p(p,e+nu)d');
-    await expect(page.getByTestId('first-result-copy')).toContainText('unsupported_channel');
+    await expect(page.getByTestId('first-result-copy')).toContainText(
+      'The selected proton–proton channel has no rate model in this release',
+    );
+    await expect(page.getByTestId('first-result-copy')).not.toContainText(
+      'Supply active volume',
+    );
     await expect(page.getByTestId('first-result-reaction-identity')).toContainText(
       'p(p,e+nu)d · loaded H in nickel · rate not computed (unsupported channel)',
     );

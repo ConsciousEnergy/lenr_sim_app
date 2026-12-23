@@ -7,6 +7,21 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Fixed
+- Bubble-lattice expected-event bookkeeping now uses simulated duration in
+  seconds (`num_cycles / frequency_hz`). Two cycles at 20 kHz last 100 µs, not
+  2 s. Duty on-time uses that physical duration. The legacy seconds-based
+  `/simulate` contract is unchanged.
+- Unsupported, missing, or invalid rates stay unavailable through event count,
+  log count, and threshold verdict. A Ni–H unsupported channel is not reported
+  as an exact zero or as `threshold_crossed: false`. An empty rate block, a
+  missing rate, or a non-finite or negative rate stays unavailable, including
+  the Q3 working-hypothesis verdict. A collapse-peak rate used as a run count
+  is labelled as the peak-rate approximation, not an empirical yield. Drive-cycle
+  controls show cycles, frequency, simulated duration, and on-time with units.
+  The Q5 helium-yield window stays the drive time and is labelled as drive time.
+  `lenr_proved` stays false; `EQ-OPEN-*` stay OPEN.
+
 ### Added
 - Theory Paper now leads with a short plain opening: the page is the in-app
   manuscript, all five open questions remain OPEN, and model outputs are not
@@ -124,6 +139,22 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   (`3349e9c` / #599) until authorized separate Path B. Revert path = Swarm
   **v0.3.9-beta**. Honesty locks unchanged (`lenr_proved` false; all
   `EQ-OPEN-*` OPEN; claim tiers unchanged; RH/theta not into scoring).
+
+### Security
+- Frontend high-audit gate: npm overrides `css-select` to `^7.0.0` and
+  `domutils` to `^4.1.0` so `svgo` no longer resolves vulnerable
+  `css-select 5.2.2` / `domutils 3.2.2` (`GHSA-42H4-GPJH-8XHF`,
+  `GHSA-QX47-VPJG-465W`, `GHSA-F3VC-4W2G-4762`, `GHSA-5PWF-QWQ7-CWXJ`,
+  `GHSA-PVQX-4GHW-X6GP`). The `nth-check` override moves to `^3.0.1`
+  because `css-select` 7 requires it. `domutils` 3.x has no patched
+  release.
+- Frontend high-audit gate: npm override `parse5` to `^8.1.1` so `jsdom`,
+  `jest-environment-jsdom`, and `@types/jsdom` no longer resolve vulnerable
+  `parse5 7.3.0` (`GHSA-WP8C-JM64-5G84`).
+- Backend `pip-audit`: temporary ignore of `CVE-2026-137940` on transitive
+  `pillow 13.0.0`. PyPI latest is still `13.0.0` and no patched release is
+  published. Drop the ignore when a fixed Pillow version is available.
+  `pip-audit` stays enabled.
 
 ## [v0.4.4-beta] - 2026-12-18
 

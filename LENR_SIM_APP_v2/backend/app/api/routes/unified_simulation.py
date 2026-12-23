@@ -1573,7 +1573,8 @@ class BubbleLatticeRequest(BaseModel):
         gt=0,
         description=(
             "Active volume (m^3) for expected-event bookkeeping. "
-            "Required, with duty and num_cycles, before N is estimated."
+            "Required, with duty and drive cycles, before N is estimated. "
+            "Simulated duration is num_cycles / frequency_hz."
         ),
     )
     geometry_mode: Optional[str] = Field(default=None)
@@ -1957,6 +1958,15 @@ def _compute_bubble_lattice_simulation(request: BubbleLatticeRequest) -> BubbleL
             bubble_dynamics_mode=dynamics_mode,
             sound_speed=request.bubble.sound_speed_m_s,
         )
+        from app.physics_engine.bubble_simulated_duration import simulated_duration_s
+
+        drive_frequency_hz = float(bubble_params.frequency)
+        run_duration_s = simulated_duration_s(request.num_cycles, drive_frequency_hz)
+        if run_duration_s is None:
+            raise HTTPException(
+                status_code=400,
+                detail="Drive cycles and frequency must give a positive simulated duration",
+            )
         
         # Create lattice parameters (use for_material for Li/custom; unknown → Pd fallback).
         # bulk_modulus must be copied through: Casimir strain is P/K, and Li's K is
@@ -2221,7 +2231,7 @@ def _compute_bubble_lattice_simulation(request: BubbleLatticeRequest) -> BubbleL
             return sanitized
         
         timeline = []
-        timeline_duration_s = float(request.num_cycles) / float(bubble_params.frequency)
+        timeline_duration_s = float(run_duration_s)
         for t in np.linspace(0, 1, 50):
             instant = model.calculate_instantaneous_enhancement(
                 t, pressure_choice=pressure_choice
@@ -2416,7 +2426,7 @@ def _compute_bubble_lattice_simulation(request: BubbleLatticeRequest) -> BubbleL
 
         drive_period_s = 1.0 / bubble_params.frequency
         time_basis = {
-            "simulated_duration_s": sanitize_float(request.num_cycles * drive_period_s, 0.0),
+            "simulated_duration_s": sanitize_float(run_duration_s, 0.0),
             "drive_period_s": sanitize_float(drive_period_s, 0.0),
             "num_cycles": int(request.num_cycles),
             "collapse_event_time_s": sanitize_float(collapse_result.collapse_time, 0.0),
@@ -2468,10 +2478,13 @@ def _compute_bubble_lattice_simulation(request: BubbleLatticeRequest) -> BubbleL
             two_body_reference=reaction_rate_engine_block.get("two_body_reference"),
             observations=observations_from_obj(request),
             loading_ratio=float(request.lattice.loading_ratio),
-            total_time=float(request.num_cycles),
+            total_time=float(run_duration_s),
             duty_fraction=request.duty_fraction,
             active_volume_m3=request.active_volume_m3,
             time_basis_supplied=True,
+            rate_basis="collapse_peak",
+            num_cycles=int(request.num_cycles),
+            drive_frequency_hz=float(drive_frequency_hz),
             geometry_mode=request.geometry_mode,
             stimulation=(
                 {**(request.stimulation.model_dump() if request.stimulation else {}),

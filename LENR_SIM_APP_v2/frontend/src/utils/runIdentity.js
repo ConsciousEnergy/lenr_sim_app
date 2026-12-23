@@ -6,6 +6,7 @@
  * control edits cannot relabel stored results.
  */
 import { resolvePhysicalClock, simulatedDurationS } from './physicalClockSelector';
+import { parseNumCycles } from './bubbleLatticePayload';
 
 export const RUN_SNAPSHOT_SCHEMA = 'lenr-unified-run-snapshot-v1';
 
@@ -252,6 +253,8 @@ export function restoreDraftFromSearchParams(searchParams, baseParameters) {
     if (raw == null || raw === '') return;
     const value = Number(raw);
     if (!Number.isFinite(value)) return;
+    // num_cycles is int 1–10 on the backend; ignore anything else
+    if (field === 'numCycles' && parseNumCycles(raw) == null) return;
     parameters[field] = value;
     restoredFields.push(key);
   });

@@ -17,7 +17,9 @@ export const SCREENING_OUTSIDE_RANGE =
 export const PAPER_BENCHMARK_FIXED_EXPOSURE =
   'The separate paper benchmark assumes a fixed exposure.';
 export const PAPER_BENCHMARK_SUPPLY_BASIS =
-  'Supply active volume and duration to estimate events for this run.';
+  'Supply active volume and duty. Drive cycles set the simulated duration.';
+export const NI_H_UNSUPPORTED_FIRST_RESULT =
+  'The selected proton–proton channel has no rate model in this release. Event count and heat comparison are unavailable. You can still compare bubble dynamics. The bubble gas in this preset is deuterium.';
 
 export function normalizeDetailLevel(value) {
   const key = String(value || '').trim().toLowerCase();
@@ -83,10 +85,14 @@ function eventBasisComplete(eventBasis) {
 }
 
 export function paperBenchmarkNeedsExposure(simulationData, eventBasis) {
+  const rateStatus = rateStatusOf(simulationData);
+  if (rateStatus && rateStatus !== 'computed') return false;
   const oq = simulationData?.open_questions;
   if (!oq) return false;
   const events = oq.when?.active_expected_events;
-  if (events?.status === 'computed' && events.n_events != null) return false;
+  if (events?.status === 'computed' && (events.n_events != null || events.log10_n_events != null)) {
+    return false;
+  }
   if (eventBasisComplete(eventBasis) && events?.status === 'computed') return false;
   const hasPaper = Boolean(
     oq.when?.paper_benchmark
@@ -101,8 +107,14 @@ export function channelNotComputedSentence(simulationData, parameters) {
   const rateStatus = rateStatusOf(simulationData);
   if (!rateStatus || rateStatus === 'computed') return null;
   const identity = reactionIdentityFromRun(simulationData, parameters);
+  if (
+    rateStatus === 'unsupported_channel'
+    && identity.reactionId === 'p(p,e+nu)d'
+  ) {
+    return NI_H_UNSUPPORTED_FIRST_RESULT;
+  }
   const reactionPart = identity.reactionId ? ` ${identity.reactionId}` : '';
-  return `The selected channel${reactionPart} is not computed (${String(rateStatus)}). No rate is shown as a physical estimate.`;
+  return `The selected channel${reactionPart} is not computed (${String(rateStatus)}). Event count and heat comparison are unavailable.`;
 }
 
 export function deriveFirstResultConclusion(simulationData, parameters, eventBasis) {
@@ -119,6 +131,11 @@ export function deriveFirstResultConclusion(simulationData, parameters, eventBas
   }
 
   const sentences = [];
+  const rateStatus = rateStatusOf(simulationData);
+  const channelSentence = channelNotComputedSentence(simulationData, parameters);
+  if (channelSentence) {
+    sentences.push(channelSentence);
+  }
   if (twoBodyBelowDisplayRange(simulationData)) {
     sentences.push(TWO_BODY_BELOW_DISPLAY);
   }
@@ -130,11 +147,7 @@ export function deriveFirstResultConclusion(simulationData, parameters, eventBas
     sentences.push(PAPER_BENCHMARK_SUPPLY_BASIS);
   }
 
-  const rateStatus = rateStatusOf(simulationData);
-  const channelSentence = channelNotComputedSentence(simulationData, parameters);
-  if (channelSentence) {
-    sentences.push(channelSentence);
-  } else if (sentences.length === 0) {
+  if (!channelSentence && sentences.length === 0) {
     sentences.push(
       'This run reports modelled collapse and rate outputs. They are scenario estimates, not a laboratory measurement.',
     );

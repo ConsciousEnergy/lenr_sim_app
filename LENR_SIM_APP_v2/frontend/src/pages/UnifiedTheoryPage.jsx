@@ -65,7 +65,9 @@ import { deriveSimulationHeadlineState } from '../utils/simulationDerivedState';
 import { resolveElectrolyteSpecies } from '../utils/theoryConditions';
 import {
   buildBubbleLatticePayload,
+  driveCyclesError,
   framesToStreamPreview,
+  withDriveCycles,
 } from '../utils/bubbleLatticePayload';
 import {
   formatElectrolyteSupportChip,
@@ -572,9 +574,7 @@ function UnifiedTheoryPage() {
   const derivedState = deriveSimulationHeadlineState({ simulationData, theoryResult });
   const streamPayload = React.useMemo(
     () => buildBubbleLatticePayload(
-      eventBasis.duration !== '' && Number.isFinite(Number(eventBasis.duration))
-        ? { ...parameters, numCycles: Number(eventBasis.duration) }
-        : parameters,
+      withDriveCycles(parameters, eventBasis.duration),
       {
         activeVolumeM3: eventBasis.volumeM3,
         dutyFraction: eventBasis.dutyFraction,
@@ -765,6 +765,14 @@ function UnifiedTheoryPage() {
       setAlertOpen(true);
       return;
     }
+    const cyclesError = driveCyclesError(parameters, eventBasis.duration);
+    if (cyclesError) {
+      if (isPreferEngineBootstrap) return;
+      setAlertMessage(cyclesError);
+      setAlertSeverity('error');
+      setAlertOpen(true);
+      return;
+    }
     setIsLoading(true);
     setAlertOpen(false);
     setDynamicsComparisonError('');
@@ -797,9 +805,7 @@ function UnifiedTheoryPage() {
       // Try real physics API via canonical endpoint (dev proxy / explicit prod base)
       const apiUrl = resolveApiUrl(BUBBLE_LATTICE_ENDPOINT);
       requestPayload = buildBubbleLatticePayload(
-        eventBasis.duration !== '' && Number.isFinite(Number(eventBasis.duration))
-          ? { ...parameters, numCycles: Number(eventBasis.duration) }
-          : parameters,
+        withDriveCycles(parameters, eventBasis.duration),
         {
           rateMode,
           includeUncertainty,
@@ -1674,6 +1680,13 @@ function UnifiedTheoryPage() {
             if (maintenanceHideRun) {
               setAlertMessage('Live stream is paused during maintenance. Not a physics result.');
               setAlertSeverity('warning');
+              setAlertOpen(true);
+              return;
+            }
+            const cyclesError = driveCyclesError(parameters, eventBasis.duration);
+            if (cyclesError) {
+              setAlertMessage(cyclesError);
+              setAlertSeverity('error');
               setAlertOpen(true);
               return;
             }

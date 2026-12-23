@@ -1162,12 +1162,14 @@ class PhononNuclearRequest(BaseModel):
 
 class EnergyBalanceRequest(BaseModel):
     """Request model for energy balance calculation."""
-    reaction_rate: float = Field(1e10, description="Nuclear reaction rate in reactions/s")
-    energy_per_reaction_MeV: float = Field(23.8, description="Energy per reaction in MeV")
-    volume_m3: float = Field(1e-9, description="Active volume in m^3")
-    temperature_K: float = Field(300.0, description="System temperature in K")
-    material: str = Field("Pd", description="Material name")
-    electrical_input_W: float = Field(1.0, description="Electrical input power in W")
+    electrical_input_W: float = Field(..., ge=0, description="Electrical input power in W (required)")
+    reaction_rate: float = Field(1e10, ge=0, description="Nuclear reaction rate in reactions/s")
+    energy_per_reaction_MeV: float = Field(23.8, gt=0, description="Energy per reaction in MeV")
+    temperature_K: float = Field(300.0, gt=0, description="System temperature in K")
+    loading_ratio: float = Field(0.9, ge=0, description="H/M loading ratio")
+    duration_s: float = Field(1.0, gt=0, description="Balance window in s")
+    volume_m3: float = Field(1e-9, description="Active volume in m^3 (echoed; not used by this model)")
+    material: str = Field("Pd", description="Material name (echoed; not used by this model)")
 
 
 class ExcessPowerRequest(BaseModel):
@@ -1347,17 +1349,34 @@ async def calculate_energy_balance_endpoint(request: EnergyBalanceRequest):
         start_time = time.time()
         
         result = calculate_energy_balance(
+            input_power=request.electrical_input_W,
+            temperature=request.temperature_K,
+            loading_ratio=request.loading_ratio,
             reaction_rate=request.reaction_rate,
+            duration=request.duration_s,
             energy_per_reaction_MeV=request.energy_per_reaction_MeV,
-            volume_m3=request.volume_m3,
-            temperature_K=request.temperature_K,
-            material=request.material,
-            electrical_input_W=request.electrical_input_W
         )
         
-        result["metadata"]["processing_time_ms"] = round((time.time() - start_time) * 1000, 2)
+        # Overflow (e.g. huge input x duration) gives inf; report it as null
+        balance = {
+            k: (v if not isinstance(v, float) or np.isfinite(v) else None)
+            for k, v in result.model_dump().items()
+        }
         
-        return result
+        return {
+            **balance,
+            "parameters": request.model_dump(),
+            "metadata": {
+                "model_output": True,
+                "basis": (
+                    "Simplified bookkeeping: nuclear_energy is the supplied "
+                    "reaction_rate x energy_per_reaction_MeV; losses and storage "
+                    "are fixed fractions of input."
+                ),
+                "unused_inputs": ["volume_m3", "material"],
+                "processing_time_ms": round((time.time() - start_time) * 1000, 2)
+            }
+        }
     except Exception as e:
         raise HTTPException(status_code=500, detail=str(e))
 

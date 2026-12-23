@@ -159,13 +159,13 @@ describe('review03ProgressiveDisclosure', () => {
       },
     };
     const conclusion = deriveFirstResultConclusion(niH, { reactant: 'hydrogen' }, {});
+    expect(conclusion.sentences[0]).toMatch(/proton–proton channel has no rate model/);
     expect(conclusion.sentences).toContain(SCREENING_OUTSIDE_RANGE);
-    expect(conclusion.sentences).toContain(PAPER_BENCHMARK_FIXED_EXPOSURE);
-    expect(conclusion.sentences.join(' ')).toMatch(/p\(p,e\+nu\)d/);
-    expect(conclusion.sentences.join(' ')).toMatch(/unsupported_channel/);
+    expect(conclusion.sentences).not.toContain(PAPER_BENCHMARK_FIXED_EXPOSURE);
+    expect(conclusion.sentences).not.toContain(PAPER_BENCHMARK_SUPPLY_BASIS);
     expect(conclusion.showRate).toBe(false);
     expect(channelNotComputedSentence(niH, { reactant: 'hydrogen' })).toMatch(
-      /p\(p,e\+nu\)d is not computed \(unsupported_channel\)/,
+      /Event count and heat comparison are unavailable/,
     );
   });
 });

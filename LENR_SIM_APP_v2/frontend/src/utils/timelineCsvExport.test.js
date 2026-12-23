@@ -36,6 +36,8 @@ describe('timeline CSV reaction identity (Review 03 P0-02)', () => {
     expect(first).toContain('# Loaded Isotope: D');
     expect(first).toContain('# Reaction: D(d,n)He3');
     expect(first).toContain('# Rate Status: computed');
+    expect(first).toContain('# Drive cycles:');
+    expect(first).toContain('# Simulated duration:');
     expect(niH).toContain('# Reaction: p(p,e+nu)d');
     expect(niH).toContain('# Rate Status: unsupported_channel');
     expect(niH).not.toContain('p(d,gamma)');
