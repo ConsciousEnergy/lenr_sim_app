@@ -36,7 +36,7 @@ describe('LiteratureHeatComparison', () => {
     );
   });
 
-  it('shows both Kasagi discovery-grade calorimetry pairs', () => {
+  it('shows both Kasagi catalog-filter pairs', () => {
     const comparison = resolveLiteratureHeatComparison({
       hostMaterial: 'nickel',
       reactant: 'hydrogen',
@@ -51,7 +51,7 @@ describe('LiteratureHeatComparison', () => {
       .toHaveTextContent('0.9 W ± 0.08 W');
     expect(
       screen.getByTestId('literature-heat-comparison-kasagi-pair-kasagi-nicu-radiant-2026'),
-    ).toHaveTextContent(/analytics flag/);
+    ).toHaveTextContent(/catalog-filter pair/);
     expect(LITERATURE_HEAT_COMPARISON_FREEZE.n_discovery_grade_calorimetry_pairs).toBe(2);
   });
 

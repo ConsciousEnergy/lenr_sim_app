@@ -19,7 +19,7 @@ describe('LiteratureHeatComparisonPanel', () => {
       /not proof/i,
     );
     expect(screen.getByTestId('literature-heat-comparison-kasagi-pairs')).toHaveTextContent(
-      'Kasagi discovery-grade pairs: 2',
+      'Kasagi catalog-filter pairs: 2',
     );
     expect(screen.getByTestId('literature-heat-comparison-source')).toHaveTextContent(
       'spa_freeze',
