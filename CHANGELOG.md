@@ -8,6 +8,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 ### Fixed
+- `AGENTS.md` and `.github/BRANCHING.md` now record the live share as
+  **0.4.4-beta** at `98407b11` / #680, shipped 2026-12-22. Markers stay
+  **0.4.4-beta**. This note does not start a 0.4.5 train.
 - Bubble-lattice expected-event bookkeeping now uses simulated duration in
   seconds (`num_cycles / frequency_hz`). Two cycles at 20 kHz last 100 µs, not
   2 s. Duty on-time uses that physical duration. The legacy seconds-based
