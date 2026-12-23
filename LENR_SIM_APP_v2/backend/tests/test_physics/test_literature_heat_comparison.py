@@ -24,6 +24,10 @@ def test_catalog_covers_miles_kasagi_mckubre_rows() -> None:
     assert board["claim_tier_raised"] is False
     assert board["engine_fitted_to_literature_watts"] is False
     assert all(status == "OPEN" for status in board["eq_open_status"].values())
+    honesty = board["honesty"]
+    assert "Two entries from one study meet the catalog filter" in honesty
+    assert "Point-specific uncertainty and replication are unconfirmed" in honesty
+    assert "discovery-grade" not in honesty
 
 
 def test_miles_shows_seed_and_literature_peak_as_two_scales() -> None:
