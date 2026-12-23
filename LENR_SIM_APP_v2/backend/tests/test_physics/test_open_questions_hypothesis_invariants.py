@@ -68,14 +68,22 @@ def test_floor_identity_matches_power_over_qv() -> None:
         route_mode="legacy_unified_model",
         observations={"excess_power_W": power, "he4_atoms_per_s": 2.63e11},
         active_volume_m3=vol,
-        rate_block={"rate": {"rate_per_m3_s": 0.0, "mode": "two_body"}},
+        rate_block={
+            "rate": {
+                "rate_per_m3_s": 0.0,
+                "mode": "two_body",
+                "reaction": {"spec": {"q_value_mev": 3.269}},
+            }
+        },
     )
     r_obs = block["working_hypothesis"]["q3"]["R_obs_per_m3_s"]
     from scipy import constants as const
 
     q_j = Q_DD_HE4_MEV * 1e6 * const.e
     assert r_obs == power / (q_j * vol)
+    assert block["when"]["selected_q_mev"] == pytest.approx(3.269)
     assert block["when"]["threshold_crossed"] is False
+    assert block["when"]["R_obs_per_m3_s"] != r_obs
     assert block["q_statistical"]["n_events_log10_two_body"] == -40.0
 
 
