@@ -49,3 +49,12 @@ def test_overflow_returns_json_safe_response():
     response = client.post(URL, json={"electrical_input_W": 1e300, "duration_s": 1e300})
     assert response.status_code == 200, response.text
     assert response.json()["total_input"] is None
+
+
+def test_omitted_reaction_rate_is_no_source_control():
+    response = client.post(URL, json={"electrical_input_W": 10.0})
+    assert response.status_code == 200, response.text
+    data = response.json()
+    assert data["nuclear_energy"] == pytest.approx(0.0)
+    assert data["parameters"]["reaction_rate"] == pytest.approx(0.0)
+    assert data["metadata"]["source_mode"] == "no_source_control"

@@ -8,6 +8,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 ### Fixed
+- The mounted `/api/physics/physics/thermodynamics/excess-power` route now
+  returns the measured residual `P_out - P_in - P_chem`. The synthetic
+  11 W / 10 W / 0.4 W example returns 0.60 W. A positive residual is not a
+  source identification. `lenr_proved` stays false.
+- Energy-balance requests that omit `reaction_rate` now use a no-source
+  control (`reaction_rate` default 0). A 10 W electrical-only request no
+  longer inserts 0.038 J of assumed nuclear energy. An explicit nonzero
+  rate remains an assumed source. `lenr_proved` stays false.
 - Open Questions heat comparisons now use the selected reaction Q. A
   synthetic D(d,n)³He rate of 5×10¹⁷ m⁻³ s⁻¹ can no longer cross a 1 W
   threshold on the 23.8 MeV helium-4 account. Missing branch Q withholds
