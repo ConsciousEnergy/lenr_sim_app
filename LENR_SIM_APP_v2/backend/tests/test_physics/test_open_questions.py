@@ -114,6 +114,7 @@ def test_threshold_crossed_with_synthetic_calorimetry() -> None:
                 "rate_per_m3_s": 1e20,
                 "mode": "trapped_state",
                 "provenance": {"unphysical": 0},
+                "reaction": {"spec": {"q_value_mev": 47.6}},
             }
         },
         total_time=100.0,
