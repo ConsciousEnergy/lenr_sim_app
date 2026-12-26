@@ -124,10 +124,36 @@ def _log10_n_events(rate_per_m3_s: float, volume_m3: float, time_s: float) -> Op
     return math.log10(n)
 
 
-def _observed_volumetric_rate_floor(excess_power_w: float, volume_m3: float) -> float:
-    """Minimum volumetric reaction rate consistent with observed excess power."""
+def _selected_branch_q_mev(rate: Mapping[str, Any]) -> Optional[float]:
+    """Q of the selected reaction. Never substitute the 23.8 MeV helium account."""
+    reaction = dict(rate.get("reaction") or {})
+    spec = dict(reaction.get("spec") or {})
+    raw = spec.get("q_value_mev")
+    if raw is None:
+        raw = reaction.get("q_value_mev")
+    if raw is None:
+        return None
+    try:
+        q_mev = float(raw)
+    except (TypeError, ValueError):
+        return None
+    if not math.isfinite(q_mev) or q_mev <= 0.0:
+        return None
+    return q_mev
+
+
+def _observed_volumetric_rate_floor(
+    excess_power_w: float,
+    volume_m3: float,
+    *,
+    q_mev: float,
+    duty_fraction: float = 1.0,
+) -> float:
+    """Minimum volumetric rate for a named Q and average excess-power window."""
     vol = max(float(volume_m3), 1e-30)
-    return float(excess_power_w) / (Q_DD_HE4_J * vol)
+    duty = max(float(duty_fraction), 1e-30)
+    q_j = float(q_mev) * 1e6 * E_CHARGE
+    return float(excess_power_w) / (q_j * vol * duty)
 
 
 def _fgr_parameters_from_rate(
@@ -277,15 +303,31 @@ def build_open_questions(
     )
     active_log10_n = active_events["log10_n_events"]
     threshold_crossed: Optional[bool] = None
+    selected_q_mev = _selected_branch_q_mev(rate)
+    selected_r_obs: Optional[float] = None
+    heat_comparison_reason: Optional[str] = None
     power = obs.get("excess_power_W")
-    if (
-        power is not None
-        and float(power) > 0
-        and availability["available"]
-        and rate_per_m3 is not None
-    ):
-        r_obs = _observed_volumetric_rate_floor(float(power), vol)
-        threshold_crossed = rate_per_m3 >= r_obs
+    duty_for_floor = 1.0 if rate_includes_duty(provenance) else duty
+    if power is not None and float(power) > 0:
+        if not availability["available"] or rate_per_m3 is None:
+            heat_comparison_reason = (
+                "Selected rate is unavailable, so the heat comparison is withheld."
+            )
+        elif selected_q_mev is None:
+            heat_comparison_reason = (
+                "Selected branch Q is missing, so the 23.8 MeV helium-4 account "
+                "is not used as a substitute."
+            )
+        elif duty_for_floor <= 0.0:
+            heat_comparison_reason = "Duty is zero, so the heat comparison is withheld."
+        else:
+            selected_r_obs = _observed_volumetric_rate_floor(
+                float(power),
+                vol,
+                q_mev=selected_q_mev,
+                duty_fraction=duty_for_floor,
+            )
+            threshold_crossed = rate_per_m3 >= selected_r_obs
 
     ul_log10 = detector_gamma_ul_log10(
         obs.get("gamma_cps_ul"),
@@ -410,6 +452,8 @@ def build_open_questions(
             float(drive_frequency_hz) if drive_frequency_hz is not None else None
         ),
         "rate_basis": rate_basis,
+        "selected_q_mev": selected_q_mev,
+        "heat_comparison_reason": heat_comparison_reason,
         "empirical_yield_available": False,
         "loading_ratio": float(loading_ratio),
         "stimulation_active": stimulation_active,
@@ -596,8 +640,15 @@ def build_open_questions(
         "EQ-WH-NONCLOSE-01",
         "EQ-WH-CAP-01",
     ]
-    when["R_obs_per_m3_s"] = working_hypothesis["q3"]["R_obs_per_m3_s"]
-    when["R_mode_per_m3_s"] = working_hypothesis["q3"]["R_mode_per_m3_s"]
+    when["R_obs_per_m3_s"] = selected_r_obs
+    when["R_mode_per_m3_s"] = (
+        rate_per_m3 if availability["available"] else None
+    )
+    when["helium4_scenario_q_mev"] = Q_DD_HE4_MEV
+    when["helium4_scenario_R_obs_per_m3_s"] = working_hypothesis["q3"]["R_obs_per_m3_s"]
+    when["helium4_scenario_note"] = (
+        "Named 23.8 MeV helium-4 account. Not the selected-branch heat floor."
+    )
     how["working_hypothesis_id"] = working_hypothesis["id"]
 
     emp_chips = []
