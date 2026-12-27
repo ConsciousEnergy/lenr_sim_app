@@ -79,7 +79,7 @@ def test_bubble_lattice_round_trip(client: TestClient) -> None:
     compared = ("reaction_spec", "enhancement_timeline", "reaction_rate_engine", "collapse_results")
     for key in compared:
         assert first[key] == last[key], key
-    assert ni_h["reaction_rate_engine"]["rate"]["rate_per_m3_s"] == 0.0
+    assert ni_h["reaction_rate_engine"]["rate"]["rate_per_m3_s"] is None
     assert ni_h["reaction_rate_engine"]["rate"]["reaction"]["secondary_channels"][0][
         "status"
     ] == "population_unknown"
