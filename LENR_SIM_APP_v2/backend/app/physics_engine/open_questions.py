@@ -649,6 +649,31 @@ def build_open_questions(
     when["helium4_scenario_note"] = (
         "Named 23.8 MeV helium-4 account. Not the selected-branch heat floor."
     )
+    when["recovery_fraction_eta"] = 1.0
+    when["eta_min"] = 0.0
+    when["eta_max"] = 1.0
+    when["duty_applied_once"] = True
+    when["peak_rate_needs_time_model"] = rate_basis == "collapse_peak"
+    selected_max_power_w: Optional[float] = None
+    heat_bound_verdict: Optional[str] = None
+    if (
+        availability["available"]
+        and rate_per_m3 is not None
+        and selected_q_mev is not None
+        and duty_for_floor > 0.0
+    ):
+        q_j = float(selected_q_mev) * 1e6 * E_CHARGE
+        selected_max_power_w = float(rate_per_m3) * vol * q_j * duty_for_floor
+        if power is not None and float(power) > 0:
+            heat_bound_verdict = (
+                "cannot_meet"
+                if selected_max_power_w < float(power)
+                else "inconclusive"
+            )
+    elif power is not None and float(power) > 0:
+        heat_bound_verdict = "withheld"
+    when["selected_branch_max_power_W"] = selected_max_power_w
+    when["heat_bound_verdict"] = heat_bound_verdict
     how["working_hypothesis_id"] = working_hypothesis["id"]
 
     emp_chips = []

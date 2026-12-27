@@ -475,6 +475,34 @@ function WhenHowRow({ occurrence, when, how }) {
           }
         </Typography>
       )}
+      {when?.selected_q_mev != null && (
+        <Typography variant="caption" color="text.secondary" display="block" data-testid="selected-branch-q">
+          Selected-branch heat uses Q = {Number(when.selected_q_mev).toFixed(3)} MeV.
+          {when.helium4_scenario_q_mev != null
+            ? ` Named ${Number(when.helium4_scenario_q_mev).toFixed(1)} MeV helium-4 scenario is separate.`
+            : ''}
+        </Typography>
+      )}
+      {when?.heat_comparison_reason && (
+        <Typography variant="caption" color="text.secondary" display="block" data-testid="heat-comparison-reason">
+          {when.heat_comparison_reason}
+        </Typography>
+      )}
+      {when?.R_mode_per_m3_s == null && when?.heat_bound_verdict === 'withheld' && (
+        <Typography variant="caption" color="text.secondary" display="block" data-testid="heat-rate-unavailable">
+          Selected rate unavailable. Heat comparison is withheld; this is not a computed zero.
+        </Typography>
+      )}
+      {when?.heat_bound_verdict === 'inconclusive' && (
+        <Typography variant="caption" color="text.secondary" display="block" data-testid="heat-bound-inconclusive">
+          Selected-branch upper bound exceeds the target, so the bound is inconclusive.
+        </Typography>
+      )}
+      {when?.peak_rate_needs_time_model && (
+        <Typography variant="caption" color="text.secondary" display="block">
+          A peak rate needs a time model before it can support a yield.
+        </Typography>
+      )}
     </Box>
   );
 }
