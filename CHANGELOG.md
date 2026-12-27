@@ -7,6 +7,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Changed
+- Collapse uncertainty is labelled as conditional model ranges tied to a
+  named quantity, model, and run. The electrolyte-adjusted headline factor
+  is not joinable to `collapse_uncertainty.mechanisms.total`. A request for
+  512 collapse draws records 256 used draws. A blank seed records 20260808.
+  Coverage evidence stays empty. Advanced controls show Used by; defects,
+  grain size, and roughness stay unused on the bubble-lattice path. Cycle
+  count names the observation window. Markers stay **0.4.4-beta**.
+  `lenr_proved` stays false; `EQ-OPEN-*` stay OPEN.
+
 ### Fixed
 - Scientific minima and eligibility now follow solver extrema, not the
   50-point enhancement timeline. On the 0.9 bar Pd–D reference the timeline

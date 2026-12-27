@@ -439,7 +439,7 @@ describe('UnifiedTheoryPage collapse uncertainty', () => {
           credible_interval: {
             p05: 3.975e4, p25: 6.5e4, p50: 9.891e4, p75: 1.5e5, p95: 2.504e5,
           },
-          interval_kind: 'predictive',
+          interval_kind: 'conditional_proxy',
         },
         peak_pressure_pa: {
           unit: 'Pa',
@@ -448,7 +448,7 @@ describe('UnifiedTheoryPage collapse uncertainty', () => {
           credible_interval: {
             p05: 8e9, p25: 9e9, p50: 1e10, p75: 1e10, p95: 1e10,
           },
-          interval_kind: 'predictive',
+          interval_kind: 'conditional_proxy',
         },
       },
       mechanisms: {},
@@ -498,7 +498,7 @@ describe('UnifiedTheoryPage collapse uncertainty', () => {
   test('renders the collapse uncertainty panel when intervals are present', async () => {
     await openResults();
     await waitFor(() => {
-      expect(screen.getByText('Collapse Uncertainty')).toBeInTheDocument();
+      expect(screen.getByText('Conditional model ranges')).toBeInTheDocument();
     });
   });
 
@@ -506,7 +506,7 @@ describe('UnifiedTheoryPage collapse uncertainty', () => {
     await openResults();
     await waitFor(
       () => {
-        expect(screen.getByText(/over 64 samples/i)).toBeInTheDocument();
+        expect(screen.getByText(/over 64 draws/i)).toBeInTheDocument();
         expect(screen.getByText(/\(seed 7\)/i)).toBeInTheDocument();
       },
       { timeout: 10000 },
@@ -531,7 +531,7 @@ describe('UnifiedTheoryPage collapse uncertainty', () => {
     render(<UnifiedTheoryPage />);
     fireEvent.click(screen.getByRole('button', { name: /Run Physics Simulation/i }));
     await waitFor(() => {
-      expect(screen.getByTestId('uncertainty-band-chip')).toHaveTextContent(/Confidence band: collapse UQ/i);
+      expect(screen.getByTestId('uncertainty-band-chip')).toHaveTextContent(/Conditional model ranges: collapse proxy/i);
     });
   });
 
@@ -544,7 +544,7 @@ describe('UnifiedTheoryPage collapse uncertainty', () => {
     await waitFor(() => {
       expect(screen.getByText(/Collapse Results/i)).toBeInTheDocument();
     });
-    expect(screen.queryByText('Collapse Uncertainty')).not.toBeInTheDocument();
+    expect(screen.queryByText('Conditional model ranges')).not.toBeInTheDocument();
   });
 
   test('results name the collapse peak as the reporting proxy', async () => {

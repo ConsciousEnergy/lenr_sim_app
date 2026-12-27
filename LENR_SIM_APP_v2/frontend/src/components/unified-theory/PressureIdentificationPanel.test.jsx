@@ -12,7 +12,12 @@ const FIELDS = {
   static_absolute: { solver_pa: 101325 },
   acoustic_amplitude: { pa: 150000 },
   internal_gas: { initial_pa: 115885 },
-  vapor: { value_pa: null, status: 'solvent_isotope_not_modelled:d2o' },
+  vapor: {
+    value_pa: null,
+    status: 'solvent_isotope_not_modelled:d2o',
+    temperature_k: 300,
+    reference_source: 'IAPWS-IF97 region 4 (pure H2O); NIST steam tables agree',
+  },
   phase: { classification: 'unknown' },
 };
 
@@ -80,5 +85,10 @@ describe('PressureIdentificationPanel', () => {
       /not modelled \(solvent_isotope_not_modelled:d2o\)/i,
     );
     expect(screen.getByTestId('pressure-fields-phase')).toHaveTextContent('unknown');
+    expect(screen.getByTestId('pressure-fields-fluid-table')).toHaveTextContent(/IAPWS-IF97/);
+    expect(screen.getByTestId('pressure-fields-fluid-temperature')).toHaveTextContent('300 K');
+    expect(screen.getByTestId('solvent-tag-not-isotope')).toHaveTextContent(
+      /solvent tag alone is not an isotope comparison/i,
+    );
   });
 });

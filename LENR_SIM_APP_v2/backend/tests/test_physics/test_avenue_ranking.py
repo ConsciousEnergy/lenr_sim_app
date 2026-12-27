@@ -40,10 +40,10 @@ def test_rate_uq_layer_applies_experimental_band() -> None:
     assert sample["claim_tier"] == "speculative_exploratory"
 
 
-def test_collapse_uq_summary_is_predictive_scenario() -> None:
+def test_collapse_uq_summary_is_conditional_proxy_scenario() -> None:
     payload = rank_avenues(n_uq_samples=16, seed=5)
     summary = payload["collapse_uq_summary"]
-    assert summary["interval_kind"] == "predictive"
+    assert summary["interval_kind"] == "conditional_proxy"
     assert summary["kind"] == "scenario_table_not_posterior"
     assert summary["peak_temperature_width_k"] >= 0.0
     if payload["phase_a_pack_present"]:
