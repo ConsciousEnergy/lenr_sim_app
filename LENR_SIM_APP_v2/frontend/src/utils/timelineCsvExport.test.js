@@ -44,6 +44,7 @@ describe('timeline CSV reaction identity (Review 03 P0-02)', () => {
 
     const lines = niH.split('\n').filter((line) => !line.startsWith('#'));
     expect(lines[0]).toBe(TIMELINE_CSV_HEADERS.join(','));
+    expect(lines[0].startsWith('time_s,normalized_time,')).toBe(true);
     expect(lines[0].endsWith(',reaction_id')).toBe(true);
     expect(lines.slice(1).every((row) => row.endsWith(',"p(p,e+nu)d"') || row.endsWith(',p(p,e+nu)d'))).toBe(true);
   });
@@ -58,6 +59,29 @@ describe('timeline CSV reaction identity (Review 03 P0-02)', () => {
     expect(csv).toContain('# Reactant: hydrogen');
     expect(csv).toContain('# Reaction: unresolved');
     expect(csv).toContain('# Loaded Isotope: unresolved');
+  });
+
+  test('two-cycle 20 kHz export recovers 100 us from unrounded time_s', () => {
+    const durationS = 2 / 20e3;
+    const csv = buildTimelineCsv({
+      simulationData: {
+        ...RUNS.pd_d,
+        collapse_results: { time_basis: { simulated_duration_s: durationS, num_cycles: 2 } },
+        enhancement_timeline: [
+          { normalized_time: 0, time_s: 0, phase: 'EXPANSION', enhancement: 2, radius_um: 10 },
+          { normalized_time: 1, time_s: durationS, phase: 'COLLAPSE', enhancement: 5, radius_um: 8 },
+        ],
+      },
+      parameters: { ...PARAMS.pd_d, drivingPressure: 0.9, frequency: 20, numCycles: 2 },
+      systemName: 'pd_d',
+      generatedAt: 'now',
+    });
+    expect(csv).toContain('# Time unit: s');
+    expect(csv).toContain('# Sample source: enhancement_timeline_summary');
+    const rows = csv.split('\n').filter((line) => !line.startsWith('#') && !line.startsWith('time_s'));
+    const last = rows[rows.length - 1].split(',');
+    expect(Number(last[0])).toBeCloseTo(1e-4, 12);
+    expect(Number(last[0]) * 1e6).toBeCloseTo(100, 8);
   });
 
   test('empty timeline returns null', () => {
