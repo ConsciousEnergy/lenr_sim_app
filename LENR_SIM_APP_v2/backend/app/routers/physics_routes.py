@@ -61,11 +61,10 @@ from app.physics.phonon_nuclear_coupling import (
     PhononNuclearParameters,
     PhononNuclearCouplingResult
 )
+from app.physics.measured_excess_power import measured_excess_power
 from app.physics.non_equilibrium_thermo import (
     calculate_energy_balance,
-    excess_power_analysis,
     entropy_production_rate,
-    ExcessPowerAnalysis
 )
 from app.physics.reaction_rates import (
     statistical_reaction_rate,
@@ -1163,7 +1162,14 @@ class PhononNuclearRequest(BaseModel):
 class EnergyBalanceRequest(BaseModel):
     """Request model for energy balance calculation."""
     electrical_input_W: float = Field(..., ge=0, description="Electrical input power in W (required)")
-    reaction_rate: float = Field(1e10, ge=0, description="Nuclear reaction rate in reactions/s")
+    reaction_rate: float = Field(
+        0.0,
+        ge=0,
+        description=(
+            "Nuclear reaction rate in reactions/s. Default 0 is a no-source "
+            "control. A nonzero rate is an assumed source, not a measurement."
+        ),
+    )
     energy_per_reaction_MeV: float = Field(23.8, gt=0, description="Energy per reaction in MeV")
     temperature_K: float = Field(300.0, gt=0, description="System temperature in K")
     loading_ratio: float = Field(0.9, ge=0, description="H/M loading ratio")
@@ -1368,10 +1374,14 @@ async def calculate_energy_balance_endpoint(request: EnergyBalanceRequest):
             "parameters": request.model_dump(),
             "metadata": {
                 "model_output": True,
+                "source_mode": (
+                    "assumed_source" if request.reaction_rate > 0.0 else "no_source_control"
+                ),
                 "basis": (
                     "Simplified bookkeeping: nuclear_energy is the supplied "
                     "reaction_rate x energy_per_reaction_MeV; losses and storage "
-                    "are fixed fractions of input."
+                    "are fixed fractions of input. Omitting reaction_rate is a "
+                    "no-source control, not an implicit nuclear source."
                 ),
                 "unused_inputs": ["volume_m3", "material"],
                 "processing_time_ms": round((time.time() - start_time) * 1000, 2)
@@ -1392,32 +1402,41 @@ async def calculate_excess_power_endpoint(request: ExcessPowerRequest):
     try:
         start_time = time.time()
         
-        result = excess_power_analysis(
+        result = measured_excess_power(
             measured_output_W=request.measured_output_W,
             electrical_input_W=request.electrical_input_W,
             chemical_power_W=request.chemical_power_W,
-            mass_kg=request.mass_kg,
-            specific_heat=request.specific_heat,
-            temperature_rate_K_s=request.temperature_rate_K_s,
-            heat_loss_coefficient_W_K=request.heat_loss_coefficient_W_K,
-            temperature_K=request.temperature_K,
-            ambient_K=request.ambient_K,
-            measurement_uncertainty_W=request.measurement_uncertainty_W
+            measurement_uncertainty_W=request.measurement_uncertainty_W,
         )
-        
+        significance = result.statistical_significance
+        unused = [
+            name
+            for name, value, default in (
+                ("mass_kg", request.mass_kg, 0.1),
+                ("specific_heat", request.specific_heat, 244.0),
+                ("temperature_rate_K_s", request.temperature_rate_K_s, 0.0),
+                ("heat_loss_coefficient_W_K", request.heat_loss_coefficient_W_K, 1.0),
+                ("temperature_K", request.temperature_K, 300.0),
+                ("ambient_K", request.ambient_K, 300.0),
+            )
+            if value != default
+        ]
+
         return {
             "excess_power_W": result.excess_power_W,
             "input_power_W": result.input_power_W,
             "output_power_W": result.output_power_W,
             "chemical_power_W": result.chemical_power_W,
             "cop": result.cop,
-            "statistical_significance_sigma": result.statistical_significance,
-            "is_significant": result.statistical_significance >= 5.0,
-            "time_constant_s": result.time_constant_s,
+            "statistical_significance_sigma": significance,
+            "is_significant": bool(significance is not None and abs(significance) >= 5.0),
+            "time_constant_s": None,
             "metadata": {
                 **result.metadata,
-                "processing_time_ms": round((time.time() - start_time) * 1000, 2)
-            }
+                "mounted_path": "/api/physics/physics/thermodynamics/excess-power",
+                "unused_inputs": unused,
+                "processing_time_ms": round((time.time() - start_time) * 1000, 2),
+            },
         }
     except Exception as e:
         raise HTTPException(status_code=500, detail=str(e))

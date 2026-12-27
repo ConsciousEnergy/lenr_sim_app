@@ -154,6 +154,8 @@ def test_unsupported_channel_is_not_computed_with_no_log_rate() -> None:
     assert result.rate_status != "computed"
     assert result.provenance["log10_rate_per_m3_s"] is None
     assert result.provenance["rate_value_status"] == "unsupported"
+    assert result.as_dict()["rate_per_m3_s"] is None
+    assert result.rate_per_m3_s == 0.0
 
 
 def test_two_body_default_is_maxwellian_and_the_kt_proxy_is_a_separate_model() -> None:
