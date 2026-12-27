@@ -2,6 +2,7 @@ import {
   BENCHMARK_PACK_ID,
   UNIFIED_EXPORT_ENDPOINT,
   buildUnifiedExportPayload,
+  previewUnifiedExport,
 } from './unifiedExportPayload';
 
 describe('buildUnifiedExportPayload', () => {
@@ -40,5 +41,33 @@ describe('buildUnifiedExportPayload', () => {
   test('empty randomSeed becomes null', () => {
     const payload = buildUnifiedExportPayload(baseParams, { randomSeed: '' });
     expect(payload.random_seed).toBeNull();
+  });
+
+  test('keeps a supplied molarity and defect density of 0', () => {
+    const payload = buildUnifiedExportPayload({
+      ...baseParams,
+      electrolyteMolarityMolL: 0,
+      defectDensity: 0,
+      loadingRatio: 0,
+    });
+    expect(payload.electrolyte.molarity_mol_l).toBe(0);
+    expect(payload.lattice.defect_density).toBe(0);
+    expect(payload.lattice.loading_ratio).toBe(0);
+  });
+
+  test('preview labels a separate calculation and omits acoustic inputs', () => {
+    const preview = previewUnifiedExport({
+      ...baseParams,
+      initialBubbleRadius: 10,
+      drivingPressure: 0.9,
+      frequency: 20,
+      numCycles: 2,
+    });
+    expect(preview.kind).toBe('separate_unified_calculation');
+    expect(preview.is_archive).toBe(false);
+    expect(preview.request.environmental.pressure).toBe(101325.0);
+    expect(preview.omitted_acoustic_inputs.driving_pressure_bar).toBe(0.9);
+    expect(preview.assigned_defaults.ambient_pressure_pa).toBe(101325.0);
+    expect(preview.request.bubble).toBeUndefined();
   });
 });

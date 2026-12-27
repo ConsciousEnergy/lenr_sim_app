@@ -7,6 +7,12 @@
  * card) could not run the pipeline without duplicating it and drifting.
  */
 
+import { suppliedNumber } from './suppliedNumber';
+
+/** 1 bar = 100000 Pa. Standard atmosphere remains 101325 Pa. */
+export const BAR_TO_PA = 100000;
+export const STANDARD_ATMOSPHERE_PA = 101325;
+
 /** Default species per alkali family, mirrored from UnifiedTheoryPage. */
 export const DEFAULT_ELECTROLYTE_SPECIES_BY_FAMILY = {
   li: 'lioh',
@@ -85,23 +91,28 @@ export const buildTheoryConditions = ({ parameters } = {}) => {
 
   // Surface roughness doubles as the gap/crack scale for confinement theories.
   // Backend expects nanometres and rejects sub-angstrom gaps, hence the floor.
-  const roughnessNm = Math.max(0.5, (params.surfaceRoughness || 5e-9) * 1e9);
+  const roughnessNm = Math.max(0.5, suppliedNumber(params.surfaceRoughness, 5e-9) * 1e9);
   const family = params.electrolyteFamily || 'li';
+  const drivingPressureBar = suppliedNumber(params.drivingPressure, 1.5);
 
   const conditions = {
-    temperature: params.temperature || 300,
-    pressure: (params.drivingPressure || 1.5) * 101325,
+    temperature: suppliedNumber(params.temperature, 300),
+    // Declared acoustic amplitude in bar. Not a standard atmosphere.
+    pressure: drivingPressureBar * BAR_TO_PA,
+    pressure_quantity: 'acoustic_drive_amplitude',
+    pressure_unit: 'Pa',
+    pressure_basis: '1 bar = 100000 Pa',
     electron_density: electronDensityForHost(params.hostMaterial),
     electric_field: BASELINE_ELECTRIC_FIELD_V_M,
-    loading_ratio: params.loadingRatio || 0.9,
-    surface_roughness: params.surfaceRoughness || 5e-9,
-    defect_density: params.defectDensity || 1e16,
-    grain_size: params.grainSize || 50e-9,
+    loading_ratio: suppliedNumber(params.loadingRatio, 0.9),
+    surface_roughness: suppliedNumber(params.surfaceRoughness, 5e-9),
+    defect_density: suppliedNumber(params.defectDensity, 1e16),
+    grain_size: suppliedNumber(params.grainSize, 50e-9),
     gap_width_nm: roughnessNm,
     crack_width_nm: roughnessNm,
     electrolyte_family: family,
     electrolyte_species: resolveElectrolyteSpecies(family, params.electrolyteSpecies),
-    electrolyte_molarity_mol_l: params.electrolyteMolarityMolL || 0.3,
+    electrolyte_molarity_mol_l: suppliedNumber(params.electrolyteMolarityMolL, 0.3),
   };
   if (params.beamEnergyKev != null) {
     conditions.beam_energy_kev = params.beamEnergyKev;

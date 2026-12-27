@@ -22,7 +22,11 @@ from app.physics_engine.scientific_guardrails import (
     compute_alkali_activity_factor,
     compute_electrolyte_activity_multiplier,
     get_electrolyte_evidence_weight,
-    normalize_electrolyte_species,
+)
+from app.physics_engine.electrolyte_resolution import (
+    require_predictive_electrolyte,
+    resolve_electrolyte_blocks,
+    resolve_request_electrolyte,
 )
 from app.physics_engine.parkhomov_validation import (
     validate_transmutation,
@@ -590,13 +594,18 @@ class CompareResponse(BaseModel):
 # Helper function to create simulation config
 def create_simulation_config(request: SimulationRequest) -> Dict[str, Any]:
     """Convert API request to simulation config dict."""
-    # Preserve top-level electrolyte as authoritative; lattice values are fallback-compatible.
-    electrolyte_family = (request.electrolyte.family or request.lattice.electrolyte_family).lower()
-    electrolyte_species = normalize_electrolyte_species(
-        electrolyte_family,
-        request.electrolyte.species or request.lattice.electrolyte_species,
+    resolved = require_predictive_electrolyte(resolve_request_electrolyte(request))
+    logger.info(
+        "Electrolyte source=%s family=%s species=%s molarity=%s solvent=%s",
+        resolved.source,
+        resolved.family,
+        resolved.species,
+        resolved.molarity_mol_l,
+        resolved.solvent_type,
     )
-    electrolyte_molarity = request.electrolyte.molarity_mol_l
+    electrolyte_family = resolved.family
+    electrolyte_species = resolved.species
+    electrolyte_molarity = resolved.molarity_mol_l
     return {
         "host_material": request.material.host_material,
         "reactant": request.material.reactant,
@@ -616,9 +625,9 @@ def create_simulation_config(request: SimulationRequest) -> Dict[str, Any]:
         "electrolyte_family": electrolyte_family,
         "electrolyte_species": electrolyte_species,
         "electrolyte_molarity_mol_l": electrolyte_molarity,
-        "electrolyte_solvent_type": request.electrolyte.solvent_type,
-        "electrolyte_ph_proxy": request.electrolyte.ph_proxy,
-        "electrolyte_ionic_strength_proxy": request.electrolyte.ionic_strength_proxy,
+        "electrolyte_solvent_type": resolved.solvent_type,
+        "electrolyte_ph_proxy": resolved.ph_proxy,
+        "electrolyte_ionic_strength_proxy": resolved.ionic_strength_proxy,
         "use_theory_pipeline": request.use_theory_pipeline,
         "enabled_theories": request.enabled_theories,
         "theory_configs": request.theory_configs,
@@ -634,6 +643,7 @@ def _compute_unified_simulation(request: SimulationRequest):
     without blocking the event loop during the physics run.
     """
     try:
+        require_predictive_electrolyte(resolve_request_electrolyte(request))
         # Import here to avoid circular imports
         from app.physics_engine.unified_lenr_model import (
             UnifiedLENRModel, SimulationConfig, MaterialProperties, ReactantProperties
@@ -679,12 +689,10 @@ def _compute_unified_simulation(request: SimulationRequest):
         # Set simulation parameters
         config.time_steps = request.time_steps
         config.total_time = request.total_time
-        config.electrolyte_family = (request.electrolyte.family or request.lattice.electrolyte_family).lower()
-        config.electrolyte_species = normalize_electrolyte_species(
-            config.electrolyte_family,
-            request.electrolyte.species or request.lattice.electrolyte_species,
-        )
-        config.electrolyte_molarity_mol_l = request.electrolyte.molarity_mol_l
+        resolved = require_predictive_electrolyte(resolve_request_electrolyte(request))
+        config.electrolyte_family = resolved.family
+        config.electrolyte_species = resolved.species
+        config.electrolyte_molarity_mol_l = resolved.molarity_mol_l
         config.use_theory_pipeline = request.use_theory_pipeline
         config.enabled_theories = request.enabled_theories
         config.theory_configs = request.theory_configs
@@ -707,6 +715,7 @@ def _compute_unified_simulation(request: SimulationRequest):
             electrolyte_species=config.electrolyte_species,
             electrolyte_molarity_mol_l=config.electrolyte_molarity_mol_l,
         )
+        electrolyte_diagnostics.update(resolved.diagnostics_fields())
         
         # Run simulation
         model = UnifiedLENRModel(config)
@@ -853,7 +862,9 @@ def _compute_unified_simulation(request: SimulationRequest):
             ),
         )
         return response, model
-        
+
+    except HTTPException:
+        raise
     except Exception as e:
         raise _client_safe_error("Unified simulation error", e)
 
@@ -882,6 +893,8 @@ async def run_unified_simulation(request: SimulationRequest):
             transparency["persistence"] = persistence
             response.analytics_transparency = transparency
         return response
+    except HTTPException:
+        raise
     except Exception as e:
         raise _client_safe_error("Unified simulation error", e)
 
@@ -1863,12 +1876,15 @@ async def run_bubble_lattice_simulation(request: BubbleLatticeRequest):
             validation["persistence"] = persistence
             response.validation = validation
         return response
+    except HTTPException:
+        raise
     except Exception as e:
         raise _client_safe_error("Bubble-lattice simulation error", e)
 
 
 def _compute_bubble_lattice_simulation(request: BubbleLatticeRequest) -> BubbleLatticeResponse:
     """Synchronous, CPU-bound part of ``/bubble-lattice`` (runs in the threadpool)."""
+    require_predictive_electrolyte(resolve_request_electrolyte(request))
     # Log incoming request for debugging
     logger.info(f"Bubble-lattice request received:")
     logger.info(f"  Bubble: radius={request.bubble.initial_radius_um}μm, pressure={request.bubble.driving_pressure_bar}bar, freq={request.bubble.frequency_khz}kHz, temp={request.bubble.ambient_temperature_k}K")
@@ -2026,29 +2042,23 @@ def _compute_bubble_lattice_simulation(request: BubbleLatticeRequest) -> BubbleL
         )
         
         # Clamp peak enhancement to the theory-level cap (constants.py)
-        # Canonical electrolyte source is top-level request.electrolyte; lattice fields
-        # remain fallback-compatible for older clients.
-        family = (
-            request.electrolyte.family
-            or request.lattice.electrolyte_family
-            or "li"
-        ).lower()
-        species = normalize_electrolyte_species(
-            family,
-            request.electrolyte.species or request.lattice.electrolyte_species,
+        # Absent/empty top-level chemistry inherits the legacy lattice block.
+        # A populated top-level block owns the whole chemistry record.
+        resolved = require_predictive_electrolyte(resolve_request_electrolyte(request))
+        logger.info(
+            "Bubble-lattice electrolyte source=%s family=%s species=%s molarity=%s solvent=%s",
+            resolved.source,
+            resolved.family,
+            resolved.species,
+            resolved.molarity_mol_l,
+            resolved.solvent_type,
         )
-        molarity = float(
-            request.electrolyte.molarity_mol_l
-            if request.electrolyte.molarity_mol_l is not None
-            else (request.lattice.electrolyte_molarity_mol_l or 0.0)
-        )
-        solvent_type = request.electrolyte.solvent_type or request.lattice.solvent_type
-        ph_proxy = request.electrolyte.ph_proxy if request.electrolyte.ph_proxy is not None else request.lattice.ph_proxy
-        ionic_strength_proxy = (
-            request.electrolyte.ionic_strength_proxy
-            if request.electrolyte.ionic_strength_proxy is not None
-            else request.lattice.ionic_strength_proxy
-        )
+        family = resolved.family
+        species = resolved.species
+        molarity = float(resolved.molarity_mol_l)
+        solvent_type = resolved.solvent_type
+        ph_proxy = resolved.ph_proxy
+        ionic_strength_proxy = resolved.ionic_strength_proxy
         evidence_weight = get_electrolyte_evidence_weight(family)
         alkali_activity_factor = compute_alkali_activity_factor(molarity)
         electrolyte_multiplier = compute_electrolyte_activity_multiplier(family, molarity, species)
@@ -2062,6 +2072,7 @@ def _compute_bubble_lattice_simulation(request: BubbleLatticeRequest) -> BubbleL
             "solvent_type": solvent_type,
             "ph_proxy": ph_proxy,
             "ionic_strength_proxy": ionic_strength_proxy,
+            **resolved.diagnostics_fields(),
         })
 
         from app.physics_engine.pressure_choice import (
@@ -2741,22 +2752,15 @@ async def bubble_lattice_websocket(websocket: WebSocket):
             bulk_modulus=base.bulk_modulus,
             reaction=stream_reaction if stream_reaction.has_kinematics else None,
         )
-        electrolyte_payload = params.get("electrolyte", {}) or {}
-        lattice_payload = params.get("lattice", {}) or {}
-        family = (
-            electrolyte_payload.get("family")
-            or lattice_payload.get("electrolyte_family")
-            or "li"
-        ).lower()
-        species = normalize_electrolyte_species(
-            family,
-            electrolyte_payload.get("species") or lattice_payload.get("electrolyte_species"),
+        resolved = require_predictive_electrolyte(
+            resolve_electrolyte_blocks(
+                electrolyte=params.get("electrolyte"),
+                lattice=params.get("lattice"),
+            )
         )
-        molarity = float(
-            electrolyte_payload.get("molarity_mol_l")
-            if electrolyte_payload.get("molarity_mol_l") is not None
-            else lattice_payload.get("electrolyte_molarity_mol_l", 0.3)
-        )
+        family = resolved.family
+        species = resolved.species
+        molarity = float(resolved.molarity_mol_l)
         electrolyte_multiplier = compute_electrolyte_activity_multiplier(family, molarity, species)
         
         # Create model
@@ -2852,6 +2856,14 @@ async def bubble_lattice_websocket(websocket: WebSocket):
         
     except WebSocketDisconnect:
         logger.info("WebSocket disconnected for bubble-lattice simulation")
+    except HTTPException as exc:
+        try:
+            await websocket.send_json({
+                "type": "error",
+                "message": exc.detail,
+            })
+        except Exception:
+            pass
     except Exception as e:
         logger.error("WebSocket error in bubble-lattice simulation: %s", e, exc_info=True)
         try:

@@ -115,7 +115,7 @@ test.describe('Review 07 export menu naming', () => {
     await unifiedTheoryPage.runSimulationButton().click();
     await expect(page.getByTestId('run-identity-id')).toBeVisible({ timeout: 60_000 });
     await page.getByTestId('unified-export-menu-button').click();
-    await expect(page.getByTestId('unified-export-summary-csv')).toContainText('Summary CSV');
+    await expect(page.getByTestId('unified-export-summary-csv')).toContainText('Export timeline');
     await expect(page.getByTestId('unified-export-trajectory-csv')).toContainText(
       'Retained trajectory CSV',
     );

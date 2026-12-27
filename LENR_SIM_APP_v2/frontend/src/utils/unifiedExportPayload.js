@@ -4,6 +4,7 @@
  */
 
 import { resolveElectrolyteSpecies } from './theoryConditions';
+import { suppliedNumber } from './suppliedNumber';
 
 /**
  * @param {object} parameters UI parameter bag from UnifiedTheoryPage presets.
@@ -20,7 +21,7 @@ export function buildUnifiedExportPayload(parameters, options = {}) {
     electrolyteFamily,
     parameters.electrolyteSpecies,
   );
-  const electrolyteMolarity = parameters.electrolyteMolarityMolL || 0.3;
+  const electrolyteMolarity = suppliedNumber(parameters.electrolyteMolarityMolL, 0.3);
   const electrolyteSolventType = parameters.electrolyteSolventType || 'd2o';
   const electrolytePhProxy =
     typeof parameters.electrolytePhProxy === 'number'
@@ -38,10 +39,10 @@ export function buildUnifiedExportPayload(parameters, options = {}) {
       : Number(seedRaw);
 
   const lattice = {
-    loading_ratio: parameters.loadingRatio,
-    defect_density: parameters.defectDensity || 1e16,
-    surface_roughness: parameters.surfaceRoughness || 5e-9,
-    grain_size: parameters.grainSize || 50e-9,
+    loading_ratio: suppliedNumber(parameters.loadingRatio, 0.9),
+    defect_density: suppliedNumber(parameters.defectDensity, 1e16),
+    surface_roughness: suppliedNumber(parameters.surfaceRoughness, 5e-9),
+    grain_size: suppliedNumber(parameters.grainSize, 50e-9),
     electrolyte_family: electrolyteFamily,
     electrolyte_species: electrolyteSpecies,
     electrolyte_molarity_mol_l: electrolyteMolarity,
@@ -87,7 +88,7 @@ export function buildUnifiedExportPayload(parameters, options = {}) {
     total_time: 1.0,
     rate_mode: options.rateMode || 'two_body',
     include_uncertainty: Boolean(options.includeUncertainty),
-    uncertainty_samples: options.uncertaintySamples || 256,
+    uncertainty_samples: suppliedNumber(options.uncertaintySamples, 256),
     random_seed: Number.isFinite(randomSeed) ? randomSeed : null,
   };
 }
@@ -95,3 +96,41 @@ export function buildUnifiedExportPayload(parameters, options = {}) {
 export const UNIFIED_EXPORT_ENDPOINT = '/api/unified/export';
 export const BENCHMARK_PACK_ID = 'umlenr-p1-p6-v1';
 export const BENCHMARK_PACK_DOWNLOAD_PATH = `/api/benchmark-packs/${BENCHMARK_PACK_ID}/download`;
+
+export const UNIFIED_EXPORT_ASSIGNED_DEFAULTS = {
+  ambient_pressure_pa: 101325.0,
+  ambient_pressure_basis: 'standard atmosphere, not acoustic drive amplitude',
+  electric_field_v_m: 1e6,
+  time_steps: 10,
+  total_time_s: 1.0,
+};
+
+/**
+ * Preview for the separate unified-model calculation.
+ * Acoustic bubble inputs are omitted on purpose.
+ *
+ * @param {object} parameters
+ * @returns {object}
+ */
+export function previewUnifiedExport(parameters = {}) {
+  const payload = buildUnifiedExportPayload(parameters);
+  return {
+    kind: 'separate_unified_calculation',
+    is_archive: false,
+    carried_forward: {
+      host_material: payload.material.host_material,
+      reactant: payload.material.reactant,
+      temperature_k: payload.environmental.temperature,
+      loading_ratio: payload.lattice.loading_ratio,
+      electrolyte: payload.electrolyte,
+    },
+    omitted_acoustic_inputs: {
+      initial_radius_um: parameters.initialBubbleRadius ?? null,
+      driving_pressure_bar: parameters.drivingPressure ?? null,
+      frequency_khz: parameters.frequency ?? null,
+      num_cycles: parameters.numCycles ?? null,
+    },
+    assigned_defaults: { ...UNIFIED_EXPORT_ASSIGNED_DEFAULTS },
+    request: payload,
+  };
+}
