@@ -240,7 +240,10 @@ export default function ResultsPanel({
           </Typography>
         )}
         <PressureIdentificationPanel simulationData={simulationData} />
-        <Typography>Compression Ratio: <strong>{simulationData.collapse_results?.compression_ratio?.toFixed(1)}x</strong></Typography>
+        <Typography data-testid="compression-initial-over-minimum">
+          Compression (initial radius / minimum, production grid):{' '}
+          <strong>{simulationData.collapse_results?.compression_ratio?.toFixed(1)}x</strong>
+        </Typography>
         {simulationData.collapse_results?.peak_field_v_m != null && (
           <Typography data-testid="peak-field-production">
             Peak field{followProduction}:{' '}

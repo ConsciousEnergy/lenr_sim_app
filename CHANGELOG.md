@@ -18,6 +18,17 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   `lenr_proved` stays false; `EQ-OPEN-*` stay OPEN.
 
 ### Fixed
+- Scientific minima and eligibility now follow solver extrema, not the
+  50-point enhancement timeline. On the 0.9 bar Pd–D reference the timeline
+  minimum stays visible at 8.44963 µm / 61.22449 µs beside the production
+  minimum 8.17916 µm / 61.05251 µs. Compression readouts are labelled
+  initial radius / minimum and sampled maximum / sampled minimum, each with
+  its resolution. Current 1–4 cycle KG-RP traces return insufficient
+  evidence for phase locking; the (N−1)/N = 0.98 peak bin stays a
+  diagnostic. A prospective RP/KM radius protocol is recorded and camera
+  scoring stays parked. The 0.3 Mach switch, production KM derivative, and
+  default pressure law are unchanged. A radius match does not validate a
+  nuclear rate. `lenr_proved` stays false; `EQ-OPEN-*` stay OPEN.
 - Save this bubble run is the freeze action for a committed acoustic run.
   Unified model JSON is labelled as a separate calculation, with carried-forward
   fields, omitted acoustic inputs, and assigned defaults previewed. A fresh
@@ -39,6 +50,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - A supplied 0 stays 0 in payload builders, Testbed conditions, and saved-run
   import. Imported 0 mol/L, 0 defect density, and Testbed loading 0 are not
   replaced by 0.3, 1e16, or 0.9.
+
 - Bubble-lattice and simulate results now carry three named records: the
   selected rate branch, an exploratory table candidate, and a hypothetical
   heat scenario. On Pd–D the selected branch stays D(d,n)³He at 3.269 MeV;

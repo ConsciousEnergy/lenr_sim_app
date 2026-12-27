@@ -62,6 +62,9 @@ def test_kgrp_maps_the_timeline_onto_the_simulated_duration() -> None:
     block = _kgrp_block_from_timeline(timeline, drive_hz, simulated_duration_s=2 / drive_hz)
     assert block["locking_ratio"] == pytest.approx(1.0, abs=0.05)
     assert block["nearest_integer_harmonic"] == 1
+    assert block["is_locked"] is False
+    assert block["phase_lock_status"] == "insufficient_evidence"
+    assert block["peak_bin_is_diagnostic"] is True
 
 
 def test_opt_in_comparison_runs_both_models_on_identical_inputs() -> None:

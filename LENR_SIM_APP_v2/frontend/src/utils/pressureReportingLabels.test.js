@@ -23,6 +23,7 @@ describe('pressureReportingLabels', () => {
     expect(GAS_LAW_EXPLANATION).toMatch(/enhancement_pressure_choice=gas_law/i);
     expect(ENHANCEMENT_PRESSURE_CHOICE_NOTE).toMatch(/lenr-enhancement-pressure-choice-v1/i);
     expect(TIMELINE_SUMMARY_NOTE).toMatch(/fitted minimum radius can sit between these rows/i);
+    expect(TIMELINE_SUMMARY_NOTE).toMatch(/solver extrema, not this summary/i);
     expect(TRAJECTORY_CSV_TOOLTIP).toMatch(/not the 50-row summary CSV/i);
     expect(PRESSURE_FIELDS_NOTE).toMatch(/not summed/i);
   });

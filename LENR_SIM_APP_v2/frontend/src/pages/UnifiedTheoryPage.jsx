@@ -1819,7 +1819,7 @@ function UnifiedTheoryPage() {
                 color="warning"
               />
               <Chip
-                label={`Compression: ${simulationData.collapse_results?.compression_ratio?.toFixed(1) || 'N/A'}x`}
+                label={`Compression (initial radius / minimum): ${simulationData.collapse_results?.compression_ratio?.toFixed(1) || 'N/A'}x`}
                 color="success"
               />
               <Chip
