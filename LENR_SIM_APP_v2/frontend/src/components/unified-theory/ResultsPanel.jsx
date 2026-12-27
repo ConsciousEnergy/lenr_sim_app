@@ -27,12 +27,10 @@ import {
   getMechanismUncertaintyFanData,
   getUncertaintyFanData,
 } from '../../utils/unifiedTheoryCharts';
-import {
-  formatPhysicsGovernedLabel,
-  formatTransmutationValidationChip,
-} from '../../utils/review03BadgeLabels';
+import { formatPhysicsGovernedLabel } from '../../utils/review03BadgeLabels';
 import { missingReactantName, normalizeDetailLevel } from '../../utils/review03ProgressiveDisclosure';
 import FirstResultCard from './FirstResultCard';
+import ReactionIdentityRecordsPanel from './ReactionIdentityRecordsPanel';
 import HeatBridgeHonestyChips from '../physics/HeatBridgeHonestyChips';
 import LiteratureHeatComparison, {
   resolveLiteratureHeatComparison,
@@ -452,71 +450,7 @@ export default function ResultsPanel({
     </Paper>
   </Grid>
   
-  {/* Parkhomov Transmutation Validation (v0.3.6-beta §3C) */}
-  {simulationData.transmutation_validation && (
-    <Grid size={12}>
-      <Paper sx={{ p: 2 }} variant="outlined">
-        <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', mb: 1 }}>
-          <Typography variant="h6" gutterBottom>
-            Reaction database match
-          </Typography>
-          {(() => {
-            const match = simulationData.transmutation_validation.parkhomov_match || 'none';
-            const total = simulationData.transmutation_validation.total_candidates || 0;
-            const color = match === 'exact' ? 'success' : match === 'partial' ? 'warning' : 'default';
-            const label = formatTransmutationValidationChip(match, total);
-            return <Chip label={label} color={color} size="small" />;
-          })()}
-        </Box>
-        <Divider sx={{ mb: 2 }} />
-        {(simulationData.transmutation_validation.matching_reactions || []).length > 0 ? (
-          <Box sx={{ display: 'grid', gap: 1 }}>
-            {simulationData.transmutation_validation.matching_reactions.slice(0, 5).map((rxn, idx) => {
-              const formatSide = (side) =>
-                (side || [])
-                  .map((e) => (e.A > 0 ? `${e.symbol}-${e.A}` : e.symbol))
-                  .join(' + ');
-              return (
-                <Box
-                  key={idx}
-                  sx={{
-                    display: 'flex',
-                    justifyContent: 'space-between',
-                    alignItems: 'center',
-                    p: 1,
-                    borderRadius: 1,
-                    bgcolor: 'action.hover',
-                  }}
-                >
-                  <Typography variant="body2" sx={{ fontFamily: 'monospace' }}>
-                    {formatSide(rxn.reactants)} {'->'} {formatSide(rxn.products)}
-                  </Typography>
-                  <Box sx={{ display: 'flex', gap: 1, alignItems: 'center' }}>
-                    <Chip label={rxn.category} size="small" variant="outlined" />
-                    <Chip
-                      label={`${(rxn.energy_mev || 0).toFixed(2)} MeV`}
-                      size="small"
-                      color="primary"
-                      variant="outlined"
-                    />
-                  </Box>
-                </Box>
-              );
-            })}
-          </Box>
-        ) : (
-          <Typography variant="body2" color="text.secondary">
-            No curated reaction-database entries matched the inferred host/reactant pathway
-            (branch, source, and missing conservation products are not asserted). The table
-            covers common Pd-D, Ni-H, Li-H, and Ti-D channels only.
-          </Typography>
-        )}
-        <Typography variant="caption" color="text.secondary" display="block" sx={{ mt: 1 }}>
-          Data: Dr. Alexander Parkhomov (2018), LENR Academy (curated subset).
-        </Typography>
-      </Paper>
-    </Grid>
-  )}
+  <ReactionIdentityRecordsPanel simulationData={simulationData} />
   </>
   )}
 

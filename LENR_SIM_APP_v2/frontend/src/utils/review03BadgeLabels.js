@@ -93,10 +93,10 @@ export function formatPhysicsGovernedLabel(governedTotal, governedLog10) {
 
 export function formatTransmutationValidationChip(match, totalCandidates) {
   if (match === 'none' || !match) {
-    return 'Reaction database: no match';
+    return 'Exploratory table candidate: no match';
   }
   const n = totalCandidates || 0;
-  return `Reaction database match: ${n} ${match}`;
+  return `Exploratory table candidate: ${n} ${match}`;
 }
 
 export function deriveEnhancementIndicatorMetrics(peakEnhancement, scenarioReference = OBSERVABLE_SCENARIO_REFERENCE) {
