@@ -15,16 +15,6 @@ import {
 import ExpandMoreIcon from '@mui/icons-material/ExpandMore';
 import Grid from '@mui/material/Grid';
 import HelpOutlineIcon from '@mui/icons-material/HelpOutline';
-import {
-  Bar,
-  BarChart,
-  CartesianGrid,
-  Cell,
-  ResponsiveContainer,
-  Tooltip as RechartsTooltip,
-  XAxis,
-  YAxis,
-} from 'recharts';
 import ReactionRateGovernancePanel from '../physics/ReactionRateGovernancePanel';
 import OpenQuestionsVirtualLab from '../physics/OpenQuestionsVirtualLab';
 import PredictionReadoutPanel from '../physics/PredictionReadoutPanel';
@@ -58,6 +48,8 @@ import {
 } from '../../utils/solverGasLabels';
 import { hasRpKmComparison } from '../../utils/rpKmComparison';
 import PressureIdentificationPanel from './PressureIdentificationPanel';
+import CollapseUncertaintyPanel from './CollapseUncertaintyPanel';
+import RateObservationWindowPanel from './RateObservationWindowPanel';
 import PreviewProvenanceBanner from './PreviewProvenanceBanner';
 import { REPORTING_PROXY_PEAK_LABEL } from '../../utils/pressureReportingLabels';
 import {
@@ -356,87 +348,15 @@ export default function ResultsPanel({
       </Box>
     </Paper>
   </Grid>
-  {fanData.length > 0 && (() => {
-    const uq = simulationData.collapse_uncertainty;
-    const sensitivity = uq?.sensitivity?.log10_total_enhancement_raw || {};
-    const ranked = Object.entries(sensitivity)
-      .sort((a, b) => b[1] - a[1])
-      .filter(([, weight]) => weight > 0.01);
-    return (
-      <Grid size={12}>
-        <Paper sx={{ p: 2 }} variant="outlined">
-          <Typography variant="h6" gutterBottom>
-            Collapse Uncertainty
-          </Typography>
-          <Divider sx={{ mb: 1 }} />
-          <Typography variant="caption" color="text.secondary" display="block" sx={{ mb: 1 }}>
-            Sobol predictive intervals over {uq?.inputs?.n_samples} samples
-            (seed {uq?.inputs?.seed}). Dark band is the interquartile range,
-            light band spans the 5th to 95th percentile, and the marker is
-            the median. Log10 scale, since the four quantities span many
-            decades.
-          </Typography>
-          <Box sx={{ height: 260 }}>
-            <ResponsiveContainer width="100%" height="100%">
-              <BarChart data={fanData} layout="vertical" barCategoryGap="30%">
-                <CartesianGrid strokeDasharray="3 3" />
-                <XAxis
-                  type="number"
-                  label={{ value: 'log10(value)', position: 'insideBottom', offset: -4 }}
-                />
-                <YAxis type="category" dataKey="name" width={130} />
-                <RechartsTooltip
-                  formatter={(value, name) => [Number(value).toFixed(2), name]}
-                />
-                <Bar dataKey="lower" stackId="fan" fill="transparent" />
-                <Bar dataKey="innerLowWidth" stackId="fan" fill="#42a5f5" fillOpacity={0.35} name="p05-p25" />
-                <Bar dataKey="innerHighWidth" stackId="fan" fill="#1565c0" fillOpacity={0.75} name="p25-p75" />
-                <Bar dataKey="outerHighWidth" stackId="fan" fill="#42a5f5" fillOpacity={0.35} name="p75-p95" />
-              </BarChart>
-            </ResponsiveContainer>
-          </Box>
-          {mechanismFanData.length > 0 && (
-            <Box sx={{ mt: 2 }}>
-              <Typography variant="subtitle2" gutterBottom>
-                Mechanism intervals (log10)
-              </Typography>
-              <Box sx={{ height: 220 }}>
-                <ResponsiveContainer width="100%" height="100%">
-                  <BarChart data={mechanismFanData} layout="vertical" barCategoryGap="30%">
-                    <CartesianGrid strokeDasharray="3 3" />
-                    <XAxis type="number" />
-                    <YAxis type="category" dataKey="name" width={110} />
-                    <RechartsTooltip
-                      formatter={(value, name) => [Number(value).toFixed(2), name]}
-                    />
-                    <Bar dataKey="lower" stackId="mfan" fill="transparent" />
-                    <Bar dataKey="innerLowWidth" stackId="mfan" fill="#66bb6a" fillOpacity={0.35} name="p05-p25" />
-                    <Bar dataKey="innerHighWidth" stackId="mfan" fill="#2e7d32" fillOpacity={0.75} name="p25-p75" />
-                    <Bar dataKey="outerHighWidth" stackId="mfan" fill="#66bb6a" fillOpacity={0.35} name="p75-p95" />
-                  </BarChart>
-                </ResponsiveContainer>
-              </Box>
-            </Box>
-          )}
-          {ranked.length > 0 && (
-            <Box sx={{ mt: 1 }}>
-              <Typography variant="caption" color="text.secondary">
-                Dominant contributors to the enhancement spread:{' '}
-                {ranked
-                  .map(([key, weight]) => `${key.replace(/_/g, ' ')} ${(weight * 100).toFixed(0)}%`)
-                  .join(', ')}
-              </Typography>
-            </Box>
-          )}
-          <Alert severity="warning" sx={{ mt: 1, py: 0 }}>
-            <Typography variant="caption">
-              {uq?.provenance?.note}
-            </Typography>
-          </Alert>
-        </Paper>
-      </Grid>
-    );
-  })()}
+  {(fanData.length > 0 || fanData.omittedCount > 0) && (
+    <Grid size={12}>
+      <CollapseUncertaintyPanel
+        simulationData={simulationData}
+        fanData={fanData}
+        mechanismFanData={mechanismFanData}
+      />
+    </Grid>
+  )}
 
   {/* Reaction-Rate Engine governance (v0.3.6-beta) */}
   {!missingReactant && (
@@ -458,6 +378,11 @@ export default function ResultsPanel({
     </Paper>
   </Grid>
   )}
+  {simulationData.rate_observation_window?.num_cycles ? (
+    <Grid size={12}>
+      <RateObservationWindowPanel simulationData={simulationData} />
+    </Grid>
+  ) : null}
 
   <Grid size={12}>
     <Paper sx={{ p: 2 }} variant="outlined">

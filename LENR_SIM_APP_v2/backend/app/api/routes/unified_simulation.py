@@ -1705,10 +1705,38 @@ class BubbleLatticeResponse(BaseModel):
     collapse_uncertainty: Dict[str, Any] = Field(
         default_factory=dict,
         description=(
-            "Additive, opt-in Sobol predictive intervals for the collapse "
+            "Additive, opt-in Sobol conditional model ranges for the collapse "
             "observables and the mechanism breakdown. Populated only when "
-            "include_uncertainty is true; previously only the reaction rate "
-            "carried an interval while peak T/P/R_min were bare point estimates."
+            "include_uncertainty is true. These ranges are not measurement "
+            "coverage and are not predictive intervals."
+        ),
+    )
+    run_id: str = Field(
+        default="",
+        description=(
+            "Additive calculation identity shared by estimates and any attached "
+            "bands on this bubble-lattice response."
+        ),
+    )
+    quantity_identity: Dict[str, Any] = Field(
+        default_factory=dict,
+        description=(
+            "Additive quantity_id / model_id / run_id / scope for the "
+            "electrolyte-adjusted headline factor. Not joinable to "
+            "collapse_uncertainty.mechanisms.total."
+        ),
+    )
+    model_dependencies: Dict[str, Any] = Field(
+        default_factory=dict,
+        description=(
+            "Additive Used-by map for controls on this bubble-lattice path."
+        ),
+    )
+    rate_observation_window: Dict[str, Any] = Field(
+        default_factory=dict,
+        description=(
+            "Additive startup maximum, per-cycle statistic, integrated count, "
+            "and named observation window for the reported peak rate."
         ),
     )
     dynamics_comparison: Dict[str, Any] = Field(
@@ -2344,6 +2372,43 @@ def _compute_bubble_lattice_simulation(request: BubbleLatticeRequest) -> BubbleL
                 "Spacetime sample buffer build failed; continuing without it"
             )
         
+        from app.physics_engine.bubble_lattice_dependencies import (
+            bubble_lattice_model_dependencies,
+        )
+        from app.physics_engine.interval_contract import (
+            bubble_lattice_run_id,
+            collapse_observable_estimate_identity,
+            headline_quantity_identity,
+            used_bubble_lattice_identity_payload,
+        )
+        from app.physics_engine.rate_observation_window import (
+            build_rate_observation_window,
+        )
+
+        run_id = bubble_lattice_run_id(
+            used_bubble_lattice_identity_payload(
+                initial_radius_um=float(request.bubble.initial_radius_um),
+                driving_pressure_bar=float(request.bubble.driving_pressure_bar),
+                frequency_khz=float(request.bubble.frequency_khz),
+                ambient_temperature_k=float(request.bubble.ambient_temperature_k),
+                host_material=str(request.material.host_material),
+                reactant=str(request.material.reactant),
+                loading_ratio=float(request.lattice.loading_ratio),
+                electrolyte_family=str(family),
+                electrolyte_species=species,
+                electrolyte_molarity_mol_l=float(molarity),
+                solvent_type=str(solvent_type or "d2o"),
+                num_cycles=int(request.num_cycles),
+                rate_mode=str(request.rate_mode),
+                enhancement_pressure_choice=str(pressure_choice),
+                include_uncertainty=bool(request.include_uncertainty),
+                uncertainty_samples=int(request.uncertainty_samples),
+                random_seed=request.random_seed,
+            )
+        )
+        quantity_identity = headline_quantity_identity(run_id)
+        model_dependencies = bubble_lattice_model_dependencies()
+
         # Opt-in Sobol intervals for the collapse observables and mechanisms.
         # Non-fatal by construction: a UQ failure must not break the core response.
         collapse_uncertainty: Dict[str, Any] = {}
@@ -2368,8 +2433,10 @@ def _compute_bubble_lattice_simulation(request: BubbleLatticeRequest) -> BubbleL
                         # Bounded independently of the rate-engine sample count: each
                         # sample re-evaluates the mechanism breakdown.
                         n_samples=min(request.uncertainty_samples, 256),
+                        requested_draws=int(request.uncertainty_samples),
                         seed=request.random_seed,
                         material=request.material.host_material,
+                        run_id=run_id,
                     ),
                     0.0,
                 )
@@ -2545,6 +2612,17 @@ def _compute_bubble_lattice_simulation(request: BubbleLatticeRequest) -> BubbleL
                 # grid; resolved integrator extrema sit beside them with their
                 # own times. Peak T/P/field/enhancement still follow production.
                 "collapse_extrema_readout": collapse_extrema_readout,
+                "quantity_identity": {
+                    "min_radius_um": collapse_observable_estimate_identity(
+                        quantity_key="min_radius_um", run_id=run_id
+                    ),
+                    "max_temperature_k": collapse_observable_estimate_identity(
+                        quantity_key="peak_temperature_k", run_id=run_id
+                    ),
+                    "peak_field_v_m": collapse_observable_estimate_identity(
+                        quantity_key="peak_field_v_m", run_id=run_id
+                    ),
+                },
             },
             proton_phases=corrected_proton_phases,
             enhancement_timeline=timeline,
@@ -2556,6 +2634,9 @@ def _compute_bubble_lattice_simulation(request: BubbleLatticeRequest) -> BubbleL
             pressure_basis=pressure_basis,
             schedule_provenance=schedule_provenance,
             collapse_uncertainty=collapse_uncertainty,
+            run_id=run_id,
+            quantity_identity=quantity_identity,
+            model_dependencies=model_dependencies,
             pressure_fields=sanitize_dict(
                 build_pressure_fields(
                     PressureFieldsInput(
@@ -2587,6 +2668,7 @@ def _compute_bubble_lattice_simulation(request: BubbleLatticeRequest) -> BubbleL
                 "pressure_gpa": sanitize_float(collapse_result.max_pressure / 1e9, 0.0001),
                 "electric_field_v_m": sanitize_float(collapse_result.double_layer_field_peak, 0.0),
                 "enhancement_factor": sanitize_float(capped_enhancement, 1.0),
+                "quantity_identity": quantity_identity,
                 "enhancement_pressure_pa": sanitize_float(
                     peak_enhancement_pressure_pa, 0.0
                 ),
@@ -2655,6 +2737,14 @@ def _compute_bubble_lattice_simulation(request: BubbleLatticeRequest) -> BubbleL
             open_questions=open_questions,
             reaction_spec=_reaction_spec_block(
                 reaction_identity, request.material.reactant
+            ),
+            rate_observation_window=build_rate_observation_window(
+                num_cycles=int(request.num_cycles),
+                simulated_duration_s=float(run_duration_s),
+                timeline=timeline,
+                peak_enhancement=float(capped_enhancement),
+                rate_block=reaction_rate_engine_block,
+                open_questions=open_questions,
             ),
         )
         return response

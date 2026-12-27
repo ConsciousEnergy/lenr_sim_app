@@ -32,15 +32,16 @@ export function formatUncertaintyBandLabel(simulationData) {
   const collapseObs = simulationData.collapse_uncertainty?.observables;
   const block = simulationData.reaction_rate_engine;
   if (collapseObs && Object.keys(collapseObs).length > 0) {
-    const n = simulationData.collapse_uncertainty?.inputs?.n_samples;
-    return n
-      ? `Confidence band: collapse UQ (${n} samples)`
-      : 'Confidence band: collapse UQ quantiles';
+    const used = simulationData.collapse_uncertainty?.inputs?.used_draws
+      ?? simulationData.collapse_uncertainty?.inputs?.n_samples;
+    return used
+      ? `Conditional model ranges: collapse proxy (${used} draws)`
+      : 'Conditional model ranges: collapse proxy quantiles';
   }
   if (isRateIntervalForPoint(block?.rate, block?.uncertainty)) {
-    return 'Confidence band: reaction-rate quantiles';
+    return 'Conditional model ranges: reaction-rate quantiles';
   }
-  return 'Confidence band: quantiles (see panels)';
+  return 'Conditional model ranges (see panels)';
 }
 
 export function formatElectrolyteSupportChip(supportLevel, inValidatedWindow) {

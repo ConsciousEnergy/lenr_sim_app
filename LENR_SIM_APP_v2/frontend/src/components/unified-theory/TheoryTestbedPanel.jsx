@@ -47,6 +47,16 @@ export default function TheoryTestbedPanel({ parameters, theoryResult }) {
         ({buildTheoryConditions({ parameters }).electron_density.toExponential(2)} m⁻³).
         Handbook host values are not a LENR claim.
       </Typography>
+      <Typography
+        variant="caption"
+        color="text.secondary"
+        sx={{ display: 'block', mb: 2 }}
+        data-testid="testbed-roughness-gap-assumption"
+      >
+        Theory Testbed maps surface roughness to gap and crack width
+        ({buildTheoryConditions({ parameters }).gap_width_nm.toFixed(1)} nm).
+        That roughness-to-gap mapping is a Testbed assumption, not a bubble-lattice coupling.
+      </Typography>
       <TheoryTogglePanel conditions={buildTheoryConditions({ parameters })} />
     </Box>
   );
