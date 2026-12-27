@@ -240,5 +240,27 @@ describe('FirstResultCard', () => {
     expect(screen.getByTestId('first-result-reaction-identity')).toHaveTextContent(
       'p(p,e+nu)d · loaded H in nickel · rate not computed (unsupported channel)',
     );
+    expect(screen.getByTestId('first-result-claim-tier')).toHaveAttribute(
+      'data-claim-tier',
+      'unknown',
+    );
+    expect(screen.getByTestId('first-result-claim-tier')).not.toHaveTextContent(
+      /Established reference/i,
+    );
+  });
+
+  test('does not invent an established-reference tier when status is missing', () => {
+    render(
+      <FirstResultCard
+        simulationData={{
+          reaction_rate_engine: { rate: { mode: 'two_body', rate_per_m3_s: 1e-20 } },
+        }}
+        parameters={{ reactant: 'deuterium' }}
+      />,
+    );
+    expect(screen.getByTestId('first-result-claim-tier')).toHaveAttribute(
+      'data-claim-tier',
+      'unknown',
+    );
   });
 });

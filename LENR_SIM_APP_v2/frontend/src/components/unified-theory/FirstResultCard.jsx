@@ -1,5 +1,5 @@
 import React from 'react';
-import { Alert, Box, Paper, Typography } from '@mui/material';
+import { Alert, Box, Chip, Paper, Typography } from '@mui/material';
 import ClaimTierChip from '../analytics/ClaimTierChip';
 import HeatBridgeHonestyChips from '../physics/HeatBridgeHonestyChips';
 import LiteratureHeatComparison, {
@@ -16,6 +16,23 @@ import { formatScreeningLicenseBrief } from '../../utils/appliedScreeningDisplay
 import { hasCollapseExtremaReadout } from '../../utils/collapseExtremaReadout';
 import { formatReactionIdentity, reactionIdentityFromRun } from '../../utils/reactionIdentity';
 
+const UNAVAILABLE_RATE_STATUSES = new Set([
+  'unsupported_channel',
+  'population_unknown',
+  'loaded_isotope_unknown',
+  'not_computable',
+  'invalid',
+  'missing',
+  'unavailable',
+]);
+
+export function firstResultClaimTier(simulationData) {
+  const rate = simulationData?.reaction_rate_engine?.rate;
+  const status = rate?.rate_status || simulationData?.reaction_spec?.rate_status || null;
+  if (!status || UNAVAILABLE_RATE_STATUSES.has(status)) return null;
+  return rate?.claim_tier || null;
+}
+
 export default function FirstResultCard({
   simulationData,
   parameters,
@@ -26,8 +43,7 @@ export default function FirstResultCard({
   dynamicsComparisonError = '',
 }) {
   const conclusion = deriveFirstResultConclusion(simulationData, parameters, eventBasis);
-  const rate = simulationData?.reaction_rate_engine?.rate;
-  const claimTier = rate?.claim_tier || 'established_reference';
+  const claimTier = firstResultClaimTier(simulationData);
   const missing = conclusion.kind === 'missing_reactant';
   const licenseBrief = missing ? null : formatScreeningLicenseBrief(simulationData);
   const comparison = missing
@@ -58,7 +74,21 @@ export default function FirstResultCard({
     >
       <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 1, alignItems: 'center', mb: 1 }}>
         <Typography variant="h6">Scientific conclusion</Typography>
-        {!missing && <ClaimTierChip tier={claimTier} testId="first-result-claim-tier" />}
+        {!missing && (
+          claimTier ? (
+            <ClaimTierChip tier={claimTier} testId="first-result-claim-tier" />
+          ) : (
+            <Chip
+              label="Unknown"
+              title="Run status is missing or the selected rate is unavailable."
+              size="small"
+              variant="outlined"
+              data-testid="first-result-claim-tier"
+              data-claim-tier="unknown"
+              sx={{ fontSize: '0.65rem', height: 18 }}
+            />
+          )
+        )}
       </Box>
       {missing && (
         <Alert severity="warning" data-testid="missing-reactant-alert" sx={{ mb: 1 }}>

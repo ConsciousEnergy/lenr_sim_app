@@ -25,6 +25,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   sentinel. Ni–H `p(p,e+nu)d` stays `unsupported_channel`. Underflow and
   exact-zero computed rates stay numeric. `lenr_proved` stays false;
   `EQ-OPEN-*` stay OPEN.
+- The first-result card no longer falls back to `established_reference` when
+  the claim tier is missing. An unsupported or missing rate status shows
+  Unknown, including when the payload still carries an established-reference
+  tier beside an unsupported channel. `lenr_proved` stays false;
+  `EQ-OPEN-*` stay OPEN.
 - Bubble-lattice expected-event bookkeeping now uses simulated duration in
   seconds (`num_cycles / frequency_hz`). Two cycles at 20 kHz last 100 µs, not
   2 s. Duty on-time uses that physical duration. The legacy seconds-based
