@@ -215,11 +215,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   `EQ-OPEN-*` stay OPEN.
 
 ### Notes
-- Tip-`dev` markers are **`0.4.4-beta`** after this bump. Tip-`main` /
-  live Path B remain **`0.4.3-beta`** (`3349e9c` / #599) until Diadon
-  Approve promote + Path B. Revert path = Swarm **v0.3.9-beta**. Honesty
-  locks unchanged (`lenr_proved` false; all `EQ-OPEN-*` OPEN; RH/theta
-  not into scoring).
+- Tip-`main` / tip-`dev` markers are **`0.4.4-beta`** after this promote of
+  tip-`dev` `759cc1b` / #651. Live Path B remains **`0.4.3-beta`**
+  (`3349e9c` / #599) until authorized separate Path B. Revert path = Swarm
+  **v0.3.9-beta**. Honesty locks unchanged (`lenr_proved` false; all
+  `EQ-OPEN-*` OPEN; claim tiers unchanged; RH/theta not into scoring).
 
 ### Security
 - Frontend high-audit gate: npm overrides `css-select` to `^7.0.0` and
@@ -694,8 +694,8 @@ this PR.
 
 Controlled four-marker bump on tip-`dev`: **`0.4.2-beta` → `0.4.3-beta`**
 after the Prefer-merge honesty / hydration / viz train (#571–#580). Promote
-tip-`dev` → `main` is Diadon Approve only; Path B only after Approve. No
-`CONFIRM_SWARM_*` from this bump alone.
+tip-`dev` → `main` lands via this controlled promote PR (Diadon go); Path B
+ships 0.4.3 after CI green. No `CONFIRM_SWARM_*` from promote alone.
 
 ### Changed
 - Four version markers (`config.py`, `package.json`, `version.js`,
@@ -734,8 +734,8 @@ tip-`dev` → `main` is Diadon Approve only; Path B only after Approve. No
 
 Controlled four-marker bump on tip-`dev`: **`0.4.1-beta` → `0.4.2-beta`**
 after P0 orientation sync + P1 Themes A–C Prefer-merges. Promote tip-`dev`
-→ `main` is Diadon Approve only; Path B only after Approve. No
-`CONFIRM_SWARM_*` from this bump alone.
+→ `main` lands via this controlled promote PR (Diadon go); Path B ships
+0.4.2 after CI green. No `CONFIRM_SWARM_*` from promote alone.
 
 ### Changed
 - Four version markers (`config.py`, `package.json`, `version.js`,
