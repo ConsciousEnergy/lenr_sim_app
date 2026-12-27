@@ -130,6 +130,7 @@ def test_unsupported_count_is_unavailable(client) -> None:
     assert response.status_code == 200
     run = response.json()
     assert run["reaction_rate_engine"]["rate"]["rate_status"] == "unsupported_channel"
+    assert run["reaction_rate_engine"]["rate"]["rate_per_m3_s"] is None
     events = run["open_questions"]["when"]["active_expected_events"]
     assert events.get("n_events") is None and events.get("log10_n_events") is None
     assert events.get("status") not in (None, "computed", "exact_zero")
