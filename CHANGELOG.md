@@ -18,6 +18,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   `lenr_proved` stays false; `EQ-OPEN-*` stay OPEN.
 
 ### Fixed
+- Frontend dependency bumps clear the open npm advisories on `dev`:
+  `axios` 1.21.1 → 1.22.0, `postcss-selector-parser` 6.1.5 → 6.1.6,
+  `semver` 6.3.1 → 6.3.2 and 7.8.5 → 7.8.6, and the leftover `css-what`
+  6.2.2 copy under `svgo` 3.3.5 → 8.1.0. `pillow` 13.0.0 still has no
+  patched release; the existing CI ignore stays. Markers stay
+  **0.4.4-beta**. `lenr_proved` stays false; `EQ-OPEN-*` stay OPEN.
 - Scientific minima and eligibility now follow solver extrema, not the
   50-point enhancement timeline. On the 0.9 bar Pd–D reference the timeline
   minimum stays visible at 8.44963 µm / 61.22449 µs beside the production
