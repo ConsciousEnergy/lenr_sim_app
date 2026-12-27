@@ -26,6 +26,15 @@ import numpy as np
 from scipy.stats import qmc
 
 from app.physics_engine.constants import MAX_ENHANCEMENT_FACTOR
+from app.physics_engine.interval_contract import (
+    BUBBLE_LATTICE_MODEL_ID,
+    COLLAPSE_UQ_MODEL_ID,
+    MECHANISM_QUANTITY_IDS,
+    OBSERVABLE_QUANTITY_IDS,
+    PROXY_TOTAL_QUANTITY_ID,
+    attach_contract_to_summary,
+    resolve_collapse_uq_seed,
+)
 from app.physics_engine.unified_lenr_model.screening_data import (
     get_screening_potential_range,
 )
@@ -88,7 +97,7 @@ def _summary(values: np.ndarray, *, unit: str) -> Dict[str, Any]:
         "median": float(np.median(finite)) if finite.size else 0.0,
         "mean": float(np.mean(finite)) if finite.size else 0.0,
         "credible_interval": _percentiles(values),
-        "interval_kind": "predictive",
+        "interval_kind": "conditional_proxy",
     }
 
 
@@ -152,8 +161,10 @@ def propagate_collapse_uncertainty(
     n_samples: int = 128,
     seed: Optional[int] = None,
     material: str = "palladium",
+    requested_draws: Optional[int] = None,
+    run_id: Optional[str] = None,
 ) -> Dict[str, Any]:
-    """Predictive intervals for collapse observables and mechanisms (RORO).
+    """Conditional model ranges for collapse observables and mechanisms (RORO).
 
     Args:
         model: A ``BubbleLatticeInteraction``, used for its bubble/lattice
@@ -161,17 +172,21 @@ def propagate_collapse_uncertainty(
         compression_ratio: Deterministic compression ratio from the ODE solve.
         temperature_ceiling: Reporting ceiling applied to peak temperature (K).
         pressure_ceiling: Reporting ceiling applied to peak pressure (Pa).
-        n_samples: Sobol sample count.
+        n_samples: Sobol sample count actually drawn (used draws).
         seed: Deterministic seed; ``None`` uses a fixed default.
         material: Host material key for the cited screening range.
+        requested_draws: Draws the caller asked for, before route caps.
+        run_id: Identity shared with the matching point estimates.
 
     Returns:
         Dict with ``observables``, ``mechanisms``, ``sensitivity``, ``inputs`` and
         ``provenance``. Empty dict is never returned; callers treat this as
         additive and non-fatal.
     """
-    seed = 20260808 if seed is None else int(seed)
+    seed = resolve_collapse_uq_seed(seed)
+    requested = int(n_samples if requested_draws is None else requested_draws)
     n_samples = int(max(16, min(int(n_samples), 4096)))
+    resolved_run_id = run_id or "collapse-uq-unspecified"
 
     bubble = model.bubble
     scr = get_screening_potential_range(material)
@@ -251,20 +266,55 @@ def propagate_collapse_uncertainty(
             np.maximum(mechanism_arrays[name], 1e-300)
         )
 
+    def _attached(
+        summary: Dict[str, Any],
+        quantity_id: str,
+        *,
+        model_id: str = COLLAPSE_UQ_MODEL_ID,
+    ) -> Dict[str, Any]:
+        return attach_contract_to_summary(
+            summary,
+            quantity_id=quantity_id,
+            run_id=resolved_run_id,
+            requested_draws=requested,
+            used_draws=n_samples,
+            seed=seed,
+            model_id=model_id,
+        )
+
+    observable_values = {
+        "peak_temperature_k": (temperature, "K"),
+        "peak_pressure_pa": (pressure, "Pa"),
+        "min_radius_um": (min_radius_um, "um"),
+        "peak_field_v_m": (peak_field, "V/m"),
+    }
+
     return {
+        "scope": "conditional_proxy",
+        "model_id": COLLAPSE_UQ_MODEL_ID,
+        "run_id": resolved_run_id,
+        "coverage_evidence": {},
         "observables": {
-            "peak_temperature_k": _summary(temperature, unit="K"),
-            "peak_pressure_pa": _summary(pressure, unit="Pa"),
-            "min_radius_um": _summary(min_radius_um, unit="um"),
-            "peak_field_v_m": _summary(peak_field, unit="V/m"),
+            name: _attached(
+                _summary(values, unit=unit),
+                OBSERVABLE_QUANTITY_IDS[name],
+                model_id=BUBBLE_LATTICE_MODEL_ID,
+            )
+            for name, (values, unit) in observable_values.items()
         },
         "mechanisms": {
-            name: _summary(values, unit="dimensionless")
+            name: _attached(
+                _summary(values, unit="dimensionless"),
+                MECHANISM_QUANTITY_IDS.get(name, f"collapse_uq.mechanism.{name}"),
+            )
             for name, values in mechanism_arrays.items()
         },
         # Uncapped total in log space, so a saturated point estimate still has a
         # reportable spread.
-        "log10_total_enhancement_raw": _summary(log10_total_raw, unit="log10"),
+        "log10_total_enhancement_raw": _attached(
+            _summary(log10_total_raw, unit="log10"),
+            "collapse_uq.log10_total_enhancement_raw",
+        ),
         "sensitivity": {
             "log10_total_enhancement_raw": _first_order_sensitivity_linear(
                 sampled, log10_total_raw
@@ -273,6 +323,8 @@ def propagate_collapse_uncertainty(
         },
         "inputs": {
             "n_samples": n_samples,
+            "requested_draws": requested,
+            "used_draws": n_samples,
             "seed": seed,
             "sampler": "scipy.stats.qmc.Sobol(scramble=True)",
             "dimensions": {
@@ -306,12 +358,19 @@ def propagate_collapse_uncertainty(
             "method": "sobol_closed_form_collapse_relations",
             "claim_tier": "speculative_exploratory",
             "display_ceiling": float(MAX_ENHANCEMENT_FACTOR),
+            "scope": "conditional_proxy",
             "note": (
-                "Intervals propagate input ranges through the same closed-form "
-                "adiabatic relations the point estimate uses; they are not a "
-                "measurement uncertainty and do not include model-form error. "
-                "Mechanism intervals are clipped by the display ceiling where "
-                "the point estimate saturates."
+                "Conditional model ranges propagate input ranges through the same "
+                "closed-form adiabatic relations the point estimate uses; they are "
+                "not a measurement uncertainty, not a predictive interval, and do "
+                "not include model-form error. Mechanism intervals are clipped by "
+                "the display ceiling where the point estimate saturates. "
+                "collapse_uncertainty.mechanisms.total is not the electrolyte-"
+                "adjusted headline enhancement factor."
             ),
+            "headline_join": {
+                "proxy_total_quantity_id": PROXY_TOTAL_QUANTITY_ID,
+                "joinable_to_headline_enhancement": False,
+            },
         },
     }

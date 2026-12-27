@@ -29,6 +29,22 @@ import EngineMaturityLegend from '../EngineMaturityLegend';
 import { formatCycleTimeChip } from '../../utils/bubblePhaseSchedule';
 import { formatPreviewElectrolyteSupport } from '../../utils/review03BadgeLabels';
 import { resolveElectrolyteSpecies } from '../../utils/theoryConditions';
+import { formatUsedByLabel, BUBBLE_LATTICE_CONTROL_DEPENDENCIES } from '../../utils/controlDependencies';
+
+function UsedByCaption({ controlKey }) {
+  const row = BUBBLE_LATTICE_CONTROL_DEPENDENCIES[controlKey];
+  return (
+    <Typography
+      variant="caption"
+      color="text.secondary"
+      sx={{ display: 'block', mt: 0.25 }}
+      data-testid={`used-by-${controlKey}`}
+    >
+      {formatUsedByLabel(controlKey)}
+      {row?.note ? ` ${row.note}` : ''}
+    </Typography>
+  );
+}
 
 const ELECTROLYTE_SPECIES_BY_FAMILY = {
   li: [
@@ -317,6 +333,7 @@ export default function UnifiedCaseDetails({
                 disabled={isLoading}
                 size="small"
               />
+              <UsedByCaption controlKey="initialBubbleRadius" />
             </Box>
             <Box sx={{ mb: 2 }}>
               <Typography variant="caption" color="text.secondary">
@@ -331,6 +348,7 @@ export default function UnifiedCaseDetails({
                 disabled={isLoading}
                 size="small"
               />
+              <UsedByCaption controlKey="defectDensity" />
             </Box>
             <Box sx={{ mb: 2 }}>
               <Typography variant="caption" color="text.secondary">
@@ -345,6 +363,7 @@ export default function UnifiedCaseDetails({
                 disabled={isLoading}
                 size="small"
               />
+              <UsedByCaption controlKey="surfaceRoughness" />
             </Box>
             <Box sx={{ mb: 2 }}>
               <Typography variant="caption" color="text.secondary">
@@ -359,6 +378,7 @@ export default function UnifiedCaseDetails({
                 disabled={isLoading}
                 size="small"
               />
+              <UsedByCaption controlKey="grainSize" />
             </Box>
             <Box sx={{ mb: 1 }}>
               <Typography variant="caption" color="text.secondary">
@@ -374,6 +394,7 @@ export default function UnifiedCaseDetails({
                 size="small"
                 marks={[{ value: 1, label: '1' }, { value: 5, label: '5' }, { value: 10, label: '10' }]}
               />
+              <UsedByCaption controlKey="numCycles" />
             </Box>
           </AccordionDetails>
         </Accordion>

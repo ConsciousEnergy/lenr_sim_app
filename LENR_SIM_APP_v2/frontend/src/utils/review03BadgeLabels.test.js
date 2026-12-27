@@ -77,7 +77,7 @@ describe('review03BadgeLabels', () => {
       },
     };
     expect(hasComputedUncertainty(data)).toBe(true);
-    expect(formatUncertaintyBandLabel(data)).toMatch(/Confidence band: collapse UQ \(64 samples\)/);
+    expect(formatUncertaintyBandLabel(data)).toMatch(/Conditional model ranges: collapse proxy \(64 draws\)/);
   });
 
   test('unlicensed screening chips use applied 1.0, not the 1e5 presentation ceiling', () => {
@@ -129,7 +129,7 @@ describe('review03BadgeLabels', () => {
       },
     });
     expect(hasComputedUncertainty(withIds('point'))).toBe(true);
-    expect(formatUncertaintyBandLabel(withIds('point'))).toBe('Confidence band: reaction-rate quantiles');
+    expect(formatUncertaintyBandLabel(withIds('point'))).toBe('Conditional model ranges: reaction-rate quantiles');
     expect(hasComputedUncertainty(withIds('other'))).toBe(false);
     expect(formatUncertaintyBandLabel(withIds('other'))).toBe('Uncertainty not run');
     const legacy = { reaction_rate_engine: { rate: {}, uncertainty: { credible_interval: ci } } };
