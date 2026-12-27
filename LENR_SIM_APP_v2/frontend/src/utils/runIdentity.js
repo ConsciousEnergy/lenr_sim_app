@@ -7,6 +7,7 @@
  */
 import { resolvePhysicalClock, simulatedDurationS } from './physicalClockSelector';
 import { parseNumCycles } from './bubbleLatticePayload';
+import { APP_VERSION, FRONTEND_BUILD_ID } from '../config/version';
 
 export const RUN_SNAPSHOT_SCHEMA = 'lenr-unified-run-snapshot-v1';
 
@@ -141,6 +142,11 @@ export function buildCommittedRunSnapshot({
       randomSeed,
       eventBasis,
     }),
+    model_revision: {
+      app_version: APP_VERSION,
+      frontend_build_id: FRONTEND_BUILD_ID,
+      contract_version: simulationData?.contract_version || null,
+    },
   };
 }
 
@@ -186,6 +192,11 @@ export function buildSaveThisRunArtifact(committedRun) {
     event_basis: committedRun.event_basis,
     selected_sample: selectedSampleFromCommittedRun(committedRun),
     physical_clock_selection: committedRun.physical_clock_selection,
+    model_revision: committedRun.model_revision || {
+      app_version: APP_VERSION,
+      frontend_build_id: FRONTEND_BUILD_ID,
+      contract_version: committedRun.response?.contract_version || null,
+    },
   };
 }
 

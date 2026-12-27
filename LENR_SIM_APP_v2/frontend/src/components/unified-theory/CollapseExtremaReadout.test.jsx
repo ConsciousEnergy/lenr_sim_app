@@ -38,6 +38,26 @@ describe('CollapseExtremaReadout', () => {
     expect(screen.getByTestId('resolved-collapse-honesty')).toHaveTextContent(/validity band/);
   });
 
+  test('keeps the 50-point timeline minimum from overriding the solver minimum', () => {
+    render(
+      <CollapseExtremaReadout
+        simulationData={{
+          collapse_results: {
+            ...SIM.collapse_results,
+            waveform_decision: {
+              timeline: { min_radius_um: 8.44963 },
+              sampling_gap_um: 0.27046,
+            },
+          },
+        }}
+      />,
+    );
+    expect(screen.getByTestId('waveform-timeline-gap')).toHaveTextContent(
+      /50-point timeline minimum 8\.450 μm cannot override the solver minimum/,
+    );
+    expect(screen.getByTestId('waveform-timeline-gap')).toHaveTextContent(/Sampling gap 0\.270 μm/);
+  });
+
   test('stays hidden when the dual readout is absent', () => {
     render(<CollapseExtremaReadout simulationData={{ collapse_results: { min_radius_um: 8.2 } }} />);
     expect(screen.queryByTestId('collapse-extrema-readout')).not.toBeInTheDocument();

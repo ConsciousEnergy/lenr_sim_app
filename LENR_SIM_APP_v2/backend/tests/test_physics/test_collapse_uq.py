@@ -170,9 +170,28 @@ class TestProvenance:
         provenance = _run(model)["provenance"]
         assert provenance["claim_tier"] == "speculative_exploratory"
         assert "model-form error" in provenance["note"]
+        assert provenance["scope"] == "conditional_proxy"
+        assert "predictive interval" in provenance["note"]
 
     def test_sampler_is_recorded(self, model):
         assert "Sobol" in _run(model)["inputs"]["sampler"]
+
+    def test_blank_seed_records_the_documented_default(self, model):
+        result = _run(model, seed=None)
+        assert result["inputs"]["seed"] == 20260808
+        assert result["observables"]["peak_temperature_k"]["seed"] == 20260808
+        assert result["coverage_evidence"] == {}
+        assert result["scope"] == "conditional_proxy"
+
+    def test_requested_draws_are_recorded_separately_from_used_draws(self, model):
+        result = _run(model, n_samples=64, requested_draws=512)
+        assert result["inputs"]["requested_draws"] == 512
+        assert result["inputs"]["used_draws"] == 64
+        band = result["mechanisms"]["total"]
+        assert band["requested_draws"] == 512
+        assert band["used_draws"] == 64
+        assert band["interval_kind"] == "conditional_proxy"
+        assert band["joinable_to_headline_enhancement"] is False
 
 
 class TestNonInvasive:

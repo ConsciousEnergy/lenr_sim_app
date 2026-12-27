@@ -137,6 +137,23 @@ export default function PressureIdentificationPanel({ simulationData }) {
               testId="pressure-fields-vapor"
             />
             <FieldLine
+              label="Fluid-property table"
+              value={fields.vapor?.reference_source || 'unspecified'}
+              testId="pressure-fields-fluid-table"
+            />
+            <FieldLine
+              label="Fluid-property temperature"
+              value={
+                fields.vapor?.temperature_k == null
+                  ? 'unspecified'
+                  : `${fields.vapor.temperature_k} K`
+              }
+              testId="pressure-fields-fluid-temperature"
+            />
+            <Typography variant="caption" color="text.secondary" display="block" data-testid="solvent-tag-not-isotope">
+              A solvent tag alone is not an isotope comparison. The table actually used is named above.
+            </Typography>
+            <FieldLine
               label="Phase"
               value={fields.phase?.classification || 'unknown'}
               testId="pressure-fields-phase"

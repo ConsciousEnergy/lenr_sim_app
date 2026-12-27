@@ -7,7 +7,88 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Changed
+- Collapse uncertainty is labelled as conditional model ranges tied to a
+  named quantity, model, and run. The electrolyte-adjusted headline factor
+  is not joinable to `collapse_uncertainty.mechanisms.total`. A request for
+  512 collapse draws records 256 used draws. A blank seed records 20260808.
+  Coverage evidence stays empty. Advanced controls show Used by; defects,
+  grain size, and roughness stay unused on the bubble-lattice path. Cycle
+  count names the observation window. Markers stay **0.4.4-beta**.
+  `lenr_proved` stays false; `EQ-OPEN-*` stay OPEN.
+
 ### Fixed
+- Scientific minima and eligibility now follow solver extrema, not the
+  50-point enhancement timeline. On the 0.9 bar Pd–D reference the timeline
+  minimum stays visible at 8.44963 µm / 61.22449 µs beside the production
+  minimum 8.17916 µm / 61.05251 µs. Compression readouts are labelled
+  initial radius / minimum and sampled maximum / sampled minimum, each with
+  its resolution. Current 1–4 cycle KG-RP traces return insufficient
+  evidence for phase locking; the (N−1)/N = 0.98 peak bin stays a
+  diagnostic. A prospective RP/KM radius protocol is recorded and camera
+  scoring stays parked. The 0.3 Mach switch, production KM derivative, and
+  default pressure law are unchanged. A radius match does not validate a
+  nuclear rate. `lenr_proved` stays false; `EQ-OPEN-*` stay OPEN.
+- Save this bubble run is the freeze action for a committed acoustic run.
+  Unified model JSON is labelled as a separate calculation, with carried-forward
+  fields, omitted acoustic inputs, and assigned defaults previewed. A fresh
+  `/api/unified/export` file is not treated as a bubble-run archive. Markers
+  stay **0.4.4-beta**. `lenr_proved` stays false; `EQ-OPEN-*` stay OPEN.
+- Timeline CSV now carries unrounded `time_s`, normalized time, units, event
+  IDs, and sample source beside the retained trajectory export. A two-cycle
+  20 kHz run can recover 100 µs without reconstructing the clock from a rounded
+  normalized-time header.
+- Theory Testbed converts a declared acoustic amplitude in bar with
+  100000 Pa/bar. 0.9 bar becomes 90000 Pa. 101325 Pa stays the standard
+  atmosphere on ambient fields. Production enhancement pressure choice is
+  unchanged.
+- Absent or empty top-level chemistry inherits the legacy lattice block. A
+  populated top-level block owns the whole record. Conflicting supplied values
+  are reported. Internally inconsistent chemistry is blocked from the
+  predictive path. Legacy-only KOH 0.75 mol/L H₂O matches the canonical
+  encoding on the 26 December reference.
+- A supplied 0 stays 0 in payload builders, Testbed conditions, and saved-run
+  import. Imported 0 mol/L, 0 defect density, and Testbed loading 0 are not
+  replaced by 0.3, 1e16, or 0.9.
+
+- Bubble-lattice and simulate results now carry three named records: the
+  selected rate branch, an exploratory table candidate, and a hypothetical
+  heat scenario. On Pd–D the selected branch stays D(d,n)³He at 3.269 MeV;
+  D+D→⁴He at 23.847 MeV remains a table candidate only. A product mismatch
+  refuses heat or fit substitution and states why. Loading 0 may still list
+  a candidate without implying reactant inventory. Ni–H `unsupported_channel`
+  stays unavailable; a ⁵⁸Ni+¹H→⁵⁹Cu hit is not a measured limit.
+  `lenr_proved` stays false; `EQ-OPEN-*` stay OPEN. Markers stay 0.4.4-beta.
+
+- The mounted `/api/physics/physics/thermodynamics/excess-power` route now
+  returns the measured residual `P_out - P_in - P_chem`. The synthetic
+  11 W / 10 W / 0.4 W example returns 0.60 W. A positive residual is not a
+  source identification. `lenr_proved` stays false.
+- Energy-balance requests that omit `reaction_rate` now use a no-source
+  control (`reaction_rate` default 0). A 10 W electrical-only request no
+  longer inserts 0.038 J of assumed nuclear energy. An explicit nonzero
+  rate remains an assumed source. `lenr_proved` stays false.
+- Open Questions heat comparisons now use the selected reaction Q. A
+  synthetic D(d,n)³He rate of 5×10¹⁷ m⁻³ s⁻¹ can no longer cross a 1 W
+  threshold on the 23.8 MeV helium-4 account. Missing branch Q withholds
+  the comparison. The 23.8 MeV floor remains a named scenario.
+  `lenr_proved` stays false; `EQ-OPEN-*` stay OPEN.
+- An unavailable reaction rate serializes as JSON `null`, not a numeric `0.0`
+  sentinel. Ni–H `p(p,e+nu)d` stays `unsupported_channel`. Underflow and
+  exact-zero computed rates stay numeric. `lenr_proved` stays false;
+  `EQ-OPEN-*` stay OPEN.
+- The first-result card no longer falls back to `established_reference` when
+  the claim tier is missing. An unsupported or missing rate status shows
+  Unknown, including when the payload still carries an established-reference
+  tier beside an unsupported channel. `lenr_proved` stays false;
+  `EQ-OPEN-*` stay OPEN.
+- Kasagi literature heat copy no longer calls the two catalog pairs
+  discovery-grade. Two entries from one study meet the catalog filter.
+  Point-specific uncertainty and replication are unconfirmed. The count
+  stays 2/26. `lenr_proved` stays false; `EQ-OPEN-*` stay OPEN.
+- `AGENTS.md` and `.github/BRANCHING.md` now record the live share as
+  **0.4.4-beta** at `98407b11` / #680, shipped 2026-12-22. Markers stay
+  **0.4.4-beta**. This note does not start a 0.4.5 train.
 - Bubble-lattice expected-event bookkeeping now uses simulated duration in
   seconds (`num_cycles / frequency_hz`). Two cycles at 20 kHz last 100 µs, not
   2 s. Duty on-time uses that physical duration. The legacy seconds-based

@@ -56,6 +56,83 @@ export function getProtonPhaseChartData(simulationData) {
   }));
 }
 
+const QUANTILE_KEYS = ['p05', 'p25', 'p50', 'p75', 'p95'];
+
+export function classifyRangeValue(value) {
+  if (value == null || value === '') return { status: 'missing', value: null };
+  const number = Number(value);
+  if (!Number.isFinite(number)) return { status: 'missing', value: null };
+  if (number === 0) return { status: 'exact_zero', value: 0 };
+  if (number < 0) return { status: 'missing', value: null };
+  return { status: 'ok', value: number };
+}
+
+export function log10PreservingSmallValues(value) {
+  const classified = classifyRangeValue(value);
+  if (classified.status !== 'ok') return null;
+  return Math.log10(classified.value);
+}
+
+function intervalIsCompleteAndOrdered(interval) {
+  const values = QUANTILE_KEYS.map((key) => classifyRangeValue(interval?.[key]));
+  if (values.some((row) => row.status === 'missing')) return false;
+  const numeric = values.map((row) => (row.status === 'exact_zero' ? 0 : row.value));
+  return numeric.every((value, index) => index === 0 || numeric[index - 1] <= value);
+}
+
+function fanRowFromSummary(name, summary, unit) {
+  const interval = summary?.credible_interval || {};
+  if (!intervalIsCompleteAndOrdered(interval)) {
+    return { omitted: true, reason: 'incomplete_or_misordered', name };
+  }
+  const logs = {
+    p05: log10PreservingSmallValues(interval.p05),
+    p25: log10PreservingSmallValues(interval.p25),
+    p50: log10PreservingSmallValues(interval.p50 ?? summary.median),
+    p75: log10PreservingSmallValues(interval.p75),
+    p95: log10PreservingSmallValues(interval.p95),
+  };
+  if (Object.values(logs).some((value) => value == null)) {
+    const zeroish = QUANTILE_KEYS.some((key) => classifyRangeValue(interval[key]).status === 'exact_zero');
+    return {
+      omitted: true,
+      reason: zeroish ? 'exact_zero' : 'incomplete_or_misordered',
+      name,
+    };
+  }
+  const censored = Boolean(summary?.is_saturated || summary?.censored);
+  return {
+    omitted: false,
+    name,
+    unit: unit || summary.unit || '',
+    status: censored ? 'censored' : 'ok',
+    endpoints: {
+      p05: interval.p05,
+      p50: interval.p50 ?? summary.median,
+      p95: interval.p95,
+      unit: unit || summary.unit || '',
+    },
+    median: logs.p50,
+    lower: logs.p05,
+    innerLowWidth: Math.max(0, logs.p25 - logs.p05),
+    innerHighWidth: Math.max(0, logs.p75 - logs.p25),
+    outerHighWidth: Math.max(0, logs.p95 - logs.p75),
+  };
+}
+
+function collectFanRows(entries) {
+  const rows = [];
+  const omitted = [];
+  entries.forEach(([name, summary, unit]) => {
+    const row = fanRowFromSummary(name, summary, unit);
+    if (row.omitted) omitted.push(row);
+    else rows.push(row);
+  });
+  rows.omittedCount = omitted.length;
+  rows.omitted = omitted;
+  return rows;
+}
+
 export function getUncertaintyFanData(simulationData) {
   const observables = simulationData?.collapse_uncertainty?.observables;
   if (!observables) return [];
@@ -65,48 +142,29 @@ export function getUncertaintyFanData(simulationData) {
     min_radius_um: 'Min radius',
     peak_field_v_m: 'Peak field',
   };
-  return Object.entries(observables).map(([key, summary]) => {
-    const interval = summary.credible_interval || {};
-    const toLog = (value) => Math.log10(Math.max(Number(value) || 0, 1e-30));
-    const p05 = toLog(interval.p05);
-    const p25 = toLog(interval.p25);
-    const p75 = toLog(interval.p75);
-    const p95 = toLog(interval.p95);
-    return {
-      name: labels[key] || key,
-      unit: summary.unit,
-      median: toLog(summary.median),
-      lower: p05,
-      innerLowWidth: Math.max(0, p25 - p05),
-      innerHighWidth: Math.max(0, p75 - p25),
-      outerHighWidth: Math.max(0, p95 - p75),
-    };
-  });
+  return collectFanRows(
+    Object.entries(observables).map(([key, summary]) => [
+      labels[key] || key,
+      summary,
+      summary?.unit,
+    ]),
+  );
 }
 
 /** Mechanism-level credible intervals from collapse_uncertainty.mechanisms. */
 export function getMechanismUncertaintyFanData(simulationData) {
   const mechanisms = simulationData?.collapse_uncertainty?.mechanisms;
   if (!mechanisms) return [];
-  return Object.entries(mechanisms)
-    .filter(([key]) => key !== 'total')
-    .map(([key, summary]) => {
-      const interval = summary.credible_interval || {};
-      const toLog = (value) => Math.log10(Math.max(Number(value) || 0, 1e-30));
-      const p05 = toLog(interval.p05);
-      const p25 = toLog(interval.p25);
-      const p75 = toLog(interval.p75);
-      const p95 = toLog(interval.p95);
-      return {
-        name: key.charAt(0).toUpperCase() + key.slice(1),
-        median: toLog(summary.median),
-        lower: p05,
-        innerLowWidth: Math.max(0, p25 - p05),
-        innerHighWidth: Math.max(0, p75 - p25),
-        outerHighWidth: Math.max(0, p95 - p75),
-      };
-    })
-    .sort((a, b) => b.median - a.median);
+  const rows = collectFanRows(
+    Object.entries(mechanisms)
+      .filter(([key]) => key !== 'total')
+      .map(([key, summary]) => [
+        key.charAt(0).toUpperCase() + key.slice(1),
+        summary,
+        summary?.unit || 'dimensionless',
+      ]),
+  );
+  return rows.sort((a, b) => b.median - a.median);
 }
 
 export function getCollapseTrajectoryData(simulationData) {

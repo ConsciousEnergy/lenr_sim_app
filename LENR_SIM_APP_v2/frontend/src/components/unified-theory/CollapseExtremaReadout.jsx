@@ -66,6 +66,14 @@ export default function CollapseExtremaReadout({ simulationData, testIdPrefix = 
         {PRODUCTION_EXTREMUM_FOLLOW_LABEL} Peak temperature, reporting-proxy pressure,
         field, and enhancement use that production extremum.
       </Typography>
+      {simulationData.collapse_results?.waveform_decision?.timeline && (
+        <Typography variant="caption" color="text.secondary" data-testid={tid('waveform-timeline-gap')}>
+          50-point timeline minimum{' '}
+          {formatRadiusUm(simulationData.collapse_results.waveform_decision.timeline.min_radius_um)}
+          {' '}cannot override the solver minimum. Sampling gap{' '}
+          {formatRadiusUm(simulationData.collapse_results.waveform_decision.sampling_gap_um)}.
+        </Typography>
+      )}
       <Alert severity="info" data-testid={tid('resolved-collapse-honesty')}>
         Resolved peaks are model output, not a laboratory collapse, nuclear event, or LENR
         result.

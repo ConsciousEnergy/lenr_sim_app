@@ -339,7 +339,7 @@ describe('AnalyticsPage honest metrics', () => {
     );
     expect(screen.getByTestId('literature-heat-comparison-panel')).toBeInTheDocument();
     expect(screen.getByTestId('literature-heat-comparison-kasagi-pairs')).toHaveTextContent(
-      'Kasagi discovery-grade pairs: 2',
+      'Kasagi catalog-filter pairs: 2',
     );
     expect(screen.getByTestId('analytics-5b-honesty')).toHaveTextContent(
       /lenr_proved: false/i,

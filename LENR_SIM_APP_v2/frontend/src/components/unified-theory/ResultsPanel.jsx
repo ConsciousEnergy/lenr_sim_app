@@ -15,16 +15,6 @@ import {
 import ExpandMoreIcon from '@mui/icons-material/ExpandMore';
 import Grid from '@mui/material/Grid';
 import HelpOutlineIcon from '@mui/icons-material/HelpOutline';
-import {
-  Bar,
-  BarChart,
-  CartesianGrid,
-  Cell,
-  ResponsiveContainer,
-  Tooltip as RechartsTooltip,
-  XAxis,
-  YAxis,
-} from 'recharts';
 import ReactionRateGovernancePanel from '../physics/ReactionRateGovernancePanel';
 import OpenQuestionsVirtualLab from '../physics/OpenQuestionsVirtualLab';
 import PredictionReadoutPanel from '../physics/PredictionReadoutPanel';
@@ -37,12 +27,10 @@ import {
   getMechanismUncertaintyFanData,
   getUncertaintyFanData,
 } from '../../utils/unifiedTheoryCharts';
-import {
-  formatPhysicsGovernedLabel,
-  formatTransmutationValidationChip,
-} from '../../utils/review03BadgeLabels';
+import { formatPhysicsGovernedLabel } from '../../utils/review03BadgeLabels';
 import { missingReactantName, normalizeDetailLevel } from '../../utils/review03ProgressiveDisclosure';
 import FirstResultCard from './FirstResultCard';
+import ReactionIdentityRecordsPanel from './ReactionIdentityRecordsPanel';
 import HeatBridgeHonestyChips from '../physics/HeatBridgeHonestyChips';
 import LiteratureHeatComparison, {
   resolveLiteratureHeatComparison,
@@ -58,6 +46,8 @@ import {
 } from '../../utils/solverGasLabels';
 import { hasRpKmComparison } from '../../utils/rpKmComparison';
 import PressureIdentificationPanel from './PressureIdentificationPanel';
+import CollapseUncertaintyPanel from './CollapseUncertaintyPanel';
+import RateObservationWindowPanel from './RateObservationWindowPanel';
 import PreviewProvenanceBanner from './PreviewProvenanceBanner';
 import { REPORTING_PROXY_PEAK_LABEL } from '../../utils/pressureReportingLabels';
 import {
@@ -250,7 +240,10 @@ export default function ResultsPanel({
           </Typography>
         )}
         <PressureIdentificationPanel simulationData={simulationData} />
-        <Typography>Compression Ratio: <strong>{simulationData.collapse_results?.compression_ratio?.toFixed(1)}x</strong></Typography>
+        <Typography data-testid="compression-initial-over-minimum">
+          Compression (initial radius / minimum, production grid):{' '}
+          <strong>{simulationData.collapse_results?.compression_ratio?.toFixed(1)}x</strong>
+        </Typography>
         {simulationData.collapse_results?.peak_field_v_m != null && (
           <Typography data-testid="peak-field-production">
             Peak field{followProduction}:{' '}
@@ -356,87 +349,15 @@ export default function ResultsPanel({
       </Box>
     </Paper>
   </Grid>
-  {fanData.length > 0 && (() => {
-    const uq = simulationData.collapse_uncertainty;
-    const sensitivity = uq?.sensitivity?.log10_total_enhancement_raw || {};
-    const ranked = Object.entries(sensitivity)
-      .sort((a, b) => b[1] - a[1])
-      .filter(([, weight]) => weight > 0.01);
-    return (
-      <Grid size={12}>
-        <Paper sx={{ p: 2 }} variant="outlined">
-          <Typography variant="h6" gutterBottom>
-            Collapse Uncertainty
-          </Typography>
-          <Divider sx={{ mb: 1 }} />
-          <Typography variant="caption" color="text.secondary" display="block" sx={{ mb: 1 }}>
-            Sobol predictive intervals over {uq?.inputs?.n_samples} samples
-            (seed {uq?.inputs?.seed}). Dark band is the interquartile range,
-            light band spans the 5th to 95th percentile, and the marker is
-            the median. Log10 scale, since the four quantities span many
-            decades.
-          </Typography>
-          <Box sx={{ height: 260 }}>
-            <ResponsiveContainer width="100%" height="100%">
-              <BarChart data={fanData} layout="vertical" barCategoryGap="30%">
-                <CartesianGrid strokeDasharray="3 3" />
-                <XAxis
-                  type="number"
-                  label={{ value: 'log10(value)', position: 'insideBottom', offset: -4 }}
-                />
-                <YAxis type="category" dataKey="name" width={130} />
-                <RechartsTooltip
-                  formatter={(value, name) => [Number(value).toFixed(2), name]}
-                />
-                <Bar dataKey="lower" stackId="fan" fill="transparent" />
-                <Bar dataKey="innerLowWidth" stackId="fan" fill="#42a5f5" fillOpacity={0.35} name="p05-p25" />
-                <Bar dataKey="innerHighWidth" stackId="fan" fill="#1565c0" fillOpacity={0.75} name="p25-p75" />
-                <Bar dataKey="outerHighWidth" stackId="fan" fill="#42a5f5" fillOpacity={0.35} name="p75-p95" />
-              </BarChart>
-            </ResponsiveContainer>
-          </Box>
-          {mechanismFanData.length > 0 && (
-            <Box sx={{ mt: 2 }}>
-              <Typography variant="subtitle2" gutterBottom>
-                Mechanism intervals (log10)
-              </Typography>
-              <Box sx={{ height: 220 }}>
-                <ResponsiveContainer width="100%" height="100%">
-                  <BarChart data={mechanismFanData} layout="vertical" barCategoryGap="30%">
-                    <CartesianGrid strokeDasharray="3 3" />
-                    <XAxis type="number" />
-                    <YAxis type="category" dataKey="name" width={110} />
-                    <RechartsTooltip
-                      formatter={(value, name) => [Number(value).toFixed(2), name]}
-                    />
-                    <Bar dataKey="lower" stackId="mfan" fill="transparent" />
-                    <Bar dataKey="innerLowWidth" stackId="mfan" fill="#66bb6a" fillOpacity={0.35} name="p05-p25" />
-                    <Bar dataKey="innerHighWidth" stackId="mfan" fill="#2e7d32" fillOpacity={0.75} name="p25-p75" />
-                    <Bar dataKey="outerHighWidth" stackId="mfan" fill="#66bb6a" fillOpacity={0.35} name="p75-p95" />
-                  </BarChart>
-                </ResponsiveContainer>
-              </Box>
-            </Box>
-          )}
-          {ranked.length > 0 && (
-            <Box sx={{ mt: 1 }}>
-              <Typography variant="caption" color="text.secondary">
-                Dominant contributors to the enhancement spread:{' '}
-                {ranked
-                  .map(([key, weight]) => `${key.replace(/_/g, ' ')} ${(weight * 100).toFixed(0)}%`)
-                  .join(', ')}
-              </Typography>
-            </Box>
-          )}
-          <Alert severity="warning" sx={{ mt: 1, py: 0 }}>
-            <Typography variant="caption">
-              {uq?.provenance?.note}
-            </Typography>
-          </Alert>
-        </Paper>
-      </Grid>
-    );
-  })()}
+  {(fanData.length > 0 || fanData.omittedCount > 0) && (
+    <Grid size={12}>
+      <CollapseUncertaintyPanel
+        simulationData={simulationData}
+        fanData={fanData}
+        mechanismFanData={mechanismFanData}
+      />
+    </Grid>
+  )}
 
   {/* Reaction-Rate Engine governance (v0.3.6-beta) */}
   {!missingReactant && (
@@ -458,6 +379,11 @@ export default function ResultsPanel({
     </Paper>
   </Grid>
   )}
+  {simulationData.rate_observation_window?.num_cycles ? (
+    <Grid size={12}>
+      <RateObservationWindowPanel simulationData={simulationData} />
+    </Grid>
+  ) : null}
 
   <Grid size={12}>
     <Paper sx={{ p: 2 }} variant="outlined">
@@ -527,71 +453,7 @@ export default function ResultsPanel({
     </Paper>
   </Grid>
   
-  {/* Parkhomov Transmutation Validation (v0.3.6-beta §3C) */}
-  {simulationData.transmutation_validation && (
-    <Grid size={12}>
-      <Paper sx={{ p: 2 }} variant="outlined">
-        <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', mb: 1 }}>
-          <Typography variant="h6" gutterBottom>
-            Reaction database match
-          </Typography>
-          {(() => {
-            const match = simulationData.transmutation_validation.parkhomov_match || 'none';
-            const total = simulationData.transmutation_validation.total_candidates || 0;
-            const color = match === 'exact' ? 'success' : match === 'partial' ? 'warning' : 'default';
-            const label = formatTransmutationValidationChip(match, total);
-            return <Chip label={label} color={color} size="small" />;
-          })()}
-        </Box>
-        <Divider sx={{ mb: 2 }} />
-        {(simulationData.transmutation_validation.matching_reactions || []).length > 0 ? (
-          <Box sx={{ display: 'grid', gap: 1 }}>
-            {simulationData.transmutation_validation.matching_reactions.slice(0, 5).map((rxn, idx) => {
-              const formatSide = (side) =>
-                (side || [])
-                  .map((e) => (e.A > 0 ? `${e.symbol}-${e.A}` : e.symbol))
-                  .join(' + ');
-              return (
-                <Box
-                  key={idx}
-                  sx={{
-                    display: 'flex',
-                    justifyContent: 'space-between',
-                    alignItems: 'center',
-                    p: 1,
-                    borderRadius: 1,
-                    bgcolor: 'action.hover',
-                  }}
-                >
-                  <Typography variant="body2" sx={{ fontFamily: 'monospace' }}>
-                    {formatSide(rxn.reactants)} {'->'} {formatSide(rxn.products)}
-                  </Typography>
-                  <Box sx={{ display: 'flex', gap: 1, alignItems: 'center' }}>
-                    <Chip label={rxn.category} size="small" variant="outlined" />
-                    <Chip
-                      label={`${(rxn.energy_mev || 0).toFixed(2)} MeV`}
-                      size="small"
-                      color="primary"
-                      variant="outlined"
-                    />
-                  </Box>
-                </Box>
-              );
-            })}
-          </Box>
-        ) : (
-          <Typography variant="body2" color="text.secondary">
-            No curated reaction-database entries matched the inferred host/reactant pathway
-            (branch, source, and missing conservation products are not asserted). The table
-            covers common Pd-D, Ni-H, Li-H, and Ti-D channels only.
-          </Typography>
-        )}
-        <Typography variant="caption" color="text.secondary" display="block" sx={{ mt: 1 }}>
-          Data: Dr. Alexander Parkhomov (2018), LENR Academy (curated subset).
-        </Typography>
-      </Paper>
-    </Grid>
-  )}
+  <ReactionIdentityRecordsPanel simulationData={simulationData} />
   </>
   )}
 

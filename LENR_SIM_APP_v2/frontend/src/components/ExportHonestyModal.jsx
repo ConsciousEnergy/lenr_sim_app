@@ -25,6 +25,7 @@ import {
  * @param {string} [props.confirmLabel]
  * @param {string} [props.testIdPrefix]
  * @param {boolean} [props.confirming]
+ * @param {React.ReactNode} [props.preview]
  */
 export default function ExportHonestyModal({
   open,
@@ -34,6 +35,7 @@ export default function ExportHonestyModal({
   confirmLabel = 'Download',
   testIdPrefix = 'export-honesty',
   confirming = false,
+  preview = null,
 }) {
   const [acknowledged, setAcknowledged] = React.useState(false);
 
@@ -56,6 +58,7 @@ export default function ExportHonestyModal({
             This download is <strong>simulation model output</strong>, not a
             laboratory measurement or LENR proof.
           </Typography>
+          {preview}
           <Stack direction="row" spacing={0.5} useFlexGap flexWrap="wrap">
             <Chip
               size="small"

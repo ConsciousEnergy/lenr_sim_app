@@ -43,11 +43,16 @@ class KGRPDiagnostics:
     nearest_integer_harmonic: int
     detuning: float               # fractional distance to nearest integer lock
     is_locked: bool
-    compression_invariant: float  # R0 / R_min (dimensionless)
+    compression_invariant: float  # sampled max / sampled min (dimensionless)
     mach_invariant: float         # |R_dot|_max / c_sound
     claim_tier: str = CLAIM_TIER
     references: List[str] = field(default_factory=lambda: list(REFERENCES))
     notes: str = ""
+    phase_lock_status: str = "insufficient_evidence"
+    peak_bin_is_diagnostic: bool = True
+    lock_policy: str = "unresolved_pending_owner_choice"
+    evidence_checks: Dict[str, object] = field(default_factory=dict)
+    claim_limit: str = ""
 
     def as_dict(self) -> Dict[str, object]:
         return {
@@ -62,6 +67,11 @@ class KGRPDiagnostics:
             "claim_tier": self.claim_tier,
             "references": list(self.references),
             "notes": self.notes,
+            "phase_lock_status": self.phase_lock_status,
+            "peak_bin_is_diagnostic": bool(self.peak_bin_is_diagnostic),
+            "lock_policy": self.lock_policy,
+            "evidence_checks": dict(self.evidence_checks),
+            "claim_limit": self.claim_limit,
         }
 
 
@@ -88,18 +98,29 @@ def compute_kgrp_diagnostics(
 ) -> KGRPDiagnostics:
     """Compute harmonic-locking diagnostics for an RP collapse trace (6a, RORO).
 
-    Locking is reported when the collapse response sits within ``lock_tolerance``
-    of an integer multiple of the drive frequency (n:1 sub/super-harmonic lock).
+    The Fourier peak bin, locking ratio, and detuning stay diagnostic. Current
+    records return insufficient evidence for phase locking; ``is_locked`` stays
+    false until a later lock policy is chosen.
     """
     t = np.asarray(time_series, dtype=float)
     r = np.asarray(radius_series, dtype=float)
+    from app.physics_engine.kgrp_phase_lock import assess_phase_lock_evidence
+
     if t.size < 4 or r.size != t.size:
+        evidence = assess_phase_lock_evidence(
+            t, r, float(drive_frequency_hz), lock_tolerance=lock_tolerance
+        )
         return KGRPDiagnostics(
             drive_frequency_hz=float(drive_frequency_hz),
             collapse_frequency_hz=0.0, locking_ratio=0.0,
             nearest_integer_harmonic=0, detuning=1.0, is_locked=False,
             compression_invariant=1.0, mach_invariant=0.0,
             notes="Insufficient samples for diagnostics.",
+            phase_lock_status=str(evidence["phase_lock_status"]),
+            peak_bin_is_diagnostic=True,
+            lock_policy=str(evidence["lock_policy"]),
+            evidence_checks=dict(evidence["evidence_checks"]),
+            claim_limit=str(evidence["claim_limit"]),
         )
 
     dt = float(np.mean(np.diff(t)))
@@ -108,7 +129,12 @@ def compute_kgrp_diagnostics(
     locking_ratio = collapse_freq / drive
     nearest = int(round(locking_ratio)) if locking_ratio > 0 else 0
     detuning = abs(locking_ratio - nearest) if nearest > 0 else 1.0
-    is_locked = nearest >= 1 and detuning <= lock_tolerance
+    # Peak bin stays diagnostic. A lock claim needs the evidence checks and a
+    # later owner policy; current records return insufficient evidence.
+    evidence = assess_phase_lock_evidence(
+        t, r, drive, lock_tolerance=lock_tolerance, peak_frequency_hz=collapse_freq
+    )
+    is_locked = False
 
     r_min = max(float(np.min(r)), 1e-30)
     compression = float(np.max(r)) / r_min
@@ -126,8 +152,14 @@ def compute_kgrp_diagnostics(
         mach_invariant=mach,
         notes=(
             "Harmonic-locking diagnostics (Mulnix KG-RP). Speculative: locking "
-            "is a necessary-not-sufficient condition for the MeV-gap hypothesis."
+            "is a necessary-not-sufficient condition for the MeV-gap hypothesis. "
+            "Insufficient evidence for phase locking on this record."
         ),
+        phase_lock_status=str(evidence["phase_lock_status"]),
+        peak_bin_is_diagnostic=True,
+        lock_policy=str(evidence["lock_policy"]),
+        evidence_checks=dict(evidence["evidence_checks"]),
+        claim_limit=str(evidence["claim_limit"]),
     )
 
 

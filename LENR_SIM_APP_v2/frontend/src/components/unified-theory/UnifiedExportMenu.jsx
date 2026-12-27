@@ -68,6 +68,16 @@ export default function UnifiedExportMenu({
       >
         <MenuItem
           disabled={!hasCommittedRun}
+          onClick={runOrClose(onSaveThisRun)}
+          data-testid="unified-export-save-run"
+        >
+          <ListItemIcon>
+            <SaveIcon fontSize="small" />
+          </ListItemIcon>
+          <ListItemText primary="Save this bubble run" secondary="Frozen request + response + sample" />
+        </MenuItem>
+        <MenuItem
+          disabled={!hasCommittedRun}
           onClick={runOrClose(onExportSummaryCsv)}
           data-testid="unified-export-summary-csv"
         >
@@ -75,8 +85,8 @@ export default function UnifiedExportMenu({
             <DownloadIcon fontSize="small" />
           </ListItemIcon>
           <ListItemText
-            primary="Summary CSV"
-            secondary="50-row enhancement timeline summary"
+            primary="Export timeline"
+            secondary="50-row summary with unrounded time_s"
           />
         </MenuItem>
         <MenuItem
@@ -99,18 +109,8 @@ export default function UnifiedExportMenu({
           </ListItemIcon>
           <ListItemText
             primary="Unified model JSON"
-            secondary="Honesty-gated model run JSON"
+            secondary="Separate calculation, not the bubble archive"
           />
-        </MenuItem>
-        <MenuItem
-          disabled={!hasCommittedRun}
-          onClick={runOrClose(onSaveThisRun)}
-          data-testid="unified-export-save-run"
-        >
-          <ListItemIcon>
-            <SaveIcon fontSize="small" />
-          </ListItemIcon>
-          <ListItemText primary="Save model run" secondary="Frozen request + response + sample" />
         </MenuItem>
         <Divider />
         <MenuItem

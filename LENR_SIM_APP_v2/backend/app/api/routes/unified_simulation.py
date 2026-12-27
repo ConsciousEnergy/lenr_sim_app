@@ -22,12 +22,17 @@ from app.physics_engine.scientific_guardrails import (
     compute_alkali_activity_factor,
     compute_electrolyte_activity_multiplier,
     get_electrolyte_evidence_weight,
-    normalize_electrolyte_species,
 )
-from app.physics_engine.parkhomov_validation import (
-    validate_transmutation,
-    infer_default_products,
-    infer_default_reactants,
+from app.physics_engine.electrolyte_resolution import (
+    require_predictive_electrolyte,
+    resolve_electrolyte_blocks,
+    resolve_request_electrolyte,
+)
+from app.physics_engine.reaction_identity_records import (
+    build_reaction_identity_records,
+    lookup_exploratory_table,
+    stamp_exploratory_candidate,
+    stamp_shell_pairing_exploratory,
 )
 from app.physics_engine.constants import MAX_ENHANCEMENT_FACTOR
 from app.physics_engine.bubble_mechanism_composition import build_prediction_report
@@ -51,6 +56,31 @@ _REACTION_SPEC_DESCRIPTION = (
 
 def _reaction_spec_block(identity: Any, requested_reactant: str) -> Dict[str, Any]:
     return {**identity.as_dict(), "requested_reactant": requested_reactant}
+
+
+def _attach_identity_records(
+    *,
+    identity: Any,
+    rate_block: Dict[str, Any],
+    transmutation_validation: Dict[str, Any],
+    loading_ratio: float,
+    rate_basis: Optional[str],
+    open_questions: Dict[str, Any],
+) -> tuple[Dict[str, Any], Dict[str, Any], Dict[str, Any]]:
+    records = build_reaction_identity_records(
+        identity=identity,
+        rate_block=rate_block,
+        transmutation_validation=transmutation_validation,
+        loading_ratio=loading_ratio,
+        rate_basis=rate_basis,
+        open_questions=open_questions,
+    )
+    stamped_table = stamp_exploratory_candidate(
+        transmutation_validation,
+        selected_reaction_id=identity.spec.reaction_id,
+    )
+    stamped_rate = stamp_shell_pairing_exploratory(rate_block, records)
+    return records, stamped_table, stamped_rate
 
 
 def _hip04_transparency_fields(
@@ -556,6 +586,14 @@ class SimulationResponse(BaseModel):
     reaction_spec: Dict[str, Any] = Field(
         default_factory=dict, description=_REACTION_SPEC_DESCRIPTION
     )
+    reaction_identity_records: Dict[str, Any] = Field(
+        default_factory=dict,
+        description=(
+            "Selected rate branch, exploratory table candidate, and hypothetical "
+            "heat scenario as separate records. A table row does not authenticate "
+            "the calculated branch. lenr_proved stays false."
+        ),
+    )
     observables_provenance: Dict[str, Any] = Field(
         default_factory=dict,
         description=(
@@ -590,13 +628,18 @@ class CompareResponse(BaseModel):
 # Helper function to create simulation config
 def create_simulation_config(request: SimulationRequest) -> Dict[str, Any]:
     """Convert API request to simulation config dict."""
-    # Preserve top-level electrolyte as authoritative; lattice values are fallback-compatible.
-    electrolyte_family = (request.electrolyte.family or request.lattice.electrolyte_family).lower()
-    electrolyte_species = normalize_electrolyte_species(
-        electrolyte_family,
-        request.electrolyte.species or request.lattice.electrolyte_species,
+    resolved = require_predictive_electrolyte(resolve_request_electrolyte(request))
+    logger.info(
+        "Electrolyte source=%s family=%s species=%s molarity=%s solvent=%s",
+        resolved.source,
+        resolved.family,
+        resolved.species,
+        resolved.molarity_mol_l,
+        resolved.solvent_type,
     )
-    electrolyte_molarity = request.electrolyte.molarity_mol_l
+    electrolyte_family = resolved.family
+    electrolyte_species = resolved.species
+    electrolyte_molarity = resolved.molarity_mol_l
     return {
         "host_material": request.material.host_material,
         "reactant": request.material.reactant,
@@ -616,9 +659,9 @@ def create_simulation_config(request: SimulationRequest) -> Dict[str, Any]:
         "electrolyte_family": electrolyte_family,
         "electrolyte_species": electrolyte_species,
         "electrolyte_molarity_mol_l": electrolyte_molarity,
-        "electrolyte_solvent_type": request.electrolyte.solvent_type,
-        "electrolyte_ph_proxy": request.electrolyte.ph_proxy,
-        "electrolyte_ionic_strength_proxy": request.electrolyte.ionic_strength_proxy,
+        "electrolyte_solvent_type": resolved.solvent_type,
+        "electrolyte_ph_proxy": resolved.ph_proxy,
+        "electrolyte_ionic_strength_proxy": resolved.ionic_strength_proxy,
         "use_theory_pipeline": request.use_theory_pipeline,
         "enabled_theories": request.enabled_theories,
         "theory_configs": request.theory_configs,
@@ -634,6 +677,7 @@ def _compute_unified_simulation(request: SimulationRequest):
     without blocking the event loop during the physics run.
     """
     try:
+        require_predictive_electrolyte(resolve_request_electrolyte(request))
         # Import here to avoid circular imports
         from app.physics_engine.unified_lenr_model import (
             UnifiedLENRModel, SimulationConfig, MaterialProperties, ReactantProperties
@@ -679,12 +723,10 @@ def _compute_unified_simulation(request: SimulationRequest):
         # Set simulation parameters
         config.time_steps = request.time_steps
         config.total_time = request.total_time
-        config.electrolyte_family = (request.electrolyte.family or request.lattice.electrolyte_family).lower()
-        config.electrolyte_species = normalize_electrolyte_species(
-            config.electrolyte_family,
-            request.electrolyte.species or request.lattice.electrolyte_species,
-        )
-        config.electrolyte_molarity_mol_l = request.electrolyte.molarity_mol_l
+        resolved = require_predictive_electrolyte(resolve_request_electrolyte(request))
+        config.electrolyte_family = resolved.family
+        config.electrolyte_species = resolved.species
+        config.electrolyte_molarity_mol_l = resolved.molarity_mol_l
         config.use_theory_pipeline = request.use_theory_pipeline
         config.enabled_theories = request.enabled_theories
         config.theory_configs = request.theory_configs
@@ -707,6 +749,7 @@ def _compute_unified_simulation(request: SimulationRequest):
             electrolyte_species=config.electrolyte_species,
             electrolyte_molarity_mol_l=config.electrolyte_molarity_mol_l,
         )
+        electrolyte_diagnostics.update(resolved.diagnostics_fields())
         
         # Run simulation
         model = UnifiedLENRModel(config)
@@ -729,16 +772,9 @@ def _compute_unified_simulation(request: SimulationRequest):
         # Convert thresholds to Python bools
         thresholds = {k: bool(v) for k, v in result.thresholds_met.items()}
 
-        # Parkhomov transmutation validation (v0.3.6-beta §3B)
-        nuclear_reactants = infer_default_reactants(
+        # Exploratory table candidate. Not the selected rate branch.
+        transmutation_validation = lookup_exploratory_table(
             request.material.host_material, request.material.reactant
-        )
-        inferred_products = infer_default_products(
-            request.material.host_material, request.material.reactant
-        )
-        transmutation_validation = validate_transmutation(
-            reactants=nuclear_reactants,
-            products=inferred_products,
         )
 
         # Additive reaction-rate engine + optional UQ + shell-pairing branching.
@@ -754,6 +790,19 @@ def _compute_unified_simulation(request: SimulationRequest):
             result=result,
             rate_block=reaction_rate_engine_block,
             route_mode=route_mode,
+        )
+        simulate_identity = resolve_reaction_identity(config)
+        (
+            reaction_identity_records,
+            transmutation_validation,
+            reaction_rate_engine_block,
+        ) = _attach_identity_records(
+            identity=simulate_identity,
+            rate_block=reaction_rate_engine_block,
+            transmutation_validation=transmutation_validation,
+            loading_ratio=float(request.lattice.loading_ratio),
+            rate_basis="uniform_on_state",
+            open_questions=open_questions,
         )
 
         hip04_fields = _hip04_transparency_fields(
@@ -849,11 +898,14 @@ def _compute_unified_simulation(request: SimulationRequest):
             reaction_rate_engine=reaction_rate_engine_block,
             open_questions=open_questions,
             reaction_spec=_reaction_spec_block(
-                resolve_reaction_identity(config), request.material.reactant
+                simulate_identity, request.material.reactant
             ),
+            reaction_identity_records=reaction_identity_records,
         )
         return response, model
-        
+
+    except HTTPException:
+        raise
     except Exception as e:
         raise _client_safe_error("Unified simulation error", e)
 
@@ -882,6 +934,8 @@ async def run_unified_simulation(request: SimulationRequest):
             transparency["persistence"] = persistence
             response.analytics_transparency = transparency
         return response
+    except HTTPException:
+        raise
     except Exception as e:
         raise _client_safe_error("Unified simulation error", e)
 
@@ -1055,6 +1109,8 @@ def _kgrp_block_from_timeline(
         diagnostics = compute_kgrp_diagnostics(
             times, radii_m, float(drive_frequency_hz), sound_speed_m_s=float(sound_speed_m_s)
         )
+        from app.physics_engine.waveform_decision import sampled_compression_readout
+
         return {
             **diagnostics.as_dict(),
             "scenario": "kgrp_harmonic_locking_separate",
@@ -1066,9 +1122,44 @@ def _kgrp_block_from_timeline(
                 "trace_source": "enhancement_timeline (uniform normalized_time samples)",
             },
             "not_main_solver_extrema": True,
+            "compression_readout": sampled_compression_readout(
+                compression_invariant=float(diagnostics.compression_invariant),
+                sample_count=int(times.size),
+            ),
         }
     except Exception as exc:  # pragma: no cover - defensive, must not break core
         logger.warning("KG-RP diagnostics skipped: %s", exc)
+        return {}
+
+
+def _waveform_decision_block(
+    timeline: List[Dict[str, Any]],
+    collapse_result: Any,
+    collapse_extrema_readout: Dict[str, Any],
+    *,
+    initial_radius_um: float,
+) -> Dict[str, Any]:
+    """Timeline cannot override solver minima. Returns {} if the block fails."""
+    try:
+        from app.physics_engine.waveform_decision import build_waveform_decision
+
+        resolved = (collapse_extrema_readout or {}).get("resolved") or {}
+        resolved_min = resolved.get("min_radius_m") or {}
+        return build_waveform_decision(
+            timeline,
+            production_min_radius_um=float(collapse_result.min_radius) * 1e6,
+            production_min_time_s=float(collapse_result.collapse_time),
+            resolved_min_radius_um=(
+                float(resolved_min["value_um"]) if resolved_min.get("value_um") is not None else None
+            ),
+            resolved_min_time_s=(
+                float(resolved_min["time_s"]) if resolved_min.get("time_s") is not None else None
+            ),
+            initial_radius_um=float(initial_radius_um),
+            compression_ratio=float(collapse_result.compression_ratio),
+        )
+    except Exception as exc:  # pragma: no cover - defensive, must not break core
+        logger.warning("Waveform decision block skipped: %s", exc)
         return {}
 
 
@@ -1705,10 +1796,38 @@ class BubbleLatticeResponse(BaseModel):
     collapse_uncertainty: Dict[str, Any] = Field(
         default_factory=dict,
         description=(
-            "Additive, opt-in Sobol predictive intervals for the collapse "
+            "Additive, opt-in Sobol conditional model ranges for the collapse "
             "observables and the mechanism breakdown. Populated only when "
-            "include_uncertainty is true; previously only the reaction rate "
-            "carried an interval while peak T/P/R_min were bare point estimates."
+            "include_uncertainty is true. These ranges are not measurement "
+            "coverage and are not predictive intervals."
+        ),
+    )
+    run_id: str = Field(
+        default="",
+        description=(
+            "Additive calculation identity shared by estimates and any attached "
+            "bands on this bubble-lattice response."
+        ),
+    )
+    quantity_identity: Dict[str, Any] = Field(
+        default_factory=dict,
+        description=(
+            "Additive quantity_id / model_id / run_id / scope for the "
+            "electrolyte-adjusted headline factor. Not joinable to "
+            "collapse_uncertainty.mechanisms.total."
+        ),
+    )
+    model_dependencies: Dict[str, Any] = Field(
+        default_factory=dict,
+        description=(
+            "Additive Used-by map for controls on this bubble-lattice path."
+        ),
+    )
+    rate_observation_window: Dict[str, Any] = Field(
+        default_factory=dict,
+        description=(
+            "Additive startup maximum, per-cycle statistic, integrated count, "
+            "and named observation window for the reported peak rate."
         ),
     )
     dynamics_comparison: Dict[str, Any] = Field(
@@ -1777,6 +1896,14 @@ class BubbleLatticeResponse(BaseModel):
     )
     reaction_spec: Dict[str, Any] = Field(
         default_factory=dict, description=_REACTION_SPEC_DESCRIPTION
+    )
+    reaction_identity_records: Dict[str, Any] = Field(
+        default_factory=dict,
+        description=(
+            "Selected rate branch, exploratory table candidate, and hypothetical "
+            "heat scenario as separate records. A table row does not authenticate "
+            "the calculated branch. lenr_proved stays false."
+        ),
     )
 
 
@@ -1863,12 +1990,15 @@ async def run_bubble_lattice_simulation(request: BubbleLatticeRequest):
             validation["persistence"] = persistence
             response.validation = validation
         return response
+    except HTTPException:
+        raise
     except Exception as e:
         raise _client_safe_error("Bubble-lattice simulation error", e)
 
 
 def _compute_bubble_lattice_simulation(request: BubbleLatticeRequest) -> BubbleLatticeResponse:
     """Synchronous, CPU-bound part of ``/bubble-lattice`` (runs in the threadpool)."""
+    require_predictive_electrolyte(resolve_request_electrolyte(request))
     # Log incoming request for debugging
     logger.info(f"Bubble-lattice request received:")
     logger.info(f"  Bubble: radius={request.bubble.initial_radius_um}μm, pressure={request.bubble.driving_pressure_bar}bar, freq={request.bubble.frequency_khz}kHz, temp={request.bubble.ambient_temperature_k}K")
@@ -2026,29 +2156,23 @@ def _compute_bubble_lattice_simulation(request: BubbleLatticeRequest) -> BubbleL
         )
         
         # Clamp peak enhancement to the theory-level cap (constants.py)
-        # Canonical electrolyte source is top-level request.electrolyte; lattice fields
-        # remain fallback-compatible for older clients.
-        family = (
-            request.electrolyte.family
-            or request.lattice.electrolyte_family
-            or "li"
-        ).lower()
-        species = normalize_electrolyte_species(
-            family,
-            request.electrolyte.species or request.lattice.electrolyte_species,
+        # Absent/empty top-level chemistry inherits the legacy lattice block.
+        # A populated top-level block owns the whole chemistry record.
+        resolved = require_predictive_electrolyte(resolve_request_electrolyte(request))
+        logger.info(
+            "Bubble-lattice electrolyte source=%s family=%s species=%s molarity=%s solvent=%s",
+            resolved.source,
+            resolved.family,
+            resolved.species,
+            resolved.molarity_mol_l,
+            resolved.solvent_type,
         )
-        molarity = float(
-            request.electrolyte.molarity_mol_l
-            if request.electrolyte.molarity_mol_l is not None
-            else (request.lattice.electrolyte_molarity_mol_l or 0.0)
-        )
-        solvent_type = request.electrolyte.solvent_type or request.lattice.solvent_type
-        ph_proxy = request.electrolyte.ph_proxy if request.electrolyte.ph_proxy is not None else request.lattice.ph_proxy
-        ionic_strength_proxy = (
-            request.electrolyte.ionic_strength_proxy
-            if request.electrolyte.ionic_strength_proxy is not None
-            else request.lattice.ionic_strength_proxy
-        )
+        family = resolved.family
+        species = resolved.species
+        molarity = float(resolved.molarity_mol_l)
+        solvent_type = resolved.solvent_type
+        ph_proxy = resolved.ph_proxy
+        ionic_strength_proxy = resolved.ionic_strength_proxy
         evidence_weight = get_electrolyte_evidence_weight(family)
         alkali_activity_factor = compute_alkali_activity_factor(molarity)
         electrolyte_multiplier = compute_electrolyte_activity_multiplier(family, molarity, species)
@@ -2062,6 +2186,7 @@ def _compute_bubble_lattice_simulation(request: BubbleLatticeRequest) -> BubbleL
             "solvent_type": solvent_type,
             "ph_proxy": ph_proxy,
             "ionic_strength_proxy": ionic_strength_proxy,
+            **resolved.diagnostics_fields(),
         })
 
         from app.physics_engine.pressure_choice import (
@@ -2344,6 +2469,43 @@ def _compute_bubble_lattice_simulation(request: BubbleLatticeRequest) -> BubbleL
                 "Spacetime sample buffer build failed; continuing without it"
             )
         
+        from app.physics_engine.bubble_lattice_dependencies import (
+            bubble_lattice_model_dependencies,
+        )
+        from app.physics_engine.interval_contract import (
+            bubble_lattice_run_id,
+            collapse_observable_estimate_identity,
+            headline_quantity_identity,
+            used_bubble_lattice_identity_payload,
+        )
+        from app.physics_engine.rate_observation_window import (
+            build_rate_observation_window,
+        )
+
+        run_id = bubble_lattice_run_id(
+            used_bubble_lattice_identity_payload(
+                initial_radius_um=float(request.bubble.initial_radius_um),
+                driving_pressure_bar=float(request.bubble.driving_pressure_bar),
+                frequency_khz=float(request.bubble.frequency_khz),
+                ambient_temperature_k=float(request.bubble.ambient_temperature_k),
+                host_material=str(request.material.host_material),
+                reactant=str(request.material.reactant),
+                loading_ratio=float(request.lattice.loading_ratio),
+                electrolyte_family=str(family),
+                electrolyte_species=species,
+                electrolyte_molarity_mol_l=float(molarity),
+                solvent_type=str(solvent_type or "d2o"),
+                num_cycles=int(request.num_cycles),
+                rate_mode=str(request.rate_mode),
+                enhancement_pressure_choice=str(pressure_choice),
+                include_uncertainty=bool(request.include_uncertainty),
+                uncertainty_samples=int(request.uncertainty_samples),
+                random_seed=request.random_seed,
+            )
+        )
+        quantity_identity = headline_quantity_identity(run_id)
+        model_dependencies = bubble_lattice_model_dependencies()
+
         # Opt-in Sobol intervals for the collapse observables and mechanisms.
         # Non-fatal by construction: a UQ failure must not break the core response.
         collapse_uncertainty: Dict[str, Any] = {}
@@ -2368,8 +2530,10 @@ def _compute_bubble_lattice_simulation(request: BubbleLatticeRequest) -> BubbleL
                         # Bounded independently of the rate-engine sample count: each
                         # sample re-evaluates the mechanism breakdown.
                         n_samples=min(request.uncertainty_samples, 256),
+                        requested_draws=int(request.uncertainty_samples),
                         seed=request.random_seed,
                         material=request.material.host_material,
+                        run_id=run_id,
                     ),
                     0.0,
                 )
@@ -2442,16 +2606,9 @@ def _compute_bubble_lattice_simulation(request: BubbleLatticeRequest) -> BubbleL
 
         validated_window, soft_window, outside_supported_range = classify_molarity_window(molarity)
 
-        # Parkhomov transmutation validation (v0.3.6-beta §3B)
-        nuclear_reactants = infer_default_reactants(
+        # Exploratory table candidate. Not the selected rate branch.
+        transmutation_validation = lookup_exploratory_table(
             request.material.host_material, request.material.reactant
-        )
-        inferred_products = infer_default_products(
-            request.material.host_material, request.material.reactant
-        )
-        transmutation_validation = validate_transmutation(
-            reactants=nuclear_reactants,
-            products=inferred_products,
         )
 
         # Additive reaction-rate engine + optional UQ + shell-pairing + KG-RP.
@@ -2494,6 +2651,18 @@ def _compute_bubble_lattice_simulation(request: BubbleLatticeRequest) -> BubbleL
                 (reaction_rate_engine_block.get("kgrp") or {}).get("is_locked")
             ),
         )
+        (
+            reaction_identity_records,
+            transmutation_validation,
+            reaction_rate_engine_block,
+        ) = _attach_identity_records(
+            identity=reaction_identity,
+            rate_block=reaction_rate_engine_block,
+            transmutation_validation=transmutation_validation,
+            loading_ratio=float(request.lattice.loading_ratio),
+            rate_basis="collapse_peak",
+            open_questions=open_questions,
+        )
 
         collapse_trajectory = model.get_collapse_trajectory()
         pressure_trace: Dict[str, Any] = {}
@@ -2527,6 +2696,14 @@ def _compute_bubble_lattice_simulation(request: BubbleLatticeRequest) -> BubbleL
                 "max_temperature_k": sanitize_float(collapse_result.max_temperature, 300.0),
                 "max_pressure_bar": sanitize_float(collapse_result.max_pressure / 1e5, 1.0),
                 "compression_ratio": sanitize_float(collapse_result.compression_ratio, 1.0),
+                "compression_readout": {
+                    "kind": "initial_radius_over_minimum",
+                    "label": "initial radius / minimum",
+                    "resolution": "production_output_grid",
+                    "initial_radius_um": sanitize_float(request.bubble.initial_radius_um, 10.0),
+                    "minimum_radius_um": sanitize_float(collapse_result.min_radius * 1e6, 0.1),
+                    "value": sanitize_float(collapse_result.compression_ratio, 1.0),
+                },
                 "collapse_time_us": sanitize_float(collapse_result.collapse_time * 1e6, 0.0),
                 "peak_field_v_m": sanitize_float(collapse_result.double_layer_field_peak, 0.0),
                 "peak_enhancement": sanitize_float(capped_enhancement, 1.0),
@@ -2545,6 +2722,26 @@ def _compute_bubble_lattice_simulation(request: BubbleLatticeRequest) -> BubbleL
                 # grid; resolved integrator extrema sit beside them with their
                 # own times. Peak T/P/field/enhancement still follow production.
                 "collapse_extrema_readout": collapse_extrema_readout,
+                "waveform_decision": sanitize_dict(
+                    _waveform_decision_block(
+                        timeline,
+                        collapse_result,
+                        collapse_extrema_readout,
+                        initial_radius_um=float(request.bubble.initial_radius_um),
+                    ),
+                    0.0,
+                ),
+                "quantity_identity": {
+                    "min_radius_um": collapse_observable_estimate_identity(
+                        quantity_key="min_radius_um", run_id=run_id
+                    ),
+                    "max_temperature_k": collapse_observable_estimate_identity(
+                        quantity_key="peak_temperature_k", run_id=run_id
+                    ),
+                    "peak_field_v_m": collapse_observable_estimate_identity(
+                        quantity_key="peak_field_v_m", run_id=run_id
+                    ),
+                },
             },
             proton_phases=corrected_proton_phases,
             enhancement_timeline=timeline,
@@ -2556,6 +2753,9 @@ def _compute_bubble_lattice_simulation(request: BubbleLatticeRequest) -> BubbleL
             pressure_basis=pressure_basis,
             schedule_provenance=schedule_provenance,
             collapse_uncertainty=collapse_uncertainty,
+            run_id=run_id,
+            quantity_identity=quantity_identity,
+            model_dependencies=model_dependencies,
             pressure_fields=sanitize_dict(
                 build_pressure_fields(
                     PressureFieldsInput(
@@ -2587,6 +2787,7 @@ def _compute_bubble_lattice_simulation(request: BubbleLatticeRequest) -> BubbleL
                 "pressure_gpa": sanitize_float(collapse_result.max_pressure / 1e9, 0.0001),
                 "electric_field_v_m": sanitize_float(collapse_result.double_layer_field_peak, 0.0),
                 "enhancement_factor": sanitize_float(capped_enhancement, 1.0),
+                "quantity_identity": quantity_identity,
                 "enhancement_pressure_pa": sanitize_float(
                     peak_enhancement_pressure_pa, 0.0
                 ),
@@ -2656,6 +2857,15 @@ def _compute_bubble_lattice_simulation(request: BubbleLatticeRequest) -> BubbleL
             reaction_spec=_reaction_spec_block(
                 reaction_identity, request.material.reactant
             ),
+            rate_observation_window=build_rate_observation_window(
+                num_cycles=int(request.num_cycles),
+                simulated_duration_s=float(run_duration_s),
+                timeline=timeline,
+                peak_enhancement=float(capped_enhancement),
+                rate_block=reaction_rate_engine_block,
+                open_questions=open_questions,
+            ),
+            reaction_identity_records=reaction_identity_records,
         )
         return response
         
@@ -2741,22 +2951,15 @@ async def bubble_lattice_websocket(websocket: WebSocket):
             bulk_modulus=base.bulk_modulus,
             reaction=stream_reaction if stream_reaction.has_kinematics else None,
         )
-        electrolyte_payload = params.get("electrolyte", {}) or {}
-        lattice_payload = params.get("lattice", {}) or {}
-        family = (
-            electrolyte_payload.get("family")
-            or lattice_payload.get("electrolyte_family")
-            or "li"
-        ).lower()
-        species = normalize_electrolyte_species(
-            family,
-            electrolyte_payload.get("species") or lattice_payload.get("electrolyte_species"),
+        resolved = require_predictive_electrolyte(
+            resolve_electrolyte_blocks(
+                electrolyte=params.get("electrolyte"),
+                lattice=params.get("lattice"),
+            )
         )
-        molarity = float(
-            electrolyte_payload.get("molarity_mol_l")
-            if electrolyte_payload.get("molarity_mol_l") is not None
-            else lattice_payload.get("electrolyte_molarity_mol_l", 0.3)
-        )
+        family = resolved.family
+        species = resolved.species
+        molarity = float(resolved.molarity_mol_l)
         electrolyte_multiplier = compute_electrolyte_activity_multiplier(family, molarity, species)
         
         # Create model
@@ -2852,6 +3055,14 @@ async def bubble_lattice_websocket(websocket: WebSocket):
         
     except WebSocketDisconnect:
         logger.info("WebSocket disconnected for bubble-lattice simulation")
+    except HTTPException as exc:
+        try:
+            await websocket.send_json({
+                "type": "error",
+                "message": exc.detail,
+            })
+        except Exception:
+            pass
     except Exception as e:
         logger.error("WebSocket error in bubble-lattice simulation: %s", e, exc_info=True)
         try:

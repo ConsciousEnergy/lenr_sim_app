@@ -155,7 +155,7 @@ export default function LiteratureHeatComparison({
                 size="small"
                 color="info"
                 variant="outlined"
-                label="discovery-grade calorimetry pair (analytics flag)"
+                label="catalog-filter pair; point uncertainty and replication unconfirmed"
                 data-testid={`${testIdPrefix}-kasagi-pair-${row.literature_id}`}
                 sx={{ height: 18, fontSize: '0.6rem' }}
               />

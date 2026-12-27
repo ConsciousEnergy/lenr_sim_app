@@ -17,6 +17,9 @@ const SIM = {
 describe('ResultsPanel epistemic posture', () => {
   test('labels collapse outputs as modelled / contested hydro', () => {
     render(<ResultsPanel simulationData={SIM} parameters={{}} onOpenGlossary={() => {}} />);
+    expect(screen.getByTestId('compression-initial-over-minimum')).toHaveTextContent(
+      'Compression (initial radius / minimum, production grid): 10.0x',
+    );
     expect(screen.getByTestId('collapse-hydro-chip')).toHaveTextContent('Modelled / Contested Hydro');
     expect(
       screen.getByText(/Hydrodynamic collapse outputs are modelled enhancement \/ contested hydro — not nuclear-rate/i),
@@ -257,5 +260,124 @@ describe('ResultsPanel epistemic posture', () => {
       /Still missing:/,
     );
     expect(screen.getByTestId('open-questions-lean-affirm-details')).toBeInTheDocument();
+  });
+
+  test('keeps the helium-4 table row as a candidate, not the selected branch', () => {
+    render(
+      <ResultsPanel
+        simulationData={{
+          ...SIM,
+          reaction_spec: { reaction_id: 'D(d,n)He3', rate_status: 'computed' },
+          transmutation_validation: {
+            parkhomov_match: 'exact',
+            total_candidates: 1,
+            matching_reactions: [
+              {
+                reactants: [{ symbol: 'D', A: 2 }, { symbol: 'D', A: 2 }],
+                products: [{ symbol: 'He', A: 4 }],
+                energy_mev: 23.847,
+                category: 'fusion',
+              },
+            ],
+          },
+          reaction_identity_records: {
+            schema: 'reaction-identity-records-v1',
+            selected_rate_branch: {
+              reaction_id: 'D(d,n)He3',
+              q_value_mev: 3.269,
+              products: [{ symbol: 'He', A: 3 }, { symbol: 'n', A: 1 }],
+              emitted_particles: ['n'],
+              rate_status: 'computed',
+              rate_per_m3_s: 1e-20,
+            },
+            exploratory_table_candidate: {
+              parkhomov_match: 'exact',
+              candidates: [
+                {
+                  reactants: [{ symbol: 'D', A: 2 }, { symbol: 'D', A: 2 }],
+                  products: [{ symbol: 'He', A: 4 }],
+                  energy_mev: 23.847,
+                },
+              ],
+            },
+            hypothetical_heat_scenario: {
+              scenario_id: 'scenario_dd_to_he4_23p8_mev_lattice',
+              q_mev: 23.8,
+              note: 'Named 23.8 MeV helium-4 account. Not the selected-branch heat floor.',
+              peak_rate_needs_time_model: true,
+            },
+            candidate_substitution: {
+              reason:
+                'Product identity differs: selected branch products He-3 + n do not match table candidate products He-4. The heat decision and branch-specific fit refuse the substitution.',
+            },
+          },
+        }}
+        parameters={{}}
+        onOpenGlossary={() => {}}
+        detailLevel="researcher"
+      />,
+    );
+    expect(screen.getByTestId('selected-rate-branch')).toHaveTextContent('D(d,n)He3');
+    expect(screen.getByTestId('selected-rate-branch')).toHaveTextContent('3.269 MeV');
+    expect(screen.getByTestId('selected-rate-branch')).toHaveTextContent('He-3 + n');
+    expect(screen.getByTestId('exploratory-table-candidate')).toHaveTextContent('He-4');
+    expect(screen.getByTestId('exploratory-table-candidate')).toHaveTextContent('23.85 MeV');
+    expect(screen.getByTestId('hypothetical-heat-scenario')).toHaveTextContent('23.8 MeV');
+    expect(screen.getByTestId('candidate-substitution-reason')).toHaveTextContent(
+      /refuse the substitution/,
+    );
+  });
+
+  test('does not show an unavailable Ni-H rate as zero on the identity panel', () => {
+    render(
+      <ResultsPanel
+        simulationData={{
+          ...SIM,
+          reaction_spec: { reaction_id: 'p(p,e+nu)d', rate_status: 'unsupported_channel' },
+          reaction_rate_engine: {
+            rate: { rate_status: 'unsupported_channel', rate_per_m3_s: null },
+          },
+          transmutation_validation: {
+            parkhomov_match: 'exact',
+            matching_reactions: [
+              {
+                reactants: [{ symbol: 'Ni', A: 58 }, { symbol: 'H', A: 1 }],
+                products: [{ symbol: 'Cu', A: 59 }],
+                energy_mev: 3.418,
+              },
+            ],
+          },
+          reaction_identity_records: {
+            schema: 'reaction-identity-records-v1',
+            selected_rate_branch: {
+              reaction_id: 'p(p,e+nu)d',
+              rate_status: 'unsupported_channel',
+              rate_per_m3_s: null,
+              products: [{ symbol: 'D', A: 2 }],
+            },
+            exploratory_table_candidate: {
+              parkhomov_match: 'exact',
+              candidates: [
+                {
+                  reactants: [{ symbol: 'Ni', A: 58 }, { symbol: 'H', A: 1 }],
+                  products: [{ symbol: 'Cu', A: 59 }],
+                  energy_mev: 3.418,
+                },
+              ],
+            },
+            hypothetical_heat_scenario: { q_mev: null },
+            candidate_substitution: {
+              reason: 'Product identity differs. The heat decision and branch-specific fit refuse the substitution.',
+            },
+          },
+        }}
+        parameters={{}}
+        onOpenGlossary={() => {}}
+        detailLevel="researcher"
+      />,
+    );
+    expect(screen.getByTestId('selected-rate-branch')).toHaveTextContent('rate unavailable');
+    expect(screen.getByTestId('selected-rate-branch')).not.toHaveTextContent('rate 0');
+    expect(screen.getByTestId('exploratory-table-candidate')).toHaveTextContent('Cu-59');
   });
 });

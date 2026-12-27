@@ -180,7 +180,7 @@ def _collapse_from_pack_row(row: Mapping[str, Any]) -> Optional[Dict[str, Any]]:
         return None
     width = max(float(temp["p95"]) - float(temp["p05"]), 0.0)
     return {
-        "interval_kind": "predictive",
+        "interval_kind": "conditional_proxy",
         "peak_temperature_width_k": width,
         "top_sensitivity": None,
         "kind": "scenario_table_not_posterior",
@@ -234,7 +234,7 @@ def _score_collapse_uq(
         max((float(v) for v in peak_sens.values()), default=0.0) if peak_sens else 0.0
     )
     return {
-        "interval_kind": "predictive",
+        "interval_kind": "conditional_proxy",
         "peak_temperature_width_k": width,
         "top_sensitivity": top_sens,
         "kind": "scenario_table_not_posterior",
