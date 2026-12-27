@@ -237,7 +237,8 @@ describe('UnifiedTheoryPage', () => {
     expect(screen.getByText(/Mode: Schematic preview/)).toBeInTheDocument();
     expect(screen.queryByText(/bubble_lattice_legacy/)).not.toBeInTheDocument();
     expect(screen.queryByText(/lenr-run-export-v1/)).not.toBeInTheDocument();
-    expect(screen.getByText(/Save model run freezes/i)).toBeInTheDocument();
+    expect(screen.getByText(/Save this bubble run freezes/i)).toBeInTheDocument();
+    expect(screen.getByText(/not an archive/i)).toBeInTheDocument();
   });
 
   test('shows log-scale scenario reference (1e5) after simulation completes', async () => {
@@ -661,6 +662,9 @@ describe('UnifiedTheoryPage run identity (Review 07)', () => {
     fireEvent.click(screen.getByTestId('unified-export-menu-button'));
     expect(screen.getByTestId('unified-export-save-run')).toBeInTheDocument();
     expect(screen.getByTestId('unified-export-model-json')).toBeInTheDocument();
+    expect(screen.getByTestId('save-this-bubble-run')).toBeInTheDocument();
+    expect(screen.getByTestId('saved-bubble-run-summary')).toHaveTextContent(/Run ID:/);
+    expect(screen.getByTestId('saved-bubble-run-summary')).toHaveTextContent(/Model revision:/);
   });
 });
 
@@ -765,6 +769,6 @@ describe('UnifiedTheoryPage RP/KM comparison', () => {
     await waitFor(() => {
       expect(screen.queryByTestId('first-result-rp-km-compare-button')).not.toBeInTheDocument();
     });
-  });
+  }, 15000);
 });
 

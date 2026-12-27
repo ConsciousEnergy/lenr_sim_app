@@ -109,7 +109,9 @@ export default function UnifiedCaseDetails({
   randomSeed,
   onRandomSeedChange,
 }) {
-  const molarity = parameters.electrolyteMolarityMolL || 0.3;
+  const molarity = parameters.electrolyteMolarityMolL == null
+    ? 0.3
+    : Number(parameters.electrolyteMolarityMolL);
   const family = parameters.electrolyteFamily || 'li';
   const support = electrolyteSupport(molarity, family);
   const speciesOptions = ELECTROLYTE_SPECIES_BY_FAMILY[family] || ELECTROLYTE_SPECIES_BY_FAMILY.other;
@@ -335,7 +337,7 @@ export default function UnifiedCaseDetails({
             </Box>
             <Box sx={{ mb: 2 }}>
               <Typography variant="caption" color="text.secondary">
-                Defect Density: {(parameters.defectDensity || 1e16).toExponential(0)} m^-3
+                Defect Density: {(parameters.defectDensity == null ? 1e16 : Number(parameters.defectDensity)).toExponential(0)} m^-3
               </Typography>
               <Slider
                 value={Math.log10(parameters.defectDensity || 1e16)}

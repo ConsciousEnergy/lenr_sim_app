@@ -8,6 +8,7 @@
  */
 
 import { resolveElectrolyteSpecies } from './theoryConditions';
+import { suppliedNumber } from './suppliedNumber';
 import { buildSpacetimeSampleBuffer } from './spacetimeSampleBuffer';
 import {
   extremaWithTime,
@@ -67,7 +68,7 @@ export function buildBubbleLatticePayload(parameters, options = {}) {
     electrolyteFamily,
     parameters.electrolyteSpecies,
   );
-  const electrolyteMolarity = parameters.electrolyteMolarityMolL || 0.3;
+  const electrolyteMolarity = suppliedNumber(parameters.electrolyteMolarityMolL, 0.3);
   const electrolyteSolventType = parameters.electrolyteSolventType || 'd2o';
   const electrolytePhProxy = typeof parameters.electrolytePhProxy === 'number'
     ? Math.max(0, Math.min(14, parameters.electrolytePhProxy))
@@ -91,10 +92,10 @@ export function buildBubbleLatticePayload(parameters, options = {}) {
       reactant: parameters.reactant,
     },
     lattice: {
-      loading_ratio: parameters.loadingRatio,
-      defect_density: parameters.defectDensity || 1e16,
-      surface_roughness: parameters.surfaceRoughness || 5e-9,
-      grain_size: parameters.grainSize || 50e-9,
+      loading_ratio: suppliedNumber(parameters.loadingRatio, 0.9),
+      defect_density: suppliedNumber(parameters.defectDensity, 1e16),
+      surface_roughness: suppliedNumber(parameters.surfaceRoughness, 5e-9),
+      grain_size: suppliedNumber(parameters.grainSize, 50e-9),
       electrolyte_family: electrolyteFamily,
       electrolyte_species: electrolyteSpecies,
       electrolyte_molarity_mol_l: electrolyteMolarity,

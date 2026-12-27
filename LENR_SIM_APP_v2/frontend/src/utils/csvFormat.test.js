@@ -59,8 +59,15 @@ describe('csvFormat', () => {
     const { headers, rows } = parseCsvTable(csv);
     expect(headers).toEqual(TIMELINE_CSV_HEADERS);
     expect(rows).toHaveLength(2);
-    expect(headers).toHaveLength(18);
-    rows.forEach((row) => expect(row).toHaveLength(18));
+    expect(headers).toHaveLength(TIMELINE_CSV_HEADERS.length);
+    rows.forEach((row) => expect(row).toHaveLength(TIMELINE_CSV_HEADERS.length));
+    expect(headers.slice(0, 5)).toEqual([
+      'time_s',
+      'normalized_time',
+      'sample_index',
+      'event_id',
+      'sample_source',
+    ]);
     expect(rows[0].at(-1)).toBe('D(d,n)He3');
     expect(rows[1].at(-1)).toBe('D(d,n)He3');
   });

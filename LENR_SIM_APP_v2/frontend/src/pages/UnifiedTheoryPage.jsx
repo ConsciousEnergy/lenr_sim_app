@@ -63,6 +63,7 @@ import { resolveApiUrl } from '../config/api';
 import GovernanceGlossaryDrawer from '../components/physics/GovernanceGlossaryDrawer';
 import { deriveSimulationHeadlineState } from '../utils/simulationDerivedState';
 import { resolveElectrolyteSpecies } from '../utils/theoryConditions';
+import { suppliedNumber } from '../utils/suppliedNumber';
 import {
   buildBubbleLatticePayload,
   driveCyclesError,
@@ -93,7 +94,11 @@ import {
   BENCHMARK_PACK_ID,
   UNIFIED_EXPORT_ENDPOINT,
   buildUnifiedExportPayload,
+  previewUnifiedExport,
 } from '../utils/unifiedExportPayload';
+import { restoreCommittedRunFromArtifact } from '../utils/runArtifact';
+import SavedBubbleRunBar from '../components/unified-theory/SavedBubbleRunBar';
+import UnifiedExportPreview from '../components/unified-theory/UnifiedExportPreview';
 import {
   probeApiHealthOk,
   shouldPreferEngineBootstrap,
@@ -659,7 +664,7 @@ function UnifiedTheoryPage() {
             frozenParams.electrolyteFamily || 'li',
             frozenParams.electrolyteSpecies,
           ),
-          electrolyte_molarity_mol_l: frozenParams.electrolyteMolarityMolL || 0.3,
+          electrolyte_molarity_mol_l: suppliedNumber(frozenParams.electrolyteMolarityMolL, 0.3),
         },
         enhancement_factor: frozenResponse.peak_conditions?.enhancement_factor || 1,
         fusion_rate: frozenResponse.peak_conditions?.fusion_rate,
@@ -1036,7 +1041,7 @@ function UnifiedTheoryPage() {
     const compressionRatio = 1 + params.drivingPressure * 5;
     const electrolyteFamily = params.electrolyteFamily || 'li';
     const electrolyteSpecies = resolveElectrolyteSpecies(electrolyteFamily, params.electrolyteSpecies);
-    const electrolyteMolarity = params.electrolyteMolarityMolL || 0.3;
+    const electrolyteMolarity = suppliedNumber(params.electrolyteMolarityMolL, 0.3);
     const electrolyteSolventType = params.electrolyteSolventType || 'd2o';
     const electrolytePhProxy = typeof params.electrolytePhProxy === 'number'
       ? Math.max(0, Math.min(14, params.electrolytePhProxy))
@@ -1240,7 +1245,7 @@ function UnifiedTheoryPage() {
         success: true,
       });
       setAlertMessage(
-        'Model run JSON downloaded. Model output is not a laboratory measurement.',
+        'Separate unified-model JSON downloaded. This file is a new calculation, not a frozen bubble-run archive. Model output is not a laboratory measurement.',
       );
       setAlertSeverity('success');
       setAlertOpen(true);
@@ -1404,10 +1409,44 @@ function UnifiedTheoryPage() {
       `lenr_run_${exportCommittedRun.run_id}.json`,
       'application/json',
     );
-    setAlertMessage('Saved frozen request, response, and selected sample for this run.');
+    setAlertMessage('Saved this bubble run: frozen request, response, sample, run ID, and model revision.');
     setAlertSeverity('success');
     setAlertOpen(true);
   }, [exportCommittedRun]);
+
+  const reopenSavedBubbleRun = useCallback(async (file) => {
+    try {
+      const text = await file.text();
+      const restored = restoreCommittedRunFromArtifact(text);
+      if (!restored.ok) {
+        setAlertMessage(restored.reason);
+        setAlertSeverity('warning');
+        setAlertOpen(true);
+        return;
+      }
+      const snapshot = restored.snapshot;
+      setCommittedRun(snapshot);
+      setSimulationData(snapshot.response);
+      setSimulationResult(snapshot.response);
+      setParameters(snapshot.ui_parameters);
+      if (snapshot.selected_system) setSelectedSystem(snapshot.selected_system);
+      if (snapshot.rate_mode) setRateMode(snapshot.rate_mode);
+      setIncludeUncertainty(Boolean(snapshot.include_uncertainty));
+      if (snapshot.uncertainty_samples != null) setUncertaintySamples(snapshot.uncertainty_samples);
+      setRandomSeed(snapshot.random_seed ?? '');
+      if (snapshot.event_basis) setEventBasis(snapshot.event_basis);
+      if (snapshot.physical_clock_selection) {
+        physicalClockSelectionRef.current = { ...snapshot.physical_clock_selection };
+      }
+      setAlertMessage('Reopened the saved bubble run offline. The screen matches that archive.');
+      setAlertSeverity('success');
+      setAlertOpen(true);
+    } catch (err) {
+      setAlertMessage(`Could not reopen saved run: ${err?.message || 'unknown error'}`);
+      setAlertSeverity('error');
+      setAlertOpen(true);
+    }
+  }, [setSimulationResult]);
 
   // Generate shareable URL from the committed snapshot (not draft controls).
   const generateShareableURL = useCallback(() => {
@@ -1626,7 +1665,7 @@ function UnifiedTheoryPage() {
           {showScientificRecordNote && (
             <Alert severity="info" sx={{ mb: 2 }} data-testid="scientific-record-separate-note">
               On-screen results are a preview record ({formatRouteModeLabel(displayRouteMode)}). CSV, Analytics,
-              Share, and Save model run still use integrated run{' '}
+              Share, and Save this bubble run still use integrated run{' '}
               <strong>{exportCommittedRun.run_id.slice(0, 8)}</strong> until a new integrated
               simulation completes.
             </Alert>
@@ -1716,6 +1755,12 @@ function UnifiedTheoryPage() {
             {isSaving ? 'Saving...' : 'Save to Analytics'}
           </Button>
         )}
+        <SavedBubbleRunBar
+          committedRun={exportCommittedRun}
+          disabled={isLoading}
+          onSaveThisRun={saveThisRun}
+          onReopenSavedRun={reopenSavedBubbleRun}
+        />
         <Box sx={{ mt: 2 }}>
           <UnifiedExportMenu
             disabled={isLoading}
@@ -1731,8 +1776,9 @@ function UnifiedTheoryPage() {
           />
         </Box>
         <Typography variant="caption" color="text.secondary" display="block" sx={{ mt: 0.5 }}>
-          Unified model JSON saves the committed model run. Save model run freezes
-          request, response, and sample. Model output is not a laboratory measurement.
+          Save this bubble run freezes the committed request, response, and sample.
+          Unified model JSON launches a separate calculation and is not an archive
+          of that bubble run. Model output is not a laboratory measurement.
         </Typography>
         <Paper sx={{ p: 1.5, mt: 2, bgcolor: 'action.hover' }}>
           <Typography variant="caption" color="text.secondary">Live Status</Typography>
@@ -1946,10 +1992,19 @@ function UnifiedTheoryPage() {
         title={
           honestyKind === 'benchmark-pack'
             ? 'Download UMLENR P1–P6 benchmark pack'
-            : 'Download model run JSON'
+            : 'Run separate unified model'
         }
         confirmLabel={honestyKind === 'benchmark-pack' ? 'Download zip' : 'Download JSON'}
         testIdPrefix="unified-export-honesty"
+        preview={
+          honestyKind === 'export-json'
+            ? (
+              <UnifiedExportPreview
+                preview={previewUnifiedExport(exportCommittedRun?.ui_parameters ?? parameters)}
+              />
+            )
+            : null
+        }
       />
 
       <Snackbar open={alertOpen} autoHideDuration={4000} onClose={() => setAlertOpen(false)}>
