@@ -8,6 +8,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 ### Fixed
+- Bubble-lattice and simulate results now carry three named records: the
+  selected rate branch, an exploratory table candidate, and a hypothetical
+  heat scenario. On Pd–D the selected branch stays D(d,n)³He at 3.269 MeV;
+  D+D→⁴He at 23.847 MeV remains a table candidate only. A product mismatch
+  refuses heat or fit substitution and states why. Loading 0 may still list
+  a candidate without implying reactant inventory. Ni–H `unsupported_channel`
+  stays unavailable; a ⁵⁸Ni+¹H→⁵⁹Cu hit is not a measured limit.
+  `lenr_proved` stays false; `EQ-OPEN-*` stay OPEN. Markers stay 0.4.4-beta.
+
 - The mounted `/api/physics/physics/thermodynamics/excess-power` route now
   returns the measured residual `P_out - P_in - P_chem`. The synthetic
   11 W / 10 W / 0.4 W example returns 0.60 W. A positive residual is not a
