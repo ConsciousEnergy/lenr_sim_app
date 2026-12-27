@@ -73,7 +73,7 @@ export default function LiteratureHeatComparisonPanel() {
           <Chip
             size="small"
             variant="outlined"
-            label={`Kasagi discovery-grade pairs: ${board.n_discovery_grade_calorimetry_pairs}`}
+            label={`Kasagi catalog-filter pairs: ${board.n_discovery_grade_calorimetry_pairs}`}
             data-testid="literature-heat-comparison-kasagi-pairs"
           />
         </Stack>
