@@ -17,6 +17,9 @@ const SIM = {
 describe('ResultsPanel epistemic posture', () => {
   test('labels collapse outputs as modelled / contested hydro', () => {
     render(<ResultsPanel simulationData={SIM} parameters={{}} onOpenGlossary={() => {}} />);
+    expect(screen.getByTestId('compression-initial-over-minimum')).toHaveTextContent(
+      'Compression (initial radius / minimum, production grid): 10.0x',
+    );
     expect(screen.getByTestId('collapse-hydro-chip')).toHaveTextContent('Modelled / Contested Hydro');
     expect(
       screen.getByText(/Hydrodynamic collapse outputs are modelled enhancement \/ contested hydro — not nuclear-rate/i),

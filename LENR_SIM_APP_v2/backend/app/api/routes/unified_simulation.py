@@ -1055,6 +1055,8 @@ def _kgrp_block_from_timeline(
         diagnostics = compute_kgrp_diagnostics(
             times, radii_m, float(drive_frequency_hz), sound_speed_m_s=float(sound_speed_m_s)
         )
+        from app.physics_engine.waveform_decision import sampled_compression_readout
+
         return {
             **diagnostics.as_dict(),
             "scenario": "kgrp_harmonic_locking_separate",
@@ -1066,9 +1068,44 @@ def _kgrp_block_from_timeline(
                 "trace_source": "enhancement_timeline (uniform normalized_time samples)",
             },
             "not_main_solver_extrema": True,
+            "compression_readout": sampled_compression_readout(
+                compression_invariant=float(diagnostics.compression_invariant),
+                sample_count=int(times.size),
+            ),
         }
     except Exception as exc:  # pragma: no cover - defensive, must not break core
         logger.warning("KG-RP diagnostics skipped: %s", exc)
+        return {}
+
+
+def _waveform_decision_block(
+    timeline: List[Dict[str, Any]],
+    collapse_result: Any,
+    collapse_extrema_readout: Dict[str, Any],
+    *,
+    initial_radius_um: float,
+) -> Dict[str, Any]:
+    """Timeline cannot override solver minima. Returns {} if the block fails."""
+    try:
+        from app.physics_engine.waveform_decision import build_waveform_decision
+
+        resolved = (collapse_extrema_readout or {}).get("resolved") or {}
+        resolved_min = resolved.get("min_radius_m") or {}
+        return build_waveform_decision(
+            timeline,
+            production_min_radius_um=float(collapse_result.min_radius) * 1e6,
+            production_min_time_s=float(collapse_result.collapse_time),
+            resolved_min_radius_um=(
+                float(resolved_min["value_um"]) if resolved_min.get("value_um") is not None else None
+            ),
+            resolved_min_time_s=(
+                float(resolved_min["time_s"]) if resolved_min.get("time_s") is not None else None
+            ),
+            initial_radius_um=float(initial_radius_um),
+            compression_ratio=float(collapse_result.compression_ratio),
+        )
+    except Exception as exc:  # pragma: no cover - defensive, must not break core
+        logger.warning("Waveform decision block skipped: %s", exc)
         return {}
 
 
@@ -2527,6 +2564,14 @@ def _compute_bubble_lattice_simulation(request: BubbleLatticeRequest) -> BubbleL
                 "max_temperature_k": sanitize_float(collapse_result.max_temperature, 300.0),
                 "max_pressure_bar": sanitize_float(collapse_result.max_pressure / 1e5, 1.0),
                 "compression_ratio": sanitize_float(collapse_result.compression_ratio, 1.0),
+                "compression_readout": {
+                    "kind": "initial_radius_over_minimum",
+                    "label": "initial radius / minimum",
+                    "resolution": "production_output_grid",
+                    "initial_radius_um": sanitize_float(request.bubble.initial_radius_um, 10.0),
+                    "minimum_radius_um": sanitize_float(collapse_result.min_radius * 1e6, 0.1),
+                    "value": sanitize_float(collapse_result.compression_ratio, 1.0),
+                },
                 "collapse_time_us": sanitize_float(collapse_result.collapse_time * 1e6, 0.0),
                 "peak_field_v_m": sanitize_float(collapse_result.double_layer_field_peak, 0.0),
                 "peak_enhancement": sanitize_float(capped_enhancement, 1.0),
@@ -2545,6 +2590,15 @@ def _compute_bubble_lattice_simulation(request: BubbleLatticeRequest) -> BubbleL
                 # grid; resolved integrator extrema sit beside them with their
                 # own times. Peak T/P/field/enhancement still follow production.
                 "collapse_extrema_readout": collapse_extrema_readout,
+                "waveform_decision": sanitize_dict(
+                    _waveform_decision_block(
+                        timeline,
+                        collapse_result,
+                        collapse_extrema_readout,
+                        initial_radius_um=float(request.bubble.initial_radius_um),
+                    ),
+                    0.0,
+                ),
             },
             proton_phases=corrected_proton_phases,
             enhancement_timeline=timeline,

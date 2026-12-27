@@ -72,6 +72,9 @@ export interface KGRPDiagnostics {
   compression_invariant: number;
   mach_invariant: number;
   claim_tier?: ClaimTier;
+  phase_lock_status?: string;
+  peak_bin_is_diagnostic?: boolean;
+  compression_readout?: { label?: string; resolution?: string };
   inputs?: {
     drive_frequency_hz: number;
     simulated_duration_s: number;
@@ -264,14 +267,15 @@ const ReactionRateGovernancePanel: React.FC<Props> = ({ block, kgrp, onOpenGloss
             </Typography>
             <ClaimTierChip tier={diagnostics.claim_tier ?? 'speculative_exploratory'} />
           </Stack>
-          <Typography variant="body2">
-            {diagnostics.is_locked
-              ? `Locked ${diagnostics.nearest_integer_harmonic}:1 (detuning ${diagnostics.detuning.toFixed(3)})`
-              : `Unlocked (detuning ${diagnostics.detuning.toFixed(3)})`}
+          <Typography variant="body2" data-testid="kgrp-phase-lock-status">
+            {diagnostics.phase_lock_status === 'insufficient_evidence' || !diagnostics.is_locked
+              ? `Insufficient evidence for phase locking (peak-bin detuning ${diagnostics.detuning.toFixed(3)})`
+              : `Locked ${diagnostics.nearest_integer_harmonic}:1 (detuning ${diagnostics.detuning.toFixed(3)})`}
           </Typography>
           <Typography variant="caption" color="text.secondary" sx={{ display: 'block' }}>
-            Compression ×{fmt(diagnostics.compression_invariant)}, Mach {diagnostics.mach_invariant.toFixed(2)}{' '}
-            (from {diagnostics.inputs?.sample_count ?? 'decimated'} timeline samples; not the main solver&apos;s extrema)
+            Compression ×{fmt(diagnostics.compression_invariant)} (sampled maximum / sampled minimum,{' '}
+            {diagnostics.inputs?.sample_count ?? 'decimated'} timeline samples), Mach {diagnostics.mach_invariant.toFixed(2)}{' '}
+            (not the main solver&apos;s extrema)
           </Typography>
           {diagnostics.inputs && (
             <Typography variant="caption" color="text.secondary" sx={{ display: 'block' }}>

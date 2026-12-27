@@ -32,7 +32,8 @@ export const ENHANCEMENT_PRESSURE_CHOICE_NOTE =
 
 export const TIMELINE_SUMMARY_NOTE =
   '50-row enhancement-timeline summary, not the retained collapse trajectory. '
-  + 'The fitted minimum radius can sit between these rows.';
+  + 'The fitted minimum radius can sit between these rows. '
+  + 'Scientific minima and eligibility follow the solver extrema, not this summary.';
 
 export const TRAJECTORY_CSV_TOOLTIP =
   'Download the retained collapse trajectory: stored seconds, sample index, '

@@ -8,6 +8,17 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 ### Fixed
+- Scientific minima and eligibility now follow solver extrema, not the
+  50-point enhancement timeline. On the 0.9 bar Pd–D reference the timeline
+  minimum stays visible at 8.44963 µm / 61.22449 µs beside the production
+  minimum 8.17916 µm / 61.05251 µs. Compression readouts are labelled
+  initial radius / minimum and sampled maximum / sampled minimum, each with
+  its resolution. Current 1–4 cycle KG-RP traces return insufficient
+  evidence for phase locking; the (N−1)/N = 0.98 peak bin stays a
+  diagnostic. A prospective RP/KM radius protocol is recorded and camera
+  scoring stays parked. The 0.3 Mach switch, production KM derivative, and
+  default pressure law are unchanged. A radius match does not validate a
+  nuclear rate. `lenr_proved` stays false; `EQ-OPEN-*` stay OPEN.
 - The mounted `/api/physics/physics/thermodynamics/excess-power` route now
   returns the measured residual `P_out - P_in - P_chem`. The synthetic
   11 W / 10 W / 0.4 W example returns 0.60 W. A positive residual is not a

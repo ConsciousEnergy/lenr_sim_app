@@ -28,14 +28,19 @@ describe('ReactionRateGovernancePanel KG-RP block', () => {
     render(<ReactionRateGovernancePanel block={{ rate: RATE, kgrp: KGRP }} />);
     expect(screen.getByText(/KG-RP harmonic locking \(separate scenario\)/)).toBeInTheDocument();
     expect(screen.getByText(/not the main solver's extrema/)).toBeInTheDocument();
-    expect(screen.getByText(/from 50 timeline samples/)).toBeInTheDocument();
+    expect(screen.getByText(/sampled maximum \/ sampled minimum/)).toBeInTheDocument();
+    expect(screen.getByText(/50 timeline samples/)).toBeInTheDocument();
+    expect(screen.getByTestId('kgrp-phase-lock-status')).toHaveTextContent(
+      /Insufficient evidence for phase locking/,
+    );
     expect(screen.getByText(/drive 20\.0 kHz over 100\.0 µs simulated, c = 1481 m\/s/)).toBeInTheDocument();
   });
 
   test('older payloads without inputs still render without the inputs line', () => {
     const { inputs, ...legacy } = KGRP;
     render(<ReactionRateGovernancePanel block={{ rate: RATE, kgrp: legacy }} />);
-    expect(screen.getByText(/from decimated timeline samples/)).toBeInTheDocument();
+    expect(screen.getByText(/sampled maximum \/ sampled minimum/)).toBeInTheDocument();
+    expect(screen.getByText(/decimated timeline samples/)).toBeInTheDocument();
     expect(screen.queryByText(/Inputs: drive/)).not.toBeInTheDocument();
     expect(inputs.sample_count).toBe(50);
   });
