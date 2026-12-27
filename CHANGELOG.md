@@ -8,6 +8,27 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 ### Fixed
+- Save this bubble run is the freeze action for a committed acoustic run.
+  Unified model JSON is labelled as a separate calculation, with carried-forward
+  fields, omitted acoustic inputs, and assigned defaults previewed. A fresh
+  `/api/unified/export` file is not treated as a bubble-run archive. Markers
+  stay **0.4.4-beta**. `lenr_proved` stays false; `EQ-OPEN-*` stay OPEN.
+- Timeline CSV now carries unrounded `time_s`, normalized time, units, event
+  IDs, and sample source beside the retained trajectory export. A two-cycle
+  20 kHz run can recover 100 µs without reconstructing the clock from a rounded
+  normalized-time header.
+- Theory Testbed converts a declared acoustic amplitude in bar with
+  100000 Pa/bar. 0.9 bar becomes 90000 Pa. 101325 Pa stays the standard
+  atmosphere on ambient fields. Production enhancement pressure choice is
+  unchanged.
+- Absent or empty top-level chemistry inherits the legacy lattice block. A
+  populated top-level block owns the whole record. Conflicting supplied values
+  are reported. Internally inconsistent chemistry is blocked from the
+  predictive path. Legacy-only KOH 0.75 mol/L H₂O matches the canonical
+  encoding on the 26 December reference.
+- A supplied 0 stays 0 in payload builders, Testbed conditions, and saved-run
+  import. Imported 0 mol/L, 0 defect density, and Testbed loading 0 are not
+  replaced by 0.3, 1e16, or 0.9.
 - Bubble-lattice and simulate results now carry three named records: the
   selected rate branch, an exploratory table candidate, and a hypothetical
   heat scenario. On Pd–D the selected branch stays D(d,n)³He at 3.269 MeV;

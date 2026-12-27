@@ -44,7 +44,28 @@ describe('buildTheoryConditions', () => {
 
   it('converts driving pressure from bar to pascals', () => {
     const conditions = buildTheoryConditions({ parameters: { drivingPressure: 2 } });
-    expect(conditions.pressure).toBeCloseTo(2 * 101325);
+    expect(conditions.pressure).toBeCloseTo(2 * 100000);
+    expect(conditions.pressure_quantity).toBe('acoustic_drive_amplitude');
+    expect(conditions.pressure_basis).toBe('1 bar = 100000 Pa');
+  });
+
+  it('converts the 0.9 bar Testbed amplitude with 100000 Pa/bar', () => {
+    const conditions = buildTheoryConditions({ parameters: { drivingPressure: 0.9 } });
+    expect(conditions.pressure).toBe(90000);
+    expect(conditions.pressure).not.toBe(0.9 * 101325);
+  });
+
+  it('keeps a supplied loading, molarity, and defect density of 0', () => {
+    const conditions = buildTheoryConditions({
+      parameters: {
+        loadingRatio: 0,
+        electrolyteMolarityMolL: 0,
+        defectDensity: 0,
+      },
+    });
+    expect(conditions.loading_ratio).toBe(0);
+    expect(conditions.electrolyte_molarity_mol_l).toBe(0);
+    expect(conditions.defect_density).toBe(0);
   });
 
   it('derives gap and crack width in nanometres from surface roughness', () => {

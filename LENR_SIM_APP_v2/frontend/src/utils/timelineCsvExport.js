@@ -15,9 +15,16 @@ import {
   showQuantitativeReportingProxy,
 } from './previewBoundaries';
 import { formatCsvCell } from './csvFormat';
+import { simulatedDurationS } from './physicalClockSelector';
+
+export const TIMELINE_SAMPLE_SOURCE = 'enhancement_timeline_summary';
 
 export const TIMELINE_CSV_HEADERS = [
+  'time_s',
   'normalized_time',
+  'sample_index',
+  'event_id',
+  'sample_source',
   'phase',
   'radius_um',
   'temperature_k',
@@ -37,15 +44,37 @@ export const TIMELINE_CSV_HEADERS = [
   'reaction_id',
 ];
 
-function timelineRow(entry, initialBubbleRadius, fallbackReactionId) {
+function unroundedNumber(value) {
+  if (value == null || value === '') return '';
+  const numeric = Number(value);
+  return Number.isFinite(numeric) ? String(numeric) : '';
+}
+
+function timelineTimeS(entry, durationS) {
+  if (entry?.time_s != null && Number.isFinite(Number(entry.time_s))) {
+    return Number(entry.time_s);
+  }
+  const normalized = Number(entry?.normalized_time);
+  if (durationS != null && Number.isFinite(normalized)) {
+    return normalized * durationS;
+  }
+  return null;
+}
+
+function timelineRow(entry, initialBubbleRadius, fallbackReactionId, index, durationS, sampleSource) {
   const breakdown = entry.enhancement_breakdown || {};
   const protons = entry.proton_distribution || {};
   const freeFraction = protons.FREE ?? protons.free;
   const screenedFraction = protons.SCREENED ?? protons.screened;
   const captureReadyFraction = protons.CAPTURE_READY ?? protons.capture_ready;
   const nuclearFraction = protons.NUCLEAR ?? protons.nuclear;
+  const timeS = timelineTimeS(entry, durationS);
   return [
-    entry.normalized_time?.toFixed(4) || '',
+    unroundedNumber(timeS),
+    unroundedNumber(entry.normalized_time),
+    String(index),
+    formatCsvCell(entry.event_id || `timeline-${index}`),
+    formatCsvCell(entry.sample_source || sampleSource),
     formatCsvCell(entry.phase || ''),
     // radius_factor is dimensionless R/R0; convert to um with the true
     // initial radius (previously multiplied by a bare 3.33 "scale").
@@ -118,6 +147,9 @@ export function buildTimelineCsv({
       `# Frequency: ${parameters.frequency} kHz`,
       `# Drive cycles: ${parameters.numCycles ?? simulationData.collapse_results?.time_basis?.num_cycles ?? 'unspecified'}`,
       `# Simulated duration: ${simulationData.collapse_results?.time_basis?.simulated_duration_s ?? 'unspecified'} s`,
+      '# Time unit: s',
+      '# Normalized time: dimensionless fraction of simulated duration',
+      `# Sample source: ${simulationData?.source || TIMELINE_SAMPLE_SOURCE}`,
       `# Active expected events: ${simulationData.open_questions?.when?.active_expected_events?.status || 'unspecified'}`,
       `# Initial Bubble Radius: ${parameters.initialBubbleRadius} μm`,
       '#',
@@ -136,8 +168,17 @@ export function buildTimelineCsv({
   ).join('\n');
 
   const fallbackReactionId = identity.reactionId || '';
-  const rows = timeline.map((entry) => (
-    timelineRow(entry, parameters.initialBubbleRadius, fallbackReactionId)
+  const durationS = simulatedDurationS(simulationData, parameters);
+  const sampleSource = simulationData?.source || TIMELINE_SAMPLE_SOURCE;
+  const rows = timeline.map((entry, index) => (
+    timelineRow(
+      entry,
+      parameters.initialBubbleRadius,
+      fallbackReactionId,
+      index,
+      durationS,
+      sampleSource,
+    )
   ));
   return [header, TIMELINE_CSV_HEADERS.join(','), ...rows].join('\n');
 }

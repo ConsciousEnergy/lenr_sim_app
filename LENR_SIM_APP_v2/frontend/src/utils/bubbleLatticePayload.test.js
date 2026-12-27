@@ -96,6 +96,19 @@ describe('buildBubbleLatticePayload', () => {
     expect(supplied.include_dynamics_comparison).toBe(true);
   });
 
+  it('keeps a supplied molarity and defect density of 0', () => {
+    const payload = buildBubbleLatticePayload({
+      ...parameters,
+      electrolyteMolarityMolL: 0,
+      defectDensity: 0,
+      loadingRatio: 0,
+    });
+    expect(payload.electrolyte.molarity_mol_l).toBe(0);
+    expect(payload.lattice.electrolyte_molarity_mol_l).toBe(0);
+    expect(payload.lattice.defect_density).toBe(0);
+    expect(payload.lattice.loading_ratio).toBe(0);
+  });
+
   it('forwards opt-in enhancement_pressure_choice without changing the default payload', () => {
     const omitted = buildBubbleLatticePayload(parameters);
     expect(omitted.enhancement_pressure_choice).toBeUndefined();

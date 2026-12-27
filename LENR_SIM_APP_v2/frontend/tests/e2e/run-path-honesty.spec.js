@@ -62,9 +62,9 @@ test.describe('Run-path honesty wording', () => {
     await expect(page.getByText('bubble_lattice_legacy')).toHaveCount(0);
     await expect(page.getByText('lenr-run-export-v1')).toHaveCount(0);
     await page.getByTestId('unified-export-menu-button').click();
-    await expect(page.getByTestId('unified-export-save-run')).toContainText('Save model run');
+    await expect(page.getByTestId('unified-export-save-run')).toContainText('Save this bubble run');
     await expect(page.getByTestId('unified-export-model-json')).toContainText(
-      'Honesty-gated model run JSON',
+      'Separate calculation, not the bubble archive',
     );
     await expect(page.getByText('lenr-run-export-v1')).toHaveCount(0);
   });
