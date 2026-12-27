@@ -108,6 +108,11 @@ export default function FirstResultCard({
           data-testid="first-result-reaction-identity"
         >
           Reaction: {reactionIdentity}
+          {simulationData?.reaction_identity_records?.selected_rate_branch?.q_value_mev != null
+            ? ` · selected Q ${Number(
+              simulationData.reaction_identity_records.selected_rate_branch.q_value_mev,
+            ).toFixed(3)} MeV`
+            : ''}
         </Typography>
       )}
       {licenseBrief && (

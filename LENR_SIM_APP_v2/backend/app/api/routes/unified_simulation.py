@@ -28,10 +28,11 @@ from app.physics_engine.electrolyte_resolution import (
     resolve_electrolyte_blocks,
     resolve_request_electrolyte,
 )
-from app.physics_engine.parkhomov_validation import (
-    validate_transmutation,
-    infer_default_products,
-    infer_default_reactants,
+from app.physics_engine.reaction_identity_records import (
+    build_reaction_identity_records,
+    lookup_exploratory_table,
+    stamp_exploratory_candidate,
+    stamp_shell_pairing_exploratory,
 )
 from app.physics_engine.constants import MAX_ENHANCEMENT_FACTOR
 from app.physics_engine.bubble_mechanism_composition import build_prediction_report
@@ -55,6 +56,31 @@ _REACTION_SPEC_DESCRIPTION = (
 
 def _reaction_spec_block(identity: Any, requested_reactant: str) -> Dict[str, Any]:
     return {**identity.as_dict(), "requested_reactant": requested_reactant}
+
+
+def _attach_identity_records(
+    *,
+    identity: Any,
+    rate_block: Dict[str, Any],
+    transmutation_validation: Dict[str, Any],
+    loading_ratio: float,
+    rate_basis: Optional[str],
+    open_questions: Dict[str, Any],
+) -> tuple[Dict[str, Any], Dict[str, Any], Dict[str, Any]]:
+    records = build_reaction_identity_records(
+        identity=identity,
+        rate_block=rate_block,
+        transmutation_validation=transmutation_validation,
+        loading_ratio=loading_ratio,
+        rate_basis=rate_basis,
+        open_questions=open_questions,
+    )
+    stamped_table = stamp_exploratory_candidate(
+        transmutation_validation,
+        selected_reaction_id=identity.spec.reaction_id,
+    )
+    stamped_rate = stamp_shell_pairing_exploratory(rate_block, records)
+    return records, stamped_table, stamped_rate
 
 
 def _hip04_transparency_fields(
@@ -560,6 +586,14 @@ class SimulationResponse(BaseModel):
     reaction_spec: Dict[str, Any] = Field(
         default_factory=dict, description=_REACTION_SPEC_DESCRIPTION
     )
+    reaction_identity_records: Dict[str, Any] = Field(
+        default_factory=dict,
+        description=(
+            "Selected rate branch, exploratory table candidate, and hypothetical "
+            "heat scenario as separate records. A table row does not authenticate "
+            "the calculated branch. lenr_proved stays false."
+        ),
+    )
     observables_provenance: Dict[str, Any] = Field(
         default_factory=dict,
         description=(
@@ -738,16 +772,9 @@ def _compute_unified_simulation(request: SimulationRequest):
         # Convert thresholds to Python bools
         thresholds = {k: bool(v) for k, v in result.thresholds_met.items()}
 
-        # Parkhomov transmutation validation (v0.3.6-beta §3B)
-        nuclear_reactants = infer_default_reactants(
+        # Exploratory table candidate. Not the selected rate branch.
+        transmutation_validation = lookup_exploratory_table(
             request.material.host_material, request.material.reactant
-        )
-        inferred_products = infer_default_products(
-            request.material.host_material, request.material.reactant
-        )
-        transmutation_validation = validate_transmutation(
-            reactants=nuclear_reactants,
-            products=inferred_products,
         )
 
         # Additive reaction-rate engine + optional UQ + shell-pairing branching.
@@ -763,6 +790,19 @@ def _compute_unified_simulation(request: SimulationRequest):
             result=result,
             rate_block=reaction_rate_engine_block,
             route_mode=route_mode,
+        )
+        simulate_identity = resolve_reaction_identity(config)
+        (
+            reaction_identity_records,
+            transmutation_validation,
+            reaction_rate_engine_block,
+        ) = _attach_identity_records(
+            identity=simulate_identity,
+            rate_block=reaction_rate_engine_block,
+            transmutation_validation=transmutation_validation,
+            loading_ratio=float(request.lattice.loading_ratio),
+            rate_basis="uniform_on_state",
+            open_questions=open_questions,
         )
 
         hip04_fields = _hip04_transparency_fields(
@@ -858,8 +898,9 @@ def _compute_unified_simulation(request: SimulationRequest):
             reaction_rate_engine=reaction_rate_engine_block,
             open_questions=open_questions,
             reaction_spec=_reaction_spec_block(
-                resolve_reaction_identity(config), request.material.reactant
+                simulate_identity, request.material.reactant
             ),
+            reaction_identity_records=reaction_identity_records,
         )
         return response, model
 
@@ -1791,6 +1832,14 @@ class BubbleLatticeResponse(BaseModel):
     reaction_spec: Dict[str, Any] = Field(
         default_factory=dict, description=_REACTION_SPEC_DESCRIPTION
     )
+    reaction_identity_records: Dict[str, Any] = Field(
+        default_factory=dict,
+        description=(
+            "Selected rate branch, exploratory table candidate, and hypothetical "
+            "heat scenario as separate records. A table row does not authenticate "
+            "the calculated branch. lenr_proved stays false."
+        ),
+    )
 
 
 @router.post("/bubble-lattice", response_model=BubbleLatticeResponse)
@@ -2453,16 +2502,9 @@ def _compute_bubble_lattice_simulation(request: BubbleLatticeRequest) -> BubbleL
 
         validated_window, soft_window, outside_supported_range = classify_molarity_window(molarity)
 
-        # Parkhomov transmutation validation (v0.3.6-beta §3B)
-        nuclear_reactants = infer_default_reactants(
+        # Exploratory table candidate. Not the selected rate branch.
+        transmutation_validation = lookup_exploratory_table(
             request.material.host_material, request.material.reactant
-        )
-        inferred_products = infer_default_products(
-            request.material.host_material, request.material.reactant
-        )
-        transmutation_validation = validate_transmutation(
-            reactants=nuclear_reactants,
-            products=inferred_products,
         )
 
         # Additive reaction-rate engine + optional UQ + shell-pairing + KG-RP.
@@ -2504,6 +2546,18 @@ def _compute_bubble_lattice_simulation(request: BubbleLatticeRequest) -> BubbleL
             kgrp_locked=bool(
                 (reaction_rate_engine_block.get("kgrp") or {}).get("is_locked")
             ),
+        )
+        (
+            reaction_identity_records,
+            transmutation_validation,
+            reaction_rate_engine_block,
+        ) = _attach_identity_records(
+            identity=reaction_identity,
+            rate_block=reaction_rate_engine_block,
+            transmutation_validation=transmutation_validation,
+            loading_ratio=float(request.lattice.loading_ratio),
+            rate_basis="collapse_peak",
+            open_questions=open_questions,
         )
 
         collapse_trajectory = model.get_collapse_trajectory()
@@ -2667,6 +2721,7 @@ def _compute_bubble_lattice_simulation(request: BubbleLatticeRequest) -> BubbleL
             reaction_spec=_reaction_spec_block(
                 reaction_identity, request.material.reactant
             ),
+            reaction_identity_records=reaction_identity_records,
         )
         return response
         

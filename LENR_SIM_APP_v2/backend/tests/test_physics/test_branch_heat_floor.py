@@ -55,6 +55,11 @@ def test_neutron_branch_does_not_cross_1w_on_helium_account(duty: float) -> None
     helium_floor = block["working_hypothesis"]["q3"]["R_obs_per_m3_s"]
     assert when["helium4_scenario_R_obs_per_m3_s"] == pytest.approx(helium_floor)
     assert when["R_obs_per_m3_s"] != pytest.approx(helium_floor)
+    assert when["recovery_fraction_eta"] == pytest.approx(1.0)
+    assert when["eta_min"] == pytest.approx(0.0)
+    assert when["eta_max"] == pytest.approx(1.0)
+    assert when["heat_bound_verdict"] == "cannot_meet"
+    assert when["selected_branch_max_power_W"] < POWER_W
 
 
 def test_missing_branch_q_withholds_heat_comparison() -> None:
