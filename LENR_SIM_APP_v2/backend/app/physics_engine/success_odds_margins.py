@@ -11,6 +11,12 @@ features for Analytics success-odds ranking:
 * loading sensitivity — distance above the EMP loading threshold
 * enhancement residual — ``log10_raw − log10(ceiling)`` when saturated
 
+The enhancement terms are numerical diagnostics only: the discrimination
+score does not read them, so crossing the display ceiling cannot change it
+(v0.4.4 E07). Oracle inputs built here are model-scenario values with
+simulated lineage, so they never anchor occurrence (E04). The 0.85 loading
+threshold is the Pd–D correlation and is scoped to Pd–D.
+
 Honesty: model_output / analytics aid only. Never discovery claim, never
 fabricated σ_Q, never EQ-OPEN close, never ``lenr_proved``.
 """
@@ -34,9 +40,14 @@ from app.physics_engine.decision_oracle import (
 )
 
 # EMP / association-screen loading gate (Miles / McKubre class).
-# 0.85 is the McKubre Pd-D literature correlation, reused on other hosts.
+# 0.85 is the McKubre Pd-D literature correlation; it applies to Pd-D only.
 LOADING_EMP_THRESHOLD = PD_D_LOADING_CORRELATION
 LOADING_EMP_SPAN = 0.10  # 0.85 → 0.95
+LOADING_THRESHOLD_HOST = "palladium"
+LOADING_THRESHOLD_REACTANT = "deuterium"
+
+# Lineage stamped on oracle inputs built from model output.
+MODEL_SCENARIO_SOURCE_ID = "model-scenario"
 
 HONESTY_NOTE = (
     "Non-saturating margin features for success-odds discrimination when "
@@ -95,32 +106,61 @@ def rate_space_margins(
     }
 
 
+def loading_threshold_applies(
+    host_material: Optional[str],
+    reactant: Optional[str],
+) -> Optional[bool]:
+    """True for Pd–D, False for another named host/reactant, None when unnamed."""
+    if host_material is None and reactant is None:
+        return None
+    host = str(host_material or "").strip().lower()
+    fuel = str(reactant or "").strip().lower()
+    return host == LOADING_THRESHOLD_HOST and fuel == LOADING_THRESHOLD_REACTANT
+
+
 def loading_sensitivity_margins(
     *,
     loading_ratio: Optional[float],
     threshold: float = LOADING_EMP_THRESHOLD,
     span: float = LOADING_EMP_SPAN,
+    host_material: Optional[str] = None,
+    reactant: Optional[str] = None,
 ) -> Dict[str, Any]:
-    """Loading-margin features that stay informative at saturated enhancement."""
+    """Loading-margin features that stay informative at saturated enhancement.
+
+    The numeric margin is a model-scenario feature on every host. The EMP gate
+    (``loading_emp_gate_met``) is the Pd–D correlation and is reported only
+    when the host and reactant are Pd–D or unnamed; other hosts get ``None``.
+    """
+    applies = loading_threshold_applies(host_material, reactant)
+    scope = {
+        "threshold": float(threshold),
+        "span": float(span),
+        "threshold_scope": "pd_d",
+        "threshold_applies": applies,
+        "host_material": host_material,
+        "reactant": reactant,
+        "kind": "model_scenario",
+    }
     loading = _safe_float(loading_ratio)
     if loading is None:
         return {
             "loading_ratio": None,
             "loading_above_threshold": None,
             "loading_sensitivity_01": None,
-            "loading_emp_gate_met": False,
-            "threshold": float(threshold),
-            "span": float(span),
+            "loading_emp_gate_met": None if applies is False else False,
+            **scope,
         }
     above = loading - float(threshold)
     sensitivity = min(max(above / float(span), 0.0), 1.0) if span > 0 else 0.0
+    # The EMP gate is the Pd-D correlation; another named host gets no gate.
+    gate: Optional[bool] = None if applies is False else loading >= float(threshold)
     return {
         "loading_ratio": loading,
         "loading_above_threshold": above,
         "loading_sensitivity_01": sensitivity,
-        "loading_emp_gate_met": loading >= float(threshold),
-        "threshold": float(threshold),
-        "span": float(span),
+        "loading_emp_gate_met": gate,
+        **scope,
     }
 
 
@@ -153,6 +193,10 @@ def enhancement_residual_margins(
         "discriminates_when_saturated": bool(
             saturated and residual is not None and abs(residual) > 1e-9
         ),
+        # Saturation is a numerical diagnostic; it earns no evidence credit
+        # and does not enter ``discrimination_score``.
+        "is_diagnostic_only": True,
+        "evidence_credit": False,
     }
 
 
@@ -165,12 +209,16 @@ def oracle_separation_margins(
     """Miles-band vs null oracle separation in log10 Bayes-factor space.
 
     Uses model-output ``sigma_Q_W`` (default 0.1 W) — **not** literature MoE
-    and never a fabricated discovery σ.
+    and never a fabricated discovery σ. Every oracle input here is a
+    model-scenario value: heat and ⁴He carry simulated lineage (⁴He derived
+    from the heat when absent), and the gamma limit is a fixed scenario value,
+    so the oracle never reports occurrence anchored from this path.
     """
     power = _safe_float(excess_power_w)
     he4 = _safe_float(helium4_rate)
     null = evaluate_determination(rate_mode="two_body", observations={})
     observations: Dict[str, Any] = {}
+    he4_derived = False
     if power is not None and power > 0:
         observations["excess_power_W"] = power
         observations["sigma_Q_W"] = float(sigma_q_w)
@@ -180,7 +228,17 @@ def oracle_separation_margins(
             # Ideal Miles-band He rate for the supplied heat (correlation check).
             q_target = 0.5 * (MILES_MEV_MIN + MILES_MEV_MAX)
             observations["he4_atoms_per_s"] = 1.0 / (q_target * const.e * 1e6) * power
+            he4_derived = True
         observations["gamma_cps_ul"] = 1e-3
+        simulated = {"import_source": "Simulated", "source_id": MODEL_SCENARIO_SOURCE_ID}
+        he4_lineage: Dict[str, Any] = dict(simulated)
+        if he4_derived:
+            he4_lineage["derived_from"] = "excess_power_W"
+        observations["observation_lineage"] = {
+            "excess_power_W": dict(simulated),
+            "he4_atoms_per_s": he4_lineage,
+            "gamma_cps_ul": {**simulated, "fixed_scenario_value": True},
+        }
 
     miles = evaluate_determination(
         rate_mode="trapped_state",
@@ -210,6 +268,11 @@ def oracle_separation_margins(
         "sigma_q_is_literature_moe": False,
         "occurrence_anchored": bool(oracle_b.get("occurrence_anchored")),
         "claim_tier": "model_output_hypothetical",
+        "inputs_kind": "model_scenario",
+        "inputs_are_measurements": False,
+        "helium_derived_from_heat": he4_derived,
+        "gamma_cps_ul_kind": "fixed_scenario_value" if observations else None,
+        "oracle_input_lineage": observations.get("observation_lineage"),
     }
 
 
@@ -229,13 +292,8 @@ def _discrimination_score(
     sens = loading.get("loading_sensitivity_01")
     if isinstance(sens, (int, float)):
         parts.append(float(sens))
-    residual = enhancement.get("log10_residual_above_ceiling")
-    if isinstance(residual, (int, float)) and enhancement.get("is_saturated"):
-        parts.append(min(max(float(residual) / 10.0, 0.0), 1.0))
-    elif not enhancement.get("is_saturated"):
-        log_raw = enhancement.get("log10_enhancement_raw")
-        if isinstance(log_raw, (int, float)):
-            parts.append(min(max(float(log_raw) / 5.0, 0.0), 1.0))
+    # Enhancement (raw log, ceiling residual, saturation) is a numerical
+    # diagnostic and earns no score credit, so the display cap cannot move it.
     sep = oracle.get("log10_hypothesis_separation")
     if isinstance(sep, (int, float)):
         parts.append(min(max(float(sep) / 6.0, 0.0), 1.0))
@@ -256,6 +314,8 @@ def build_success_odds_margins(
     literature_id: Optional[str] = None,
     confidence: Optional[float] = None,
     ceiling: float = MAX_ENHANCEMENT_FACTOR,
+    host_material: Optional[str] = None,
+    reactant: Optional[str] = None,
 ) -> Dict[str, Any]:
     """Build the additive success-odds margins block (RORO)."""
     rate_space = rate_space_margins(
@@ -263,7 +323,11 @@ def build_success_odds_margins(
         helium4_rate=helium4_rate,
         excess_heat_watts=excess_heat_watts,
     )
-    loading = loading_sensitivity_margins(loading_ratio=loading_ratio)
+    loading = loading_sensitivity_margins(
+        loading_ratio=loading_ratio,
+        host_material=host_material,
+        reactant=reactant,
+    )
     enhancement = enhancement_residual_margins(
         enhancement_factor=enhancement_factor,
         log10_enhancement_raw=log10_enhancement_raw,
@@ -287,6 +351,8 @@ def build_success_odds_margins(
         "enhancement_residual": enhancement,
         "oracle_separation": oracle,
         "discrimination_score": score,
+        "discrimination_score_kind": "heuristic_ranking_aid_not_probability",
+        "discrimination_score_inputs": ["rate_space", "loading_sensitivity", "oracle_separation"],
         "literature_id": literature_id,
         "confidence_display": _safe_float(confidence),
         "enhancement_ceiling": float(ceiling),
