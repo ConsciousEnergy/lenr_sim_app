@@ -27,6 +27,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   `lenr_proved` stays false; `EQ-OPEN-*` stay OPEN.
 
 ### Fixed
+- Theory modules no longer clamp Gamow exponents. Tunneling probabilities
+  stay in log space, D17 uncalibrated scalings are labelled and kept out
+  of primary composition, group-selection ties are order-independent, and
+  a saturated display total no longer reports a zero saturation residual
+  from the capped value. Markers stay **0.4.4-beta**. `lenr_proved` stays
+  false; `EQ-OPEN-*` stay OPEN.
 - Frontend dependency bumps clear the open npm advisories on `dev`:
   `axios` 1.21.1 → 1.22.0, `postcss-selector-parser` 6.1.5 → 6.1.6,
   `semver` 6.3.1 → 6.3.2 and 7.8.5 → 7.8.6, and the leftover `css-what`

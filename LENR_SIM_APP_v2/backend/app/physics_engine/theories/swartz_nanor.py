@@ -36,7 +36,7 @@ import math
 from typing import Any, Dict, Mapping, Optional
 
 from app.physics_engine.theory_protocol import TheoryContribution, TheoryMetadata
-from app.physics_engine.constants import MAX_ENHANCEMENT_FACTOR
+from app.physics_engine.gamow_log import display_enhancement, stamp_observables
 
 logger = logging.getLogger(__name__)
 
@@ -175,9 +175,10 @@ class SwartzNanorTheory:
 
         excess_power_W = P_max * oop_response
 
-        # Enhancement factor: proportional to OOP proximity
-        enhancement = max(1.0, 1.0 + oop_response * 100.0)
-        enhancement = min(enhancement, MAX_ENHANCEMENT_FACTOR)
+        # D17: 1 + oop_response * 100 is an uncalibrated model assumption.
+        raw_enhancement = max(1.0, 1.0 + oop_response * 100.0)
+        cap = display_enhancement(raw_enhancement)
+        enhancement = cap["enhancement_factor"]
 
         voltage_V = _cell_voltage_V(conditions)
         area_cm2 = _positive_area_cm2(conditions)
@@ -210,8 +211,10 @@ class SwartzNanorTheory:
             enhancement_factor=enhancement,
             reaction_rate_modifier=enhancement,
             energy_output_watts=excess_power_W,
-            observables={
+            observables=stamp_observables({
                 "oop_response": oop_response,
+                "uncalibrated_scaling": 1.0,
+                "scaling_is_model_assumption": 1.0,
                 "excess_power_W": excess_power_W,
                 "distance_from_oop_loading": abs(loading - oop_L),
                 "distance_from_oop_current": abs(current_density - oop_J),
@@ -224,7 +227,7 @@ class SwartzNanorTheory:
                 "product_He4": 1.0,
                 "product_neutrons": 0.0,
                 "product_gamma": 0.0,
-            },
+            }, cap),
             parameters_used=parameters_used,
             is_applicable=True,
             confidence=confidence,
@@ -233,6 +236,12 @@ class SwartzNanorTheory:
                 "Swartz M. & Hagelstein P.L. (2015) JCMNS 15, 66",
                 "Swartz M. (2021) JCMNS 33, 1",
             ],
+            provenance={
+                "uncalibrated_scaling": True,
+                "scaling_kind": "model_assumption",
+                "scaling_rule": "1 + oop_response * 100",
+                "primary_composition": False,
+            },
         )
 
     def get_metadata(self) -> TheoryMetadata:

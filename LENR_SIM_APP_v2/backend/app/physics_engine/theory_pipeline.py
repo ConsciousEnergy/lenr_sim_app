@@ -22,7 +22,8 @@ from app.physics_engine.theory_protocol import (
     TheoryMetadata,
     TheoryModule,
 )
-from app.physics_engine.constants import MAX_ENHANCEMENT_FACTOR, MILES_HEAT_HELIUM_RATE
+from app.physics_engine.constants import MILES_HEAT_HELIUM_RATE
+from app.physics_engine.theory_group_selection import combine_grouped_contributions
 from app.physics_engine.heating_mode import resolve_heating_mode
 from app.physics_engine.scientific_guardrails import (
     build_confidence_breakdown,
@@ -150,6 +151,12 @@ class TheoryPipelineResult:
         excluded_theories: Optional[List[Dict[str, str]]] = None,
         ungrouped_theories: Optional[List[str]] = None,
         multiplier_stack_warning: str = "",
+        combined_enhancement_raw: Optional[float] = None,
+        log10_combined_enhancement_raw: Optional[float] = None,
+        combined_is_saturated: bool = False,
+        combined_raw_status: str = "unavailable",
+        module_saturation: Optional[List[Dict[str, Any]]] = None,
+        cap_tie_theories: Optional[List[str]] = None,
     ):
         self.contributions = contributions
         self.combined_enhancement = combined_enhancement
@@ -162,6 +169,12 @@ class TheoryPipelineResult:
         self.excluded_theories = excluded_theories or []
         self.ungrouped_theories = ungrouped_theories or []
         self.multiplier_stack_warning = multiplier_stack_warning or ""
+        self.combined_enhancement_raw = combined_enhancement_raw
+        self.log10_combined_enhancement_raw = log10_combined_enhancement_raw
+        self.combined_is_saturated = bool(combined_is_saturated)
+        self.combined_raw_status = combined_raw_status or "unavailable"
+        self.module_saturation = module_saturation or []
+        self.cap_tie_theories = cap_tie_theories or []
 
     def to_dict(self) -> Dict[str, Any]:
         """Serialise to a JSON-friendly dictionary."""
@@ -276,15 +289,24 @@ class TheoryPipelineResult:
                 "excluded_theories": to_json_safe(self.excluded_theories),
                 "ungrouped_theories": list(self.ungrouped_theories),
                 "multiplier_stack_warning": self.multiplier_stack_warning,
+                "combined_enhancement_raw": self.combined_enhancement_raw,
+                "log10_combined_enhancement_raw": self.log10_combined_enhancement_raw,
+                "combined_is_saturated": self.combined_is_saturated,
+                "combined_raw_status": self.combined_raw_status,
+                "module_saturation": to_json_safe(self.module_saturation),
+                "cap_tie_theories": list(self.cap_tie_theories),
                 # Stated on the response so a client cannot treat this total and
                 # the bubble-lattice peak enhancement as factors of one product.
                 "not_combinable_with": [
                     "bubble_lattice.peak_conditions.enhancement_factor",
                 ],
                 "note": (
-                    "combined_enhancement is the product of one winner per "
-                    "composition group (max enhancement x confidence within a "
-                    "group). It is a separate engine from the bubble-lattice "
+                    "combined_enhancement is the product of one eligible winner "
+                    "per composition group using "
+                    "max(enhancement_factor * max(confidence, 1e-6)). "
+                    "Uncalibrated D17 scalings stay inspectable and do not "
+                    "enter the product. A tied group is unresolved. "
+                    "It is a separate engine from the bubble-lattice "
                     "mechanism product; the two must never be multiplied."
                 ),
             },
@@ -392,87 +414,19 @@ class TheoryPipeline:
         contributions: List[TheoryContribution],
         combination_rule: str,
     ) -> Dict[str, Any]:
-        grouped: Dict[str, List[TheoryContribution]] = {}
-        ungrouped: List[str] = []
-        for contribution in contributions:
-            if not contribution.is_applicable:
-                continue
-            group = THEORY_COMPOSITION_GROUPS.get(contribution.theory_id)
-            if group is None:
-                group = UNGROUPED_FALLBACK_GROUP
-                ungrouped.append(contribution.theory_id)
-            grouped.setdefault(group, []).append(contribution)
-
-        if ungrouped:
-            # Every member of the fallback group multiplies into the combined
-            # enhancement, so an unassigned theory silently compounds with
-            # unrelated mechanisms. Assign it in THEORY_COMPOSITION_GROUPS.
+        combined = combine_grouped_contributions(
+            contributions,
+            group_of=THEORY_COMPOSITION_GROUPS.get,
+            ungrouped_fallback=UNGROUPED_FALLBACK_GROUP,
+            combination_rule=combination_rule,
+        )
+        if combined["ungrouped_theories"]:
             logger.warning(
                 "Theories without a composition group will each multiply into the "
                 "combined enhancement: %s",
-                ", ".join(sorted(ungrouped)),
+                ", ".join(combined["ungrouped_theories"]),
             )
-
-        combined_enhancement = 1.0
-        combined_rate_modifier = 1.0
-        total_energy = 0.0
-        applied_groups: List[Dict[str, Any]] = []
-        excluded_theories: List[Dict[str, str]] = []
-
-        for group_name, group_contributions in grouped.items():
-            selected = max(
-                group_contributions,
-                key=lambda item: float(item.enhancement_factor) * max(float(item.confidence), 1e-6),
-            )
-            selected.provenance = {
-                **(selected.provenance or {}),
-                "composition_group": group_name,
-                "composition_status": "applied",
-            }
-            for contribution in group_contributions:
-                if contribution is selected:
-                    continue
-                contribution.provenance = {
-                    **(contribution.provenance or {}),
-                    "composition_group": group_name,
-                    "composition_status": "excluded_overlap",
-                }
-                excluded_theories.append(
-                    {
-                        "theory_id": contribution.theory_id,
-                        "group": group_name,
-                        "excluded_by": selected.theory_id,
-                    }
-                )
-
-            combined_enhancement *= selected.enhancement_factor
-            combined_rate_modifier *= selected.reaction_rate_modifier
-            total_energy += selected.energy_output_watts
-            applied_groups.append(
-                {
-                    "group": group_name,
-                    "selected_theory": selected.theory_id,
-                    "rule": "max(enhancement_factor * confidence)",
-                    "candidates": [item.theory_id for item in group_contributions],
-                }
-            )
-
-        return {
-            "combined_enhancement": min(combined_enhancement, MAX_ENHANCEMENT_FACTOR),
-            "combined_reaction_rate_modifier": combined_rate_modifier,
-            "total_energy_watts": total_energy,
-            "applied_groups": applied_groups,
-            "excluded_theories": excluded_theories,
-            "combination_rule": combination_rule,
-            "ungrouped_theories": sorted(ungrouped),
-            "multiplier_stack_warning": (
-                "Multiple composition groups multiply into combined_enhancement; "
-                "this can double-count related physics. Prefer single-mechanism "
-                "runs for fidelity audits (LENR-ARA P0)."
-                if len(applied_groups) > 1
-                else ""
-            ),
-        }
+        return combined
 
     def run(
         self,
@@ -609,6 +563,12 @@ class TheoryPipeline:
             excluded_theories=combined["excluded_theories"],
             ungrouped_theories=combined["ungrouped_theories"],
             multiplier_stack_warning=combined.get("multiplier_stack_warning", ""),
+            combined_enhancement_raw=combined.get("combined_enhancement_raw"),
+            log10_combined_enhancement_raw=combined.get("log10_combined_enhancement_raw"),
+            combined_is_saturated=bool(combined.get("combined_is_saturated")),
+            combined_raw_status=str(combined.get("combined_raw_status") or "unavailable"),
+            module_saturation=combined.get("module_saturation"),
+            cap_tie_theories=combined.get("cap_tie_theories"),
         )
 
     def run_single(
@@ -752,7 +712,14 @@ class TheoryPipeline:
             combination_rule=combined["combination_rule"],
             applied_groups=combined["applied_groups"],
             excluded_theories=combined["excluded_theories"],
+            ungrouped_theories=combined["ungrouped_theories"],
             multiplier_stack_warning=combined.get("multiplier_stack_warning", ""),
+            combined_enhancement_raw=combined.get("combined_enhancement_raw"),
+            log10_combined_enhancement_raw=combined.get("log10_combined_enhancement_raw"),
+            combined_is_saturated=bool(combined.get("combined_is_saturated")),
+            combined_raw_status=str(combined.get("combined_raw_status") or "unavailable"),
+            module_saturation=combined.get("module_saturation"),
+            cap_tie_theories=combined.get("cap_tie_theories"),
         )
 
 

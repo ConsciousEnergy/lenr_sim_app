@@ -1058,7 +1058,7 @@ const CompositionProvenance: React.FC<CompositionProvenanceProps> = ({ provenanc
               {entry.group.replace(/_/g, ' ')}
             </Typography>
             <Typography variant="caption" color="text.secondary" sx={{ display: 'block', fontSize: '0.6rem' }}>
-              applied: {entry.selected_theory.replace(/_/g, ' ')}
+              applied: {(entry.selected_theory || (entry.is_tie ? 'unresolved tie' : '')).replace(/_/g, ' ')}
               {entry.candidates && entry.candidates.length > 1
                 ? ` (of ${entry.candidates.length} candidates)`
                 : ''}
