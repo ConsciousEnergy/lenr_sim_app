@@ -57,7 +57,6 @@ def test_h02_default_scale_heat_is_a_scenario() -> None:
     assert_unavailable(quantity(body, "helium4_rate"))
 
 
-@known_gap("H03", "p1-rate-heat")
 def test_h03_input_power_uses_electrode_area() -> None:
     inputs, outputs = given("H03"), expect("H03")
     for area, watts, cop in zip(inputs["area_cm2"], outputs["input_W"], outputs["COP_if_excess_is_total_W"]):
@@ -66,7 +65,6 @@ def test_h03_input_power_uses_electrode_area() -> None:
         assert observables.get("cop") == pytest.approx(cop, rel=1e-9)
 
 
-@known_gap("H04", "p1-rate-heat")
 def test_h04_missing_area_reports_power_density_only() -> None:
     observables = _swartz(given("H04")["current_density_mA_cm2"])
     assert observables.get("input_power_W") is None
