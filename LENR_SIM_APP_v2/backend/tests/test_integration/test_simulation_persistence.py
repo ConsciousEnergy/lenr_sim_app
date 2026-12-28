@@ -60,6 +60,7 @@ def test_simulate_auto_persists_and_keeps_locked_contract() -> None:
             "null",
             "inapplicable",
             "failed",
+            "unavailable",
         }
 
 

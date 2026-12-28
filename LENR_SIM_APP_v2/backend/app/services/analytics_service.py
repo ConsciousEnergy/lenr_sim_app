@@ -39,6 +39,7 @@ from app.services.scientific_outcomes import (
     OUTCOME_INAPPLICABLE,
     OUTCOME_NULL,
     OUTCOME_POSITIVE,
+    OUTCOME_UNAVAILABLE,
     classify_experiment,
     tally_claim_tiers_from_experiment,
 )
@@ -99,6 +100,7 @@ def _empty_stats() -> Dict[str, Any]:
             OUTCOME_NULL: 0,
             OUTCOME_INAPPLICABLE: 0,
             OUTCOME_FAILED: 0,
+            OUTCOME_UNAVAILABLE: 0,
         },
         "claimTierCounts": {},
         "openQuestionCounts": {},
@@ -213,6 +215,7 @@ class AnalyticsService:
             OUTCOME_NULL: 0,
             OUTCOME_INAPPLICABLE: 0,
             OUTCOME_FAILED: 0,
+            OUTCOME_UNAVAILABLE: 0,
         }
         claim_tier_counts: Dict[str, int] = {}
         for experiment in experiments:
@@ -847,6 +850,8 @@ class AnalyticsService:
             'enhancement_factor', 'energy_output_kev', 'excess_heat_watts',
             'observation_status', 'usable_for_empirical_likelihood',
             'duration_seconds',
+            'fusion_rate', 'fusion_rate_status', 'fusion_rate_unit',
+            'fusion_rate_model_id', 'execution_id',
             'source', 'is_baseline', 'created_at'
         ]
         
@@ -863,6 +868,15 @@ class AnalyticsService:
             if usable is None:
                 usable = exp.get('usable_for_empirical_likelihood')
             usable_cell = '' if usable is None else str(bool(usable)).lower()
+            typed_rate = (
+                ((results.get("quantity_results") or {}).get("quantities") or {}).get(
+                    "reaction_rate"
+                )
+                or {}
+            )
+            fusion_value = typed_rate.get("value") if typed_rate else exp.get("fusion_rate")
+            fusion_cell = "" if fusion_value is None else str(fusion_value)
+            quantity_block = results.get("quantity_results") or {}
             row = [
                 str(exp.get('id', '')),
                 f'"{exp.get("name", "")}"',
@@ -878,6 +892,11 @@ class AnalyticsService:
                 str(obs_status),
                 usable_cell,
                 str(exp.get('duration_seconds', '') or ''),
+                fusion_cell,
+                str(typed_rate.get("status") or ""),
+                str(typed_rate.get("unit") or ""),
+                str(typed_rate.get("model_id") or ""),
+                str(quantity_block.get("execution_id") or ""),
                 f'"{exp.get("source", "")}"',
                 str(exp.get('is_baseline', False)),
                 exp.get('created_at', ''),

@@ -90,6 +90,9 @@ def _compact_results(
         "contract_version": response.get("contract_version"),
         "confidence": response.get("confidence"),
         "observables": response.get("observables") or {},
+        "observables_provenance": response.get("observables_provenance") or {},
+        "reaction_identity_records": response.get("reaction_identity_records") or {},
+        "quantity_results": response.get("quantity_results") or {},
         "open_question_status": _open_question_status(open_questions),
         "validation": response.get("validation") or {},
     }

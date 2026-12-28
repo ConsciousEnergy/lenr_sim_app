@@ -7,6 +7,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+- Unified simulate returns an additive `quantity_results` block
+  (`quantity-results-v1`, semantics `v044-finalization-1`). The primary
+  reaction rate is the bare two-body reference. Unavailable, exact zero,
+  and underflow stay distinct through the response, storage, and CSV/JSON
+  export. A failed rate engine leaves the primary rate unavailable.
+  Nuclear heat and product rates stay unavailable until the event ledger.
+  Markers stay **0.4.4-beta**. `lenr_proved` stays false; `EQ-OPEN-*` stay OPEN.
+
 ### Changed
 - Collapse uncertainty is labelled as conditional model ranges tied to a
   named quantity, model, and run. The electrolyte-adjusted headline factor
