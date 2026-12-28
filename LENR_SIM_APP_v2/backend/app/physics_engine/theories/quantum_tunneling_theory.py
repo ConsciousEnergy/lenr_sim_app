@@ -17,6 +17,7 @@ from __future__ import annotations
 
 import logging
 import math
+import sys
 from typing import Any, Dict, List, Optional
 
 import numpy as np
@@ -98,11 +99,16 @@ class QuantumTunnelingTheory:
         m_r_c2 = m_reduced * C**2  # Joules
         eta = Z1 * Z2 * ALPHA * math.sqrt(m_r_c2 / (2.0 * E_thermal))
 
-        # Gamow tunnelling probability
+        # Gamow tunnelling probability. The exponent is not clamped.
+        # exp(-2πη) underflows float64 near 2πη ≈ 745; the log stays finite.
         gamow_exponent = 2.0 * math.pi * eta
-        # Clip to avoid underflow (exp(-700) ~ 1e-304)
-        gamow_exponent = min(gamow_exponent, 700.0)
-        P_gamow = math.exp(-gamow_exponent)
+        log10_gamow = -gamow_exponent / math.log(10.0)
+        if gamow_exponent < -math.log(sys.float_info.min):
+            P_gamow = math.exp(-gamow_exponent)
+            gamow_status = "finite"
+        else:
+            P_gamow = 0.0
+            gamow_status = "underflow"
 
         # Coulomb barrier height (for info)
         r_nuclear = 1.2e-15 * (A1 ** (1.0 / 3.0) + A2 ** (1.0 / 3.0))
@@ -123,6 +129,8 @@ class QuantumTunnelingTheory:
             energy_output_watts=0.0,
             observables={
                 "gamow_probability": P_gamow,
+                "log10_gamow_probability": log10_gamow,
+                "gamow_value_status": gamow_status,
                 "sommerfeld_parameter": eta,
                 "gamow_exponent": gamow_exponent,
                 "coulomb_barrier_eV": V_coulomb_eV,

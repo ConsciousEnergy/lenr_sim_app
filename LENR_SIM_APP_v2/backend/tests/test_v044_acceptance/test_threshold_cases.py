@@ -92,7 +92,6 @@ def test_t06_zero_count_poisson_upper_limit() -> None:
         assert result[key] == pytest.approx(outputs[key], rel=1e-9)
 
 
-@known_gap("T07", "p1-screening-units")
 @pytest.mark.parametrize("efficiency", given("T07")["efficiency"])
 def test_t07_zero_or_missing_efficiency_gives_no_limit(efficiency) -> None:
     assert detector_gamma_ul_log10(1e-3, efficiency, 1e11) is None

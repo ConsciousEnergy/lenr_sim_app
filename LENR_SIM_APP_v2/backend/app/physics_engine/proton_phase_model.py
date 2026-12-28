@@ -203,17 +203,31 @@ class ProtonPhaseModel:
         # Normalised overlap: fraction of the s-state density inside the nucleus.
         P_base = (4.0 / 3.0) * (r0 / a) ** 3
 
-        # Screening enhancement factor
+        # Unlicensed sensitivity factor. Domain: kT > 0.001 eV, otherwise 1.
+        # The exponential has no Assenbaum accuracy license and is capped at
+        # 1e6. It is not a physical screening enhancement. D8 owns the overlap
+        # comparator and radius; this slice only labels the factor.
         E_thermal = self.KB * temperature / self.E_CHARGE  # eV
         if E_thermal > 0.001:
             screening_factor = np.exp(screening_energy / (10 * E_thermal))
+            screening_status = "unlicensed_sensitivity"
         else:
             screening_factor = 1.0
+            screening_status = "thermal_floor_identity"
+        screening_capped = min(screening_factor, 1e6)
 
-        P_overlap = P_base * min(screening_factor, 1e6)
+        P_overlap = P_base * screening_capped
 
         # A probability, so bounded by 1. The old 0.1 clip was doing all the work
         # and hid the units error above.
+        self.last_overlap_screening = {
+            "status": screening_status,
+            "factor_raw": float(screening_factor),
+            "factor_applied": float(screening_capped),
+            "cap": 1e6,
+            "domain": "kT > 0.001 eV; otherwise the factor is 1",
+            "licensed": False,
+        }
         return float(min(P_overlap, 1.0))
     
     def calculate_tunneling_enhancement(

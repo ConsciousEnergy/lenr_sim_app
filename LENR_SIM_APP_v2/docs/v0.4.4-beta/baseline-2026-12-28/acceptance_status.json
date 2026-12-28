@@ -16,8 +16,7 @@
       "state": "passing"
     },
     "R05": {
-      "state": "partial",
-      "owner": "p1-screening-units"
+      "state": "passing"
     },
     "R06": {
       "state": "expected_failure",
@@ -28,8 +27,7 @@
       "owner": "p1-clamps-hosts"
     },
     "R08": {
-      "state": "expected_failure",
-      "owner": "p1-screening-units"
+      "state": "passing"
     },
     "H01": {
       "state": "expected_failure",
@@ -111,8 +109,7 @@
       "owner": "p5-thresholds"
     },
     "T07": {
-      "state": "expected_failure",
-      "owner": "p1-screening-units"
+      "state": "passing"
     },
     "T08": {
       "state": "partial",
