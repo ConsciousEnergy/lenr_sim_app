@@ -16,6 +16,10 @@ from pydantic import BaseModel
 import numpy as np
 
 from app.core.config import settings
+from app.physics.legacy_route_isolation import (
+    legacy_route_metadata,
+    licensed_collision_screening,
+)
 
 
 def _coerce_duration_steps(raw: Any) -> Optional[int]:
@@ -140,7 +144,15 @@ async def run_quantum_tunneling_simulation(
             temp_variation = 1.0 + 0.05 * np.cos(step * 0.05)
             current_temp = base_temp * temp_variation
             
-            # Calculate tunneling
+            screening_ev = 800.0 if material == 'palladium' else 500.0
+            screening = licensed_collision_screening(
+                screening_ev=screening_ev,
+                energy_kev=current_energy,
+                z1=z1,
+                z2=z2,
+                reduced_mass_amu=(a1 * a2) / (a1 + a2) if (a1 + a2) else 1.007,
+            )
+            # Bare WKB first; licensed screening is applied only when EQ-ASSEN-ACC-01 holds.
             result = calc.calculate_tunneling_probability(
                 z1=z1,
                 z2=z2,
@@ -148,10 +160,11 @@ async def run_quantum_tunneling_simulation(
                 a2=a2,
                 energy_kev=current_energy,
                 potential_type='screened',
-                screening_energy_ev=800 if material == 'palladium' else 500,
+                screening_energy_ev=0.0,
                 temperature_k=current_temp,
-                material=material,
+                material=None,
             )
+            applied = float(screening["applied_factor"])
             
             # Send update
             await manager.broadcast(simulation_id, {
@@ -161,12 +174,15 @@ async def run_quantum_tunneling_simulation(
                 'total_steps': duration_steps,
                 'progress': (step + 1) / duration_steps,
                 'timestamp': datetime.utcnow().isoformat(),
+                **legacy_route_metadata('api.ws.quantum-tunneling'),
                 'data': {
                     'energy_kev': float(current_energy),
                     'temperature_k': float(current_temp),
-                    'tunneling_probability': float(result.probability),
+                    'tunneling_probability': float(min(result.probability * applied, 1.0)),
                     'gamow_factor': float(result.gamow_factor),
                     'barrier_height_kev': float(result.barrier_height),
+                    'accuracy_licensed': bool(screening['accuracy_licensed']),
+                    'electron_screening_enhancement': applied,
                 }
             })
             
@@ -243,6 +259,7 @@ async def run_lenr_simulation(
                 'total_steps': duration_steps,
                 'progress': (step + 1) / duration_steps,
                 'timestamp': datetime.utcnow().isoformat(),
+                **legacy_route_metadata('api.ws.lenr'),
                 'data': {
                     'loading_ratio': float(current_loading),
                     'temperature_k': float(current_temp),
@@ -321,6 +338,7 @@ async def run_bubble_fusion_simulation(
                 'total_steps': time_points // step_size,
                 'progress': i / time_points,
                 'timestamp': datetime.utcnow().isoformat(),
+                **legacy_route_metadata('api.ws.bubble-fusion'),
                 'data': {
                     'time_us': float(dynamics['time_us'][i]),
                     'radius_um': float(dynamics['radius_um'][i]),
