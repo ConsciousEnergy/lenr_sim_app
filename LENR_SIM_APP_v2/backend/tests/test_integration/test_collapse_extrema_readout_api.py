@@ -84,3 +84,60 @@ def test_readout_is_absent_from_opt_in_comparison_requirement() -> None:
     assert body["collapse_results"]["collapse_extrema_readout"]["schema"] == (
         "collapse-extrema-readout-v1"
     )
+
+
+def test_default_run_records_unstable_switch_and_keeps_rp_mach() -> None:
+    """Default Pd-D stays on RP; sampled and resolved Mach straddle 0.3."""
+    collapse = _client().post("/api/unified/bubble-lattice", json=_payload()).json()[
+        "collapse_results"
+    ]
+    readout = collapse["collapse_extrema_readout"]
+    stability = collapse["solver_switch_stability"]
+
+    assert collapse["bubble_dynamics"]["km_auto_selected"] is False
+    assert collapse["bubble_dynamics"]["mode"] == "rayleigh_plesset"
+    assert stability["sampled_mach"] == pytest.approx(readout["production"]["peak_mach"]["value"])
+    assert stability["refined_mach"] == pytest.approx(readout["resolved"]["peak_mach"]["value"])
+    assert readout["rp_sampled_mach"] == pytest.approx(stability["sampled_mach"])
+    assert readout["rp_resolved_mach"] == pytest.approx(stability["refined_mach"])
+    assert stability["solver_used"] == "rayleigh_plesset"
+    assert stability["branch_stable"] is False
+    assert stability["unqualified_comparison_allowed"] is False
+    assert stability["lenr_proved"] is False
+
+
+def test_km_switch_keeps_resolved_rp_mach_on_the_readout() -> None:
+    payload = _payload()
+    payload["bubble"] = {"ambient_temperature_k": 300.0, "driving_pressure_bar": 4.0}
+    collapse = _client().post("/api/unified/bubble-lattice", json=payload).json()[
+        "collapse_results"
+    ]
+    readout = collapse["collapse_extrema_readout"]
+    stability = collapse["solver_switch_stability"]
+
+    assert collapse["bubble_dynamics"]["km_auto_selected"] is True
+    assert collapse["bubble_dynamics"]["mode"] == "keller_miksis"
+    assert stability["solver_used"] == "keller_miksis"
+    assert stability["sampled_mach"] >= 0.3
+    assert readout["rp_sampled_mach"] == pytest.approx(stability["sampled_mach"])
+    assert "rp_resolved_mach" in readout
+    if stability["refined_mach"] is None:
+        assert readout["rp_resolved_mach"] is None
+        assert stability["branch_stable"] is False
+        assert stability["unqualified_comparison_allowed"] is False
+    else:
+        assert readout["rp_resolved_mach"] == pytest.approx(stability["refined_mach"])
+
+
+def test_unstable_branch_marks_opt_in_comparison_unqualified() -> None:
+    body = _client().post(
+        "/api/unified/bubble-lattice",
+        json=_payload(include_dynamics_comparison=True),
+    ).json()
+    stability = body["collapse_results"]["solver_switch_stability"]
+    comparison = body["dynamics_comparison"]
+    assert stability["branch_stable"] is False
+    assert comparison["schema"] == "rp-km-comparison-v1"
+    assert comparison["unqualified_comparison_allowed"] is False
+    assert comparison["comparison_withheld"] is True
+    assert comparison["solver_switch"]["decision_stable"] is False

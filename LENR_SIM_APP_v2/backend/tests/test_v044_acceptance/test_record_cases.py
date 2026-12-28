@@ -129,7 +129,6 @@ def test_x02_values_and_status_survive_every_surface(tmp_path) -> None:
             _assert_round_trip(asyncio.run(reimport()), block)
 
 
-@known_gap("X03", "p1-result-contract")
 def test_x03_unstable_mach_switch_withholds_comparison() -> None:
     assess = planned("app.physics_engine.solver_switch_stability", "assess_solver_switch")
     inputs, outputs = given("X03"), expect("X03")
