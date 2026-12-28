@@ -18,7 +18,7 @@
     "@react-three/drei": "^9.122.0",
     "@react-three/fiber": "^8.18.0",
     "@tanstack/react-query": "^5.108.4",
-    "axios": "^1.21.1",
+    "axios": "^1.22.0",
     "d3": "^7.9.2",
     "dotenv": "^18.0.10",
     "katex": "^0.18.2",
@@ -82,7 +82,11 @@
     "follow-redirects": "^1.16.2",
     "parse5": "^8.1.1",
     "css-select": "^7.0.0",
-    "domutils": "^4.1.0"
+    "domutils": "^4.1.0",
+    "postcss-selector-parser": "^6.1.6",
+    "semver@6": "6.3.2",
+    "semver@7": "7.8.6",
+    "css-what": "8.1.0"
   },
   "scripts": {
     "start": "vite",
