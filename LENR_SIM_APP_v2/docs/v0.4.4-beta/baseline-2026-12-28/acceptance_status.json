@@ -65,20 +65,16 @@
       "decision": "D4"
     },
     "E04": {
-      "state": "expected_failure",
-      "owner": "p1-scoring-honesty"
+      "state": "passing"
     },
     "E05": {
-      "state": "expected_failure",
-      "owner": "p1-scoring-honesty"
+      "state": "passing"
     },
     "E06": {
-      "state": "expected_failure",
-      "owner": "p1-scoring-honesty"
+      "state": "passing"
     },
     "E07": {
-      "state": "expected_failure",
-      "owner": "p1-scoring-honesty"
+      "state": "passing"
     },
     "E08": {
       "state": "expected_failure",
