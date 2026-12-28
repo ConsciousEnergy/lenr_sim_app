@@ -1,7 +1,11 @@
 """Campaign-level ranking of lab avenues for informativeness (Phase B).
 
 Reuses reaction_rate UQ (``experimental_band``), collapse UQ, and
-decision_oracle priors. Seeds from reviewer packs. Honesty:
+decision_oracle priors. Seeds from reviewer packs. The band passed as
+``experimental_band`` is built from the pack cell's own model rate (one
+decade either side) or a labelled default band; it is a model-scenario band,
+not a measurement, and the resulting interval is a scenario reweighting.
+Honesty:
 
 - ``kind`` is ``scenario_table_not_posterior`` when ranking over model packs
 - ``lenr_proved`` is always False
@@ -63,7 +67,8 @@ DISCLAIMER = (
 )
 
 
-def _rate_band_from_row(row: Mapping[str, Any]) -> Tuple[float, float]:
+def _rate_band_from_row(row: Mapping[str, Any]) -> Tuple[Tuple[float, float], str]:
+    """Model-scenario band and its source (``model_rate`` or ``default_band``)."""
     rate = row.get("fusion_rate")
     results = row.get("results") or {}
     obs = results.get("observables") or {}
@@ -74,8 +79,15 @@ def _rate_band_from_row(row: Mapping[str, Any]) -> Tuple[float, float]:
     except (TypeError, ValueError):
         value = 0.0
     if value > 0.0:
-        return (value / 10.0, value * 10.0)
-    return DEFAULT_RATE_BAND
+        return (value / 10.0, value * 10.0), "model_rate"
+    return DEFAULT_RATE_BAND, "default_band"
+
+
+BAND_NOTE = (
+    "Band from the pack cell's own model rate (one decade either side) or the "
+    "labelled default band. Model scenario, not a measurement; the reweighted "
+    "interval is not a laboratory posterior."
+)
 
 
 def _score_rate_uq(
@@ -88,7 +100,13 @@ def _score_rate_uq(
     params = row.get("parameters") or {}
     results = row.get("results") or {}
     mode = str(params.get("rate_mode") or results.get("rate_mode") or "two_body")
-    band = _rate_band_from_row(row)
+    band, band_source = _rate_band_from_row(row)
+    band_meta = {
+        "band_kind": "model_scenario_band",
+        "band_source": band_source,
+        "band_is_measurement": False,
+        "band_note": BAND_NOTE,
+    }
     material_key = str(config.host_material.name).lower()
     prior = propagate_rate_uncertainty(
         config,
@@ -111,6 +129,7 @@ def _score_rate_uq(
             "interval_kind_prior": prior.interval_kind,
             "interval_kind_posterior": post.interval_kind,
             "experimental_band": list(band),
+            **band_meta,
             "width_shrink_log10": 0.0,
             "claim_tier": post.claim_tier,
             "scenario_id": post.scenario.get("scenario_id"),
@@ -129,6 +148,7 @@ def _score_rate_uq(
         "interval_kind_prior": prior.interval_kind,
         "interval_kind_posterior": post.interval_kind,
         "experimental_band": list(band),
+        **band_meta,
         "width_shrink_log10": max(0.0, prior_log - post_log),
         "posterior_incompatible_data": post.likelihood.get("incompatible_data"),
         "posterior_effective_sample_size": post.likelihood.get("effective_sample_size"),
@@ -143,6 +163,9 @@ def _score_oracle_separation() -> Dict[str, Any]:
     null = evaluate_determination(rate_mode="two_body", observations={})
     q_target = 0.5 * (MILES_MEV_MIN + MILES_MEV_MAX)
     he4 = 1.0 / (q_target * const.e * 1e6)
+    # Fixed scenario inputs, not measurements: simulated lineage keeps the
+    # oracle from treating them as an occurrence anchor.
+    simulated = {"import_source": "Simulated", "source_id": "avenue-ranking-scenario"}
     miles = evaluate_determination(
         rate_mode="trapped_state",
         observations={
@@ -150,6 +173,11 @@ def _score_oracle_separation() -> Dict[str, Any]:
             "he4_atoms_per_s": he4,
             "sigma_Q_W": 0.1,
             "gamma_cps_ul": 1e-3,
+            "observation_lineage": {
+                "excess_power_W": dict(simulated),
+                "he4_atoms_per_s": {**simulated, "derived_from": "excess_power_W"},
+                "gamma_cps_ul": {**simulated, "fixed_scenario_value": True},
+            },
         },
     )
     oracle_b = miles["oracle_b"]
@@ -167,6 +195,8 @@ def _score_oracle_separation() -> Dict[str, Any]:
         "miles_band_mev": list(MILES_Q_BAND_MEV),
         "log10_hypothesis_separation": separation,
         "next_measurement": list(miles.get("next_measurement") or []),
+        "inputs_kind": "model_scenario",
+        "inputs_are_measurements": False,
     }
 
 
@@ -373,6 +403,8 @@ def rank_avenues(
             "occurrence_anchored": oracle.get("occurrence_anchored"),
             "miles_band_mev": list(MILES_Q_BAND_MEV),
             "next_measurement": oracle.get("next_measurement"),
+            "next_measurement_kind": "fixed_list",
+            "inputs_kind": "model_scenario",
         },
         "collapse_uq_summary": collapse,
         "avenues": ranked,

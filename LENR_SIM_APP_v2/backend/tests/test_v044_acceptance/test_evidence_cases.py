@@ -82,7 +82,6 @@ def test_e03_kasagi_scope() -> None:
     """Encoded once D4 settles whether Kasagi rows get a separate inference eligibility."""
 
 
-@known_gap("E04", "p1-scoring-honesty")
 def test_e04_derived_helium_does_not_anchor_occurrence() -> None:
     sigma = 0.1
     power = given("E04")["S_heat"] * sigma
@@ -104,7 +103,6 @@ def test_e04_derived_helium_does_not_anchor_occurrence() -> None:
     assert margins["occurrence_anchored"] is False
 
 
-@known_gap("E05", "p1-scoring-honesty")
 def test_e05_uncertainty_alone_is_not_an_observation() -> None:
     observations = {"sigma_Q_W": given("E05")["sigma_Q_W"], "excess_power_W": None, "he4_atoms_per_s": None}
     result = decision_oracle.evaluate_determination(
@@ -115,7 +113,6 @@ def test_e05_uncertainty_alone_is_not_an_observation() -> None:
     assert result["oracle_emp"]["evaluated"] is False
 
 
-@known_gap("E06", "p1-scoring-honesty")
 def test_e06_zero_priors_stay_zero_and_zero_sum_is_rejected() -> None:
     names = decision_oracle.HYPOTHESES
     one_hot, all_zero = (dict(zip(names, vector)) for vector in given("E06")["prior_vectors"])
@@ -131,7 +128,6 @@ def test_e06_zero_priors_stay_zero_and_zero_sum_is_rejected() -> None:
     raise AssertionError("zero-sum prior was accepted")
 
 
-@known_gap("E07", "p1-scoring-honesty")
 def test_e07_cap_saturation_earns_no_evidence() -> None:
     inputs = given("E07")
     cap = inputs["display_cap"]
