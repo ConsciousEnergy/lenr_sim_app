@@ -39,7 +39,7 @@
     "@babel/plugin-transform-react-jsx": "^7.28.6",
     "@babel/preset-env": "^8.0.7",
     "@babel/preset-react": "^7.28.5",
-    "@babel/preset-typescript": "^7.28.5",
+    "@babel/preset-typescript": "^8.1.8",
     "@playwright/test": "^1.65.0",
     "@testing-library/jest-dom": "^5.16.5",
     "@testing-library/react": "^13.4.0",
