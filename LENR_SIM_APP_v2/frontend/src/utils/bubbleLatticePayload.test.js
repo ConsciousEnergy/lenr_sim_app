@@ -168,6 +168,35 @@ describe('framesToStreamPreview', () => {
     expect(preview.stream_preview.peak_enhancement.frame_index).toBe(1);
     expect(preview.stream_preview.peak_enhancement.normalized_time).toBe(0.4);
   });
+
+  it('carries the peak frame screening status so the preview can explain omission', () => {
+    const preview = framesToStreamPreview([
+      {
+        normalized_time: 0.5,
+        enhancement: 40.3,
+        radius_um: 1.5,
+        temperature_k: 377,
+        pressure_bar: 100,
+        enhancement_breakdown: {
+          total: 40.3,
+          screening: 1e5,
+          saturation: {
+            mechanisms: {
+              screening: {
+                applied_value: 1.0,
+                entered_product: false,
+                physical_status: 'omitted_not_licensed',
+              },
+            },
+          },
+        },
+      },
+    ]);
+    expect(preview.collapse_results.mechanism_provenance.screening.physical_status)
+      .toBe('omitted_not_licensed');
+    expect(preview.peak_conditions.enhancement_breakdown.saturation.mechanisms.screening.applied_value)
+      .toBe(1.0);
+  });
 });
 
 describe('drive cycles (num_cycles: int, 1–10)', () => {

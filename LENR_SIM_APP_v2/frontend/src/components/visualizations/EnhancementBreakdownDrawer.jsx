@@ -201,19 +201,27 @@ PrimaryEnhancementRadarStack.propTypes = {
 export default function EnhancementBreakdownDrawer({
   breakdown,
   sampleSource = 'local_fallback',
+  screeningStatus = null,
   collapsed,
   onToggle,
 }) {
+  // Screening shows the factor that entered the product (1.0 when omitted),
+  // not the display-capped enhancement_breakdown.screening value.
+  const displayBreakdown = useMemo(() => {
+    if (!breakdown || !screeningStatus?.hasRecord) return breakdown;
+    return { ...breakdown, screening: screeningStatus.applied };
+  }, [breakdown, screeningStatus]);
+
   const readouts = useMemo(() => {
-    const channels = buildEnhancementBreakdownChannels(breakdown, {
+    const channels = buildEnhancementBreakdownChannels(displayBreakdown, {
       sampleSource,
     });
     return channels.map((ch) => resolveHudReadout(ch)).filter(Boolean);
-  }, [breakdown, sampleSource]);
+  }, [displayBreakdown, sampleSource]);
 
   const primaryBars = useMemo(
-    () => buildPrimaryEnhancementBars(breakdown, { sampleSource }),
-    [breakdown, sampleSource],
+    () => buildPrimaryEnhancementBars(breakdown, { sampleSource, screeningStatus }),
+    [breakdown, sampleSource, screeningStatus],
   );
 
   const isEngine = ENGINE_SOURCES.has(sampleSource);
@@ -411,6 +419,11 @@ EnhancementBreakdownDrawer.propTypes = {
     'schematic',
     'local_fallback',
   ]),
+  screeningStatus: PropTypes.shape({
+    hasRecord: PropTypes.bool,
+    omitted: PropTypes.bool,
+    applied: PropTypes.number,
+  }),
   collapsed: PropTypes.bool.isRequired,
   onToggle: PropTypes.func.isRequired,
 };

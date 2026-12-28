@@ -55,6 +55,20 @@ describe('enhancementBreakdownBars', () => {
     expect(bars[2].isEngine).toBe(false);
   });
 
+  test('screening bar uses the applied factor when the run reports omission', () => {
+    const bars = buildPrimaryEnhancementBars(
+      { screening: 1e5, phonon: 7.1, loading: 2.5 },
+      {
+        sampleSource: 'solver',
+        screeningStatus: { hasRecord: true, omitted: true, applied: 1.0 },
+      },
+    );
+    expect(bars[0].value).toBe(1);
+    expect(bars[0].norm).toBe(0);
+    expect(bars[0].label).toBe('Screening (omitted)');
+    expect(bars[0].omitted).toBe(true);
+  });
+
   test('radar vertices and polygon follow bar norms', () => {
     const bars = buildPrimaryEnhancementBars({
       screening: 1e6,

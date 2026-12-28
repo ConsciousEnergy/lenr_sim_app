@@ -32,6 +32,8 @@ const UNDERFLOW_RUN = {
         accuracy_max_ue_over_e: 0.1,
         physical_status: 'omitted_not_licensed',
         physical_enhancement: null,
+        screening_potential_ev: 800,
+        thermal_energy_ev: 0.049144,
       },
     },
   },
@@ -56,7 +58,10 @@ describe('FirstResultCard', () => {
     expect(copy).toHaveTextContent(PAPER_BENCHMARK_FIXED_EXPOSURE);
     expect(copy.textContent).not.toMatch(/EQ-OPEN|AFFIRM|EQ-ASSEN/);
     expect(screen.getByTestId('first-result-screening-license')).toHaveTextContent(
-      'Ue/E 1.63e+4 vs license 0.1; physical screening omitted_not_licensed (applied 1.0).',
+      'Screening potential 800 eV is far larger than the 0.049 eV collision energy (ratio 16,281; this formula is used only up to 0.1).',
+    );
+    expect(screen.getByTestId('first-result-screening-license')).toHaveTextContent(
+      'does not show screening is absent in a real material',
     );
   });
 
