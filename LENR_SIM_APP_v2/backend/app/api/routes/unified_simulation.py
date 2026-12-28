@@ -2133,6 +2133,20 @@ def _compute_bubble_lattice_simulation(request: BubbleLatticeRequest) -> BubbleL
         collapse_result = model.simulate_collapse(num_cycles=request.num_cycles)
         bounds_solver_used = dynamics_mode
         km_auto_selected = False
+        # Keep the Rayleigh-Plesset run so sampled and resolved RP Mach survive a switch.
+        rp_model = model
+        rp_collapse_result = collapse_result
+        if dynamics_mode != "rayleigh_plesset":
+            rp_params = BubbleParameters(
+                initial_radius=bubble_params.initial_radius,
+                driving_pressure=bubble_params.driving_pressure,
+                frequency=bubble_params.frequency,
+                ambient_temperature=bubble_params.ambient_temperature,
+                bubble_dynamics_mode="rayleigh_plesset",
+                sound_speed=bubble_params.sound_speed,
+            )
+            rp_model = BubbleLatticeInteraction(rp_params, lattice_params)
+            rp_collapse_result = rp_model.simulate_collapse(num_cycles=request.num_cycles)
         if (
             dynamics_mode == "rayleigh_plesset"
             and float(collapse_result.bubble_dynamics.get("peak_mach", 0.0)) >= _KM_AUTO_MACH_THRESHOLD
@@ -2588,6 +2602,44 @@ def _compute_bubble_lattice_simulation(request: BubbleLatticeRequest) -> BubbleL
         except Exception:
             logger.exception("Resolved collapse readout failed; continuing without it")
 
+        solver_switch_stability: Dict[str, Any] = {}
+        try:
+            from app.physics_engine.collapse_extrema_readout import attach_rp_switch_mach
+            from app.physics_engine.solver_switch_stability import (
+                record_run_solver_switch,
+                withhold_unqualified_comparison,
+            )
+
+            reused_refined = None
+            if bounds_solver_used == "rayleigh_plesset":
+                reused_refined = (
+                    (collapse_extrema_readout.get("resolved") or {}).get("peak_mach") or {}
+                ).get("value")
+            solver_switch_stability = sanitize_dict(
+                record_run_solver_switch(
+                    rp_model=rp_model,
+                    rp_collapse_result=rp_collapse_result,
+                    num_cycles=request.num_cycles,
+                    solver_used=bounds_solver_used,
+                    km_auto_selected=km_auto_selected,
+                    requested_mode=dynamics_mode,
+                    refined_mach=reused_refined,
+                ),
+                0.0,
+            )
+            if collapse_extrema_readout:
+                collapse_extrema_readout = attach_rp_switch_mach(
+                    collapse_extrema_readout,
+                    sampled_mach=solver_switch_stability.get("sampled_mach"),
+                    refined_mach=solver_switch_stability.get("refined_mach"),
+                )
+            if dynamics_comparison:
+                dynamics_comparison = withhold_unqualified_comparison(
+                    dynamics_comparison, solver_switch_stability
+                )
+        except Exception:
+            logger.exception("Solver-switch stability record failed; continuing without it")
+
         drive_period_s = 1.0 / bubble_params.frequency
         time_basis = {
             "simulated_duration_s": sanitize_float(run_duration_s, 0.0),
@@ -2722,6 +2774,8 @@ def _compute_bubble_lattice_simulation(request: BubbleLatticeRequest) -> BubbleL
                 # grid; resolved integrator extrema sit beside them with their
                 # own times. Peak T/P/field/enhancement still follow production.
                 "collapse_extrema_readout": collapse_extrema_readout,
+                # Additive interim D7 record. Production switch is unchanged.
+                "solver_switch_stability": solver_switch_stability,
                 "waveform_decision": sanitize_dict(
                     _waveform_decision_block(
                         timeline,

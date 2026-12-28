@@ -121,8 +121,7 @@
       "owner": "p2-persistence-export"
     },
     "X03": {
-      "state": "expected_failure",
-      "owner": "p1-result-contract"
+      "state": "passing"
     }
   }
 }
