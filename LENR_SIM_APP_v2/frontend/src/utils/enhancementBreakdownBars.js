@@ -81,20 +81,25 @@ export function enhancementFactorBarNorm(value, { maxLog = 6 } = {}) {
  */
 export function buildPrimaryEnhancementBars(
   breakdown,
-  { maxLog = 6, sampleSource = 'local_fallback' } = {},
+  { maxLog = 6, sampleSource = 'local_fallback', screeningStatus = null } = {},
 ) {
   const src = breakdown && typeof breakdown === 'object' ? breakdown : {};
   const isEngine = sampleSource === 'solver' || sampleSource === 'interpolated';
+  // When the run reports screening provenance, the screening bar shows the
+  // factor that entered the product, never the display-capped 1e5 value.
+  const useAppliedScreening = Boolean(screeningStatus?.hasRecord);
 
   return ENHANCEMENT_PRIMARY_BAR_KEYS.map((key) => {
     const meta = ENHANCEMENT_PRIMARY_BAR_META[key];
-    const raw = src[key];
+    const raw = key === 'screening' && useAppliedScreening ? screeningStatus.applied : src[key];
     const value = typeof raw === 'number' && Number.isFinite(raw) ? raw : null;
     const displayValue = value == null ? 1 : Math.max(1, value);
+    const omitted = key === 'screening' && useAppliedScreening && screeningStatus.omitted;
     const governance = resolvePrimaryBarClaimTier(meta.channelId, sampleSource);
     return {
       key: meta.key,
-      label: meta.label,
+      label: omitted ? `${meta.label} (omitted)` : meta.label,
+      omitted: Boolean(omitted),
       channelId: meta.channelId,
       color: meta.color,
       value: value == null ? null : displayValue,

@@ -59,16 +59,24 @@ test.describe('Review 03 badge truth', () => {
   });
 
   test('scenario reference gauge and honesty chips on unified theory', async ({ unifiedTheoryPage }) => {
+    // The mocked run renders the full results page, including the 3D scene; under
+    // a parallel headless load that alone can exceed the default 30 s budget.
+    test.setTimeout(90_000);
     await unifiedTheoryPage.goto();
     await unifiedTheoryPage.runSimulationButton().click();
     await expect(unifiedTheoryPage.page.getByTestId('enhancement-scenario-reference')).toBeVisible();
     await expect(unifiedTheoryPage.page.getByText(/not fusion progress/i)).toBeVisible();
-    await expect(
-      unifiedTheoryPage.page
-        .getByTestId('enhancement-scenario-reference')
-        .getByText(/Screening approximation unavailable/i)
-        .first(),
-    ).toBeVisible();
+    const scenarioCard = unifiedTheoryPage.page.getByTestId('enhancement-scenario-reference');
+    await expect(scenarioCard.getByText('Below model screening band')).toBeVisible();
+    await expect(scenarioCard.getByTestId('screening-omission-chip')).toHaveCount(1);
+    await expect(scenarioCard.getByTestId('screening-omission-chip')).toHaveText(
+      'Screening omitted — small-shift approximation outside its domain',
+    );
+    await expect(scenarioCard.getByTestId('screening-license-brief')).toContainText(
+      'Screening potential 800 eV is far larger than the 0.049 eV collision energy (ratio 16,281',
+    );
+    await expect(unifiedTheoryPage.page.getByText(/Screening approximation unavailable/i)).toHaveCount(0);
+    await expect(unifiedTheoryPage.page.getByText(/Exploratory sensitivity \(total\)/i)).toHaveCount(0);
     await expect(
       unifiedTheoryPage.page.getByTestId('top-mechanism-screening'),
     ).toHaveText('screening: 1.0 omitted');

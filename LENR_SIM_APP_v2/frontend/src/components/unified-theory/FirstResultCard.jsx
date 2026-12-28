@@ -12,7 +12,10 @@ import {
   deriveFirstResultConclusion,
   firstResultPlainText,
 } from '../../utils/review03ProgressiveDisclosure';
-import { formatScreeningLicenseBrief } from '../../utils/appliedScreeningDisplay';
+import {
+  formatRateInputHonestyLabel,
+  formatScreeningLicenseBrief,
+} from '../../utils/appliedScreeningDisplay';
 import { hasCollapseExtremaReadout } from '../../utils/collapseExtremaReadout';
 import { formatReactionIdentity, reactionIdentityFromRun } from '../../utils/reactionIdentity';
 
@@ -46,6 +49,7 @@ export default function FirstResultCard({
   const claimTier = firstResultClaimTier(simulationData);
   const missing = conclusion.kind === 'missing_reactant';
   const licenseBrief = missing ? null : formatScreeningLicenseBrief(simulationData);
+  const rateInputLabel = missing ? null : formatRateInputHonestyLabel(simulationData);
   const comparison = missing
     ? null
     : resolveLiteratureHeatComparison({
@@ -124,6 +128,17 @@ export default function FirstResultCard({
           data-testid="first-result-screening-license"
         >
           {licenseBrief}
+        </Typography>
+      )}
+      {rateInputLabel && conclusion.showRate && (
+        <Typography
+          variant="caption"
+          color="text.secondary"
+          display="block"
+          sx={{ mt: 1 }}
+          data-testid="first-result-rate-input-honesty"
+        >
+          Two-body rate: {rateInputLabel}
         </Typography>
       )}
       <Typography variant="caption" color="text.secondary" display="block" sx={{ mt: 1 }}>
