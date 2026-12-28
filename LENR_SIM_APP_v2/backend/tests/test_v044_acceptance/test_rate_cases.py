@@ -45,7 +45,6 @@ def _block(terms) -> dict:
     }
 
 
-@known_gap("R01", "p1-result-contract")
 def test_r01_failed_engine_leaves_primary_rate_unavailable(monkeypatch) -> None:
     from app.api.routes import unified_simulation
 
@@ -70,7 +69,6 @@ def test_r02_tiny_positive_rate_keeps_log_value(monkeypatch) -> None:
     assert terms.rate_value_status == "finite"
 
 
-@known_gap("R02", "p1-result-contract")
 def test_r02_typed_rate_carries_log_value() -> None:
     body = simulate(reference_request("pd_d"))
     entry = quantity(body, "reaction_rate")
@@ -113,7 +111,6 @@ def test_r05_pair_factor_names_its_unit() -> None:
     assert pair_factor(n, n) == pytest.approx(expect("R05")["pair_factor_m_minus_6"], rel=1e-12, abs=0)
 
 
-@known_gap("R06", "p1-clamps-hosts")
 @pytest.mark.parametrize("fault", ["nan_integrand", "nan_s_factor"])
 def test_r06_nonfinite_quadrature_is_invalid(monkeypatch, fault: str) -> None:
     if fault == "nan_integrand":

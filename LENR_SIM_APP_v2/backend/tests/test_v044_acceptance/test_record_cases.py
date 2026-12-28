@@ -62,7 +62,6 @@ def _assert_round_trip(row: dict, block: dict) -> None:
     assert row.get("fusion_rate") == block["quantities"]["reaction_rate"]["value"]
 
 
-@known_gap("X02", "p2-persistence-export")
 def test_x02_values_and_status_survive_every_surface(tmp_path) -> None:
     from fastapi.testclient import TestClient
 

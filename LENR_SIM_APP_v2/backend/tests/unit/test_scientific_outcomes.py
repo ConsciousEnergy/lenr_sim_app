@@ -6,6 +6,7 @@ from app.services.scientific_outcomes import (
     OUTCOME_INAPPLICABLE,
     OUTCOME_NULL,
     OUTCOME_POSITIVE,
+    OUTCOME_UNAVAILABLE,
     classify_experiment,
     classify_scientific_outcome,
 )
@@ -72,4 +73,19 @@ def test_enhancement_only_is_null() -> None:
             results={"enhancement_factor": 1.0e6, "pipeline_scores": {}},
         )
         == OUTCOME_NULL
+    )
+
+
+def test_missing_heat_with_typed_unavailable_is_unavailable() -> None:
+    assert (
+        classify_scientific_outcome(
+            status="completed",
+            excess_heat_watts=None,
+            results={
+                "quantity_results": {
+                    "quantities": {"nuclear_heat": {"status": "unavailable", "value": None}}
+                }
+            },
+        )
+        == OUTCOME_UNAVAILABLE
     )
