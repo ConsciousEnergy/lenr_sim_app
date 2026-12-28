@@ -106,7 +106,6 @@ def test_r05_identical_reactant_symmetry_applied_once(monkeypatch) -> None:
     assert terms.rate_per_m3_s == pytest.approx(outputs["rate_m_minus_3_s_minus_1"], rel=1e-9, abs=0)
 
 
-@known_gap("R05", "p1-screening-units")
 def test_r05_pair_factor_names_its_unit() -> None:
     pair_factor = getattr(DD_SPEC, "pair_factor_m_minus_6", None)
     assert callable(pair_factor), "ReactionSpec.pair_factor_m_minus_6 is not implemented"
@@ -146,7 +145,6 @@ def test_r07_unsupported_host_is_not_palladium(host: str) -> None:
     assert_unavailable(quantity(body, "reaction_rate"))
 
 
-@known_gap("R08", "p1-screening-units")
 def test_r08_zero_loading_survives_campaign_replay(monkeypatch) -> None:
     from app.campaign import runner
 

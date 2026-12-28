@@ -83,9 +83,11 @@ def iter_literature_baseline_cells() -> Iterator[Dict[str, Any]]:
             continue
         seen.add(literature_id)
         loading = record.get("loading_ratio")
+        pressure_bar = record.get("pressure_bar")
         case = {
             "temperature": float(record.get("temperature_k") or 300.0),
             "loading_ratio": float(loading if loading is not None else 0.9),
+            "loading_assumed": loading is None,
             "host_material": str(record.get("material") or "palladium"),
             "reactant": str(record.get("reactant") or "deuterium"),
             "rate_mode": "two_body",
@@ -96,6 +98,10 @@ def iter_literature_baseline_cells() -> Iterator[Dict[str, Any]]:
             "claim_tag": record.get("claim_tag"),
             "open_question_ids": list(record.get("open_question_ids") or []),
         }
+        if pressure_bar is not None:
+            # Dataset pressure is bar; the unified request uses pascal.
+            case["pressure"] = float(pressure_bar) * 1.0e5
+            case["pressure_quantity"] = "literature_pressure_bar"
         yield case
 
 
