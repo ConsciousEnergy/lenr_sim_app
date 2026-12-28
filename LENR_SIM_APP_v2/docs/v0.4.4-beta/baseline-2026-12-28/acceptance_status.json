@@ -1,0 +1,137 @@
+{
+  "source_rev": "3327559b1cc649e4947070a766923bc1c0cebfe2",
+  "cases": {
+    "R01": {
+      "state": "expected_failure",
+      "owner": "p1-result-contract"
+    },
+    "R02": {
+      "state": "partial",
+      "owner": "p1-result-contract"
+    },
+    "R03": {
+      "state": "passing"
+    },
+    "R04": {
+      "state": "passing"
+    },
+    "R05": {
+      "state": "partial",
+      "owner": "p1-screening-units"
+    },
+    "R06": {
+      "state": "expected_failure",
+      "owner": "p1-clamps-hosts"
+    },
+    "R07": {
+      "state": "expected_failure",
+      "owner": "p1-clamps-hosts"
+    },
+    "R08": {
+      "state": "expected_failure",
+      "owner": "p1-screening-units"
+    },
+    "H01": {
+      "state": "expected_failure",
+      "owner": "p1-rate-heat"
+    },
+    "H02": {
+      "state": "expected_failure",
+      "owner": "p1-rate-heat"
+    },
+    "H03": {
+      "state": "expected_failure",
+      "owner": "p1-rate-heat"
+    },
+    "H04": {
+      "state": "expected_failure",
+      "owner": "p1-rate-heat"
+    },
+    "H05": {
+      "state": "passing"
+    },
+    "H06": {
+      "state": "partial",
+      "owner": "p1-rate-heat"
+    },
+    "E01": {
+      "state": "expected_failure",
+      "owner": "p2-provenance"
+    },
+    "E02": {
+      "state": "expected_failure",
+      "owner": "p2-provenance"
+    },
+    "E03": {
+      "state": "pending_decision",
+      "decision": "D4"
+    },
+    "E04": {
+      "state": "expected_failure",
+      "owner": "p1-scoring-honesty"
+    },
+    "E05": {
+      "state": "expected_failure",
+      "owner": "p1-scoring-honesty"
+    },
+    "E06": {
+      "state": "expected_failure",
+      "owner": "p1-scoring-honesty"
+    },
+    "E07": {
+      "state": "expected_failure",
+      "owner": "p1-scoring-honesty"
+    },
+    "E08": {
+      "state": "expected_failure",
+      "owner": "p1-clamps-hosts"
+    },
+    "T01": {
+      "state": "expected_failure",
+      "owner": "p5-thresholds"
+    },
+    "T02": {
+      "state": "expected_failure",
+      "owner": "p5-thresholds"
+    },
+    "T03": {
+      "state": "pending_decision",
+      "decision": "D21"
+    },
+    "T04": {
+      "state": "partial",
+      "owner": "p5-thresholds"
+    },
+    "T05": {
+      "state": "expected_failure",
+      "owner": "p5-thresholds"
+    },
+    "T06": {
+      "state": "expected_failure",
+      "owner": "p5-thresholds"
+    },
+    "T07": {
+      "state": "expected_failure",
+      "owner": "p1-screening-units"
+    },
+    "T08": {
+      "state": "partial",
+      "owner": "p5-thresholds"
+    },
+    "T09": {
+      "state": "passing"
+    },
+    "X01": {
+      "state": "expected_failure",
+      "owner": "p2-persistence-export"
+    },
+    "X02": {
+      "state": "expected_failure",
+      "owner": "p2-persistence-export"
+    },
+    "X03": {
+      "state": "expected_failure",
+      "owner": "p1-result-contract"
+    }
+  }
+}
