@@ -90,6 +90,14 @@ async def persist_unified_simulation(
     lattice = req.get("lattice") or {}
     enhancement = (resp.get("enhancement") or {}).get("total")
     observables = resp.get("observables") or {}
+    typed_rate = (
+        ((resp.get("quantity_results") or {}).get("quantities") or {}).get("reaction_rate")
+        or {}
+    )
+    if typed_rate:
+        fusion_rate = typed_rate.get("value")
+    else:
+        fusion_rate = observables.get("reaction_rate")
     rate_mode = req.get("rate_mode") or "two_body"
     temperature = float(env.get("temperature") or 300.0)
     provenance = provenance_from_mapping(req)
@@ -112,7 +120,7 @@ async def persist_unified_simulation(
         pressure_bar=_pa_to_bar(float(env.get("pressure") or 101325.0)),
         loading_ratio=lattice.get("loading_ratio"),
         enhancement_factor=enhancement,
-        fusion_rate=observables.get("reaction_rate"),
+        fusion_rate=fusion_rate,
         energy_output_kev=None,
         excess_heat_watts=heat,
         duration_seconds=req.get("total_time"),

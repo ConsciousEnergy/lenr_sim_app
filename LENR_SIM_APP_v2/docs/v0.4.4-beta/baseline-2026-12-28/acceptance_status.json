@@ -2,12 +2,10 @@
   "source_rev": "3327559b1cc649e4947070a766923bc1c0cebfe2",
   "cases": {
     "R01": {
-      "state": "expected_failure",
-      "owner": "p1-result-contract"
+      "state": "passing"
     },
     "R02": {
-      "state": "partial",
-      "owner": "p1-result-contract"
+      "state": "passing"
     },
     "R03": {
       "state": "passing"
@@ -19,8 +17,7 @@
       "state": "passing"
     },
     "R06": {
-      "state": "expected_failure",
-      "owner": "p1-clamps-hosts"
+      "state": "passing"
     },
     "R07": {
       "state": "expected_failure",
@@ -117,8 +114,7 @@
       "owner": "p2-persistence-export"
     },
     "X02": {
-      "state": "expected_failure",
-      "owner": "p2-persistence-export"
+      "state": "passing"
     },
     "X03": {
       "state": "passing"

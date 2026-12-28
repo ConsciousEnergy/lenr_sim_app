@@ -126,6 +126,8 @@ def _hip04_transparency_fields(
         enhancement_is_saturated=is_saturated,
         literature_id=getattr(request, "literature_id", None),
         confidence=float(getattr(result, "confidence", 0.0) or 0.0),
+        host_material=getattr(getattr(request, "material", None), "host_material", None),
+        reactant=getattr(getattr(request, "material", None), "reactant", None),
     )
     return {
         "miles_heat_scale": miles_scale,
@@ -435,6 +437,13 @@ class SimulationRequest(BaseModel):
     gamma_cps_ul: Optional[float] = Field(default=None, ge=0)
     gamma_efficiency: Optional[float] = Field(default=None, ge=0, le=1)
     p_4_occupation: Optional[float] = Field(default=None, ge=0, le=1)
+    observation_lineage: Optional[Dict[str, Any]] = Field(
+        default=None,
+        description=(
+            "Per-observable lineage for Oracle B (import_source, source_id, "
+            "optional derived_from). Additive; omitted lineage cannot anchor occurrence."
+        ),
+    )
     duty_fraction: Optional[float] = Field(
         default=None, ge=0, le=1,
         description="Fraction of total_time with active stimulation (when block).",
@@ -599,6 +608,15 @@ class SimulationResponse(BaseModel):
         description=(
             "Additive (Review 03 P1-06): rate-model ID, energy distribution, "
             "log10 rate and value status behind observables.reaction_rate."
+        ),
+    )
+    quantity_results: Dict[str, Any] = Field(
+        default_factory=dict,
+        description=(
+            "Additive typed results (quantity-results-v1, semantics "
+            "v044-finalization-1). Primary reaction_rate is the bare two-body "
+            "reference. Unavailable, exact zero, and underflow stay distinct. "
+            "Legacy observables keys are unchanged."
         ),
     )
 
@@ -810,20 +828,52 @@ def _compute_unified_simulation(request: SimulationRequest):
             result=result,
             model=model,
         )
+        from app.physics_engine.quantity_results import build_quantity_results
+
+        observables = {
+            "excess_heat_watts": float(result.excess_heat_watts),
+            "tunneling_probability": float(result.tunneling_probability),
+            "reaction_rate": float(result.reaction_rate),
+            "helium4_rate": float(result.helium4_rate),
+            "neutron_rate": float(result.neutron_rate),
+        }
+        observables_provenance = {"reaction_rate": dict(result.reaction_rate_model)}
+        reaction_spec = _reaction_spec_block(
+            simulate_identity, request.material.reactant
+        )
+        try:
+            quantity_results = build_quantity_results(
+                rate_block=reaction_rate_engine_block,
+                observables=observables,
+                observables_provenance=observables_provenance,
+                reaction_spec=reaction_spec,
+                host_material=request.material.host_material,
+                reactant=request.material.reactant,
+                temperature_k=float(config.temperature),
+                loading_ratio=float(request.lattice.loading_ratio),
+                engine_failed=not bool(reaction_rate_engine_block.get("bare_reference")),
+            )
+        except Exception as exc:  # pragma: no cover - additive block must not 500
+            logger.warning("Typed quantity_results block skipped: %s", exc)
+            quantity_results = build_quantity_results(
+                rate_block={},
+                observables=observables,
+                observables_provenance=observables_provenance,
+                reaction_spec=reaction_spec,
+                host_material=request.material.host_material,
+                reactant=request.material.reactant,
+                temperature_k=float(config.temperature),
+                loading_ratio=float(request.lattice.loading_ratio),
+                engine_failed=True,
+            )
         response = SimulationResponse(
             success=True,
             enhancement={
                 "total": float(result.total_enhancement),
                 "breakdown": enhancement_breakdown
             },
-            observables={
-                "excess_heat_watts": float(result.excess_heat_watts),
-                "tunneling_probability": float(result.tunneling_probability),
-                "reaction_rate": float(result.reaction_rate),
-                "helium4_rate": float(result.helium4_rate),
-                "neutron_rate": float(result.neutron_rate)
-            },
-            observables_provenance={"reaction_rate": dict(result.reaction_rate_model)},
+            observables=observables,
+            observables_provenance=observables_provenance,
             thresholds=thresholds,
             time_series={
                 "time": [float(x) for x in result.time_points],
@@ -897,10 +947,9 @@ def _compute_unified_simulation(request: SimulationRequest):
             transmutation_validation=transmutation_validation,
             reaction_rate_engine=reaction_rate_engine_block,
             open_questions=open_questions,
-            reaction_spec=_reaction_spec_block(
-                simulate_identity, request.material.reactant
-            ),
+            reaction_spec=reaction_spec,
             reaction_identity_records=reaction_identity_records,
+            quantity_results=quantity_results,
         )
         return response, model
 
@@ -1658,6 +1707,13 @@ class BubbleLatticeRequest(BaseModel):
     gamma_cps_ul: Optional[float] = Field(default=None, ge=0)
     gamma_efficiency: Optional[float] = Field(default=None, ge=0, le=1)
     p_4_occupation: Optional[float] = Field(default=None, ge=0, le=1)
+    observation_lineage: Optional[Dict[str, Any]] = Field(
+        default=None,
+        description=(
+            "Per-observable lineage for Oracle B (import_source, source_id, "
+            "optional derived_from). Additive; omitted lineage cannot anchor occurrence."
+        ),
+    )
     duty_fraction: Optional[float] = Field(default=None, ge=0, le=1)
     active_volume_m3: Optional[float] = Field(
         default=None,
