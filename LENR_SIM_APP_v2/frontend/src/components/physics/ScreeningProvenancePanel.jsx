@@ -19,6 +19,23 @@ import {
   Typography,
 } from '@mui/material';
 
+/**
+ * Cited U_e range as [min, max]. The backend sends the UQ prior object
+ * ({min_eV, typical_eV, max_eV, adiabatic_limit_eV}); older payloads used a pair.
+ */
+export function citedScreeningRange(range) {
+  if (Array.isArray(range) && range.length === 2) {
+    const [low, high] = range.map(Number);
+    return Number.isFinite(low) && Number.isFinite(high) ? [low, high] : null;
+  }
+  if (range && typeof range === 'object') {
+    const low = Number(range.min_eV);
+    const high = Number(range.max_eV);
+    return Number.isFinite(low) && Number.isFinite(high) ? [low, high] : null;
+  }
+  return null;
+}
+
 function formatNumber(value, digits = 2) {
   if (value == null || !Number.isFinite(Number(value))) return '—';
   const num = Number(value);
@@ -67,14 +84,17 @@ export default function ScreeningProvenancePanel({ screening, title = 'Electron 
   const isPhysicalOmitted = typeof physicalStatus === 'string'
     ? physicalStatus.startsWith('omitted')
     : physicalEnhancement == null;
+  const citedRange = citedScreeningRange(uRange);
 
   return (
     <Paper variant="outlined" sx={{ p: 2 }} data-testid="screening-provenance-panel">
       <Typography variant="h6" gutterBottom>{title}</Typography>
       <Typography variant="body2" color="text.secondary" sx={{ mb: 1 }}>
         Canonical Assenbaum–Rolfs kernel with cited material potential (RR-007).
-        The presentation ceiling (10⁵) may hide the true magnitude — read
-        log₁₀(raw) below. Algebraic gate is Uₑ &lt; E
+        The presentation ceiling (10⁵) caps only the displayed sensitivity value;
+        the uncapped extrapolation is log₁₀(raw) below. That extrapolation is
+        not a physical screening factor outside the license.
+        Algebraic gate is Uₑ &lt; E
         ({domainEquationId || 'EQ-ASSEN-DOM-01'}); physical Assenbaum output
         requires the F07 accuracy license Uₑ/E ≤ ε
         ({accuracyEquationId || 'EQ-ASSEN-ACC-01'}, ε=
@@ -88,11 +108,12 @@ export default function ScreeningProvenancePanel({ screening, title = 'Electron 
           <Typography variant="body2">
             U<sub>e</sub>: <strong>{formatNumber(uEv, 0)} eV</strong>
           </Typography>
-          {Array.isArray(uRange) && uRange.length === 2 && (
+          {citedRange && (
             <Chip
               size="small"
               variant="outlined"
-              label={`cited range ${formatNumber(uRange[0], 0)}–${formatNumber(uRange[1], 0)} eV`}
+              data-testid="screening-cited-range-chip"
+              label={`cited range ${formatNumber(citedRange[0], 0)}–${formatNumber(citedRange[1], 0)} eV`}
             />
           )}
           {model && <Chip size="small" label={model} />}

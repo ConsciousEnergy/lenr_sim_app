@@ -62,6 +62,7 @@ import PhysicalClockSceneChip from './PhysicalClockSceneChip';
 import VizHudReadouts from './VizHudReadouts';
 import EnhancementBreakdownDrawer from './EnhancementBreakdownDrawer';
 import { buildCollapseHudChannels } from '../../utils/vizChannelBindings';
+import { screeningDisplayStatus } from '../../utils/appliedScreeningDisplay';
 import {
   extractLiquidPhaseChannels,
   resolveHostMeltMeta,
@@ -649,6 +650,19 @@ const UnifiedBubbleLatticeVisualization = ({
   const spacetimeBuffer = useMemo(
     () => resolveSpacetimeSampleBuffer(simulationData, streamFrames),
     [simulationData, streamFrames],
+  );
+  // Applied screening factor and omission status for the drawer and legend.
+  // The per-frame breakdown keeps the display-capped screening value.
+  const screeningStatus = useMemo(
+    () => screeningDisplayStatus({
+      collapse_results: simulationData?.collapse_results,
+      peak_conditions: {
+        enhancement_breakdown: enhancementBreakdown?.saturation
+          ? enhancementBreakdown
+          : simulationData?.peak_conditions?.enhancement_breakdown,
+      },
+    }),
+    [simulationData, enhancementBreakdown],
   );
   // VIZ-05 — Mach / solver (+ ceiling meta) from collapse_results; R/T stay scrub-live below.
   // Prefer validation.route_mode so local_fallback timelines with buffers are not labeled solver.
@@ -5275,7 +5289,9 @@ const UnifiedBubbleLatticeVisualization = ({
               loadingRatio: loadingRatio,
               enhancementFactor: currentEnhancement,
               temperature: physicsData.temperature,
-              screeningEnhancement: enhancementBreakdown.screening,
+              screeningEnhancement: screeningStatus.hasRecord
+                ? screeningStatus.applied
+                : enhancementBreakdown.screening,
               phononCoupling: enhancementBreakdown.phonon || 1.0,
             }}
             showEnergy={true}
@@ -5870,6 +5886,7 @@ const UnifiedBubbleLatticeVisualization = ({
         <EnhancementBreakdownDrawer
           breakdown={enhancementBreakdown}
           sampleSource={physicsData.sampleSource || 'local_fallback'}
+          screeningStatus={screeningStatus}
           collapsed={enhancementCollapsed}
           onToggle={() => setEnhancementCollapsed((prev) => !prev)}
         />

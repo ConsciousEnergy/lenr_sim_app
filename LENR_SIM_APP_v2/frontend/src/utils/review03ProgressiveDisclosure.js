@@ -13,7 +13,7 @@ export const DEFAULT_DETAIL_LEVEL = 'explorer';
 export const TWO_BODY_BELOW_DISPLAY =
   'The selected two-body calculation is below the numerical display range.';
 export const SCREENING_OUTSIDE_RANGE =
-  'The weak-screening approximation is outside its supported range.';
+  'Screening omitted — small-shift approximation outside its domain.';
 export const PAPER_BENCHMARK_FIXED_EXPOSURE =
   'The separate paper benchmark assumes a fixed exposure.';
 export const PAPER_BENCHMARK_SUPPLY_BASIS =

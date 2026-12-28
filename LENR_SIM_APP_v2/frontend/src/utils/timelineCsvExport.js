@@ -16,6 +16,14 @@ import {
 } from './previewBoundaries';
 import { formatCsvCell } from './csvFormat';
 import { simulatedDurationS } from './physicalClockSelector';
+import {
+  appliedScreeningFactor,
+  formatRateInputHonestyLabel,
+  isScreeningPhysicalOmitted,
+  screeningOmissionReason,
+  screeningProvenanceFromRun,
+  screeningSaturationCell,
+} from './appliedScreeningDisplay';
 
 export const TIMELINE_SAMPLE_SOURCE = 'enhancement_timeline_summary';
 
@@ -31,6 +39,8 @@ export const TIMELINE_CSV_HEADERS = [
   'pressure_bar',
   'total_enhancement',
   'screening_enhancement',
+  'screening_applied',
+  'screening_status',
   'phonon_enhancement',
   'qed_enhancement',
   'casimir_enhancement',
@@ -61,8 +71,24 @@ function timelineTimeS(entry, durationS) {
   return null;
 }
 
+/**
+ * Applied screening factor and status for one timeline row, read from that
+ * row's saturation cell. Blank when the row carries no screening record.
+ */
+function rowScreening(entry) {
+  const cell = entry?.enhancement_breakdown?.saturation?.mechanisms?.screening;
+  if (!cell) return { applied: '', status: '' };
+  const status = cell.physical_status
+    || (cell.entered_product === false ? 'omitted' : 'applied');
+  const applied = Number.isFinite(Number(cell.applied_value))
+    ? Number(cell.applied_value).toExponential(4)
+    : '';
+  return { applied, status };
+}
+
 function timelineRow(entry, initialBubbleRadius, fallbackReactionId, index, durationS, sampleSource) {
   const breakdown = entry.enhancement_breakdown || {};
+  const screening = rowScreening(entry);
   const protons = entry.proton_distribution || {};
   const freeFraction = protons.FREE ?? protons.free;
   const screenedFraction = protons.SCREENED ?? protons.screened;
@@ -86,6 +112,8 @@ function timelineRow(entry, initialBubbleRadius, fallbackReactionId, index, dura
     entry.pressure_bar?.toFixed(1) || '',
     entry.enhancement?.toExponential(4) || '',
     breakdown.screening?.toExponential(4) || '',
+    screening.applied,
+    formatCsvCell(screening.status),
     breakdown.phonon?.toExponential(4) || '',
     breakdown.qed?.toExponential(4) || '',
     breakdown.casimir?.toExponential(4) || '',
@@ -129,6 +157,28 @@ export function buildTimelineCsv({
     ].filter(Boolean)
     : [];
 
+  const screeningProvenance = screeningProvenanceFromRun(simulationData);
+  const screeningCell = screeningSaturationCell(simulationData);
+  const hasScreeningRecord = Boolean(screeningProvenance || screeningCell);
+  const omissionReason = screeningOmissionReason(simulationData);
+  const screeningHeader = hasScreeningRecord
+    ? [
+      `# Screening applied factor: ${appliedScreeningFactor(simulationData).toExponential(4)}`,
+      `# Screening status: ${
+        omissionReason
+          ? `${screeningCell?.physical_status || screeningProvenance?.physical_status || 'omitted'} (${omissionReason})`
+          : (screeningProvenance?.physical_status || 'applied')
+      }`,
+      screeningProvenance?.ue_over_e != null
+        ? `# Screening U_e/E: ${Number(screeningProvenance.ue_over_e).toExponential(4)} (license ceiling ${screeningProvenance.accuracy_max_ue_over_e ?? 0.1})`
+        : null,
+      isScreeningPhysicalOmitted(simulationData)
+        ? '# Screening omission does not show that screening is absent in a real material'
+        : null,
+    ].filter(Boolean)
+    : ['# Screening status: not reported'];
+  const rateInputLabel = formatRateInputHonestyLabel(simulationData);
+
   const header = appendPreviewProvenanceHeaderLines(
     [
       '# LENR Unified Theory Simulation Export',
@@ -162,8 +212,13 @@ export function buildTimelineCsv({
       quantitativePressure
         ? `# Column pressure_bar: ${REPORTING_PROXY_EXPLANATION}`
         : '# Column pressure_bar: withheld on schematic preview',
+      '# Column screening_enhancement: display-capped bookkeeping value; not the applied factor',
+      '# Column screening_applied: factor that entered the enhancement product (1.0 when omitted)',
+      '# Column screening_status: physical screening status for that row',
+      ...screeningHeader,
+      rateInputLabel ? `# Two-body rate inputs: ${rateInputLabel}` : null,
       '#',
-    ],
+    ].filter((line) => line != null),
     routeMode,
   ).join('\n');
 

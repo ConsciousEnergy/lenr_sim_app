@@ -8,7 +8,7 @@
  */
 
 import React from 'react';
-import { render, screen } from '@testing-library/react';
+import { fireEvent, render, screen } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
 import '@testing-library/jest-dom';
 
@@ -191,6 +191,56 @@ describe('AdvancedAnalysisPage saturation reporting', () => {
     renderPage(SIMULATION_ONLY);
     expect(screen.getByTestId('screening-provenance-panel')).toBeInTheDocument();
     expect(screen.getByText(/800/)).toBeInTheDocument();
+  });
+
+  it('shows the applied screening factor when the run omitted screening', () => {
+    renderPage({
+      theoryResult: null,
+      simulationResult: {
+        ...SIMULATION_ONLY.simulationResult,
+        collapse_results: {
+          ...SIMULATION_ONLY.simulationResult.collapse_results,
+          mechanism_provenance: {
+            screening: {
+              ...SIMULATION_ONLY.simulationResult.collapse_results.mechanism_provenance.screening,
+              ue_over_e: 16280.57,
+              accuracy_max_ue_over_e: 0.1,
+              accuracy_licensed: false,
+              approximation_license: 'approximation_not_licensed',
+              physical_status: 'omitted_not_licensed',
+              screening_potential_ev: 800,
+              thermal_energy_ev: 0.049,
+            },
+          },
+        },
+        peak_conditions: {
+          ...SIMULATION_ONLY.simulationResult.peak_conditions,
+          enhancement_breakdown: {
+            ...SIMULATION_ONLY.simulationResult.peak_conditions.enhancement_breakdown,
+            screening: 1e5,
+            saturation: {
+              ...SIMULATION_ONLY.simulationResult.peak_conditions.enhancement_breakdown.saturation,
+              mechanisms: {
+                ...SIMULATION_ONLY.simulationResult.peak_conditions.enhancement_breakdown.saturation.mechanisms,
+                screening: {
+                  value: 1e5,
+                  applied_value: 1.0,
+                  entered_product: false,
+                  physical_status: 'omitted_not_licensed',
+                },
+              },
+            },
+          },
+        },
+      },
+    });
+    fireEvent.click(screen.getByRole('tab', { name: /Quantum Tunneling/i }));
+    expect(screen.getByTestId('advanced-screening-omitted-chip')).toBeInTheDocument();
+    expect(screen.getByText(/Enhancement Factor: 1\.0000e\+0/)).toBeInTheDocument();
+    expect(screen.getByTestId('advanced-screening-omission-brief')).toHaveTextContent(
+      /Screening potential 800 eV/,
+    );
+    expect(screen.queryByText(/Enhancement Factor: 1\.0000e\+5/)).not.toBeInTheDocument();
   });
 });
 

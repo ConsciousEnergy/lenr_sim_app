@@ -149,6 +149,31 @@ describe('ScreeningProvenancePanel', () => {
     expect(alert).toHaveTextContent(/scenario\s+constraint, which is reported here and not applied/i);
   });
 
+  it('renders the cited range from the backend UQ prior object', () => {
+    render(
+      <ScreeningProvenancePanel
+        screening={{
+          ...SAMPLE_SCREENING,
+          screening_potential_range_ev: {
+            min_eV: 250,
+            typical_eV: 800,
+            max_eV: 18000,
+            adiabatic_limit_eV: 25,
+          },
+        }}
+      />,
+    );
+    expect(screen.getByTestId('screening-cited-range-chip')).toHaveTextContent(
+      'cited range 250–2e+4 eV',
+    );
+  });
+
+  it('does not claim the display ceiling hides a true physical magnitude', () => {
+    render(<ScreeningProvenancePanel screening={SAMPLE_SCREENING} />);
+    expect(screen.queryByText(/may hide the true magnitude/i)).not.toBeInTheDocument();
+    expect(screen.getByText(/not a physical screening factor outside the license/i)).toBeInTheDocument();
+  });
+
   it('returns null when screening is absent', () => {
     const { container } = render(<ScreeningProvenancePanel screening={null} />);
     expect(container).toBeEmptyDOMElement();
