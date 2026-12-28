@@ -69,7 +69,7 @@ export default function AssociationRankPanel({ overlay }) {
                   <TableCell>Theory</TableCell>
                   <TableCell align="right">Association</TableCell>
                   <TableCell align="right">N</TableCell>
-                  <TableCell align="right">CI</TableCell>
+                  <TableCell align="right">Spread across runs</TableCell>
                   <TableCell>claim_tier</TableCell>
                 </TableRow>
               </TableHead>
@@ -81,7 +81,9 @@ export default function AssociationRankPanel({ overlay }) {
                       <TableCell>{String(tid).replace(/_/g, ' ')}</TableCell>
                       <TableCell align="right">{formatPct(rec.mean_final_score)}</TableCell>
                       <TableCell align="right">{rec.n ?? '—'}</TableCell>
-                      <TableCell align="right">{formatCi(rec.ci_lo, rec.ci_hi)}</TableCell>
+                      <TableCell align="right">
+                        {formatCi(rec.spread_lo ?? rec.ci_lo, rec.spread_hi ?? rec.ci_hi)}
+                      </TableCell>
                       <TableCell>{rec.claim_tier || '—'}</TableCell>
                     </TableRow>
                   );

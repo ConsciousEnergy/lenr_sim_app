@@ -70,6 +70,7 @@ jest.mock('../services/analyticsApi', () => ({
           temperature_k: 300,
           pressure_bar: 1.01,
           excess_heat_watts: 0,
+          fusion_rate: null,
           created_at: '2026-08-24T00:00:00Z',
           source: 'simulation_campaign',
           sourceClass: 'Campaign',
@@ -119,6 +120,7 @@ jest.mock('../services/analyticsApi', () => ({
           temperature_k: 300,
           pressure_bar: 1.0,
           excess_heat_watts: 0,
+          fusion_rate: 0,
           created_at: '2026-08-24T00:00:00Z',
           source: 'Published Research',
           is_baseline: true,
@@ -140,6 +142,14 @@ jest.mock('../services/analyticsApi', () => ({
           log10EnhancementRaw: 18.4,
           energy_output_kev: null,
           excessHeatWatts: 0.012,
+          fusion_rate: null,
+          results: {
+            quantity_results: {
+              quantities: {
+                reaction_rate: { status: 'underflow', value: null, log10_value: -235.82 },
+              },
+            },
+          },
           created_at: '2026-08-24T00:00:00Z',
           source: 'auto_persist',
           sourceClass: 'Auto',
@@ -456,6 +466,10 @@ describe('AnalyticsPage honest metrics', () => {
     const powerCells = screen.getAllByTestId('history-power-watts');
     expect(powerCells.some((cell) => cell.textContent === '0.012')).toBe(true);
     expect(powerCells.some((cell) => cell.textContent === '—')).toBe(true);
+    const fusionCells = screen.getAllByTestId('history-fusion-rate');
+    expect(fusionCells.some((cell) => cell.textContent === 'unavailable')).toBe(true);
+    expect(fusionCells.some((cell) => cell.textContent === '0')).toBe(true);
+    expect(fusionCells.some((cell) => /underflow/.test(cell.textContent || ''))).toBe(true);
 
     const checkboxes = screen.getAllByRole('checkbox');
     await userEvent.click(checkboxes[1]);
@@ -482,11 +496,12 @@ describe('AnalyticsPage honest metrics', () => {
       'five_factor_gm_x_claim_tier'
     );
     expect(screen.getByTestId('sensitivity-note-chip')).toHaveTextContent(
-      /persisted sensitivity = 0.5 unless live/i
+      /persisted sensitivity: not computed/i
     );
     expect(screen.getByTestId('overlay-n-chip')).toHaveTextContent('N=2');
     expect(screen.getByTestId('score-n-electron_screening')).toHaveTextContent('N=2');
-    expect(screen.getByTestId('score-ci-electron_screening')).toHaveTextContent('CI 40–44%');
+    expect(screen.getByTestId('score-ci-electron_screening')).toHaveTextContent('Spread 40–44%');
+    expect(screen.getByTestId('score-sens-electron_screening')).toHaveTextContent('Sens: not computed');
     expect(screen.getByTestId('ranking-advanced-reviewer')).toBeInTheDocument();
     await userEvent.click(
       screen.getByText(/Advanced: parameter sweep & validation/i),

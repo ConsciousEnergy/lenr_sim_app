@@ -30,7 +30,7 @@ import AssociationRankPanel from './AssociationRankPanel';
 import ClaimTierChip from './ClaimTierChip';
 import RelevanceMap from './RelevanceMap';
 import ReviewerAnalyticsPanels from './ReviewerAnalyticsPanels';
-import { formatCi } from './analyticsFormatters';
+import { formatRunSpread, formatSensitivity } from './analyticsFormatters';
 
 export default function AnalyticsRankingTab({
   campaignOverlay,
@@ -183,7 +183,7 @@ export default function AnalyticsRankingTab({
               <Chip
                 size="small"
                 variant="outlined"
-                label="persisted sensitivity = 0.5 unless live"
+                label="persisted sensitivity: not computed"
                 data-testid="sensitivity-note-chip"
               />
               {campaignOverlay?.n_runs > 0 && (
@@ -295,10 +295,11 @@ export default function AnalyticsRankingTab({
                           sx={{ fontSize: '0.6rem' }}
                         />
                         <Chip
-                          label={`Sens: ${(s.parameter_sensitivity * 100).toFixed(0)}%`}
+                          label={formatSensitivity(s)}
                           size="small"
                           variant="outlined"
                           sx={{ fontSize: '0.6rem' }}
+                          data-testid={`score-sens-${tid}`}
                         />
                         {Number.isFinite(s.n) && (
                           <Chip
@@ -309,9 +310,9 @@ export default function AnalyticsRankingTab({
                             data-testid={`score-n-${tid}`}
                           />
                         )}
-                        {formatCi(s.ci_lo, s.ci_hi) && (
+                        {formatRunSpread(s.spread_lo ?? s.ci_lo, s.spread_hi ?? s.ci_hi) && (
                           <Chip
-                            label={`CI ${formatCi(s.ci_lo, s.ci_hi)}`}
+                            label={formatRunSpread(s.spread_lo ?? s.ci_lo, s.spread_hi ?? s.ci_hi)}
                             size="small"
                             variant="outlined"
                             sx={{ fontSize: '0.6rem' }}

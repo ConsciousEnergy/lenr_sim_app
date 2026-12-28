@@ -44,6 +44,7 @@ import {
   formatAssociation,
   formatEnergyKev,
   formatEnhancement,
+  formatFusionRate,
   formatPowerWatts,
 } from './analyticsFormatters';
 
@@ -201,6 +202,7 @@ export default function AnalyticsEvidenceTab({
                 <TableCell>Literature id</TableCell>
                 <TableCell data-testid="history-gap-header">≥5σ / closure</TableCell>
                 <TableCell align="right">Energy (keV)</TableCell>
+                <TableCell align="right">Fusion rate</TableCell>
                 <TableCell align="right">Power (W)</TableCell>
                 <TableCell>Date</TableCell>
                 <TableCell>Actions</TableCell>
@@ -263,6 +265,9 @@ export default function AnalyticsEvidenceTab({
                   </TableCell>
                   <TableCell align="right" data-testid="history-energy-kev">
                     {formatEnergyKev(row.energyOutput)}
+                  </TableCell>
+                  <TableCell align="right" data-testid="history-fusion-rate">
+                    {row.fusionRateLabel || formatFusionRate(row)}
                   </TableCell>
                   <TableCell align="right">
                     <Box data-testid="history-power-watts">

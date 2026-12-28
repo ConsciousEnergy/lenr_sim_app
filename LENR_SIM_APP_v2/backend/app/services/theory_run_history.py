@@ -41,7 +41,8 @@ def empty_theory_run_history() -> Dict[str, Any]:
         "curated_edge_strength_unchanged": True,
         "disclaimer": DISCLAIMER,
         "skip_sensitivity_note": (
-            "Persisted parameter_sensitivity is 0.5 unless live scores are computed."
+            "Persisted parameter sensitivity is not computed. "
+            "The stored 0.5 is a neutral placeholder, not a measured sensitivity."
         ),
         "n_runs": 0,
         "n_theories": 0,
@@ -99,6 +100,7 @@ async def aggregate_theory_run_history(
             "sum_confidence": 0.0,
             "values": [],
             "claim_tiers": [],
+            "sensitivity_statuses": [],
             **{f"sum_{key}": 0.0 for key in _SUBSCORE_KEYS},
         }
     )
@@ -122,6 +124,9 @@ async def aggregate_theory_run_history(
             claim_tier = rec.get("claim_tier")
             if claim_tier:
                 bucket["claim_tiers"].append(str(claim_tier))
+            sensitivity_status = rec.get("parameter_sensitivity_status")
+            if sensitivity_status:
+                bucket["sensitivity_statuses"].append(str(sensitivity_status))
             for key in _SUBSCORE_KEYS:
                 bucket[f"sum_{key}"] += float(rec.get(key) or 0.0)
 
@@ -146,6 +151,16 @@ async def aggregate_theory_run_history(
             "ci_lo": _percentile(values, 2.5),
             "ci_hi": _percentile(values, 97.5),
             "ci_method": "percentile_2.5_97.5",
+            "spread_lo": _percentile(values, 2.5),
+            "spread_hi": _percentile(values, 97.5),
+            "interval_kind": "spread_across_runs",
+            "interval_label": "Spread across stored runs (not a confidence interval)",
+            "mean_parameter_sensitivity_status": (
+                "computed"
+                if bucket["sensitivity_statuses"]
+                and all(item == "computed" for item in bucket["sensitivity_statuses"])
+                else "not_computed"
+            ),
             "score_formula": "five_factor_gm_x_claim_tier",
         }
         for key in _SUBSCORE_KEYS:
@@ -167,7 +182,8 @@ async def aggregate_theory_run_history(
         "curated_edge_strength_unchanged": True,
         "disclaimer": DISCLAIMER,
         "skip_sensitivity_note": (
-            "Persisted parameter_sensitivity is 0.5 unless live scores are computed."
+            "Persisted parameter sensitivity is not computed. "
+            "The stored 0.5 is a neutral placeholder, not a measured sensitivity."
         ),
         "n_runs": len(runs),
         "n_theories": len(per_theory),

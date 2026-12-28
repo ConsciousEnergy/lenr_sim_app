@@ -15,6 +15,7 @@ import { Compare as CompareIcon } from '@mui/icons-material';
 import {
   formatEnergyKev,
   formatEnhancement,
+  formatFusionRate,
   formatPowerWatts,
 } from './analyticsFormatters';
 import ClaimTierChip from './ClaimTierChip';
@@ -114,7 +115,9 @@ export default function AnalyticsCompareTab({
                       <Typography variant="body2" color="text.secondary">
                         Fusion Rate:
                       </Typography>
-                      <Typography variant="body2">{sim.fusionRate.toExponential(2)}</Typography>
+                      <Typography variant="body2" data-testid={`compare-fusion-rate-${id}`}>
+                        {sim.fusionRateLabel || formatFusionRate(sim)}
+                      </Typography>
                     </Box>
                   </Stack>
                 </Paper>

@@ -1,0 +1,115 @@
+"""Scoring honesty: assumed product fractions and generic falsifiers earn no credit."""
+
+from __future__ import annotations
+
+from app.physics_engine.literature_likelihood import (
+    literature_likelihood_score,
+    product_fraction_status,
+)
+from app.physics_engine.scientific_guardrails import (
+    GENERIC_NO_TESTABLE_PREDICTION,
+    build_falsification_conditions,
+    build_uncertainty_interval,
+)
+from app.physics_engine.theory_protocol import TheoryContribution
+from app.physics_engine.theory_scoring import (
+    _experimental_agreement_score,
+    _observables_completeness_score,
+    compute_theory_scores,
+)
+from app.physics_engine.theory_validation import validate_theory
+
+
+def _contrib(**observables) -> TheoryContribution:
+    return TheoryContribution(
+        theory_id="score_honesty_stub",
+        theory_name="Score honesty stub",
+        enhancement_factor=2.0,
+        energy_output_watts=0.0,
+        confidence=0.5,
+        is_applicable=True,
+        observables=observables,
+    )
+
+
+def test_missing_product_fraction_is_unknown_not_zero() -> None:
+    contrib = _contrib()
+    assert product_fraction_status(contrib, "product_He4") == "unknown"
+    assert product_fraction_status(contrib, "product_neutrons") == "unknown"
+
+
+def test_hardcoded_product_fraction_is_assumed() -> None:
+    contrib = _contrib(product_He4=1.0, product_neutrons=0.0, product_gamma=0.0)
+    assert product_fraction_status(contrib, "product_He4") == "assumed"
+    assert product_fraction_status(contrib, "product_neutrons") == "assumed"
+
+
+def test_assumed_fractions_earn_no_experimental_agreement_credit() -> None:
+    assumed = _contrib(product_He4=1.0, product_neutrons=0.0, product_gamma=0.0)
+    derived = _contrib(
+        product_He4=1.0,
+        product_He4_status="derived",
+        product_neutrons=0.0,
+        product_neutrons_status="derived",
+        product_gamma=0.0,
+        product_gamma_status="derived",
+    )
+    assert _experimental_agreement_score(assumed) == 0.5
+    assert _experimental_agreement_score(derived) > _experimental_agreement_score(assumed)
+
+
+def test_assumed_literature_likelihood_stays_at_baseline() -> None:
+    assumed = _contrib(product_He4=1.0, product_neutrons=0.0, product_gamma=0.0)
+    derived = _contrib(
+        product_He4=1.0,
+        product_He4_status="derived",
+        product_neutrons=0.0,
+        product_neutrons_status="derived",
+        product_gamma=0.0,
+        product_gamma_status="derived",
+    )
+    assert literature_likelihood_score(assumed) == 0.5
+    assert literature_likelihood_score(derived) > literature_likelihood_score(assumed)
+
+
+def test_branch_dd_pt_does_not_count_as_he4_completeness() -> None:
+    with_branch = _contrib(branch_Dd_pT=0.5)
+    with_derived_he4 = _contrib(product_He4=1.0, product_He4_status="derived")
+    assert _observables_completeness_score(with_branch) < _observables_completeness_score(
+        with_derived_he4
+    )
+
+
+def test_validation_does_not_treat_missing_radiation_as_zero() -> None:
+    report = validate_theory(_contrib(product_He4=1.0), {"loading_ratio": 0.9, "temperature": 300})
+    radiation = next(check for check in report.checks if check.check_id == "no_radiation")
+    spectrum = next(check for check in report.checks if check.check_id == "product_spectrum")
+    assert radiation.passed is False
+    assert "unknown" in radiation.detail
+    assert spectrum.passed is False
+
+
+def test_generic_falsifier_is_not_a_testable_prediction() -> None:
+    defaults = build_falsification_conditions("__none__")
+    assert defaults == [GENERIC_NO_TESTABLE_PREDICTION]
+    assert "Confidence is materially reduced" not in defaults[0]
+
+
+def test_uncertainty_interval_is_labelled_heuristic_width() -> None:
+    interval = build_uncertainty_interval(0.6)
+    assert interval["heuristic_kind"] == 1.0
+    assert interval["coverage_claim"] == 0.0
+    assert "lower_95" in interval
+    assert "upper_95" in interval
+    assert all(isinstance(value, float) for value in interval.values())
+
+
+def test_skip_sensitivity_records_not_computed_status() -> None:
+    scores = compute_theory_scores(
+        {"temperature": 300.0, "loading_ratio": 0.9},
+        enabled_theories=["electron_screening"],
+        skip_sensitivity=True,
+    )
+    entry = scores["electron_screening"]
+    assert entry["parameter_sensitivity"] == 0.5
+    assert entry["parameter_sensitivity_status"] == "not_computed"

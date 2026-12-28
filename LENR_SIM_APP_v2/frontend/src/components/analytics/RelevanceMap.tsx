@@ -828,10 +828,17 @@ const RelevanceMap = ({
                       const val = scores[selectedNode.id]?.[key];
                       if (val == null) return null;
                       const short = key.replace('_', ' ').replace(/\b\w/g, (c: string) => c.toUpperCase()).substring(0, 12);
+                      const sensitivityMissing =
+                        key === 'parameter_sensitivity'
+                        && scores[selectedNode.id]?.parameter_sensitivity_status === 'not_computed';
                       return (
                         <Chip
                           key={key}
-                          label={`${short}: ${(val * 100).toFixed(0)}%`}
+                          label={
+                            sensitivityMissing
+                              ? 'Sensitivity: not computed'
+                              : `${short}: ${(val * 100).toFixed(0)}%`
+                          }
                           size="small"
                           variant="outlined"
                           sx={{ fontSize: '0.6rem', height: 20 }}

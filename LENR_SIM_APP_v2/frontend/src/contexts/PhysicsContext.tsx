@@ -33,7 +33,7 @@ export interface TheoryContributionResult {
   is_applicable: boolean;
   confidence: number;
   confidence_breakdown?: Record<string, any>;
-  uncertainty_interval?: Record<string, number>;
+  uncertainty_interval?: Record<string, number | string | boolean>;
   falsification_conditions?: string[];
   evidence_class?: string;
   reproducibility_tier?: string;

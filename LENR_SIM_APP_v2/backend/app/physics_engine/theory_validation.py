@@ -16,6 +16,10 @@ from typing import Any, Dict, List, Optional
 from app.physics_engine.theory_pipeline import TheoryPipeline, get_default_pipeline
 from app.physics_engine.theory_protocol import TheoryContribution
 from app.physics_engine.constants import MILES_HEAT_HELIUM_RATE
+from app.physics_engine.literature_likelihood import (
+    derived_product_fraction,
+    product_fraction_status,
+)
 
 logger = logging.getLogger(__name__)
 
@@ -67,30 +71,33 @@ class TheoryValidationReport:
 
 def _check_miles_correlation(contrib: TheoryContribution) -> ValidationResult:
     """1W excess heat -> ~2.6e11 He-4/s?"""
-    he4_rate = contrib.observables.get("expected_he4_rate_per_s", 0)
+    he4_rate = contrib.observables.get("expected_he4_rate_per_s")
     energy = contrib.energy_output_watts
 
     if energy <= 0:
-        # Theory doesn't predict energy; check if it predicts He-4
-        he4_flag = contrib.observables.get("product_He4", 0)
-        if he4_flag > 0.5:
+        he4_flag = derived_product_fraction(contrib, "product_He4")
+        he4_status = product_fraction_status(contrib, "product_He4")
+        if he4_flag is not None and he4_flag > 0.5:
             return ValidationResult(
                 check_id="miles_correlation",
                 check_name="Miles Heat-Helium Correlation",
                 passed=True,
                 score=0.6,
-                detail="Predicts He-4 but no direct energy output to validate ratio",
+                detail="Derived He-4 prediction, but no direct energy output to validate ratio",
             )
         return ValidationResult(
             check_id="miles_correlation",
             check_name="Miles Heat-Helium Correlation",
             passed=False,
             score=0.3,
-            detail="Does not predict He-4 or energy output",
+            detail=(
+                "No derived He-4 fraction or energy output "
+                f"(product_He4 status: {he4_status})"
+            ),
         )
 
     expected = energy * MILES_HEAT_HELIUM_RATE
-    if he4_rate > 0:
+    if isinstance(he4_rate, (int, float)) and he4_rate > 0:
         ratio = he4_rate / expected
         passed = 0.1 < ratio < 10.0
         score = max(0, 1.0 - abs(math.log10(max(ratio, 1e-10))))
@@ -103,14 +110,33 @@ def _check_miles_correlation(contrib: TheoryContribution) -> ValidationResult:
         check_name="Miles Heat-Helium Correlation",
         passed=passed,
         score=min(1.0, score),
-        detail=f"He-4 rate ratio to Miles prediction: {ratio:.2f}" if he4_rate > 0 else "No He-4 rate predicted",
+        detail=(
+            f"He-4 rate ratio to Miles prediction: {ratio:.2f}"
+            if isinstance(he4_rate, (int, float)) and he4_rate > 0
+            else "No He-4 rate predicted"
+        ),
     )
 
 
 def _check_no_dangerous_radiation(contrib: TheoryContribution) -> ValidationResult:
     """Neutron/gamma emissions below detection thresholds?"""
-    neutrons = contrib.observables.get("product_neutrons", 0)
-    gamma = contrib.observables.get("product_gamma", 0)
+    neutrons = derived_product_fraction(contrib, "product_neutrons")
+    gamma = derived_product_fraction(contrib, "product_gamma")
+    neutron_status = product_fraction_status(contrib, "product_neutrons")
+    gamma_status = product_fraction_status(contrib, "product_gamma")
+
+    if neutrons is None or gamma is None:
+        return ValidationResult(
+            check_id="no_radiation",
+            check_name="No Dangerous Radiation",
+            passed=False,
+            score=0.5,
+            detail=(
+                "Radiation fractions are not derived "
+                f"(neutrons: {neutron_status}, gamma: {gamma_status}); "
+                "missing is unknown, not zero"
+            ),
+        )
 
     passed = neutrons < 0.05 and gamma < 0.1
     score = 1.0 - (neutrons + gamma)
@@ -196,9 +222,22 @@ def _check_surface_dependence(contrib: TheoryContribution) -> ValidationResult:
 
 def _check_product_spectrum(contrib: TheoryContribution) -> ValidationResult:
     """He-4 as primary, tritium/He-3 ratio correct?"""
-    he4 = contrib.observables.get("product_He4", 0)
-    neutrons = contrib.observables.get("product_neutrons", 0)
+    he4 = derived_product_fraction(contrib, "product_He4")
+    neutrons = derived_product_fraction(contrib, "product_neutrons")
     transmutation = contrib.observables.get("product_transmutation", 0)
+    he4_status = product_fraction_status(contrib, "product_He4")
+
+    if he4 is None or neutrons is None:
+        return ValidationResult(
+            check_id="product_spectrum",
+            check_name="Product Spectrum (He-4 Primary)",
+            passed=False,
+            score=0.3,
+            detail=(
+                "Product spectrum is not scored from assumed or unknown fractions "
+                f"(product_He4 status: {he4_status})"
+            ),
+        )
 
     # Primary LENR signature: He-4 dominant, minimal neutrons
     if he4 > 0.5 and neutrons < 0.1:
