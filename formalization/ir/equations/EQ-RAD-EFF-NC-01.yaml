@@ -62,16 +62,12 @@ model_spec:
   dimensional_rule:
     output: lattice_ratio
     expression: n_gamma / n_he
-  disagreements:
-  - Lean gammaBranchingUpperBound floors to 0 for realistic values and returns 0 on zero He; Python returns
-    log10 or None.
+  disagreements: []
   model_fidelity: core_pilot
   empirical_support: not_a_closure_claim
   source_domain_limits:
   - non-negative counts; zero He is undefined, not a zero branching ratio
-  author_equations_vs_simulator_approximations:
-  - Lean gammaBranchingUpperBound floors to 0 for realistic values and returns 0 on zero He; Python returns
-    log10 or None.
+  author_equations_vs_simulator_approximations: []
   equation_citations:
   - miles1993
   - paper_5A_2

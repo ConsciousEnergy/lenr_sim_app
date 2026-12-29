@@ -14,6 +14,8 @@ lean_target: "LenrFormal.Branching"
 lean_decls:
   - "LenrFormal.Branching.latticeGammaTarget"
   - "LenrFormal.Branching.gammaBranchingUpperBound"
+  - "LenrFormal.Branching.branching_undefined_zero_he"
+  - "LenrFormal.Branching.branching_1e11_he_is_minus_11"
 notes: "Open lattice branching requirement; not derived from code."
 family: radiation_branching
 fidelity_class: E2
@@ -41,22 +43,20 @@ model_spec:
   lean_declaration:
   - LenrFormal.Branching.latticeGammaTarget
   - LenrFormal.Branching.gammaBranchingUpperBound
+  - LenrFormal.Branching.branching_undefined_zero_he
+  - LenrFormal.Branching.branching_1e11_he_is_minus_11
   python_code_symbols:
   - path: LENR_SIM_APP_v2/backend/app/physics_engine/many_body/branching_model.py
     symbol: compute_branching_partition
   dimensional_rule:
     output: lattice_ratio
     expression: n_gamma / n_he
-  disagreements:
-  - Lean gammaBranchingUpperBound floors to 0 for realistic values and returns 0 on zero He; Python returns
-    log10 or None.
+  disagreements: []
   model_fidelity: core_pilot
   empirical_support: not_a_closure_claim
   source_domain_limits:
   - non-negative counts; zero He is undefined, not a zero branching ratio
-  author_equations_vs_simulator_approximations:
-  - Lean gammaBranchingUpperBound floors to 0 for realistic values and returns 0 on zero He; Python returns
-    log10 or None.
+  author_equations_vs_simulator_approximations: []
   equation_citations:
   - paper_5A_2
   identifiability_warnings:

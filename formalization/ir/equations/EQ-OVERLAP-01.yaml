@@ -18,10 +18,11 @@ lean_target: LenrFormal.Overlap
 lean_decls:
   - "LenrFormal.Overlap.nuclearRadius_fm"
   - "LenrFormal.Overlap.orbitalScale_pm"
-  - "LenrFormal.Overlap.overlapRatioBookkeeping"
-  - "LenrFormal.Overlap.overlap_ratio_num"
-  - "LenrFormal.Overlap.zero_radius_zero_overlap_num"
+  - "LenrFormal.Overlap.comparatorScaled_1e18"
+  - "LenrFormal.Overlap.paper_comparator_scaled"
+  - "LenrFormal.Overlap.comparator_differs_from_cubic_proxy"
   - "LenrFormal.Overlap.nuclear_radius_is_five_fm"
+  - "LenrFormal.Overlap.lengths_share_attometre_units"
 adopted_value:
   NUCLEAR_RADIUS_M: 5.0e-15
   NUCLEAR_RADIUS_FM: 5.0
@@ -32,7 +33,7 @@ code_symbols:
   NUCLEAR_RADIUS_FM:
     path: LENR_SIM_APP_v2/backend/app/physics_engine/constants.py
     symbol: NUCLEAR_RADIUS_FM
-notes: "D8 comparator. Python evaluates the normalized 1s probability at NUCLEAR_RADIUS_M = 5 fm. The cubic form remains a labelled proxy. The unlicensed screening factor is a separate scenario and is not multiplied into the comparator. Lean Overlap still keeps the integer (r0/a)^3 skeleton and converts neither fm nor pm before a later fidelity repair. At a = 10 a0 the comparator is about 1.125e-15; that number does not show the orbital exists in the material or that overlap starts a nuclear process. Does not prove electron capture or discharge EQ-OPEN-EC-01 / MEV / RAD / RATE."
+notes: "D8 comparator. Python evaluates the normalized 1s probability at NUCLEAR_RADIUS_M = 5 fm. The cubic form remains a labelled proxy. The unlicensed screening factor is a separate scenario and is not multiplied into the comparator. Lean converts fm and pm to attometres, then encodes the small-x series (4/3)x^3 scaled by 1e18. At a = 529 pm that scaled value is 1125, about 1.125e-15. That number does not show the orbital exists in the material or that overlap starts a nuclear process. Does not prove electron capture or discharge EQ-OPEN-EC-01 / MEV / RAD / RATE."
 family: overlap
 fidelity_class: E3
 model_spec:
@@ -66,10 +67,11 @@ model_spec:
   lean_declaration:
   - LenrFormal.Overlap.nuclearRadius_fm
   - LenrFormal.Overlap.orbitalScale_pm
-  - LenrFormal.Overlap.overlapRatioBookkeeping
-  - LenrFormal.Overlap.overlap_ratio_num
-  - LenrFormal.Overlap.zero_radius_zero_overlap_num
+  - LenrFormal.Overlap.comparatorScaled_1e18
+  - LenrFormal.Overlap.paper_comparator_scaled
+  - LenrFormal.Overlap.comparator_differs_from_cubic_proxy
   - LenrFormal.Overlap.nuclear_radius_is_five_fm
+  - LenrFormal.Overlap.lengths_share_attometre_units
   python_code_symbols:
   - path: LENR_SIM_APP_v2/backend/app/physics_engine/constants.py
     symbol: NUCLEAR_RADIUS_M
@@ -79,7 +81,7 @@ model_spec:
     output: P_overlap
     expression: '1'
   disagreements:
-  - Lean Overlap still uses the integer (r0/a)^3 skeleton and mixes fm and pm scales.
+  - Lean comparatorScaled_1e18 uses the small-x series (4/3)x^3; Python evaluates the full 1s probability.
   - PhaseThresholds.overlap_probability remains 1e-3, far above the 1.125e-15 comparator.
   - Historical Python used 1 fm and (4/3)(r0/a)^3 times a capped screening factor.
   model_fidelity: core_pilot
@@ -87,7 +89,7 @@ model_spec:
   source_domain_limits:
   - r0 >= 0, a > 0; comparator only
   author_equations_vs_simulator_approximations:
-  - Lean Overlap still uses the integer (r0/a)^3 skeleton and mixes fm and pm scales.
+  - Lean comparatorScaled_1e18 uses the small-x series (4/3)x^3; Python evaluates the full 1s probability.
   - PhaseThresholds.overlap_probability remains 1e-3, far above the 1.125e-15 comparator.
   - Historical Python used 1 fm and (4/3)(r0/a)^3 times a capped screening factor.
   equation_citations:

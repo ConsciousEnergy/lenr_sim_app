@@ -1,0 +1,72 @@
+{
+  "schema": "lenr-equivalence-table-v1",
+  "model": "electron_screening",
+  "family": "electron_screening",
+  "equation_ids": [
+    "EQ-ASSEN-01",
+    "EQ-ASSEN-DOM-01",
+    "EQ-ASSEN-ACC-01"
+  ],
+  "fidelity_classes": [
+    "E3"
+  ],
+  "scale": "family integer identities and honesty predicates",
+  "rounding": "exact for E1; structural predicates for E3",
+  "rows": [
+    {
+      "id": "zero_zero",
+      "kind": "zero",
+      "lean_prop": "\u00ac LenrFormal.Assenbaum.applicable 0 0",
+      "python": {
+        "check": "assenbaum",
+        "u_e": 0.0,
+        "e_kin": 0.0,
+        "applicable": false
+      }
+    },
+    {
+      "id": "equal_edge",
+      "kind": "edge",
+      "lean_prop": "\u00ac LenrFormal.Assenbaum.applicable 50 50",
+      "python": {
+        "check": "assenbaum",
+        "u_e": 50.0,
+        "e_kin": 50.0,
+        "applicable": false
+      }
+    },
+    {
+      "id": "zero_energy_undefined_license",
+      "kind": "undefined",
+      "lean_prop": "\u00ac LenrFormal.Assenbaum.accuracyLicensed 10 0",
+      "python": {
+        "check": "assenbaum_license",
+        "u_e": 10.0,
+        "e_kin": 0.0,
+        "licensed": false
+      }
+    },
+    {
+      "id": "licensed_interior",
+      "kind": "interior",
+      "lean_prop": "LenrFormal.Assenbaum.accuracyLicensed 10 100",
+      "python": {
+        "check": "assenbaum_license",
+        "u_e": 10.0,
+        "e_kin": 100.0,
+        "licensed": true
+      }
+    },
+    {
+      "id": "ue_above_energy_negative",
+      "kind": "negative",
+      "lean_prop": "\u00ac LenrFormal.Assenbaum.applicable 300 100",
+      "python": {
+        "check": "assenbaum",
+        "u_e": 300.0,
+        "e_kin": 0.1,
+        "applicable": false
+      }
+    }
+  ]
+}

@@ -16,6 +16,7 @@ lean_decls:
   - "LenrFormal.Miles.conversionMilliRate"
   - "LenrFormal.Miles.conversion_band"
   - "LenrFormal.Miles.code_matches_conversion_rounding"
+  - "LenrFormal.Miles.conversion_rounds_to_governance"
 adopted_value:
   MILES_HEAT_HELIUM_RATE: 2.63e11
   Q_MeV: 23.8
@@ -50,6 +51,7 @@ model_spec:
   - LenrFormal.Miles.conversionMilliRate
   - LenrFormal.Miles.conversion_band
   - LenrFormal.Miles.code_matches_conversion_rounding
+  - LenrFormal.Miles.conversion_rounds_to_governance
   python_code_symbols:
   - path: LENR_SIM_APP_v2/backend/app/physics_engine/constants.py
     symbol: MILES_HEAT_HELIUM_RATE
@@ -57,16 +59,14 @@ model_spec:
     output: Ndot_He
     expression: P_W / Q_J
   disagreements:
-  - Lean Miles locks a rounded 2627e8 beside the 2.63e11 governance value.
-  - Lean dutyCycleYield uses integer division with unbounded duty.
+  - Independent conversion 2627e8 rounds to the 2.63e11 governance value (2627/10 = 262 remainder 7).
   - consistency_calculator.py and bubble_simulated_duration.py are unmapped.
   model_fidelity: core_pilot
   empirical_support: not_a_closure_claim
   source_domain_limits:
   - duty in [0, 1]; deposited energy <= released energy for 0 <= eta <= 1
   author_equations_vs_simulator_approximations:
-  - Lean Miles locks a rounded 2627e8 beside the 2.63e11 governance value.
-  - Lean dutyCycleYield uses integer division with unbounded duty.
+  - Independent conversion 2627e8 rounds to the 2.63e11 governance value (2627/10 = 262 remainder 7).
   - consistency_calculator.py and bubble_simulated_duration.py are unmapped.
   equation_citations:
   - miles1993

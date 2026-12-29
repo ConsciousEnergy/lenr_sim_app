@@ -1,5 +1,5 @@
 id: EQ-UQ-PRIOR-01
-latex: "default priors: null 0.35, two_body 0.50, trap 0.10, three_body 0.05"
+latex: "default priors: null 0.35, two_body 0.50, trap 0.10, phonon_cascade 0, three_body 0.05"
 symbols:
   pi: "Oracle B prior"
 units: "dimensionless"
@@ -14,12 +14,15 @@ lean_decls:
   - "LenrFormal.Decision.priorNullPct"
   - "LenrFormal.Decision.priorTwoBodyPct"
   - "LenrFormal.Decision.priorTrapPct"
+  - "LenrFormal.Decision.priorPhononCascadePct"
   - "LenrFormal.Decision.priorThreeBodyPct"
+  - "LenrFormal.Decision.hypothesisCount"
+  - "LenrFormal.Decision.hypothesis_count_is_five"
 notes: "Skeptical defaults. Engine fusion_probability=1 is not this prior."
 family: decision_oracle
 fidelity_class: E2
 model_spec:
-  equation: 'default priors: null 0.35, two_body 0.50, trap 0.10, three_body 0.05'
+  equation: 'default priors: null 0.35, two_body 0.50, trap 0.10, phonon_cascade 0, three_body 0.05'
   symbols:
     pi: Oracle B prior
   si_units: dimensionless
@@ -39,21 +42,22 @@ model_spec:
   - LenrFormal.Decision.priorNullPct
   - LenrFormal.Decision.priorTwoBodyPct
   - LenrFormal.Decision.priorTrapPct
+  - LenrFormal.Decision.priorPhononCascadePct
   - LenrFormal.Decision.priorThreeBodyPct
+  - LenrFormal.Decision.hypothesisCount
+  - LenrFormal.Decision.hypothesis_count_is_five
   python_code_symbols:
   - path: LENR_SIM_APP_v2/backend/app/physics_engine/decision_oracle.py
     symbol: evaluate_determination
   dimensional_rule:
     output: posterior_weight
     expression: '1'
-  disagreements:
-  - Python has 5 hypotheses; Lean encodes only the 4 nonzero default priors.
+  disagreements: []
   model_fidelity: core_pilot
   empirical_support: not_a_closure_claim
   source_domain_limits:
   - priors on the declared hypothesis set; zero prior stays zero
-  author_equations_vs_simulator_approximations:
-  - Python has 5 hypotheses; Lean encodes only the 4 nonzero default priors.
+  author_equations_vs_simulator_approximations: []
   equation_citations:
   - model_assumption_decision_priors
   identifiability_warnings:

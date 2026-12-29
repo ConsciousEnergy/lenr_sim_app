@@ -48,16 +48,14 @@ model_spec:
     output: Ndot_He
     expression: P_W / Q_J
   disagreements:
-  - Lean Miles locks a rounded 2627e8 beside the 2.63e11 governance value.
-  - Lean dutyCycleYield uses integer division with unbounded duty.
+  - Independent conversion 2627e8 rounds to the 2.63e11 governance value (2627/10 = 262 remainder 7).
   - consistency_calculator.py and bubble_simulated_duration.py are unmapped.
   model_fidelity: core_pilot
   empirical_support: not_a_closure_claim
   source_domain_limits:
   - duty in [0, 1]; deposited energy <= released energy for 0 <= eta <= 1
   author_equations_vs_simulator_approximations:
-  - Lean Miles locks a rounded 2627e8 beside the 2.63e11 governance value.
-  - Lean dutyCycleYield uses integer division with unbounded duty.
+  - Independent conversion 2627e8 rounds to the 2.63e11 governance value (2627/10 = 262 remainder 7).
   - consistency_calculator.py and bubble_simulated_duration.py are unmapped.
   equation_citations:
   - nuclear_mass_tables

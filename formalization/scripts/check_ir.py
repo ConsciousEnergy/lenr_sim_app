@@ -14,6 +14,7 @@ except ImportError:
     sys.exit(2)
 
 from check_model_specs import collect_errors as model_spec_errors
+from check_equivalence_tables import collect_errors as equivalence_table_errors
 from gen_assenbaum_boundary import stale_errors as assenbaum_boundary_errors
 from ir_lean import declarations_in, direct_imports, module_name, module_path
 
@@ -202,6 +203,7 @@ def main() -> int:
     validate_runtime_ids(ir_ids, tax, errors)
     errors.extend(assenbaum_boundary_errors())
     errors.extend(model_spec_errors())
+    errors.extend(equivalence_table_errors())
     # Every IR id must appear in taxonomy
     for eid in sorted(ir_ids - tax):
         errors.append(f"IR id {eid} not found in CLAIM_TAXONOMY.md")

@@ -20,9 +20,12 @@ lean_decls:
   - "LenrFormal.Composition.composeCapped"
   - "LenrFormal.Composition.composeCapped_le_max"
   - "LenrFormal.Composition.cap_value"
+  - "LenrFormal.Composition.selectGroupFactor"
+  - "LenrFormal.Composition.unique_confidence_winner"
+  - "LenrFormal.Composition.tied_maximum_withholds"
 adopted_value:
   MAX_ENHANCEMENT_FACTOR: 100000
-notes: "D8 composition: eligibility first (applicable, not a D17 uncalibrated scaling, not omitted, finite non-negative factor), then a unique maximum of enhancement_factor * max(confidence, 1e-6). Confidence is the rubric weighted_score. An unresolved tie withholds the group multiplier and lists every tied theory. Selected group factors multiply, then the product is capped at MAX_ENHANCEMENT_FACTOR. Lean Composition still scores uncapped Nat winners and omits confidence; that disagreement stays visible until the Lean fidelity slice."
+notes: "D8 composition: eligibility first (applicable, not a D17 uncalibrated scaling, not omitted, finite non-negative factor), then a unique maximum of enhancement_factor * max(confidence, 1e-6). Confidence is the rubric weighted_score. An unresolved tie withholds the group multiplier and lists every tied theory. Selected group factors multiply, then the product is capped at MAX_ENHANCEMENT_FACTOR. Lean encodes confidence in millionths, skips ineligible contributions, and returns none on a tie."
 family: composition
 fidelity_class: E3
 model_spec:
@@ -57,6 +60,9 @@ model_spec:
   - LenrFormal.Composition.composeCapped
   - LenrFormal.Composition.composeCapped_le_max
   - LenrFormal.Composition.cap_value
+  - LenrFormal.Composition.selectGroupFactor
+  - LenrFormal.Composition.unique_confidence_winner
+  - LenrFormal.Composition.tied_maximum_withholds
   python_code_symbols:
   - path: LENR_SIM_APP_v2/backend/app/physics_engine/theory_pipeline.py
     symbol: THEORY_COMPOSITION_GROUPS
@@ -68,14 +74,14 @@ model_spec:
     output: f_total
     expression: '1'
   disagreements:
-  - Lean Composition omits confidence, eligibility, and the unresolved-tie rule.
+  - Lean selection scores integer millionths; Python uses floating scores with a relative tie tolerance.
   - EQ-COMP-03 still records the illegal product of two capped engines.
   model_fidelity: core_pilot
   empirical_support: not_a_closure_claim
   source_domain_limits:
   - eligible contributions only; unique group winner or an unresolved tie
   author_equations_vs_simulator_approximations:
-  - Lean Composition omits confidence, eligibility, and the unresolved-tie rule.
+  - Lean selection scores integer millionths; Python uses floating scores with a relative tie tolerance.
   - EQ-COMP-03 still records the illegal product of two capped engines.
   equation_citations:
   - model_assumption_RR001
