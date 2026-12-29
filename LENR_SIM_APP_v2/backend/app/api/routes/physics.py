@@ -217,6 +217,9 @@ async def calculate_enhancement(
             electric_field=request.electric_field,
             lattice_constant=request.lattice_constant
         )
+        from app.physics.legacy_route_isolation import stamp_legacy_mapping
+        if isinstance(result, dict):
+            return stamp_legacy_mapping(result, "api.physics.enhancement")
         return result
     
     except Exception as e:
