@@ -281,8 +281,12 @@ def _experiment_fields(row: Dict[str, Any]) -> Dict[str, Any]:
         "source": row.get("source"),
         "source_url": row.get("source_url"),
         "material": row.get("material") or "palladium",
-        "temperature_k": float(row.get("temperature_k") or 300.0),
-        "pressure_bar": float(row.get("pressure_bar") or 1.0),
+        "temperature_k": (
+            None if row.get("temperature_k") is None else float(row.get("temperature_k"))
+        ),
+        "pressure_bar": (
+            None if row.get("pressure_bar") is None else float(row.get("pressure_bar"))
+        ),
         "loading_ratio": row.get("loading_ratio"),
         "defect_density": row.get("defect_density"),
         "driving_frequency_khz": row.get("driving_frequency_khz"),
@@ -329,9 +333,13 @@ def _experiment_fields(row: Dict[str, Any]) -> Dict[str, Any]:
 def _theory_run_fields(row: Dict[str, Any]) -> Dict[str, Any]:
     fields: Dict[str, Any] = {
         "session_id": row.get("session_id"),
-        "temperature_k": float(row.get("temperature_k") or 300.0),
+        "temperature_k": (
+            None if row.get("temperature_k") is None else float(row.get("temperature_k"))
+        ),
         "loading_ratio": float(row.get("loading_ratio") or 0.9),
-        "pressure_pa": float(row.get("pressure_pa") or 101325.0),
+        "pressure_pa": (
+            None if row.get("pressure_pa") is None else float(row.get("pressure_pa"))
+        ),
         "electron_density": float(row.get("electron_density") or 6.8e28),
         "conditions": row.get("conditions") if isinstance(row.get("conditions"), dict) else {},
         "enabled_theories": row.get("enabled_theories") if isinstance(row.get("enabled_theories"), list) else [],
