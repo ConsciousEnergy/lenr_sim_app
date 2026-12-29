@@ -16,6 +16,7 @@ Machine-checkable front-end for paper ↔ code ↔ Lean ↔ Wolfram.
 # From repo root
 python formalization/scripts/check_ir.py
 python formalization/scripts/check_model_specs.py
+# check_model_specs.py uses PyYAML when it is installed and the stdlib IR loader otherwise.
 python formalization/scripts/diff_code_literals.py
 ```
 

@@ -8,6 +8,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 ### Changed
+- Model-spec checks load equation IR without PyYAML, so the Python 3.11
+  backend test job runs the same symbol and checker assertions as 3.12.
+  Markers stay **0.4.4-beta**. `lenr_proved` stays false; `EQ-OPEN-*` stay OPEN.
+
 - Equation IR rows now carry a unit-checked model specification: family,
   fidelity class E1–E4, SI inputs and outputs, provenance class, Lean
   declaration, and Python symbols. D8 composition eligibility, tie rule, and

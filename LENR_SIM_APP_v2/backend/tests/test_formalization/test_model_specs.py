@@ -30,17 +30,22 @@ def test_model_specs_and_declared_gaps_pass() -> None:
         text=True,
         check=False,
     )
-    if result.returncode == 2:
-        pytest.skip("PyYAML is required for the IR model-spec checker")
     assert result.returncode == 0, result.stdout + result.stderr
 
 
-def test_python_symbols_name_the_implementing_call() -> None:
-    import yaml
+def _load_ir(path: Path) -> dict:
+    scripts = REPO_ROOT / "formalization" / "scripts"
+    if str(scripts) not in sys.path:
+        sys.path.insert(0, str(scripts))
+    from ir_yaml import load_ir_yaml
 
-    overlap = yaml.safe_load(
-        (REPO_ROOT / "formalization" / "ir" / "equations" / "EQ-OVERLAP-01.yaml").read_text()
-    )
+    data = load_ir_yaml(path.read_text(encoding="utf-8"))
+    assert isinstance(data, dict)
+    return data
+
+
+def test_python_symbols_name_the_implementing_call() -> None:
+    overlap = _load_ir(REPO_ROOT / "formalization" / "ir" / "equations" / "EQ-OVERLAP-01.yaml")
     symbols = {
         (item["path"], item["symbol"])
         for item in overlap["model_spec"]["python_code_symbols"]
@@ -49,9 +54,7 @@ def test_python_symbols_name_the_implementing_call() -> None:
         "LENR_SIM_APP_v2/backend/app/physics_engine/proton_phase_model.py",
         "calculate_overlap_probability",
     ) in symbols
-    gamow = yaml.safe_load(
-        (REPO_ROOT / "formalization" / "ir" / "equations" / "EQ-GAMOW-01.yaml").read_text()
-    )
+    gamow = _load_ir(REPO_ROOT / "formalization" / "ir" / "equations" / "EQ-GAMOW-01.yaml")
     gamow_symbols = {item["symbol"] for item in gamow["model_spec"]["python_code_symbols"]}
     assert "_bare_gamow_factor" in gamow_symbols
     assert "_suppressed_fortran_stdout" not in gamow_symbols

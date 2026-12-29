@@ -8,12 +8,10 @@ from typing import Any, Dict, Iterable, List, Mapping, Sequence
 
 try:
     import yaml
-except ImportError as exc:  # pragma: no cover - CLI reports this in main
+except ImportError:  # pragma: no cover - backend 3.11 CI has no PyYAML
     yaml = None
-    _YAML_IMPORT_ERROR = exc
-else:
-    _YAML_IMPORT_ERROR = None
 
+from ir_yaml import load_ir_yaml
 from si_units import UnitError, dimensions_agree, evaluate_expression, format_dim, parse_unit
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -47,9 +45,10 @@ SPEC_KEYS = (
 
 
 def _load(path: Path) -> Any:
-    if yaml is None:
-        raise RuntimeError("PyYAML required (pip install pyyaml)") from _YAML_IMPORT_ERROR
-    return yaml.safe_load(path.read_text(encoding="utf-8"))
+    text = path.read_text(encoding="utf-8")
+    if yaml is not None:
+        return yaml.safe_load(text)
+    return load_ir_yaml(text)
 
 
 def _as_list(value: Any) -> List[Any]:
@@ -268,9 +267,6 @@ def collect_errors() -> List[str]:
 
 
 def main() -> int:
-    if yaml is None:
-        print("ERROR: PyYAML required (pip install pyyaml)", file=sys.stderr)
-        return 2
     errors = collect_errors()
     print(f"IR model specs: {len(list(IR_DIR.glob('*.yaml')))}")
     if errors:
