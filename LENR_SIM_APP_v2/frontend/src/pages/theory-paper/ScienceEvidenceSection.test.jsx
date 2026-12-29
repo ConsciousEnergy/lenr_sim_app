@@ -2,11 +2,31 @@
  * ScienceEvidenceSection — Phase E honesty surfaces on Theory Paper.
  */
 import React from 'react';
+import { waitFor } from '@testing-library/react';
 import { render, screen } from '../../tests/test-utils';
 import ScienceEvidenceSection from './ScienceEvidenceSection';
 import { OPEN_EQ_IDS } from '../../config/unifiedTheoryScienceEvidence';
 
+const LIVE_COVERAGE = Object.freeze({
+  schema: 'lenr-moe-coverage-v1',
+  n_records: 26,
+  with_sigma_q: 5,
+  with_literature_reported_cite_gated: 2,
+  with_moe_pairing_verified: 2,
+  discovery_grade_eligible_count: 2,
+  discovery_grade_eligible_ids: ['kasagi-nicu-radiant-2026', 'kasagi-ni-radiant-2026'],
+  closes_eq_open: false,
+  lenr_proved: false,
+  source: 'literature_records+iccf27_literature_records+exploratory_moe_literature_records',
+  live_endpoint: 'GET /api/analytics/literature-corpus-moe-coverage',
+});
+
 describe('ScienceEvidenceSection', () => {
+  afterEach(() => {
+    jest.restoreAllMocks();
+    delete global.fetch;
+  });
+
   test('renders honesty banner with lenr_proved false', () => {
     render(<ScienceEvidenceSection />);
     expect(screen.getByTestId('theory-paper-science-evidence')).toBeInTheDocument();
@@ -159,5 +179,37 @@ describe('ScienceEvidenceSection', () => {
       /not weight-of-numbers/i,
     );
     expect(screen.queryByText(/EQ-OPEN-.*:\s*CLOSED/i)).not.toBeInTheDocument();
+  });
+
+  test('coverage chip hydrates from live literature-corpus-moe-coverage', async () => {
+    global.fetch = jest.fn(async () => ({
+      ok: true,
+      json: async () => LIVE_COVERAGE,
+    }));
+    render(<ScienceEvidenceSection />);
+    await waitFor(() => {
+      expect(
+        screen.getByTestId('science-evidence-gap-moe-coverage-source'),
+      ).toHaveTextContent('live_api');
+    });
+    expect(screen.getByTestId('science-evidence-gap-moe-coverage')).toHaveTextContent('2/26');
+    expect(screen.getByTestId('science-evidence-lenr-proved')).toHaveTextContent(
+      'lenr_proved: false',
+    );
+  });
+
+  test('coverage chip keeps spa_freeze when live coverage is unavailable', async () => {
+    global.fetch = jest.fn(async () => ({
+      ok: false,
+      json: async () => ({}),
+    }));
+    render(<ScienceEvidenceSection />);
+    await waitFor(() => {
+      expect(global.fetch).toHaveBeenCalled();
+    });
+    expect(
+      screen.getByTestId('science-evidence-gap-moe-coverage-source'),
+    ).toHaveTextContent('spa_freeze');
+    expect(screen.getByTestId('science-evidence-gap-moe-coverage')).toHaveTextContent('2/26');
   });
 });

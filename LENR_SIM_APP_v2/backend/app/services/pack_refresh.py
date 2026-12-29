@@ -275,6 +275,18 @@ def withheld_cell_contract(reason: str) -> Dict[str, Any]:
         "heat_source": {"source": "unavailable", "status": "unsupported_channel", "value": None, "unit": "W"},
         "git_sha": _git_sha(),
         "semantics_revision": SEMANTICS_REVISION,
+        "withheld": True,
+        "withheld_reason": reason,
+        "lenr_proved": False,
+    }
+
+
+def withheld_invariant_payload(reason: str) -> Dict[str, Any]:
+    """Stand-in payload when the simulator raises before returning a body."""
+    return {
+        "withheld": True,
+        "rate_status": "unsupported_channel",
+        "physical_status": "unsupported_channel",
         "withheld_reason": reason,
         "lenr_proved": False,
     }
@@ -343,15 +355,21 @@ def apply_literature_overlay(row: Dict[str, Any], overlay: Mapping[str, Any]) ->
 
 
 def _is_withheld_payload(payload: Mapping[str, Any]) -> bool:
+    if payload.get("withheld"):
+        return True
+    results = payload.get("results") if isinstance(payload.get("results"), dict) else {}
+    if results.get("withheld"):
+        return True
+    if payload.get("rate_status") == "unsupported_channel":
+        return True
+    if results.get("rate_status") == "unsupported_channel":
+        return True
+    if rate_status_of(payload) == "unsupported_channel":
+        return True
     qr = payload.get("quantity_results") if isinstance(payload.get("quantity_results"), dict) else {}
     quantities = qr.get("quantities") if isinstance(qr.get("quantities"), dict) else {}
-    rate = quantities.get("reaction_rate") if isinstance(quantities.get("reaction_rate"), dict) else {}
-    if rate.get("status") == "unsupported_channel":
-        return True
     heat = quantities.get("nuclear_heat") if isinstance(quantities.get("nuclear_heat"), dict) else {}
-    if heat.get("status") == "unsupported_channel":
-        return True
-    return bool(payload.get("withheld"))
+    return heat.get("status") == "unsupported_channel"
 
 
 def evaluate_pack_invariants(payloads: Iterable[Mapping[str, Any]]) -> Dict[str, Any]:
