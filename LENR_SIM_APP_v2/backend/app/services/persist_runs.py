@@ -16,7 +16,9 @@ from app.services.simulation_persistence import (
     _compact_results,
     _dump,
     _pa_to_bar,
+    optional_float,
     persist_best_effort,
+    supplied_fields,
 )
 
 PIPELINE_NOT_COMBINABLE = {
@@ -55,7 +57,7 @@ def campaign_experiment_name(
     kind: str,
     material: str,
     rate_mode: str,
-    temperature: float,
+    temperature: Optional[float],
     tag: Optional[str] = None,
     failed: bool = False,
 ) -> str:
@@ -63,7 +65,10 @@ def campaign_experiment_name(
     prefix = "FAILED " if failed else ""
     if tag:
         return f"{prefix}Campaign {tag}"[:255]
-    return f"{prefix}{kind} {material} {rate_mode} T={float(temperature):.0f}K"[:255]
+    temp_label = (
+        "T=unavailable" if temperature is None else f"T={float(temperature):.0f}K"
+    )
+    return f"{prefix}{kind} {material} {rate_mode} {temp_label}"[:255]
 
 
 def _merge_parameters(
@@ -86,7 +91,6 @@ async def persist_unified_simulation(
     req = _dump(request)
     resp = _dump(response)
     material = ((req.get("material") or {}).get("host_material") or "palladium")
-    env = req.get("environmental") or {}
     lattice = req.get("lattice") or {}
     enhancement = (resp.get("enhancement") or {}).get("total")
     observables = resp.get("observables") or {}
@@ -99,7 +103,9 @@ async def persist_unified_simulation(
     else:
         fusion_rate = observables.get("reaction_rate")
     rate_mode = req.get("rate_mode") or "two_body"
-    temperature = float(env.get("temperature") or 300.0)
+    supplied_env = supplied_fields(request, "environmental")
+    temperature = optional_float(supplied_env.get("temperature"))
+    pressure_pa = optional_float(supplied_env.get("pressure"))
     provenance = provenance_from_mapping(req)
     heat = prefer_heat_watts(
         observables.get("excess_heat_watts"),
@@ -121,7 +127,7 @@ async def persist_unified_simulation(
         ),
         material=material,
         temperature_k=temperature,
-        pressure_bar=_pa_to_bar(float(env.get("pressure") or 101325.0)),
+        pressure_bar=_pa_to_bar(pressure_pa),
         loading_ratio=lattice.get("loading_ratio"),
         enhancement_factor=enhancement,
         fusion_rate=fusion_rate,
@@ -165,9 +171,9 @@ async def persist_unified_simulation(
         session_id=session_id,
         source=source,
         conditions={
-            "temperature": env.get("temperature"),
+            "temperature": temperature,
             "loading_ratio": lattice.get("loading_ratio"),
-            "pressure": env.get("pressure"),
+            "pressure": pressure_pa,
         },
     )
 
@@ -206,12 +212,18 @@ async def persist_bubble_lattice(
     }
     if attached is not None:
         extra["composition_contract"] = dict(PIPELINE_NOT_COMBINABLE)
+    supplied_bubble = supplied_fields(request, "bubble")
+    temperature = optional_float(supplied_bubble.get("ambient_temperature_k"))
+    pressure_bar = optional_float(supplied_bubble.get("driving_pressure_bar"))
+    temp_label = (
+        "T=unavailable" if temperature is None else f"T={float(temperature):.0f}K"
+    )
     return await persist_best_effort(
         experiment_type="bubble_fusion",
-        name=f"Bubble-lattice {material} T={bubble.get('ambient_temperature_k', 298):.0f}K",
+        name=f"Bubble-lattice {material} {temp_label}",
         material=material,
-        temperature_k=float(bubble.get("ambient_temperature_k") or 298.0),
-        pressure_bar=float(bubble.get("driving_pressure_bar") or 1.0),
+        temperature_k=temperature,
+        pressure_bar=pressure_bar,
         loading_ratio=lattice.get("loading_ratio"),
         enhancement_factor=enhancement,
         fusion_rate=None,
@@ -238,8 +250,9 @@ async def persist_bubble_lattice(
         session_id=session_id,
         source=source,
         conditions={
-            "temperature": bubble.get("ambient_temperature_k"),
+            "temperature": temperature,
             "loading_ratio": lattice.get("loading_ratio"),
+            "pressure": pressure_bar,
         },
     )
 
@@ -254,6 +267,9 @@ async def persist_theory_pipeline(
     req = _dump(request)
     payload = result.to_dict() if hasattr(result, "to_dict") else _dump(result)
     conditions = req.get("conditions") or payload.get("conditions") or {}
+    supplied_conditions = supplied_fields(request, "conditions")
+    if not supplied_conditions and isinstance(request, dict):
+        supplied_conditions = conditions if isinstance(conditions, dict) else {}
     material_system = str(conditions.get("material_system") or "")
     host_from_system = (
         material_system.split("_", 1)[0] if "_" in material_system else material_system
@@ -262,7 +278,17 @@ async def persist_theory_pipeline(
     reactant = (
         material_system.split("_", 1)[1] if "_" in material_system else None
     )
-    temperature = float(conditions.get("temperature") or 300.0)
+    temperature = optional_float(supplied_conditions.get("temperature"))
+    pressure_pa = optional_float(supplied_conditions.get("pressure"))
+    stored_conditions = dict(conditions or {})
+    if temperature is None:
+        stored_conditions.pop("temperature", None)
+    else:
+        stored_conditions["temperature"] = temperature
+    if pressure_pa is None:
+        stored_conditions.pop("pressure", None)
+    else:
+        stored_conditions["pressure"] = pressure_pa
     provenance = provenance_from_mapping(req)
     combined = payload.get("combined_enhancement")
     saturation = compact_saturation_snippet(enhancement_factor=combined)
@@ -277,7 +303,7 @@ async def persist_theory_pipeline(
         ),
         material=material,
         temperature_k=temperature,
-        pressure_bar=_pa_to_bar(float(conditions.get("pressure") or 101325.0)),
+        pressure_bar=_pa_to_bar(pressure_pa),
         loading_ratio=conditions.get("loading_ratio"),
         enhancement_factor=combined,
         fusion_rate=None,
@@ -301,7 +327,7 @@ async def persist_theory_pipeline(
         pipeline_result=result,
         session_id=session_id,
         source=source,
-        conditions=conditions,
+        conditions=stored_conditions,
     )
 
 
@@ -314,7 +340,13 @@ async def persist_failed_simulation(
 ) -> Dict[str, Any]:
     """Persist a campaign/unified case that raised so Analytics can show failures."""
     material = str(case.get("host_material") or "palladium")
-    temperature = float(case.get("temperature") or 300.0)
+    temperature = optional_float(case.get("temperature"))
+    pressure_pa = optional_float(case.get("pressure"))
+    pressure_bar = (
+        _pa_to_bar(pressure_pa)
+        if pressure_pa is not None
+        else optional_float(case.get("pressure_bar"))
+    )
     provenance = provenance_from_mapping(case)
     return await persist_best_effort(
         experiment_type="unified_theory",
@@ -328,7 +360,7 @@ async def persist_failed_simulation(
         ),
         material=material,
         temperature_k=temperature,
-        pressure_bar=1.01325,
+        pressure_bar=pressure_bar,
         loading_ratio=case.get("loading_ratio"),
         enhancement_factor=None,
         fusion_rate=None,
@@ -356,6 +388,7 @@ async def persist_failed_simulation(
         conditions={
             "temperature": temperature,
             "loading_ratio": case.get("loading_ratio"),
+            "pressure": pressure_pa if pressure_pa is not None else pressure_bar,
         },
     )
 

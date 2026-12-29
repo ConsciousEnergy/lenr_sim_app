@@ -1,5 +1,7 @@
 """Contract tests: auto-persist simulation runs into SQL analytics tables."""
 
+import uuid
+
 from fastapi.testclient import TestClient
 
 from app.services.simulation_persistence import DISCLAIMER, SOURCE_AUTO_PERSIST
@@ -218,4 +220,158 @@ def test_simulate_persists_campaign_provenance_on_success() -> None:
         counts = stats.json().get("openQuestionCounts") or {}
         assert counts.get("EQ-OPEN-YIELD-01", 0) >= 1
         assert counts.get("EQ-OPEN-RAD-01", 0) >= 1
+
+
+def _experiment_by_id(client: TestClient, experiment_id: str) -> dict:
+    detail = client.get(f"/api/analytics/experiments/{experiment_id}")
+    assert detail.status_code == 200
+    return detail.json()
+
+
+def test_simulate_persist_keeps_missing_temperature_and_pressure_missing() -> None:
+    session_id = f"missing-tp-{uuid.uuid4().hex}"
+    payload = {
+        "material": {"host_material": "palladium", "reactant": "deuterium"},
+        "lattice": {"loading_ratio": 0.9},
+        "time_steps": 10,
+        "total_time": 1.0,
+        "persist_session_id": session_id,
+        "persist_source": SOURCE_AUTO_PERSIST,
+    }
+    with _client() as client:
+        resp = client.post("/api/unified/simulate", json=payload)
+        assert resp.status_code == 200
+        persistence = (resp.json().get("analytics_transparency") or {}).get("persistence") or {}
+        experiment_id = persistence.get("experiment_id")
+        assert experiment_id
+        try:
+            stored = _experiment_by_id(client, experiment_id)
+            assert stored["temperature_k"] is None
+            assert stored["pressure_bar"] is None
+            listed = client.get(
+                "/api/analytics/experiments",
+                params={"session_id": session_id, "include_baseline": False, "limit": 50},
+            )
+            row = next(item for item in listed.json()["experiments"] if item["id"] == experiment_id)
+            assert row["temperature_k"] is None
+            assert row["pressure_bar"] is None
+        finally:
+            client.delete(f"/api/analytics/experiments/{experiment_id}")
+
+
+def test_simulate_persist_stores_supplied_temperature_and_pressure() -> None:
+    session_id = f"supplied-tp-{uuid.uuid4().hex}"
+    payload = _base_payload()
+    payload["persist_session_id"] = session_id
+    payload["environmental"] = {"temperature": 320.0, "pressure": 202650.0}
+    with _client() as client:
+        resp = client.post("/api/unified/simulate", json=payload)
+        assert resp.status_code == 200
+        persistence = (resp.json().get("analytics_transparency") or {}).get("persistence") or {}
+        experiment_id = persistence.get("experiment_id")
+        assert experiment_id
+        try:
+            stored = _experiment_by_id(client, experiment_id)
+            assert stored["temperature_k"] == 320.0
+            assert stored["pressure_bar"] == 2.0265
+        finally:
+            client.delete(f"/api/analytics/experiments/{experiment_id}")
+
+
+def test_theory_pipeline_persist_keeps_missing_pressure_missing() -> None:
+    session_id = f"theory-missing-p-{uuid.uuid4().hex}"
+    with _client() as client:
+        resp = client.post(
+            "/api/physics/theories/run",
+            json={
+                "conditions": {"temperature": 300.0, "loading_ratio": 0.9},
+                "persist_session_id": session_id,
+                "persist_source": SOURCE_AUTO_PERSIST,
+            },
+        )
+        assert resp.status_code == 200
+        persistence = (resp.json().get("analytics_transparency") or {}).get("persistence") or {}
+        experiment_id = persistence.get("experiment_id")
+        assert experiment_id
+        try:
+            stored = _experiment_by_id(client, experiment_id)
+            assert stored["temperature_k"] == 300.0
+            assert stored["pressure_bar"] is None
+        finally:
+            client.delete(f"/api/analytics/experiments/{experiment_id}")
+
+
+def test_analytics_create_keeps_omitted_temperature_and_pressure_missing() -> None:
+    session_id = f"create-missing-tp-{uuid.uuid4().hex}"
+    with _client() as client:
+        created = client.post(
+            "/api/analytics/experiments",
+            json={
+                "name": "stored run without conditions",
+                "experiment_type": "unified_theory",
+                "session_id": session_id,
+                "material": "palladium",
+            },
+        )
+        assert created.status_code == 201
+        body = created.json()
+        experiment_id = body["id"]
+        try:
+            assert body["temperature_k"] is None
+            assert body["pressure_bar"] is None
+            stored = _experiment_by_id(client, experiment_id)
+            assert stored["temperature_k"] is None
+            assert stored["pressure_bar"] is None
+        finally:
+            client.delete(f"/api/analytics/experiments/{experiment_id}")
+
+
+def test_pack_import_keeps_missing_temperature_and_pressure_missing(tmp_path) -> None:
+    import asyncio
+    import json
+
+    from app.core.database import db_manager
+    from app.models.database_models import Experiment
+    from app.services.reviewer_pack import import_pack_rows, write_pack
+
+    session_id = f"pack-missing-tp-{uuid.uuid4().hex}"
+    with _client() as client:
+        created = client.post(
+            "/api/analytics/experiments",
+            json={
+                "name": "pack row without conditions",
+                "experiment_type": "unified_theory",
+                "session_id": session_id,
+                "material": "palladium",
+                "temperature_k": None,
+                "pressure_bar": None,
+            },
+        )
+        assert created.status_code == 201
+        experiment_id = created.json()["id"]
+        copy_id = str(uuid.uuid4())
+        try:
+            async def _round_trip():
+                async with db_manager.session() as session:
+                    row = await session.get(Experiment, experiment_id)
+                    write_pack(tmp_path / experiment_id, [row], [])
+                pack = tmp_path / experiment_id
+                line = json.loads((pack / "experiments.jsonl").read_text(encoding="utf-8"))
+                assert line.get("temperature_k") is None
+                assert line.get("pressure_bar") is None
+                (pack / "experiments.jsonl").write_text(
+                    json.dumps({**line, "id": copy_id}) + "\n",
+                    encoding="utf-8",
+                )
+                async with db_manager.session() as session:
+                    await import_pack_rows(session, pack)
+                    restored = await session.get(Experiment, copy_id)
+                    return restored.temperature_k, restored.pressure_bar
+
+            temperature_k, pressure_bar = asyncio.run(_round_trip())
+            assert temperature_k is None
+            assert pressure_bar is None
+        finally:
+            client.delete(f"/api/analytics/experiments/{experiment_id}")
+            client.delete(f"/api/analytics/experiments/{copy_id}")
 
