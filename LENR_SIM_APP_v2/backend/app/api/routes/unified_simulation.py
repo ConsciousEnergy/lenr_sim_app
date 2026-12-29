@@ -112,9 +112,22 @@ def _hip04_transparency_fields(
     enhancement_total = float(getattr(result, "total_enhancement", 0.0) or 0.0)
     log10_raw = None
     is_saturated = None
-    if enhancement_total > 0:
-        log10_raw = math.log10(enhancement_total)
+    if pipeline is not None:
+        raw_log = getattr(pipeline, "log10_combined_enhancement_raw", None)
+        if isinstance(raw_log, (int, float)) and math.isfinite(float(raw_log)):
+            log10_raw = float(raw_log)
+            is_saturated = bool(getattr(pipeline, "combined_is_saturated", False))
+        elif enhancement_total >= MAX_ENHANCEMENT_FACTOR * (1.0 - 1e-9):
+            # Display ceiling hides the uncapped product; residual stays unavailable.
+            is_saturated = True
+            log10_raw = None
+        elif enhancement_total > 0:
+            log10_raw = math.log10(enhancement_total)
+            is_saturated = False
+    elif enhancement_total > 0:
         is_saturated = enhancement_total >= MAX_ENHANCEMENT_FACTOR * (1.0 - 1e-9)
+        if not is_saturated:
+            log10_raw = math.log10(enhancement_total)
 
     margins = build_success_odds_margins(
         reaction_rate=float(getattr(result, "reaction_rate", 0.0) or 0.0),
