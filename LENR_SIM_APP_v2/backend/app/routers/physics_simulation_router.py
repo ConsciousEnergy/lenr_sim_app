@@ -16,6 +16,11 @@ from ..physics.core_constants import (
     MATERIALS, SCREENING_POTENTIALS, REACTION_Q_VALUES, S_FACTORS,
     coulomb_barrier, gamow_energy, thermal_energy
 )
+from ..physics.legacy_route_isolation import (
+    legacy_route_metadata,
+    licensed_collision_screening,
+    stamp_legacy_mapping,
+)
 from ..physics.wkb_tunneling import (
     WKBTunnelingCalculator,
     calculate_dd_tunneling,
@@ -58,6 +63,17 @@ class QuantumTunnelingResponse(BaseModel):
     potential_curve: List[Dict[str, float]]
     wave_function: List[Dict[str, float]]
     parameters: Dict[str, Any]
+    route_class: str = "legacy"
+    canonical: bool = False
+    excluded_from_canonical_saves: bool = True
+    excluded_from_ranking: bool = True
+    excluded_from_evidence: bool = True
+    legacy_route_id: str = "api.physics.quantum-tunneling"
+    legacy_note: str = ""
+    accuracy_licensed: bool = False
+    screening_physical_status: str = "omitted_not_licensed"
+    screening_ue_over_e: Optional[float] = None
+    screening_omission_reason: Optional[str] = None
 
 
 class FusionRateRequest(BaseModel):
@@ -86,6 +102,16 @@ class FusionRateResponse(BaseModel):
     power_density_w_cm3: float
     enhancement_factors: Dict[str, float]
     parameters: Dict[str, Any]
+    route_class: str = "legacy"
+    canonical: bool = False
+    excluded_from_canonical_saves: bool = True
+    excluded_from_ranking: bool = True
+    excluded_from_evidence: bool = True
+    legacy_route_id: str = "api.physics.fusion-rate"
+    legacy_note: str = ""
+    accuracy_licensed: bool = False
+    screening_physical_status: str = "omitted_not_licensed"
+    screening_ue_over_e: Optional[float] = None
 
 
 # ============================================================================
@@ -147,6 +173,8 @@ def _compute_quantum_tunneling_response(
     base_screening_ev = SCREENING_POTENTIALS.get(request.material, 0)
     effective_screening_ev = base_screening_ev * request.screening_enhancement
     calc = WKBTunnelingCalculator()
+    # Bare WKB/Gamow first. Assenbaum screening is applied only when the
+    # collision-energy accuracy license holds (EQ-ASSEN-ACC-01).
     result = calc.calculate_tunneling_probability(
         z1=request.z1,
         z2=request.z2,
@@ -154,24 +182,23 @@ def _compute_quantum_tunneling_response(
         a2=request.a2,
         energy_kev=request.energy_kev,
         potential_type=request.potential_type,
-        screening_energy_ev=effective_screening_ev,
+        screening_energy_ev=0.0,
         temperature_k=request.temperature_k,
-        material=request.material,
+        material=None,
     )
 
-    electron_enhancement = 1.0
-    if effective_screening_ev > 0 and request.energy_kev > 0:
-        from ..physics.core_constants import AMU, sommerfeld_parameter
-
-        mass_sum = request.a1 + request.a2
-        if mass_sum == 0:
-            raise HTTPException(status_code=422, detail="Sum of mass numbers cannot be zero")
-        mu = (request.a1 * request.a2 * AMU) / mass_sum
-        eta = sommerfeld_parameter(request.z1, request.z2, request.energy_kev, mu)
-        exponent = np.pi * eta * (effective_screening_ev / 1000) / request.energy_kev
-        exponent = np.clip(exponent, -700, 700)
-        electron_enhancement = np.exp(exponent)
-        electron_enhancement = min(electron_enhancement, 1e10)
+    mass_sum = request.a1 + request.a2
+    if mass_sum == 0:
+        raise HTTPException(status_code=422, detail="Sum of mass numbers cannot be zero")
+    reduced_mass_amu = (request.a1 * request.a2) / mass_sum
+    screening = licensed_collision_screening(
+        screening_ev=effective_screening_ev,
+        energy_kev=request.energy_kev,
+        z1=request.z1,
+        z2=request.z2,
+        reduced_mass_amu=reduced_mass_amu,
+    )
+    electron_enhancement = float(screening["applied_factor"])
 
     temp_enhancement = 1.0 + 0.001 * (request.temperature_k - 300.0) / 300.0
     temp_enhancement = max(temp_enhancement, 0.5)
@@ -185,19 +212,31 @@ def _compute_quantum_tunneling_response(
         result.classical_turning_point,
     )
 
+    isolation = legacy_route_metadata("api.physics.quantum-tunneling")
+    licensed_probability = min(float(result.probability) * electron_enhancement, 1.0)
+    licensed_enhancement = float(result.enhancement_factor) * electron_enhancement
     return QuantumTunnelingResponse(
-        tunneling_probability=result.probability,
+        tunneling_probability=licensed_probability,
         gamow_factor=result.gamow_factor,
         barrier_height_kev=result.barrier_height,
         classical_turning_point_m=result.classical_turning_point,
-        screening_energy_kev=result.screening_energy,
-        enhancement_factor=result.enhancement_factor,
+        screening_energy_kev=float(effective_screening_ev / 1000.0),
+        enhancement_factor=licensed_enhancement,
         electron_screening_enhancement=float(electron_enhancement),
         temperature_enhancement=float(temp_enhancement),
         method=result.method,
         potential_curve=potential_curve,
         wave_function=wave_function,
-        parameters=result.parameters,
+        parameters={
+            **result.parameters,
+            "material": request.material,
+            "screening_energy_ev": effective_screening_ev,
+        },
+        accuracy_licensed=bool(screening["accuracy_licensed"]),
+        screening_physical_status=str(screening["physical_status"]),
+        screening_ue_over_e=screening.get("ue_over_e"),
+        screening_omission_reason=screening.get("omission_reason"),
+        **isolation,
     )
 
 
@@ -285,15 +324,17 @@ async def calculate_fusion_rate(request: FusionRateRequest):
             cross_section = 1e-50
             gamow_peak_e = 0.001
         
-        # Get screening enhancement
+        # Canonical Assenbaum license at the thermal collision energy.
+        # The previous exp(U_e/E) form is not used as a displayed multiplier.
         screening_ev = SCREENING_POTENTIALS.get(request.material, 0)
-        screening_enhancement = 1.0
-        if screening_ev > 0 and mean_energy > 0:
-            # Clip exponent to prevent overflow (max safe exp arg ~700)
-            exponent = screening_ev / 1000 / mean_energy
-            exponent = np.clip(exponent, -700, 700)
-            screening_enhancement = np.exp(exponent)
-            screening_enhancement = min(screening_enhancement, 1e6)
+        screening = licensed_collision_screening(
+            screening_ev=float(screening_ev or 0.0),
+            energy_kev=float(mean_energy),
+            z1=1,
+            z2=1,
+            reduced_mass_amu=1.007,
+        )
+        screening_enhancement = float(screening["applied_factor"])
         
         # Calculate reaction rate
         # R = n1 * n2 * <σv> where n is number density
@@ -332,7 +373,11 @@ async def calculate_fusion_rate(request: FusionRateRequest):
                 "density_per_cm3": request.density_per_cm3,
                 "material": request.material,
                 "loading_ratio": request.loading_ratio
-            }
+            },
+            accuracy_licensed=bool(screening["accuracy_licensed"]),
+            screening_physical_status=str(screening["physical_status"]),
+            screening_ue_over_e=screening.get("ue_over_e"),
+            **legacy_route_metadata("api.physics.fusion-rate"),
         )
         
     except HTTPException:
@@ -462,6 +507,13 @@ class LENREnhancementResponse(BaseModel):
     dominant_mechanism: str
     parameters: Dict[str, Any]
     warnings: List[str]
+    route_class: str = "legacy"
+    canonical: bool = False
+    excluded_from_canonical_saves: bool = True
+    excluded_from_ranking: bool = True
+    excluded_from_evidence: bool = True
+    legacy_route_id: str = "api.physics.lenr-enhancement"
+    legacy_note: str = ""
 
 
 @router.post("/lenr-enhancement", response_model=LENREnhancementResponse)
@@ -490,12 +542,14 @@ async def calculate_lenr_enhancement_endpoint(request: LENREnhancementRequest):
             mechanisms=request.mechanisms
         )
         
+        isolation = legacy_route_metadata("api.physics.lenr-enhancement")
         return LENREnhancementResponse(
             total_enhancement=result["total_enhancement"],
             individual_factors=result["individual_factors"],
             dominant_mechanism=result["dominant_mechanism"],
             parameters=result["parameters"],
-            warnings=result["warnings"]
+            warnings=result["warnings"],
+            **isolation,
         )
         
     except HTTPException:
@@ -529,8 +583,8 @@ async def calculate_lenr_reaction_rate_endpoint(request: LENRReactionRateRequest
             volume_cm3=request.volume_cm3,
             include_enhancements=request.include_enhancements
         )
-        
-        return result
+
+        return stamp_legacy_mapping(result, "api.physics.lenr-reaction-rate")
         
     except HTTPException:
         # Re-raise HTTPException to preserve status codes

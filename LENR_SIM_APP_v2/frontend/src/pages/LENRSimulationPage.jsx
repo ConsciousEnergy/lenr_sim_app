@@ -30,7 +30,6 @@ import LENRVisualization from '../components/visualizations/LENRVisualization';
 import { useNavigate } from 'react-router-dom';
 import { useTheme } from '@mui/material/styles';
 import { API_BASE_URL } from '../config/api';
-import { analyticsApi } from '../services/analyticsApi';
 
 // API base URL - uses environment variable or defaults to localhost
 const API_BASE = API_BASE_URL;
@@ -481,13 +480,7 @@ function LENRSimulationPage() {
       console.error('Simulation error:', err);
       setError('Failed to run simulation: ' + (err.message || 'Unknown error'));
       setShowError(true);
-      analyticsApi.saveFailedRun({
-        name: 'FAILED LENR Simulation',
-        experiment_type: 'lenr',
-        material: parameters.materialType,
-        temperature_k: parameters.temperature,
-        error: err.message,
-      }).catch(() => {});
+      // Legacy LENR runs stay off canonical Analytics saves.
     } finally {
       setIsLoading(false);
     }
@@ -968,6 +961,8 @@ function LENRSimulationPage() {
           <strong>Legacy Simulation:</strong> This page is deprecated. Please use the new{' '}
           <a href="/unified-theory" style={{ color: 'inherit', fontWeight: 600 }}>Unified Theory</a>{' '}
           simulation for improved physics accuracy and visualization.
+          Enhancement and rate scalars from the legacy routes are excluded from
+          canonical saves, ranking, and evidence.
         </Typography>
       </Alert>
 

@@ -93,11 +93,12 @@ class TestLENREnhancementCalculator:
     def test_electron_screening_dominant_at_low_energy(self, calculator, default_conditions):
         """Test electron screening dominates at low energy."""
         result = calculator.calculate_total_enhancement(
-            energy_kev=0.001,  # Very low energy
+            energy_kev=0.001,  # Very low energy: outside the Assenbaum license
             conditions=default_conditions
         )
-        # At very low energy, electron screening should dominate
-        assert result.individual_factors['electron_screening'] > 1.0
+        # Unlicensed low-energy screening is omitted, not applied as a huge factor.
+        assert result.individual_factors['electron_screening'] == 1.0
+        assert any('license' in warning.lower() or 'omitted' in warning.lower() for warning in result.warnings)
     
     def test_selective_mechanisms(self, calculator, default_conditions):
         """Test selecting specific mechanisms."""
@@ -129,16 +130,17 @@ class TestElectronScreeningMechanism:
         conditions = LENRConditions(material='palladium')
         
         result_high = calculator.calculate_total_enhancement(
-            energy_kev=1.0,
+            energy_kev=20.0,
             conditions=conditions,
             mechanisms=[EnhancementMechanism.ELECTRON_SCREENING]
         )
         result_low = calculator.calculate_total_enhancement(
-            energy_kev=0.01,
+            energy_kev=10.0,
             conditions=conditions,
             mechanisms=[EnhancementMechanism.ELECTRON_SCREENING]
         )
-        
+
+        assert result_high.individual_factors['electron_screening'] > 1.0
         assert result_low.individual_factors['electron_screening'] > \
                result_high.individual_factors['electron_screening']
 
