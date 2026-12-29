@@ -8,6 +8,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 ### Changed
+- Unknown and copper hosts are no longer treated as palladium. Unified
+  simulate withholds the physical rate and ranking for an unsupported host.
+  Bubble-lattice rejects that host before lattice lookup. Theory Testbed
+  keeps the pressure-quantity label, so an acoustic drive is not read as
+  H2 partial pressure. Markers stay **0.4.4-beta**. `lenr_proved` stays
+  false; `EQ-OPEN-*` stay OPEN.
+
 - Canonical nuclear heat, He-4, and neutrons come from the channel-consistent
   event ledger. Pipeline and legacy watts stay labelled scenarios. Unsupported
   Ni-H reports no derived nuclear products. The 23.8 MeV deposition account is

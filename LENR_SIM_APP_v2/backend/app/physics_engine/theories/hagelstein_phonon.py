@@ -203,7 +203,14 @@ class HagelsteinPhononTheory:
         omega_ph = config.get("phonon_frequency_Hz", DEFAULT_PHONON_FREQUENCY_HZ)
         g_coupling = config.get("coupling_strength", DEFAULT_COUPLING_STRENGTH)
         n_modes = config.get("n_phonon_modes", 1e8)
-        T_debye = config.get("debye_temperature_K", DEBYE_TEMPERATURE_PD_K)
+        if "debye_temperature_K" in config:
+            T_debye = config.get("debye_temperature_K", DEBYE_TEMPERATURE_PD_K)
+        elif conditions.get("host_debye_temperature_k") is not None:
+            T_debye = float(conditions.get("host_debye_temperature_k"))
+        elif conditions.get("debye_temperature") is not None:
+            T_debye = float(conditions.get("debye_temperature"))
+        else:
+            T_debye = DEBYE_TEMPERATURE_PD_K
         mechanism = config.get("mechanism", "coherent_raman")
 
         E_phonon = HBAR * 2.0 * math.pi * omega_ph

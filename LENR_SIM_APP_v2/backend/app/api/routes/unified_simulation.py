@@ -317,8 +317,8 @@ class MaterialConfig(BaseModel):
     host_material: str = Field(
         default="palladium",
         description="Host material: palladium, nickel, titanium, lithium, "
-        "graphite, silicon_carbide, zirconium, constantan, or custom "
-        "(generic fallback)",
+        "graphite, silicon_carbide, zirconium, or constantan. "
+        "Unknown hosts are withheld; they are not palladium.",
     )
     reactant: str = Field(default="deuterium", description="Reactant: deuterium, hydrogen")
 
@@ -327,6 +327,13 @@ class EnvironmentalConfig(BaseModel):
     """Environmental conditions"""
     temperature: float = Field(default=300.0, ge=1, le=2000, description="Temperature in Kelvin")
     pressure: float = Field(default=101325.0, ge=1, description="Pressure in Pascal")
+    pressure_quantity: Optional[str] = Field(
+        default=None,
+        description=(
+            "Quantity the pressure field represents. Acoustic drive amplitude is "
+            "not a gas partial pressure. Omitted means unspecified_ambient."
+        ),
+    )
     electric_field: float = Field(default=1e6, ge=0, description="Electric field in V/m")
 
 
@@ -712,6 +719,18 @@ def _compute_unified_simulation(request: SimulationRequest):
     """
     try:
         require_predictive_electrolyte(resolve_request_electrolyte(request))
+        from app.physics_engine.unsupported_host import (
+            maybe_withhold_simulate,
+            withheld_simulate_fields,
+        )
+        withheld, support = maybe_withhold_simulate(request)
+        if withheld:
+            fields = withheld_simulate_fields(request, support)
+            response = SimulationResponse(
+                contract_version=CONTRACT_VERSION,
+                **fields,
+            )
+            return response, None
         # Import here to avoid circular imports
         from app.physics_engine.unified_lenr_model import (
             UnifiedLENRModel, SimulationConfig, MaterialProperties, ReactantProperties
@@ -732,6 +751,9 @@ def _compute_unified_simulation(request: SimulationRequest):
         # Set environmental conditions
         config.temperature = request.environmental.temperature
         config.pressure = request.environmental.pressure
+        config.pressure_quantity = (
+            request.environmental.pressure_quantity or "unspecified_ambient"
+        )
         config.electric_field = request.environmental.electric_field
         
         # Set lattice properties
@@ -986,6 +1008,11 @@ def _compute_unified_simulation(request: SimulationRequest):
             reaction_identity_records=reaction_identity_records,
             quantity_results=quantity_results,
         )
+        response.quantity_results = {
+            **quantity_results,
+            "eligible_for_ranking": True,
+            "host_support": support,
+        }
         return response, model
 
     except HTTPException:
@@ -1403,6 +1430,13 @@ async def get_mechanisms(
         config = SimulationConfig()
         
         # Set material
+        from app.physics_engine.unified_lenr_model.host_support import host_is_supported
+
+        if not host_is_supported(host_material):
+            raise HTTPException(
+                status_code=400,
+                detail="Unsupported host; mechanism summary is withheld.",
+            )
         hm = host_material.lower()
         config.host_material = MaterialProperties.from_name(hm)
         
@@ -1437,7 +1471,9 @@ async def get_mechanisms(
             total_enhancement=float(summary["total_enhancement"]),
             thresholds=thresholds
         )
-        
+
+    except HTTPException:
+        raise
     except Exception as e:
         raise _client_safe_error("Get mechanisms error", e)
 
@@ -2036,7 +2072,7 @@ async def run_bubble_lattice_simulation(request: BubbleLatticeRequest):
       Supports room temperature through high-temperature Ni-H / Rossi-type experiments.
     
     ### Material Configuration (material)
-    - **host_material** (str): "palladium", "nickel", "titanium", "lithium", or custom (generic fallback)
+    - **host_material** (str): supported host key; unknown hosts are withheld and are not palladium
     - **reactant** (str): "deuterium", "hydrogen", or "proton"
     
     ### Lattice Configuration (lattice)
@@ -2155,12 +2191,18 @@ def _compute_bubble_lattice_simulation(request: BubbleLatticeRequest) -> BubbleL
                 detail="Surface roughness must be non-negative"
             )
         
-        # Accept any host material (palladium, nickel, titanium, lithium use specific props; others use generic fallback)
         hm = request.material.host_material.strip().lower()
         if not hm:
             raise HTTPException(
                 status_code=400,
                 detail="Host material is required"
+            )
+        from app.physics_engine.unified_lenr_model.host_support import host_is_supported
+
+        if not host_is_supported(hm):
+            raise HTTPException(
+                status_code=400,
+                detail="Unsupported host; bubble-lattice rate is withheld and palladium is not substituted.",
             )
         
         if request.material.reactant not in ['deuterium', 'hydrogen', 'proton']:
@@ -2193,6 +2235,38 @@ def _compute_bubble_lattice_simulation(request: BubbleLatticeRequest) -> BubbleL
             bubble_dynamics_mode=dynamics_mode,
             sound_speed=request.bubble.sound_speed_m_s,
         )
+        phase_solvent = require_predictive_electrolyte(
+            resolve_request_electrolyte(request)
+        ).solvent_type
+        phase_fields = build_pressure_fields(
+            PressureFieldsInput(
+                ambient_temperature_k=float(request.bubble.ambient_temperature_k),
+                acoustic_amplitude_pa=float(bubble_params.driving_pressure),
+                solver_static_pressure_pa=float(bubble_params.ambient_pressure),
+                initial_gas_pressure_pa=float(
+                    bubble_params.ambient_pressure
+                    + 2.0 * bubble_params.surface_tension / bubble_params.initial_radius
+                ),
+                solvent_type=str(phase_solvent or "unknown"),
+                declared_static_pressure_pa=(
+                    None
+                    if request.bubble.static_pressure_bar is None
+                    else float(request.bubble.static_pressure_bar) * 1e5
+                ),
+                temperature_scope=(request.bubble.temperature_scope or "").strip().lower() or None,
+            )
+        )
+        from app.physics_engine.pressure_fields import phase_support_verdict
+
+        phase_verdict = phase_support_verdict(phase_fields.get("phase"))
+        if phase_verdict["solvent_below_saturation"]:
+            raise HTTPException(
+                status_code=400,
+                detail=(
+                    "Declared solvent would boil below saturation; "
+                    "bubble-lattice rate is withheld. Host phase is unmodelled."
+                ),
+            )
         from app.physics_engine.bubble_simulated_duration import simulated_duration_s
 
         drive_frequency_hz = float(bubble_params.frequency)
@@ -2203,7 +2277,7 @@ def _compute_bubble_lattice_simulation(request: BubbleLatticeRequest) -> BubbleL
                 detail="Drive cycles and frequency must give a positive simulated duration",
             )
         
-        # Create lattice parameters (use for_material for Li/custom; unknown → Pd fallback).
+        # Create lattice parameters from the supported host table.
         # bulk_modulus must be copied through: Casimir strain is P/K, and Li's K is
         # ~16x softer than Pd — dropping it silently forced every host onto Pd.
         base = LatticeParameters.for_material(request.material.host_material)
@@ -2933,6 +3007,10 @@ def _compute_bubble_lattice_simulation(request: BubbleLatticeRequest) -> BubbleL
                             else float(request.bubble.static_pressure_bar) * 1e5
                         ),
                         temperature_scope=(request.bubble.temperature_scope or "").strip().lower() or None,
+                        fluid_density_kg_m3=float(bubble_params.fluid_density),
+                        dynamic_viscosity_pa_s=float(bubble_params.dynamic_viscosity),
+                        surface_tension_n_m=float(bubble_params.surface_tension),
+                        gas_type=str(bubble_params.gas_type),
                     )
                 ),
                 0.0,
@@ -3090,7 +3168,13 @@ async def bubble_lattice_websocket(websocket: WebSocket):
             ambient_temperature=params["bubble"]["ambient_temperature_k"]
         )
         
-        base = LatticeParameters.for_material(params["material"]["host_material"])
+        from app.physics_engine.unified_lenr_model.host_support import host_is_supported
+
+        stream_host = params["material"]["host_material"]
+        if not host_is_supported(stream_host):
+            await websocket.close(code=1008, reason="Unsupported host")
+            return
+        base = LatticeParameters.for_material(stream_host)
         stream_reaction = reaction_identity_for_request(
             host_material=params["material"]["host_material"],
             reactant=params["material"].get("reactant", "deuterium"),

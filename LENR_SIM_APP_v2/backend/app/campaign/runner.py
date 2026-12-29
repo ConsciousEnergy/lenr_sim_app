@@ -96,6 +96,8 @@ def _simulate_payload(
         environmental["electric_field"] = case["electric_field"]
     if case.get("pressure") is not None:
         environmental["pressure"] = float(case["pressure"])
+    if case.get("pressure_quantity") is not None:
+        environmental["pressure_quantity"] = str(case["pressure_quantity"])
     lattice: Dict[str, Any] = {
         "loading_ratio": record["used"]["loading_ratio"]
     }
