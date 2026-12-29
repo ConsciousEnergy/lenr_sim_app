@@ -82,4 +82,11 @@ describe('buildUnifiedExportPayload', () => {
     expect(supplied.active_volume_m3).toBe(1e-6);
     expect(supplied.duty_fraction).toBe(0.5);
   });
+
+  test('records a parent execution id without using an input hash', () => {
+    const payload = buildUnifiedExportPayload(baseParams, {
+      parentExecutionId: 'exec-parent-1',
+    });
+    expect(payload.parent_execution_id).toBe('exec-parent-1');
+  });
 });

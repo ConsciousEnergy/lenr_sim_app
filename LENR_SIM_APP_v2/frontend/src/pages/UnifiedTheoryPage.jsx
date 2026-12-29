@@ -37,6 +37,7 @@ import HelpOutlineIcon from '@mui/icons-material/HelpOutline';
 import IconButton from '@mui/material/IconButton';
 import { Link as RouterLink, useLocation, useSearchParams } from 'react-router-dom';
 import { analyticsApi } from '../services/analyticsApi';
+import useRuntimeManifest from '../hooks/useRuntimeManifest';
 import TheoryDocumentationPanel from '../components/physics/TheoryDocumentationPanel';
 import EnhancementTimelinePanel from '../components/unified-theory/EnhancementTimelinePanel';
 import ProtonPhasesPanel from '../components/unified-theory/ProtonPhasesPanel';
@@ -392,6 +393,7 @@ function UnifiedTheoryPage() {
     searchParams.get('tab') || searchParams.get('focus'),
   );
   const { setSimulationResult, theoryResult, setTheoryResult } = usePhysics();
+  const { backendGitSha } = useRuntimeManifest();
   // State management
   const [selectedSystem, setSelectedSystem] = useState('pd_d');
   const [parameters, setParameters] = useState(SYSTEM_PRESETS.pd_d);
@@ -471,6 +473,7 @@ function UnifiedTheoryPage() {
       simulationData: response,
       physicalClockSelection: { ...physicalClockSelectionRef.current },
       routeMode,
+      backendGitSha,
     });
     setCommittedRun(snapshot);
     return snapshot;
@@ -482,6 +485,7 @@ function UnifiedTheoryPage() {
     uncertaintySamples,
     randomSeed,
     eventBasis,
+    backendGitSha,
   ]);
 
   // Sync active tab and supported URL parameters on mount / share reopen.
@@ -747,6 +751,7 @@ function UnifiedTheoryPage() {
     setCommittedRun(null);
     setTheoryResult(null);
     setDynamicsComparisonError('');
+    setEventBasis({ volumeM3: '', dutyFraction: '', duration: '' });
     applyAnalogHostUncertainty(systemKey, setIncludeUncertainty, setUncertaintySamples);
     setCaseDetailsOpen(systemKey === 'custom');
   }, [setTheoryResult]);
@@ -1240,6 +1245,8 @@ function UnifiedTheoryPage() {
         randomSeed: exportSeed,
         activeVolumeM3: exportBasis?.volumeM3,
         dutyFraction: exportBasis?.dutyFraction,
+        parentExecutionId:
+          exportCommittedRun?.response?.quantity_results?.execution_id || null,
       });
       const res = await apiClient.post(UNIFIED_EXPORT_ENDPOINT, payload, {
         timeout: 120000,

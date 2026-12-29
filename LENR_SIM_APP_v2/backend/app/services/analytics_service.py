@@ -855,6 +855,9 @@ class AnalyticsService:
             'source', 'is_baseline', 'created_at'
         ]
         
+        def _csv_cell(value: Any) -> str:
+            return "" if value is None else str(value)
+
         # Build CSV
         lines = [','.join(columns)]
         
@@ -862,7 +865,7 @@ class AnalyticsService:
             results = exp.get('results') or {}
             observation = results.get('observation') or exp.get('observation') or {}
             heat = exp.get('excess_heat_watts')
-            heat_cell = '' if heat is None else str(heat)
+            heat_cell = _csv_cell(heat)
             obs_status = observation.get('status') or ''
             usable = results.get('usable_for_empirical_likelihood')
             if usable is None:
@@ -875,7 +878,7 @@ class AnalyticsService:
                 or {}
             )
             fusion_value = typed_rate.get("value") if typed_rate else exp.get("fusion_rate")
-            fusion_cell = "" if fusion_value is None else str(fusion_value)
+            fusion_cell = _csv_cell(fusion_value)
             quantity_block = results.get("quantity_results") or {}
             row = [
                 str(exp.get('id', '')),
@@ -883,20 +886,24 @@ class AnalyticsService:
                 exp.get('type', ''),
                 exp.get('status', ''),
                 exp.get('material', ''),
-                str(exp.get('temperature_k', '')),
-                str(exp.get('pressure_bar', '')),
-                str(exp.get('loading_ratio', '') or ''),
-                str(exp.get('enhancement_factor', '') or ''),
-                str(exp.get('energy_output_kev', '') or ''),
+                _csv_cell(exp.get('temperature_k')),
+                _csv_cell(exp.get('pressure_bar')),
+                _csv_cell(exp.get('loading_ratio')),
+                _csv_cell(exp.get('enhancement_factor')),
+                _csv_cell(exp.get('energy_output_kev')),
                 heat_cell,
                 str(obs_status),
                 usable_cell,
-                str(exp.get('duration_seconds', '') or ''),
+                _csv_cell(exp.get('duration_seconds')),
                 fusion_cell,
-                str(typed_rate.get("status") or ""),
-                str(typed_rate.get("unit") or ""),
-                str(typed_rate.get("model_id") or ""),
-                str(quantity_block.get("execution_id") or ""),
+                str(typed_rate.get("status") or results.get("fusion_rate_status") or ""),
+                str(typed_rate.get("unit") or results.get("fusion_rate_unit") or ""),
+                str(typed_rate.get("model_id") or results.get("fusion_rate_model_id") or ""),
+                str(
+                    quantity_block.get("execution_id")
+                    or results.get("execution_id")
+                    or ""
+                ),
                 f'"{exp.get("source", "")}"',
                 str(exp.get('is_baseline', False)),
                 exp.get('created_at', ''),

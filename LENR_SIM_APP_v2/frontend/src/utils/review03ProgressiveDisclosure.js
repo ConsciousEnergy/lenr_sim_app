@@ -61,9 +61,11 @@ export function twoBodyBelowDisplayRange(simulationData) {
   if (mode !== 'two_body') return false;
   if (rate.rate_status && rate.rate_status !== 'computed') return false;
   const valueStatus = rate.provenance?.rate_value_status;
-  if (valueStatus === 'underflow' || valueStatus === 'exact_zero') return true;
+  if (valueStatus === 'exact_zero') return false;
+  if (rate.rate_per_m3_s == null || rate.rate_per_m3_s === '') return false;
+  if (valueStatus === 'underflow') return true;
   const numeric = Number(rate.rate_per_m3_s);
-  return Number.isFinite(numeric) && numeric === 0;
+  return Number.isFinite(numeric) && numeric === 0 && valueStatus === 'underflow';
 }
 
 export function screeningOutsideSupportedRange(simulationData) {

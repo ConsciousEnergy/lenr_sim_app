@@ -231,7 +231,9 @@ export default function AnalyticsEvidenceTab({
                     />
                   </TableCell>
                   <TableCell>{row.material}</TableCell>
-                  <TableCell align="right">{row.temperature?.toFixed(1) || 'N/A'}</TableCell>
+                  <TableCell align="right">
+                    {row.temperature == null ? 'unavailable' : row.temperature.toFixed(1)}
+                  </TableCell>
                   <TableCell align="right">
                     {(() => {
                       const shown = formatEnhancement(

@@ -539,6 +539,13 @@ class SimulationRequest(BaseModel):
         default=None,
         description="Optional EQ-OPEN-* ids this cell is meant to stress. Additive.",
     )
+    parent_execution_id: Optional[str] = Field(
+        default=None,
+        description=(
+            "Execution this export recomputes or derives from. Distinct from "
+            "bubble_lattice_run_id, which is an input hash. Additive."
+        ),
+    )
 
 
 class EnhancementFactor(BaseModel):
@@ -1383,6 +1390,18 @@ def build_bubble_rate_engine_block(
         return {}
 
 
+def _seed_actually_used(request: SimulationRequest, results: Dict[str, Any]) -> Optional[int]:
+    """Return the UQ seed the engine used, including the documented 12345 fallback."""
+    engine = results.get("reaction_rate_engine") or {}
+    for key in ("uncertainty", "exploratory_uncertainty"):
+        block = engine.get(key) or {}
+        if isinstance(block, dict) and block.get("seed") is not None:
+            return int(block["seed"])
+    if request.include_uncertainty:
+        return 12345 if request.random_seed is None else int(request.random_seed)
+    return request.random_seed
+
+
 @router.post("/export")
 async def export_unified_run(request: SimulationRequest, http_request: Request) -> Dict[str, Any]:
     """Run a simulation and return a reproducible ``lenr-run-export-v1`` envelope.
@@ -1399,13 +1418,34 @@ async def export_unified_run(request: SimulationRequest, http_request: Request) 
     except AttributeError:
         env_value = str(getattr(settings, "ENVIRONMENT", "development"))
 
+    results = response.model_dump()
+    from app.services.runtime_manifest import runtime_provenance_block
+
+    runtime = runtime_provenance_block()
+    used_seed = _seed_actually_used(request, results)
+    quantity_block = results.get("quantity_results") or {}
+    execution_id = quantity_block.get("execution_id")
+    input_hash = results.get("run_id") or results.get("bubble_lattice_run_id")
     return build_run_export(
         simulation_parameters=request.model_dump(),
-        results=response.model_dump(),
+        results=results,
         environment=env_value,
         system_preset=f"{request.material.host_material}_{request.material.reactant}",
-        seed=request.random_seed,
+        seed=used_seed,
         model_version=settings.APP_VERSION,
+        execution_id=execution_id,
+        parent_execution_id=request.parent_execution_id,
+        extra_provenance={
+            **runtime,
+            "backend_revision": runtime.get("git_sha"),
+            "dataset_version": runtime.get("dataset_manifest_hash"),
+            "execution_id": execution_id,
+            "parent_execution_id": request.parent_execution_id,
+            "seed_requested": request.random_seed,
+            "seed_used": used_seed,
+            "input_hash_run_id": input_hash,
+            "input_hash_is_recomputation_identity": False,
+        },
     )
 
 

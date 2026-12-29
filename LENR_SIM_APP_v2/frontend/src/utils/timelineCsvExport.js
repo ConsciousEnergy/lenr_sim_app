@@ -195,7 +195,7 @@ export function buildTimelineCsv({
       `# Temperature: ${parameters.temperature} K`,
       `# Driving Pressure: ${parameters.drivingPressure} bar`,
       `# Frequency: ${parameters.frequency} kHz`,
-      `# Drive cycles: ${parameters.numCycles ?? simulationData.collapse_results?.time_basis?.num_cycles ?? 'unspecified'}`,
+      `# Drive cycles: ${simulationData.collapse_results?.time_basis?.num_cycles ?? parameters.numCycles ?? 'unspecified'}`,
       `# Simulated duration: ${simulationData.collapse_results?.time_basis?.simulated_duration_s ?? 'unspecified'} s`,
       '# Time unit: s',
       '# Normalized time: dimensionless fraction of simulated duration',

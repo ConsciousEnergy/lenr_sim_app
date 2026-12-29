@@ -16,7 +16,6 @@ from tests.test_v044_acceptance.support import (
     QUANTITY_KEY,
     expect,
     given,
-    known_gap,
     planned,
     quantity,
     reference_request,
@@ -26,7 +25,6 @@ from tests.test_v044_acceptance.support import (
 pytestmark = pytest.mark.integration
 
 
-@known_gap("X01", "p2-persistence-export")
 def test_x01_unexecuted_benchmark_is_a_template() -> None:
     from app.services.benchmark_pack import _default_export_envelope
 
