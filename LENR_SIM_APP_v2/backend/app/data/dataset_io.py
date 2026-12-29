@@ -52,6 +52,12 @@ def literature_baselines() -> Dict[str, Any]:
 
 
 @lru_cache(maxsize=8)
+def literature_baselines_holdout_source() -> Dict[str, Any]:
+    """Frozen scoring inputs for the holdout split (pinned before provenance edits)."""
+    return load_dataset("literature_baselines.holdout_source.v1.json")
+
+
+@lru_cache(maxsize=8)
 def screening_priors() -> Dict[str, Any]:
     return load_dataset("screening_priors.v1.json")
 
