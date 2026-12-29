@@ -20,6 +20,7 @@ python formalization/scripts/check_model_specs.py
 python formalization/scripts/check_equivalence_tables.py
 python formalization/scripts/gen_equivalence_boundary.py --check
 python formalization/scripts/diff_code_literals.py
+# check_model_specs.py uses PyYAML when it is installed and the stdlib IR loader otherwise.
 ```
 
 Exit code 0 = every IR row has a resolvable Lean module, declared `lean_decls`, valid code refs, and a taxonomy entry; every Lean module is imported by `LenrFormal.lean`; every `EQ-*` literal in `open_questions.py`, `open_question_details.py`, and `decision_oracle.py` resolves to IR or taxonomy. Non-zero lists gaps.
