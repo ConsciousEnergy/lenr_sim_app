@@ -8,6 +8,17 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 ### Changed
+- Stored runs keep observables provenance, reaction identity records, and the
+  typed result block, so a saved fusion rate retains its model ID and rate
+  status. Analytics leaves missing fusion rate, temperature, and pressure
+  missing and shows the fusion-rate unit. Stored-run details load from
+  `GET /api/analytics/experiments/{experiment_id}`. Exports carry runtime
+  provenance, the backend git SHA, an execution ID, a parent link, and the
+  seed actually used. The default benchmark export is a template with no
+  computed results and no claim tier. CSV and JSON keep null, zero, and very
+  small rates distinct. Markers stay **0.4.4-beta**. `lenr_proved` stays
+  false; `EQ-OPEN-*` stay OPEN.
+
 - Curated literature rows now carry field-level provenance, a study id, and a
   citation registry. Holdout scoring reads a frozen source snapshot. Q and
   sigma pairing requires an explicit boolean and a pairing record. Catalog

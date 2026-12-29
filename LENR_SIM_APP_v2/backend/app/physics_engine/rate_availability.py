@@ -109,8 +109,12 @@ def rate_availability(rate: Optional[Mapping[str, Any]]) -> Dict[str, Any]:
     if log10_rate is None and value_state == "usable" and _number is not None and _number > 0.0:
         log10_rate = math.log10(_number)
     reported = status or "computed"
+    if value_state == "invalid":
+        return _unavailable(reason="invalid", value_status=value_status or "invalid")
     if reported == "computed" and value_status in UNAVAILABLE_VALUE_STATUSES:
         return _unavailable(reason=value_status, value_status=value_status)
+    if reported == "computed" and value_state != "usable" and not justified_zero:
+        return _unavailable(reason="invalid", value_status=value_status or "invalid")
     return {
         "available": True,
         "status": reported,

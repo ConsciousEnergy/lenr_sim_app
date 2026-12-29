@@ -92,6 +92,7 @@ export function buildUnifiedExportPayload(parameters, options = {}) {
     include_uncertainty: Boolean(options.includeUncertainty),
     uncertainty_samples: suppliedNumber(options.uncertaintySamples, 256),
     random_seed: Number.isFinite(randomSeed) ? randomSeed : null,
+    parent_execution_id: options.parentExecutionId || null,
   };
   // Ledger heat needs the supplied active volume. Grain volume is not inferred.
   if (Number.isFinite(volume) && volume > 0) {

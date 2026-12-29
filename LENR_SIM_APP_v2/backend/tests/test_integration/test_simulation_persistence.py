@@ -62,6 +62,20 @@ def test_simulate_auto_persists_and_keeps_locked_contract() -> None:
             "failed",
             "unavailable",
         }
+        stored = match["results"]
+        assert stored.get("observables_provenance")
+        assert stored.get("reaction_identity_records")
+        typed = ((stored.get("quantity_results") or {}).get("quantities") or {}).get(
+            "reaction_rate"
+        ) or {}
+        assert typed.get("model_id")
+        assert typed.get("status")
+        detail = client.get(f"/api/analytics/experiments/{persistence['experiment_id']}")
+        assert detail.status_code == 200
+        replay = detail.json()["results"]
+        assert replay["quantity_results"] == stored["quantity_results"]
+        assert replay["observables_provenance"] == stored["observables_provenance"]
+        assert replay["reaction_identity_records"] == stored["reaction_identity_records"]
 
 
 def test_theories_run_persists_theory_run_history() -> None:

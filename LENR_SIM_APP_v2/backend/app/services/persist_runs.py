@@ -152,6 +152,13 @@ async def persist_unified_simulation(
                 "miles_heat_scale": (
                     (resp.get("analytics_transparency") or {}).get("miles_heat_scale")
                 ),
+                "fusion_rate_status": typed_rate.get("status"),
+                "fusion_rate_model_id": typed_rate.get("model_id")
+                or ((resp.get("observables_provenance") or {}).get("reaction_rate") or {}).get(
+                    "model_id"
+                ),
+                "fusion_rate_unit": typed_rate.get("unit"),
+                "execution_id": (resp.get("quantity_results") or {}).get("execution_id"),
             },
         ),
         pipeline_result=pipeline_result,

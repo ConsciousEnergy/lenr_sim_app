@@ -631,10 +631,25 @@ function PaperBenchmarkPanel({
           />
           <TextField
             size="small"
+            type="number"
             label="Drive cycles"
             value={basis?.duration ?? ''}
             onChange={(event) => onBasisChange({ ...basis, duration: event.target.value })}
-            inputProps={{ 'data-testid': 'time-basis-duration' }}
+            inputProps={{
+              'data-testid': 'time-basis-duration',
+              min: 1,
+              max: 10,
+              step: 1,
+            }}
+            error={Boolean(
+              basis?.duration
+              && !/^\s*\d+\s*$/.test(String(basis.duration)),
+            )}
+            helperText={
+              basis?.duration && !/^\s*\d+\s*$/.test(String(basis.duration))
+                ? 'Drive cycles must be a whole number from 1 to 10.'
+                : 'Whole number from 1 to 10.'
+            }
           />
           {onRecompute && (
             <Button size="small" variant="outlined" onClick={onRecompute} data-testid="recompute-expected-events">

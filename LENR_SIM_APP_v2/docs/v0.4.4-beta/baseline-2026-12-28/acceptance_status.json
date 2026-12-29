@@ -103,8 +103,7 @@
       "state": "passing"
     },
     "X01": {
-      "state": "expected_failure",
-      "owner": "p2-persistence-export"
+      "state": "passing"
     },
     "X02": {
       "state": "passing"

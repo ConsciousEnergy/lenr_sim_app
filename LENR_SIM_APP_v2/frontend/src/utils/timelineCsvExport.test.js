@@ -37,6 +37,17 @@ describe('timeline CSV reaction identity (Review 03 P0-02)', () => {
     expect(first).toContain('# Reaction: D(d,n)He3');
     expect(first).toContain('# Rate Status: computed');
     expect(first).toContain('# Drive cycles:');
+    const mismatched = buildTimelineCsv({
+      simulationData: {
+        ...RUNS.pd_d,
+        collapse_results: { time_basis: { simulated_duration_s: 1e-4, num_cycles: 2 } },
+      },
+      parameters: { ...PARAMS.pd_d, numCycles: 5 },
+      systemName: 'pd_d',
+      generatedAt: 'now',
+    });
+    expect(mismatched).toContain('# Drive cycles: 2');
+    expect(mismatched).not.toContain('# Drive cycles: 5');
     expect(first).toContain('# Simulated duration:');
     expect(niH).toContain('# Reaction: p(p,e+nu)d');
     expect(niH).toContain('# Rate Status: unsupported_channel');
