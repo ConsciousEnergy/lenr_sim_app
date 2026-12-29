@@ -228,9 +228,9 @@ class IwamuraTransmutationTheory:
             is_applicable=True,
             confidence=confidence,
             references=[
-                "Iwamura Y. et al. (2002) Jpn. J. Appl. Phys. 41, 4642",
-                "Iwamura Y. et al. (2004) Proc. ICCF-11, 339",
-                "Higashizono Y. et al. (2009) Proc. ICCF-15, 435",
+                "Iwamura Y. et al. (2002) Jpn. J. Appl. Phys. 41, 4642 — iwamura2002",
+                "Iwamura Y. et al. (2004) Proc. ICCF-11, 339 — iwamura2004",
+                "Higashizono Y. et al. (2009) Proc. ICCF-15, 435 — higashizono2009",
             ],
             provenance={
                 "uncalibrated_scaling": True,
@@ -247,8 +247,8 @@ class IwamuraTransmutationTheory:
             description=self.description,
             configurable_parameters=self.configurable_parameters,
             references=[
-                "Iwamura Y. et al. (2002) Jpn. J. Appl. Phys. 41, 4642",
-                "Iwamura Y. et al. (2004) Proc. ICCF-11, 339",
+                "Iwamura Y. et al. (2002) Jpn. J. Appl. Phys. 41, 4642 — iwamura2002",
+                "Iwamura Y. et al. (2004) Proc. ICCF-11, 339 — iwamura2004",
             ],
             category="mechanism",
         )

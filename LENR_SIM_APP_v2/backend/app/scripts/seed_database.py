@@ -113,7 +113,7 @@ async def seed_baseline_experiments(session: AsyncSession, force: bool = False) 
             temperature_k=exp_data.get('temperature_k', 300.0),
             pressure_bar=exp_data.get('pressure_bar', 1.0),
             loading_ratio=exp_data.get('loading_ratio'),
-            defect_density=exp_data.get('defect_density'),
+            defect_density=exp_data.get('defect_density'),  # None when catalog fraction is unusable as m^-3
             driving_frequency_khz=exp_data.get('driving_frequency_khz'),
             parameters_json=exp_data.get('parameters', {}),
             enhancement_factor=exp_data.get('enhancement_factor'),
@@ -324,7 +324,19 @@ async def seed_cite_gated_kasagi_moe(
             temperature_k=record.get("temperature_k", 1100.0),
             pressure_bar=record.get("pressure_bar", 0.003),
             loading_ratio=record.get("loading_ratio"),
-            parameters_json=record.get("parameters") or {},
+            parameters_json={
+                **(record.get("parameters") or {}),
+                **{
+                    key: record[key]
+                    for key in (
+                        "pairing_record",
+                        "study_id",
+                        "import_source",
+                        "field_provenance",
+                    )
+                    if record.get(key) is not None
+                },
+            },
             enhancement_factor=record.get("enhancement_factor"),
             energy_output_kev=record.get("energy_output_kev"),
             excess_heat_watts=record.get("excess_heat_watts"),

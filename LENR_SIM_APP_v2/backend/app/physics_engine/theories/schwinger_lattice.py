@@ -22,8 +22,8 @@ from app.physics_engine.workbench_enrichment import catalog_entry
 logger = logging.getLogger(__name__)
 
 _PRIMARY = [
-    "Schwinger J. Cold Fusion: A Hypothesis (LENR-CANR acrobat/SchwingerJcoldfusion.pdf)",
-    "Schwinger J. Nuclear Energy in an Atomic Lattice (LENR-CANR acrobat/SchwingerJnuclearene.pdf)",
+    "Schwinger J. Cold Fusion: A Hypothesis (LENR-CANR acrobat/SchwingerJcoldfusion.pdf) — schwinger_cold_fusion",
+    "Schwinger J. Nuclear Energy in an Atomic Lattice (LENR-CANR acrobat/SchwingerJnuclearene.pdf) — schwinger_neal",
 ]
 
 _WB = catalog_entry("schwinger_lattice")

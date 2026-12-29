@@ -153,7 +153,7 @@ class MilesHeatHeliumTheory:
                 is_applicable=False,
                 confidence=0.0,
                 references=[
-                    "Miles M.H. et al. (1993) J. Electroanal. Chem. 346, 99",
+                    "Miles M.H. et al. (1993) J. Electroanal. Chem. 346, 99 — miles1993",
                 ],
             )
         T = conditions.get("temperature", 300.0)

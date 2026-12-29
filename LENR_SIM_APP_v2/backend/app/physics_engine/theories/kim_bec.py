@@ -276,13 +276,13 @@ class KimBECTheory:
             is_applicable=True,
             confidence=confidence,
             references=[
-                "Kim Y.E. (2009) Naturwissenschaften 96, 803",
-                "Kim Y.E. (2013) J. Condensed Matter Nucl. Sci. 13, 265",
-                "Kim Y.E. & Ward T.E. (2012) JCMNS 6, 101",
+                "Kim Y.E. (2009) Naturwissenschaften 96, 803 — kim2009",
+                "Kim Y.E. (2013) J. Condensed Matter Nucl. Sci. 13, 265 — kim2013",
+                "Kim Y.E. & Ward T.E. (2012) JCMNS 6, 101 — kim2012",
             ],
             primary_sources=[
-                "Kim Y.E. (2009) Naturwissenschaften 96, 803",
-                "Kim Y.E. (2013) J. Condensed Matter Nucl. Sci. 13, 265",
+                "Kim Y.E. (2009) Naturwissenschaften 96, 803 — kim2009",
+                "Kim Y.E. (2013) J. Condensed Matter Nucl. Sci. 13, 265 — kim2013",
             ],
             theory_model_version="kim_becnf_p0_v1",
             author_equations_vs_simulator_approximations={
@@ -307,13 +307,13 @@ class KimBECTheory:
             description=self.description,
             configurable_parameters=self.configurable_parameters,
             references=[
-                "Kim Y.E. (2009) Naturwissenschaften 96, 803",
-                "Kim Y.E. (2013) J. Condensed Matter Nucl. Sci. 13, 265",
+                "Kim Y.E. (2009) Naturwissenschaften 96, 803 — kim2009",
+                "Kim Y.E. (2013) J. Condensed Matter Nucl. Sci. 13, 265 — kim2013",
             ],
             category="mechanism",
             primary_sources=[
-                "Kim Y.E. (2009) Naturwissenschaften 96, 803",
-                "Kim Y.E. (2013) J. Condensed Matter Nucl. Sci. 13, 265",
+                "Kim Y.E. (2009) Naturwissenschaften 96, 803 — kim2009",
+                "Kim Y.E. (2013) J. Condensed Matter Nucl. Sci. 13, 265 — kim2013",
             ],
             theory_model_version="kim_becnf_p0_v1",
             model_fidelity="approximate",

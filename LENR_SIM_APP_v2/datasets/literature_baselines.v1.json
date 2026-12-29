@@ -10,7 +10,9 @@
       "doi": "10.1016/0022-0728(89)80006-3",
       "claim_tag": "contested",
       "reactant": "deuterium",
-      "open_question_ids": ["EQ-OPEN-YIELD-01"],
+      "open_question_ids": [
+        "EQ-OPEN-YIELD-01"
+      ],
       "created_at_offset_days": 13505,
       "name": "Fleischmann-Pons Original (1989)",
       "description": "Original cold fusion electrolysis experiment using Pd cathode in D2O with LiOD electrolyte. Reported excess heat of 10-25 W/cm³.",
@@ -25,20 +27,186 @@
       "loading_ratio": 0.9,
       "defect_density": 0.05,
       "driving_frequency_khz": null,
-      "parameters": {"electrolyte": "LiOD in D2O", "cathode_diameter_cm": 0.4, "current_density_mA_cm2": 512},
+      "parameters": {
+        "electrolyte": "LiOD in D2O",
+        "cathode_diameter_cm": 0.4,
+        "current_density_mA_cm2": 512
+      },
       "enhancement_factor": 25.0,
       "fusion_rate": 1e-23,
       "energy_output_kev": 100.0,
       "excess_heat_watts": 10.0,
       "duration_seconds": 360000,
-      "results": {"excess_heat_w_cm3": 25, "observed_neutrons": false, "observed_tritium": true}
+      "results": {
+        "excess_heat_w_cm3": 25,
+        "observed_neutrons": false,
+        "observed_tritium": true
+      },
+      "study_id": "10.1016/0022-0728(89)80006-3",
+      "import_source": "LiteratureSummary",
+      "field_provenance": {
+        "created_at_offset_days": {
+          "import_source": "Synthetic",
+          "unit": "d",
+          "citation_key": "fleischmann1989",
+          "locator": "catalog seed; not a cited measurement",
+          "uncertainty": null,
+          "uncertainty_status": "not_reported",
+          "usable_for": [],
+          "source_verified": false
+        },
+        "temperature_k": {
+          "import_source": "LiteratureSummary",
+          "unit": "K",
+          "citation_key": "fleischmann1989",
+          "locator": "catalog row; locator not recovered in this slice",
+          "uncertainty": null,
+          "uncertainty_status": "not_reported",
+          "usable_for": [
+            "scenario_input"
+          ],
+          "source_verified": false
+        },
+        "pressure_bar": {
+          "import_source": "LiteratureSummary",
+          "unit": "bar",
+          "citation_key": "fleischmann1989",
+          "locator": "catalog row; locator not recovered in this slice",
+          "uncertainty": null,
+          "uncertainty_status": "not_reported",
+          "usable_for": [
+            "scenario_input"
+          ],
+          "source_verified": false
+        },
+        "loading_ratio": {
+          "import_source": "LiteratureSummary",
+          "unit": "D/M or H/M",
+          "citation_key": "fleischmann1989",
+          "locator": "catalog row; locator not recovered in this slice",
+          "uncertainty": null,
+          "uncertainty_status": "not_reported",
+          "usable_for": [
+            "scenario_input"
+          ],
+          "source_verified": false
+        },
+        "defect_density": {
+          "import_source": "Unknown",
+          "unit": "1",
+          "citation_key": "fleischmann1989",
+          "locator": "catalog fraction; not a cited m^-3 or cm^-3 density",
+          "uncertainty": null,
+          "uncertainty_status": "not_reported",
+          "usable_for": [],
+          "source_verified": false,
+          "note": "unusable as unified defect_density (API unit is m^-3)"
+        },
+        "parameters.cathode_diameter_cm": {
+          "import_source": "LiteratureSummary",
+          "unit": "1",
+          "citation_key": "fleischmann1989",
+          "locator": "catalog row; locator not recovered in this slice",
+          "uncertainty": null,
+          "uncertainty_status": "not_reported",
+          "usable_for": [
+            "scenario_input"
+          ],
+          "source_verified": false
+        },
+        "parameters.current_density_mA_cm2": {
+          "import_source": "LiteratureSummary",
+          "unit": "1",
+          "citation_key": "fleischmann1989",
+          "locator": "catalog row; locator not recovered in this slice",
+          "uncertainty": null,
+          "uncertainty_status": "not_reported",
+          "usable_for": [
+            "scenario_input"
+          ],
+          "source_verified": false
+        },
+        "enhancement_factor": {
+          "import_source": "Synthetic",
+          "unit": "1",
+          "citation_key": "fleischmann1989",
+          "locator": "catalog seed; not a cited measurement",
+          "uncertainty": null,
+          "uncertainty_status": "not_reported",
+          "usable_for": [],
+          "source_verified": false
+        },
+        "fusion_rate": {
+          "import_source": "Synthetic",
+          "unit": "s^-1",
+          "citation_key": "fleischmann1989",
+          "locator": "catalog seed; not a cited measurement",
+          "uncertainty": null,
+          "uncertainty_status": "not_reported",
+          "usable_for": [],
+          "source_verified": false
+        },
+        "energy_output_kev": {
+          "import_source": "Synthetic",
+          "unit": "keV",
+          "citation_key": "fleischmann1989",
+          "locator": "catalog seed; not a cited measurement",
+          "uncertainty": null,
+          "uncertainty_status": "not_reported",
+          "usable_for": [],
+          "source_verified": false
+        },
+        "excess_heat_watts": {
+          "import_source": "LiteratureSummary",
+          "unit": "W",
+          "citation_key": "fleischmann1989",
+          "locator": "Fleischmann & Pons, J. Electroanal. Chem. 261 (1989) 301",
+          "uncertainty": null,
+          "uncertainty_status": "not_reported",
+          "usable_for": [
+            "comparison_target"
+          ],
+          "source_verified": false
+        },
+        "duration_seconds": {
+          "import_source": "LiteratureSummary",
+          "unit": "s",
+          "citation_key": "fleischmann1989",
+          "locator": "catalog row; locator not recovered in this slice",
+          "uncertainty": null,
+          "uncertainty_status": "not_reported",
+          "usable_for": [
+            "scenario_input"
+          ],
+          "source_verified": false
+        },
+        "results.excess_heat_w_cm3": {
+          "import_source": "LiteratureSummary",
+          "unit": "1",
+          "citation_key": "fleischmann1989",
+          "locator": "catalog row; locator not recovered in this slice",
+          "uncertainty": null,
+          "uncertainty_status": "not_reported",
+          "usable_for": [
+            "comparison_target"
+          ],
+          "source_verified": false
+        }
+      },
+      "engine_representability": {
+        "loading_ratio_representable": true,
+        "temperature_representable": true,
+        "notes": []
+      }
     },
     {
       "literature_id": "fleischmann-pons-mit-1989",
       "citation_key": "mit1989replication",
       "claim_tag": "disputed",
       "reactant": "deuterium",
-      "open_question_ids": ["EQ-OPEN-YIELD-01"],
+      "open_question_ids": [
+        "EQ-OPEN-YIELD-01"
+      ],
       "created_at_offset_days": 13140,
       "name": "Fleischmann-Pons Replication Attempt (1989)",
       "description": "MIT attempted replication with modified protocol. Initial excess heat observed but later retracted.",
@@ -53,14 +221,115 @@
       "enhancement_factor": 5.0,
       "energy_output_kev": 20.0,
       "excess_heat_watts": 2.0,
-      "duration_seconds": 180000
+      "duration_seconds": 180000,
+      "study_id": "fleischmann-pons-mit-1989",
+      "import_source": "LiteratureSummary",
+      "field_provenance": {
+        "created_at_offset_days": {
+          "import_source": "Synthetic",
+          "unit": "d",
+          "citation_key": "mit1989replication",
+          "locator": "catalog seed; not a cited measurement",
+          "uncertainty": null,
+          "uncertainty_status": "not_reported",
+          "usable_for": [],
+          "source_verified": false
+        },
+        "temperature_k": {
+          "import_source": "LiteratureSummary",
+          "unit": "K",
+          "citation_key": "mit1989replication",
+          "locator": "catalog row; locator not recovered in this slice",
+          "uncertainty": null,
+          "uncertainty_status": "not_reported",
+          "usable_for": [
+            "scenario_input"
+          ],
+          "source_verified": false
+        },
+        "pressure_bar": {
+          "import_source": "LiteratureSummary",
+          "unit": "bar",
+          "citation_key": "mit1989replication",
+          "locator": "catalog row; locator not recovered in this slice",
+          "uncertainty": null,
+          "uncertainty_status": "not_reported",
+          "usable_for": [
+            "scenario_input"
+          ],
+          "source_verified": false
+        },
+        "loading_ratio": {
+          "import_source": "LiteratureSummary",
+          "unit": "D/M or H/M",
+          "citation_key": "mit1989replication",
+          "locator": "catalog row; locator not recovered in this slice",
+          "uncertainty": null,
+          "uncertainty_status": "not_reported",
+          "usable_for": [
+            "scenario_input"
+          ],
+          "source_verified": false
+        },
+        "enhancement_factor": {
+          "import_source": "Synthetic",
+          "unit": "1",
+          "citation_key": "mit1989replication",
+          "locator": "catalog seed; not a cited measurement",
+          "uncertainty": null,
+          "uncertainty_status": "not_reported",
+          "usable_for": [],
+          "source_verified": false
+        },
+        "energy_output_kev": {
+          "import_source": "Synthetic",
+          "unit": "keV",
+          "citation_key": "mit1989replication",
+          "locator": "catalog seed; not a cited measurement",
+          "uncertainty": null,
+          "uncertainty_status": "not_reported",
+          "usable_for": [],
+          "source_verified": false
+        },
+        "excess_heat_watts": {
+          "import_source": "LiteratureSummary",
+          "unit": "W",
+          "citation_key": "mit1989replication",
+          "locator": "MIT Replication Study 1989",
+          "uncertainty": null,
+          "uncertainty_status": "not_reported",
+          "usable_for": [
+            "comparison_target"
+          ],
+          "source_verified": false
+        },
+        "duration_seconds": {
+          "import_source": "LiteratureSummary",
+          "unit": "s",
+          "citation_key": "mit1989replication",
+          "locator": "catalog row; locator not recovered in this slice",
+          "uncertainty": null,
+          "uncertainty_status": "not_reported",
+          "usable_for": [
+            "scenario_input"
+          ],
+          "source_verified": false
+        }
+      },
+      "engine_representability": {
+        "loading_ratio_representable": true,
+        "temperature_representable": true,
+        "notes": []
+      }
     },
     {
       "literature_id": "mckubre-sri-p13-p14-1992",
       "citation_key": "mckubre2008",
       "claim_tag": "EMP",
       "reactant": "deuterium",
-      "open_question_ids": ["EQ-OPEN-YIELD-01"],
+      "open_question_ids": [
+        "EQ-OPEN-YIELD-01"
+      ],
       "created_at_offset_days": 12410,
       "name": "McKubre SRI Systematic Study P13/P14 (1992)",
       "description": "Systematic electrolysis experiments at SRI showing correlation between D/Pd loading ratio and excess heat.",
@@ -74,7 +343,11 @@
       "pressure_bar": 1.0,
       "loading_ratio": 0.95,
       "defect_density": 0.08,
-      "parameters": {"electrode_type": "wire", "electrolyte": "LiOD/D2O", "batch": "P13/P14"},
+      "parameters": {
+        "electrode_type": "wire",
+        "electrolyte": "LiOD/D2O",
+        "batch": "P13/P14"
+      },
       "enhancement_factor": 42.0,
       "fusion_rate": 5e-23,
       "energy_output_kev": 150.0,
@@ -83,16 +356,194 @@
       "sigma_Q_instrument_floor_W": 0.01,
       "sigma_Q_relative_fraction": 0.001,
       "moe_provenance": "literature_reported_instrument_floor",
-      "moe_citation_keys": ["mckubre2008", "miles1993"],
+      "moe_citation_keys": [
+        "mckubre2008",
+        "miles1993"
+      ],
       "moe_notes": "SRI mass-flow / isothermal design precision is max(10 mW, 0.1% of Pin) (CANR McKubre; Miles 1993 cites 0.010 W or 0.1%). Instrument floor and relative fraction are stored separately; sigma_Q_W is intentionally absent until a Pin-resolved episode uncertainty is established. Do not use the floor alone as S_heat σ_Q (understates for Pin>10 W). excess_heat_reproducibility=0.7 is not σ_Q. EQ-OPEN-YIELD-01 stays OPEN.",
-      "results": {"excess_heat_reproducibility": 0.7, "loading_threshold": 0.9}
+      "results": {
+        "excess_heat_reproducibility": 0.7,
+        "loading_threshold": 0.9
+      },
+      "citation_status": "mismatched_or_unverified",
+      "citation_note": "Current key mckubre2008 does not name P13/P14. The 1992 ICCF-3 paper Excess Power Observations... Influence of Loading does not name P13 or P14. The inspected 1998 ICCF-7 paper Materials Issues of Loading Deuterium into Palladium names P13 and P14, and that paper is the source check for mckubre-high-loading-1998, not this 1992 row. No replacement key was assigned.",
+      "study_id": "mckubre-sri-p13-p14-1992",
+      "import_source": "LiteratureSummary",
+      "field_provenance": {
+        "created_at_offset_days": {
+          "import_source": "Synthetic",
+          "unit": "d",
+          "citation_key": "mckubre2008",
+          "locator": "citation mismatched or unverified; see citation_note",
+          "uncertainty": null,
+          "uncertainty_status": "not_reported",
+          "usable_for": [],
+          "source_verified": false
+        },
+        "temperature_k": {
+          "import_source": "LiteratureSummary",
+          "unit": "K",
+          "citation_key": "mckubre2008",
+          "locator": "citation mismatched or unverified; see citation_note",
+          "uncertainty": null,
+          "uncertainty_status": "not_reported",
+          "usable_for": [
+            "scenario_input"
+          ],
+          "source_verified": false
+        },
+        "pressure_bar": {
+          "import_source": "LiteratureSummary",
+          "unit": "bar",
+          "citation_key": "mckubre2008",
+          "locator": "citation mismatched or unverified; see citation_note",
+          "uncertainty": null,
+          "uncertainty_status": "not_reported",
+          "usable_for": [
+            "scenario_input"
+          ],
+          "source_verified": false
+        },
+        "loading_ratio": {
+          "import_source": "LiteratureSummary",
+          "unit": "D/M or H/M",
+          "citation_key": "mckubre2008",
+          "locator": "citation mismatched or unverified; see citation_note",
+          "uncertainty": null,
+          "uncertainty_status": "not_reported",
+          "usable_for": [
+            "scenario_input"
+          ],
+          "source_verified": false
+        },
+        "defect_density": {
+          "import_source": "Unknown",
+          "unit": "1",
+          "citation_key": "mckubre2008",
+          "locator": "citation mismatched or unverified; see citation_note",
+          "uncertainty": null,
+          "uncertainty_status": "not_reported",
+          "usable_for": [],
+          "source_verified": false,
+          "note": "unusable as unified defect_density (API unit is m^-3)"
+        },
+        "enhancement_factor": {
+          "import_source": "Synthetic",
+          "unit": "1",
+          "citation_key": "mckubre2008",
+          "locator": "citation mismatched or unverified; see citation_note",
+          "uncertainty": null,
+          "uncertainty_status": "not_reported",
+          "usable_for": [],
+          "source_verified": false
+        },
+        "fusion_rate": {
+          "import_source": "Synthetic",
+          "unit": "s^-1",
+          "citation_key": "mckubre2008",
+          "locator": "citation mismatched or unverified; see citation_note",
+          "uncertainty": null,
+          "uncertainty_status": "not_reported",
+          "usable_for": [],
+          "source_verified": false
+        },
+        "energy_output_kev": {
+          "import_source": "Synthetic",
+          "unit": "keV",
+          "citation_key": "mckubre2008",
+          "locator": "citation mismatched or unverified; see citation_note",
+          "uncertainty": null,
+          "uncertainty_status": "not_reported",
+          "usable_for": [],
+          "source_verified": false
+        },
+        "excess_heat_watts": {
+          "import_source": "LiteratureSummary",
+          "unit": "W",
+          "citation_key": "mckubre2008",
+          "locator": "citation mismatched or unverified; see citation_note",
+          "uncertainty": null,
+          "uncertainty_status": "not_reported",
+          "usable_for": [
+            "comparison_target"
+          ],
+          "source_verified": false
+        },
+        "duration_seconds": {
+          "import_source": "LiteratureSummary",
+          "unit": "s",
+          "citation_key": "mckubre2008",
+          "locator": "citation mismatched or unverified; see citation_note",
+          "uncertainty": null,
+          "uncertainty_status": "not_reported",
+          "usable_for": [
+            "scenario_input"
+          ],
+          "source_verified": false
+        },
+        "sigma_Q_instrument_floor_W": {
+          "import_source": "LiteratureSummary",
+          "unit": "W",
+          "citation_key": "mckubre2008",
+          "locator": "citation mismatched or unverified; see citation_note",
+          "uncertainty": null,
+          "uncertainty_status": "instrument_floor",
+          "usable_for": [
+            "scenario_input"
+          ],
+          "source_verified": false
+        },
+        "sigma_Q_relative_fraction": {
+          "import_source": "LiteratureSummary",
+          "unit": "1",
+          "citation_key": "mckubre2008",
+          "locator": "citation mismatched or unverified; see citation_note",
+          "uncertainty": null,
+          "uncertainty_status": "instrument_floor",
+          "usable_for": [
+            "scenario_input"
+          ],
+          "source_verified": false
+        },
+        "results.excess_heat_reproducibility": {
+          "import_source": "LiteratureSummary",
+          "unit": "1",
+          "citation_key": "mckubre2008",
+          "locator": "citation mismatched or unverified; see citation_note",
+          "uncertainty": null,
+          "uncertainty_status": "not_reported",
+          "usable_for": [
+            "comparison_target"
+          ],
+          "source_verified": false
+        },
+        "results.loading_threshold": {
+          "import_source": "LiteratureSummary",
+          "unit": "1",
+          "citation_key": "mckubre2008",
+          "locator": "citation mismatched or unverified; see citation_note",
+          "uncertainty": null,
+          "uncertainty_status": "not_reported",
+          "usable_for": [
+            "comparison_target"
+          ],
+          "source_verified": false
+        }
+      },
+      "engine_representability": {
+        "loading_ratio_representable": true,
+        "temperature_representable": true,
+        "notes": []
+      }
     },
     {
       "literature_id": "mckubre-high-loading-1998",
-      "citation_key": "mckubre2008",
+      "citation_key": "mckubre1998",
       "claim_tag": "EMP",
       "reactant": "deuterium",
-      "open_question_ids": ["EQ-OPEN-YIELD-01"],
+      "open_question_ids": [
+        "EQ-OPEN-YIELD-01"
+      ],
       "created_at_offset_days": 10220,
       "name": "McKubre High Loading Study (1998)",
       "description": "Achieved D/Pd ratio > 0.95 with consistent excess heat production.",
@@ -111,8 +562,135 @@
       "sigma_Q_instrument_floor_W": 0.01,
       "sigma_Q_relative_fraction": 0.001,
       "moe_provenance": "literature_reported_instrument_floor",
-      "moe_citation_keys": ["mckubre2008", "miles1993"],
-      "moe_notes": "Same SRI instrument floor + 0.1% Pin rule as P13/P14. sigma_Q_W left absent until Pin-resolved uncertainty is known; floor alone must not be published as measured σ_Q. Seed Q is an EMP anchor. EQ-OPEN-YIELD-01 stays OPEN."
+      "moe_citation_keys": [
+        "mckubre2008",
+        "miles1993"
+      ],
+      "moe_notes": "Same SRI instrument floor + 0.1% Pin rule as P13/P14. sigma_Q_W left absent until Pin-resolved uncertainty is known; floor alone must not be published as measured σ_Q. Seed Q is an EMP anchor. EQ-OPEN-YIELD-01 stays OPEN.",
+      "citation_check": "Catalog source is Proc. ICCF-7. Inspected McKubre and Tanzella, Materials Issues of Loading Deuterium into Palladium, ICCF-7 (1998) 230. mckubre2008 is the later heat-helium key, not this row.",
+      "study_id": "mckubre-high-loading-1998",
+      "import_source": "LiteratureSummary",
+      "field_provenance": {
+        "created_at_offset_days": {
+          "import_source": "Synthetic",
+          "unit": "d",
+          "citation_key": "mckubre1998",
+          "locator": "catalog seed; not a cited measurement",
+          "uncertainty": null,
+          "uncertainty_status": "not_reported",
+          "usable_for": [],
+          "source_verified": false
+        },
+        "temperature_k": {
+          "import_source": "LiteratureSummary",
+          "unit": "K",
+          "citation_key": "mckubre1998",
+          "locator": "catalog row; locator not recovered in this slice",
+          "uncertainty": null,
+          "uncertainty_status": "not_reported",
+          "usable_for": [
+            "scenario_input"
+          ],
+          "source_verified": false
+        },
+        "pressure_bar": {
+          "import_source": "LiteratureSummary",
+          "unit": "bar",
+          "citation_key": "mckubre1998",
+          "locator": "catalog row; locator not recovered in this slice",
+          "uncertainty": null,
+          "uncertainty_status": "not_reported",
+          "usable_for": [
+            "scenario_input"
+          ],
+          "source_verified": false
+        },
+        "loading_ratio": {
+          "import_source": "LiteratureSummary",
+          "unit": "D/M or H/M",
+          "citation_key": "mckubre1998",
+          "locator": "catalog row; locator not recovered in this slice",
+          "uncertainty": null,
+          "uncertainty_status": "not_reported",
+          "usable_for": [
+            "scenario_input"
+          ],
+          "source_verified": false
+        },
+        "enhancement_factor": {
+          "import_source": "Synthetic",
+          "unit": "1",
+          "citation_key": "mckubre1998",
+          "locator": "catalog seed; not a cited measurement",
+          "uncertainty": null,
+          "uncertainty_status": "not_reported",
+          "usable_for": [],
+          "source_verified": false
+        },
+        "energy_output_kev": {
+          "import_source": "Synthetic",
+          "unit": "keV",
+          "citation_key": "mckubre1998",
+          "locator": "catalog seed; not a cited measurement",
+          "uncertainty": null,
+          "uncertainty_status": "not_reported",
+          "usable_for": [],
+          "source_verified": false
+        },
+        "excess_heat_watts": {
+          "import_source": "LiteratureSummary",
+          "unit": "W",
+          "citation_key": "mckubre1998",
+          "locator": "McKubre, Proc. ICCF7",
+          "uncertainty": null,
+          "uncertainty_status": "not_reported",
+          "usable_for": [
+            "comparison_target"
+          ],
+          "source_verified": false
+        },
+        "duration_seconds": {
+          "import_source": "LiteratureSummary",
+          "unit": "s",
+          "citation_key": "mckubre1998",
+          "locator": "catalog row; locator not recovered in this slice",
+          "uncertainty": null,
+          "uncertainty_status": "not_reported",
+          "usable_for": [
+            "scenario_input"
+          ],
+          "source_verified": false
+        },
+        "sigma_Q_instrument_floor_W": {
+          "import_source": "LiteratureSummary",
+          "unit": "W",
+          "citation_key": "mckubre1998",
+          "locator": "catalog row; locator not recovered in this slice",
+          "uncertainty": null,
+          "uncertainty_status": "instrument_floor",
+          "usable_for": [
+            "scenario_input"
+          ],
+          "source_verified": false
+        },
+        "sigma_Q_relative_fraction": {
+          "import_source": "LiteratureSummary",
+          "unit": "1",
+          "citation_key": "mckubre1998",
+          "locator": "catalog row; locator not recovered in this slice",
+          "uncertainty": null,
+          "uncertainty_status": "instrument_floor",
+          "usable_for": [
+            "scenario_input"
+          ],
+          "source_verified": false
+        }
+      },
+      "engine_representability": {
+        "loading_ratio_representable": true,
+        "temperature_representable": true,
+        "notes": []
+      }
     },
     {
       "literature_id": "spawar-cr39-2007",
@@ -120,7 +698,9 @@
       "doi": "10.1007/s00114-008-0449-x",
       "claim_tag": "contested",
       "reactant": "deuterium",
-      "open_question_ids": ["EQ-OPEN-RAD-01"],
+      "open_question_ids": [
+        "EQ-OPEN-RAD-01"
+      ],
       "created_at_offset_days": 6935,
       "name": "SPAWAR CR-39 Detection (2007)",
       "description": "Co-deposition of Pd on CR-39 plastic detector with reported pits/tracks historically interpreted as nuclear. Contested EMP row: Pyyhtiä 2026 (pyyhtia2026) strengthens electrolytic nanobubble cavitation as a CR-39 confounder. Does not close EQ-OPEN-RAD-01 or prove LENR.",
@@ -133,20 +713,138 @@
       "temperature_k": 298.0,
       "pressure_bar": 1.0,
       "loading_ratio": 0.88,
-      "parameters": {"method": "co-deposition", "detector": "CR-39", "electrolyte": "PdCl2 in D2O"},
+      "parameters": {
+        "method": "co-deposition",
+        "detector": "CR-39",
+        "electrolyte": "PdCl2 in D2O"
+      },
       "enhancement_factor": 35.0,
       "fusion_rate": 3e-23,
       "energy_output_kev": 100.0,
       "duration_seconds": 604800,
-      "results": {"track_density_per_cm2": 5000, "triple_tracks_observed": true}
+      "results": {
+        "track_density_per_cm2": 5000,
+        "triple_tracks_observed": true
+      },
+      "study_id": "10.1007/s00114-008-0449-x",
+      "import_source": "LiteratureSummary",
+      "field_provenance": {
+        "created_at_offset_days": {
+          "import_source": "Synthetic",
+          "unit": "d",
+          "citation_key": "mosierboss2009",
+          "locator": "catalog seed; not a cited measurement",
+          "uncertainty": null,
+          "uncertainty_status": "not_reported",
+          "usable_for": [],
+          "source_verified": false
+        },
+        "temperature_k": {
+          "import_source": "LiteratureSummary",
+          "unit": "K",
+          "citation_key": "mosierboss2009",
+          "locator": "catalog row; locator not recovered in this slice",
+          "uncertainty": null,
+          "uncertainty_status": "not_reported",
+          "usable_for": [
+            "scenario_input"
+          ],
+          "source_verified": false
+        },
+        "pressure_bar": {
+          "import_source": "LiteratureSummary",
+          "unit": "bar",
+          "citation_key": "mosierboss2009",
+          "locator": "catalog row; locator not recovered in this slice",
+          "uncertainty": null,
+          "uncertainty_status": "not_reported",
+          "usable_for": [
+            "scenario_input"
+          ],
+          "source_verified": false
+        },
+        "loading_ratio": {
+          "import_source": "LiteratureSummary",
+          "unit": "D/M or H/M",
+          "citation_key": "mosierboss2009",
+          "locator": "catalog row; locator not recovered in this slice",
+          "uncertainty": null,
+          "uncertainty_status": "not_reported",
+          "usable_for": [
+            "scenario_input"
+          ],
+          "source_verified": false
+        },
+        "enhancement_factor": {
+          "import_source": "Synthetic",
+          "unit": "1",
+          "citation_key": "mosierboss2009",
+          "locator": "catalog seed; not a cited measurement",
+          "uncertainty": null,
+          "uncertainty_status": "not_reported",
+          "usable_for": [],
+          "source_verified": false
+        },
+        "fusion_rate": {
+          "import_source": "Synthetic",
+          "unit": "s^-1",
+          "citation_key": "mosierboss2009",
+          "locator": "catalog seed; not a cited measurement",
+          "uncertainty": null,
+          "uncertainty_status": "not_reported",
+          "usable_for": [],
+          "source_verified": false
+        },
+        "energy_output_kev": {
+          "import_source": "Synthetic",
+          "unit": "keV",
+          "citation_key": "mosierboss2009",
+          "locator": "catalog seed; not a cited measurement",
+          "uncertainty": null,
+          "uncertainty_status": "not_reported",
+          "usable_for": [],
+          "source_verified": false
+        },
+        "duration_seconds": {
+          "import_source": "LiteratureSummary",
+          "unit": "s",
+          "citation_key": "mosierboss2009",
+          "locator": "catalog row; locator not recovered in this slice",
+          "uncertainty": null,
+          "uncertainty_status": "not_reported",
+          "usable_for": [
+            "scenario_input"
+          ],
+          "source_verified": false
+        },
+        "results.track_density_per_cm2": {
+          "import_source": "LiteratureSummary",
+          "unit": "1",
+          "citation_key": "mosierboss2009",
+          "locator": "catalog row; locator not recovered in this slice",
+          "uncertainty": null,
+          "uncertainty_status": "not_reported",
+          "usable_for": [
+            "comparison_target"
+          ],
+          "source_verified": false
+        }
+      },
+      "engine_representability": {
+        "loading_ratio_representable": true,
+        "temperature_representable": true,
+        "notes": []
+      }
     },
-        {
+    {
       "literature_id": "pyyhtia-cr39-cavitation-2026",
       "citation_key": "pyyhtia2026",
       "doi": "10.1016/j.jelechem.2026.120104",
       "claim_tag": "contested",
       "reactant": "hydrogen",
-      "open_question_ids": ["EQ-OPEN-RAD-01"],
+      "open_question_ids": [
+        "EQ-OPEN-RAD-01"
+      ],
       "created_at_offset_days": -195,
       "name": "Pyyhtiä CR-39 Cavitation Confounder (2026)",
       "description": "OA electrochemical study: HER nanobubble cavitation damages CR-39; pits form without Pd and/or D2O under suitable geometry. Strengthens detector confounder for SPAWAR-class pit=nuclear claims. Does not prove LENR; EQ-OPEN-RAD-01 stays OPEN.",
@@ -169,7 +867,10 @@
       "energy_output_kev": 0.0,
       "duration_seconds": 432000,
       "results": {
-        "pit_diameter_modes_um": [5.5, 10.5],
+        "pit_diameter_modes_um": [
+          5.5,
+          10.5
+        ],
         "hifu_pit_diameter_um": 6.0,
         "alpha_calibration_um": 26.56,
         "residual_depth_um_lt": 2.0,
@@ -178,14 +879,161 @@
         "icp_ms_no_transmutation": true,
         "nuclear_interpretation_supported": false,
         "controversial": false
+      },
+      "study_id": "10.1016/j.jelechem.2026.120104",
+      "import_source": "LiteratureSummary",
+      "field_provenance": {
+        "created_at_offset_days": {
+          "import_source": "Synthetic",
+          "unit": "d",
+          "citation_key": "pyyhtia2026",
+          "locator": "catalog seed; not a cited measurement",
+          "uncertainty": null,
+          "uncertainty_status": "not_reported",
+          "usable_for": [],
+          "source_verified": false
+        },
+        "temperature_k": {
+          "import_source": "LiteratureSummary",
+          "unit": "K",
+          "citation_key": "pyyhtia2026",
+          "locator": "catalog row; locator not recovered in this slice",
+          "uncertainty": null,
+          "uncertainty_status": "not_reported",
+          "usable_for": [
+            "scenario_input"
+          ],
+          "source_verified": false
+        },
+        "pressure_bar": {
+          "import_source": "LiteratureSummary",
+          "unit": "bar",
+          "citation_key": "pyyhtia2026",
+          "locator": "catalog row; locator not recovered in this slice",
+          "uncertainty": null,
+          "uncertainty_status": "not_reported",
+          "usable_for": [
+            "scenario_input"
+          ],
+          "source_verified": false
+        },
+        "enhancement_factor": {
+          "import_source": "Synthetic",
+          "unit": "1",
+          "citation_key": "pyyhtia2026",
+          "locator": "catalog seed; not a cited measurement",
+          "uncertainty": null,
+          "uncertainty_status": "not_reported",
+          "usable_for": [],
+          "source_verified": false
+        },
+        "fusion_rate": {
+          "import_source": "Synthetic",
+          "unit": "s^-1",
+          "citation_key": "pyyhtia2026",
+          "locator": "catalog seed; not a cited measurement",
+          "uncertainty": null,
+          "uncertainty_status": "not_reported",
+          "usable_for": [],
+          "source_verified": false
+        },
+        "energy_output_kev": {
+          "import_source": "Synthetic",
+          "unit": "keV",
+          "citation_key": "pyyhtia2026",
+          "locator": "catalog seed; not a cited measurement",
+          "uncertainty": null,
+          "uncertainty_status": "not_reported",
+          "usable_for": [],
+          "source_verified": false
+        },
+        "duration_seconds": {
+          "import_source": "LiteratureSummary",
+          "unit": "s",
+          "citation_key": "pyyhtia2026",
+          "locator": "catalog row; locator not recovered in this slice",
+          "uncertainty": null,
+          "uncertainty_status": "not_reported",
+          "usable_for": [
+            "scenario_input"
+          ],
+          "source_verified": false
+        },
+        "results.pit_diameter_modes_um[0]": {
+          "import_source": "LiteratureSummary",
+          "unit": "1",
+          "citation_key": "pyyhtia2026",
+          "locator": "catalog row; locator not recovered in this slice",
+          "uncertainty": null,
+          "uncertainty_status": "not_reported",
+          "usable_for": [
+            "comparison_target"
+          ],
+          "source_verified": false
+        },
+        "results.pit_diameter_modes_um[1]": {
+          "import_source": "LiteratureSummary",
+          "unit": "1",
+          "citation_key": "pyyhtia2026",
+          "locator": "catalog row; locator not recovered in this slice",
+          "uncertainty": null,
+          "uncertainty_status": "not_reported",
+          "usable_for": [
+            "comparison_target"
+          ],
+          "source_verified": false
+        },
+        "results.hifu_pit_diameter_um": {
+          "import_source": "LiteratureSummary",
+          "unit": "1",
+          "citation_key": "pyyhtia2026",
+          "locator": "catalog row; locator not recovered in this slice",
+          "uncertainty": null,
+          "uncertainty_status": "not_reported",
+          "usable_for": [
+            "comparison_target"
+          ],
+          "source_verified": false
+        },
+        "results.alpha_calibration_um": {
+          "import_source": "LiteratureSummary",
+          "unit": "1",
+          "citation_key": "pyyhtia2026",
+          "locator": "catalog row; locator not recovered in this slice",
+          "uncertainty": null,
+          "uncertainty_status": "not_reported",
+          "usable_for": [
+            "comparison_target"
+          ],
+          "source_verified": false
+        },
+        "results.residual_depth_um_lt": {
+          "import_source": "LiteratureSummary",
+          "unit": "1",
+          "citation_key": "pyyhtia2026",
+          "locator": "catalog row; locator not recovered in this slice",
+          "uncertainty": null,
+          "uncertainty_status": "not_reported",
+          "usable_for": [
+            "comparison_target"
+          ],
+          "source_verified": false
+        }
+      },
+      "engine_representability": {
+        "loading_ratio_representable": true,
+        "temperature_representable": true,
+        "notes": []
       }
     },
-{
+    {
       "literature_id": "spawar-dpf-2009",
       "citation_key": "mosierboss2009",
       "claim_tag": "EMP",
       "reactant": "deuterium",
-      "open_question_ids": ["EQ-OPEN-RAD-01"],
+      "open_question_ids": [
+        "EQ-OPEN-RAD-01"
+      ],
       "created_at_offset_days": 6205,
       "name": "SPAWAR DPF Co-deposition (2009)",
       "description": "Dense Plasma Focus-like conditions in electrolytic cell with enhanced nuclear signatures.",
@@ -199,7 +1047,96 @@
       "loading_ratio": 0.92,
       "enhancement_factor": 45.0,
       "energy_output_kev": 180.0,
-      "duration_seconds": 172800
+      "duration_seconds": 172800,
+      "citation_status": "mismatched_or_unverified",
+      "citation_note": "Current key mosierboss2009 is the Naturwissenschaften CR-39 triple-track paper. The catalog source is SPAWAR Technical Report. No 2009 SPAWAR DPF report was identified. No replacement key was assigned.",
+      "study_id": "spawar-dpf-2009",
+      "import_source": "LiteratureSummary",
+      "field_provenance": {
+        "created_at_offset_days": {
+          "import_source": "Synthetic",
+          "unit": "d",
+          "citation_key": "mosierboss2009",
+          "locator": "citation mismatched or unverified; see citation_note",
+          "uncertainty": null,
+          "uncertainty_status": "not_reported",
+          "usable_for": [],
+          "source_verified": false
+        },
+        "temperature_k": {
+          "import_source": "LiteratureSummary",
+          "unit": "K",
+          "citation_key": "mosierboss2009",
+          "locator": "citation mismatched or unverified; see citation_note",
+          "uncertainty": null,
+          "uncertainty_status": "not_reported",
+          "usable_for": [
+            "scenario_input"
+          ],
+          "source_verified": false
+        },
+        "pressure_bar": {
+          "import_source": "LiteratureSummary",
+          "unit": "bar",
+          "citation_key": "mosierboss2009",
+          "locator": "citation mismatched or unverified; see citation_note",
+          "uncertainty": null,
+          "uncertainty_status": "not_reported",
+          "usable_for": [
+            "scenario_input"
+          ],
+          "source_verified": false
+        },
+        "loading_ratio": {
+          "import_source": "LiteratureSummary",
+          "unit": "D/M or H/M",
+          "citation_key": "mosierboss2009",
+          "locator": "citation mismatched or unverified; see citation_note",
+          "uncertainty": null,
+          "uncertainty_status": "not_reported",
+          "usable_for": [
+            "scenario_input"
+          ],
+          "source_verified": false
+        },
+        "enhancement_factor": {
+          "import_source": "Synthetic",
+          "unit": "1",
+          "citation_key": "mosierboss2009",
+          "locator": "citation mismatched or unverified; see citation_note",
+          "uncertainty": null,
+          "uncertainty_status": "not_reported",
+          "usable_for": [],
+          "source_verified": false
+        },
+        "energy_output_kev": {
+          "import_source": "Synthetic",
+          "unit": "keV",
+          "citation_key": "mosierboss2009",
+          "locator": "citation mismatched or unverified; see citation_note",
+          "uncertainty": null,
+          "uncertainty_status": "not_reported",
+          "usable_for": [],
+          "source_verified": false
+        },
+        "duration_seconds": {
+          "import_source": "LiteratureSummary",
+          "unit": "s",
+          "citation_key": "mosierboss2009",
+          "locator": "citation mismatched or unverified; see citation_note",
+          "uncertainty": null,
+          "uncertainty_status": "not_reported",
+          "usable_for": [
+            "scenario_input"
+          ],
+          "source_verified": false
+        }
+      },
+      "engine_representability": {
+        "loading_ratio_representable": true,
+        "temperature_representable": true,
+        "notes": []
+      }
     },
     {
       "literature_id": "iwamura-cs-pr-2002",
@@ -207,7 +1144,9 @@
       "doi": "10.1143/JJAP.41.4642",
       "claim_tag": "EMP",
       "reactant": "deuterium",
-      "open_question_ids": ["EQ-OPEN-MEV-01"],
+      "open_question_ids": [
+        "EQ-OPEN-MEV-01"
+      ],
       "created_at_offset_days": 8760,
       "name": "Iwamura Cs-Pr Transmutation (2002)",
       "description": "Cesium transmutation to Praseodymium observed in Pd-CaO multilayer with D2 gas permeation.",
@@ -220,19 +1159,138 @@
       "temperature_k": 343.0,
       "pressure_bar": 1.0,
       "loading_ratio": 0.75,
-      "parameters": {"method": "D2 gas permeation", "substrate": "Pd-CaO-Pd multilayer", "target_element": "Cs"},
+      "parameters": {
+        "method": "D2 gas permeation",
+        "substrate": "Pd-CaO-Pd multilayer",
+        "target_element": "Cs"
+      },
       "enhancement_factor": 65.0,
       "fusion_rate": 8e-23,
       "energy_output_kev": 50.0,
       "duration_seconds": 1209600,
-      "results": {"transmutation_observed": true, "product_element": "Pr", "mass_shift": 8}
+      "results": {
+        "transmutation_observed": true,
+        "product_element": "Pr",
+        "mass_shift": 8
+      },
+      "study_id": "10.1143/JJAP.41.4642",
+      "import_source": "LiteratureSummary",
+      "field_provenance": {
+        "created_at_offset_days": {
+          "import_source": "Synthetic",
+          "unit": "d",
+          "citation_key": "iwamura2002",
+          "locator": "catalog seed; not a cited measurement",
+          "uncertainty": null,
+          "uncertainty_status": "not_reported",
+          "usable_for": [],
+          "source_verified": false
+        },
+        "temperature_k": {
+          "import_source": "LiteratureSummary",
+          "unit": "K",
+          "citation_key": "iwamura2002",
+          "locator": "catalog row; locator not recovered in this slice",
+          "uncertainty": null,
+          "uncertainty_status": "not_reported",
+          "usable_for": [
+            "scenario_input"
+          ],
+          "source_verified": false
+        },
+        "pressure_bar": {
+          "import_source": "LiteratureSummary",
+          "unit": "bar",
+          "citation_key": "iwamura2002",
+          "locator": "catalog row; locator not recovered in this slice",
+          "uncertainty": null,
+          "uncertainty_status": "not_reported",
+          "usable_for": [
+            "scenario_input"
+          ],
+          "source_verified": false
+        },
+        "loading_ratio": {
+          "import_source": "LiteratureSummary",
+          "unit": "D/M or H/M",
+          "citation_key": "iwamura2002",
+          "locator": "catalog row; locator not recovered in this slice",
+          "uncertainty": null,
+          "uncertainty_status": "not_reported",
+          "usable_for": [
+            "scenario_input"
+          ],
+          "source_verified": false
+        },
+        "enhancement_factor": {
+          "import_source": "Synthetic",
+          "unit": "1",
+          "citation_key": "iwamura2002",
+          "locator": "catalog seed; not a cited measurement",
+          "uncertainty": null,
+          "uncertainty_status": "not_reported",
+          "usable_for": [],
+          "source_verified": false
+        },
+        "fusion_rate": {
+          "import_source": "Synthetic",
+          "unit": "s^-1",
+          "citation_key": "iwamura2002",
+          "locator": "catalog seed; not a cited measurement",
+          "uncertainty": null,
+          "uncertainty_status": "not_reported",
+          "usable_for": [],
+          "source_verified": false
+        },
+        "energy_output_kev": {
+          "import_source": "Synthetic",
+          "unit": "keV",
+          "citation_key": "iwamura2002",
+          "locator": "catalog seed; not a cited measurement",
+          "uncertainty": null,
+          "uncertainty_status": "not_reported",
+          "usable_for": [],
+          "source_verified": false
+        },
+        "duration_seconds": {
+          "import_source": "LiteratureSummary",
+          "unit": "s",
+          "citation_key": "iwamura2002",
+          "locator": "catalog row; locator not recovered in this slice",
+          "uncertainty": null,
+          "uncertainty_status": "not_reported",
+          "usable_for": [
+            "scenario_input"
+          ],
+          "source_verified": false
+        },
+        "results.mass_shift": {
+          "import_source": "LiteratureSummary",
+          "unit": "1",
+          "citation_key": "iwamura2002",
+          "locator": "catalog row; locator not recovered in this slice",
+          "uncertainty": null,
+          "uncertainty_status": "not_reported",
+          "usable_for": [
+            "comparison_target"
+          ],
+          "source_verified": false
+        }
+      },
+      "engine_representability": {
+        "loading_ratio_representable": true,
+        "temperature_representable": true,
+        "notes": []
+      }
     },
     {
       "literature_id": "iwamura-sr-mo-2006",
       "citation_key": "iwamura2002",
       "claim_tag": "EMP",
       "reactant": "deuterium",
-      "open_question_ids": ["EQ-OPEN-MEV-01"],
+      "open_question_ids": [
+        "EQ-OPEN-MEV-01"
+      ],
       "created_at_offset_days": 7300,
       "name": "Iwamura Sr-Mo Transmutation (2006)",
       "description": "Strontium to Molybdenum transmutation with 4-alpha addition pattern.",
@@ -247,14 +1305,108 @@
       "enhancement_factor": 72.0,
       "energy_output_kev": 75.0,
       "duration_seconds": 864000,
-      "results": {"transmutation_observed": true, "product_element": "Mo"}
+      "results": {
+        "transmutation_observed": true,
+        "product_element": "Mo"
+      },
+      "citation_check": "Catalog source is Iwamura et al., ICCF-12 Proceedings, and the row is Sr-Mo 2006. iwamura2002 is the JJAP 2002 paper, which reports Sr-Mo, but it is not the ICCF-12 source named on this row. Inspected Iwamura et al., Observation of Surface Distribution of Products..., ICCF-12 Yokohama 2005, proceedings 2006, pages 178-187. That paper measures Cs-to-Pr surface distribution and cites Sr-to-Mo as previously reported. No unique Iwamura Sr-Mo ICCF-12 paper was identified, so the citation key was left unchanged.",
+      "study_id": "iwamura-sr-mo-2006",
+      "import_source": "LiteratureSummary",
+      "field_provenance": {
+        "created_at_offset_days": {
+          "import_source": "Synthetic",
+          "unit": "d",
+          "citation_key": "iwamura2002",
+          "locator": "catalog seed; not a cited measurement",
+          "uncertainty": null,
+          "uncertainty_status": "not_reported",
+          "usable_for": [],
+          "source_verified": false
+        },
+        "temperature_k": {
+          "import_source": "LiteratureSummary",
+          "unit": "K",
+          "citation_key": "iwamura2002",
+          "locator": "catalog row; locator not recovered in this slice",
+          "uncertainty": null,
+          "uncertainty_status": "not_reported",
+          "usable_for": [
+            "scenario_input"
+          ],
+          "source_verified": false
+        },
+        "pressure_bar": {
+          "import_source": "LiteratureSummary",
+          "unit": "bar",
+          "citation_key": "iwamura2002",
+          "locator": "catalog row; locator not recovered in this slice",
+          "uncertainty": null,
+          "uncertainty_status": "not_reported",
+          "usable_for": [
+            "scenario_input"
+          ],
+          "source_verified": false
+        },
+        "loading_ratio": {
+          "import_source": "LiteratureSummary",
+          "unit": "D/M or H/M",
+          "citation_key": "iwamura2002",
+          "locator": "catalog row; locator not recovered in this slice",
+          "uncertainty": null,
+          "uncertainty_status": "not_reported",
+          "usable_for": [
+            "scenario_input"
+          ],
+          "source_verified": false
+        },
+        "enhancement_factor": {
+          "import_source": "Synthetic",
+          "unit": "1",
+          "citation_key": "iwamura2002",
+          "locator": "catalog seed; not a cited measurement",
+          "uncertainty": null,
+          "uncertainty_status": "not_reported",
+          "usable_for": [],
+          "source_verified": false
+        },
+        "energy_output_kev": {
+          "import_source": "Synthetic",
+          "unit": "keV",
+          "citation_key": "iwamura2002",
+          "locator": "catalog seed; not a cited measurement",
+          "uncertainty": null,
+          "uncertainty_status": "not_reported",
+          "usable_for": [],
+          "source_verified": false
+        },
+        "duration_seconds": {
+          "import_source": "LiteratureSummary",
+          "unit": "s",
+          "citation_key": "iwamura2002",
+          "locator": "catalog row; locator not recovered in this slice",
+          "uncertainty": null,
+          "uncertainty_status": "not_reported",
+          "usable_for": [
+            "scenario_input"
+          ],
+          "source_verified": false
+        }
+      },
+      "engine_representability": {
+        "loading_ratio_representable": true,
+        "temperature_representable": true,
+        "notes": []
+      },
+      "citation_status": "mismatched_or_unverified"
     },
     {
       "literature_id": "brillouin-ni-h-2012",
       "citation_key": "brillouin2012",
       "claim_tag": "contested",
       "reactant": "hydrogen",
-      "open_question_ids": ["EQ-OPEN-RATE-01"],
+      "open_question_ids": [
+        "EQ-OPEN-RATE-01"
+      ],
       "created_at_offset_days": 5110,
       "name": "Brillouin LENR Reactor Test (2012)",
       "description": "Nickel-Hydrogen system using Q-pulse electronic stimulation.",
@@ -267,19 +1419,145 @@
       "pressure_bar": 3.0,
       "loading_ratio": 0.6,
       "driving_frequency_khz": 100.0,
-      "parameters": {"gas": "H2", "stimulation": "Q-pulse"},
+      "parameters": {
+        "gas": "H2",
+        "stimulation": "Q-pulse"
+      },
       "enhancement_factor": 38.0,
       "fusion_rate": 2e-23,
       "energy_output_kev": 85.0,
       "excess_heat_watts": 8.0,
-      "duration_seconds": 259200
+      "duration_seconds": 259200,
+      "study_id": "brillouin-ni-h-2012",
+      "import_source": "LiteratureSummary",
+      "field_provenance": {
+        "created_at_offset_days": {
+          "import_source": "Synthetic",
+          "unit": "d",
+          "citation_key": "brillouin2012",
+          "locator": "catalog seed; not a cited measurement",
+          "uncertainty": null,
+          "uncertainty_status": "not_reported",
+          "usable_for": [],
+          "source_verified": false
+        },
+        "temperature_k": {
+          "import_source": "LiteratureSummary",
+          "unit": "K",
+          "citation_key": "brillouin2012",
+          "locator": "catalog row; locator not recovered in this slice",
+          "uncertainty": null,
+          "uncertainty_status": "not_reported",
+          "usable_for": [
+            "scenario_input"
+          ],
+          "source_verified": false
+        },
+        "pressure_bar": {
+          "import_source": "LiteratureSummary",
+          "unit": "bar",
+          "citation_key": "brillouin2012",
+          "locator": "catalog row; locator not recovered in this slice",
+          "uncertainty": null,
+          "uncertainty_status": "not_reported",
+          "usable_for": [
+            "scenario_input"
+          ],
+          "source_verified": false
+        },
+        "loading_ratio": {
+          "import_source": "LiteratureSummary",
+          "unit": "D/M or H/M",
+          "citation_key": "brillouin2012",
+          "locator": "catalog row; locator not recovered in this slice",
+          "uncertainty": null,
+          "uncertainty_status": "not_reported",
+          "usable_for": [
+            "scenario_input"
+          ],
+          "source_verified": false
+        },
+        "driving_frequency_khz": {
+          "import_source": "LiteratureSummary",
+          "unit": "kHz",
+          "citation_key": "brillouin2012",
+          "locator": "catalog row; locator not recovered in this slice",
+          "uncertainty": null,
+          "uncertainty_status": "not_reported",
+          "usable_for": [
+            "scenario_input"
+          ],
+          "source_verified": false
+        },
+        "enhancement_factor": {
+          "import_source": "Synthetic",
+          "unit": "1",
+          "citation_key": "brillouin2012",
+          "locator": "catalog seed; not a cited measurement",
+          "uncertainty": null,
+          "uncertainty_status": "not_reported",
+          "usable_for": [],
+          "source_verified": false
+        },
+        "fusion_rate": {
+          "import_source": "Synthetic",
+          "unit": "s^-1",
+          "citation_key": "brillouin2012",
+          "locator": "catalog seed; not a cited measurement",
+          "uncertainty": null,
+          "uncertainty_status": "not_reported",
+          "usable_for": [],
+          "source_verified": false
+        },
+        "energy_output_kev": {
+          "import_source": "Synthetic",
+          "unit": "keV",
+          "citation_key": "brillouin2012",
+          "locator": "catalog seed; not a cited measurement",
+          "uncertainty": null,
+          "uncertainty_status": "not_reported",
+          "usable_for": [],
+          "source_verified": false
+        },
+        "excess_heat_watts": {
+          "import_source": "LiteratureSummary",
+          "unit": "W",
+          "citation_key": "brillouin2012",
+          "locator": "Brillouin Energy Corp.",
+          "uncertainty": null,
+          "uncertainty_status": "not_reported",
+          "usable_for": [
+            "comparison_target"
+          ],
+          "source_verified": false
+        },
+        "duration_seconds": {
+          "import_source": "LiteratureSummary",
+          "unit": "s",
+          "citation_key": "brillouin2012",
+          "locator": "catalog row; locator not recovered in this slice",
+          "uncertainty": null,
+          "uncertainty_status": "not_reported",
+          "usable_for": [
+            "scenario_input"
+          ],
+          "source_verified": false
+        }
+      },
+      "engine_representability": {
+        "loading_ratio_representable": true,
+        "temperature_representable": true,
+        "notes": []
+      }
     },
     {
       "literature_id": "clean-planet-ni-cu-2018",
       "citation_key": "cleanplanet2018",
       "claim_tag": "contested",
       "reactant": "hydrogen",
-      "open_question_ids": ["EQ-OPEN-RATE-01"],
+      "open_question_ids": [
+        "EQ-OPEN-RATE-01"
+      ],
       "created_at_offset_days": 2920,
       "name": "Clean Planet Ni-Cu Heater (2018)",
       "description": "Commercial-scale Ni-Cu nanoparticle heater with claimed COP > 1.",
@@ -291,11 +1569,125 @@
       "temperature_k": 573.0,
       "pressure_bar": 5.0,
       "loading_ratio": 0.55,
-      "parameters": {"nanoparticle_size_nm": 10, "support": "Cu"},
+      "parameters": {
+        "nanoparticle_size_nm": 10,
+        "support": "Cu"
+      },
       "enhancement_factor": 52.0,
       "energy_output_kev": 120.0,
       "excess_heat_watts": 50.0,
-      "duration_seconds": 2592000
+      "duration_seconds": 2592000,
+      "study_id": "clean-planet-ni-cu-2018",
+      "import_source": "LiteratureSummary",
+      "field_provenance": {
+        "created_at_offset_days": {
+          "import_source": "Synthetic",
+          "unit": "d",
+          "citation_key": "cleanplanet2018",
+          "locator": "catalog seed; not a cited measurement",
+          "uncertainty": null,
+          "uncertainty_status": "not_reported",
+          "usable_for": [],
+          "source_verified": false
+        },
+        "temperature_k": {
+          "import_source": "LiteratureSummary",
+          "unit": "K",
+          "citation_key": "cleanplanet2018",
+          "locator": "catalog row; locator not recovered in this slice",
+          "uncertainty": null,
+          "uncertainty_status": "not_reported",
+          "usable_for": [
+            "scenario_input"
+          ],
+          "source_verified": false
+        },
+        "pressure_bar": {
+          "import_source": "LiteratureSummary",
+          "unit": "bar",
+          "citation_key": "cleanplanet2018",
+          "locator": "catalog row; locator not recovered in this slice",
+          "uncertainty": null,
+          "uncertainty_status": "not_reported",
+          "usable_for": [
+            "scenario_input"
+          ],
+          "source_verified": false
+        },
+        "loading_ratio": {
+          "import_source": "LiteratureSummary",
+          "unit": "D/M or H/M",
+          "citation_key": "cleanplanet2018",
+          "locator": "catalog row; locator not recovered in this slice",
+          "uncertainty": null,
+          "uncertainty_status": "not_reported",
+          "usable_for": [
+            "scenario_input"
+          ],
+          "source_verified": false
+        },
+        "parameters.nanoparticle_size_nm": {
+          "import_source": "LiteratureSummary",
+          "unit": "1",
+          "citation_key": "cleanplanet2018",
+          "locator": "catalog row; locator not recovered in this slice",
+          "uncertainty": null,
+          "uncertainty_status": "not_reported",
+          "usable_for": [
+            "scenario_input"
+          ],
+          "source_verified": false
+        },
+        "enhancement_factor": {
+          "import_source": "Synthetic",
+          "unit": "1",
+          "citation_key": "cleanplanet2018",
+          "locator": "catalog seed; not a cited measurement",
+          "uncertainty": null,
+          "uncertainty_status": "not_reported",
+          "usable_for": [],
+          "source_verified": false
+        },
+        "energy_output_kev": {
+          "import_source": "Synthetic",
+          "unit": "keV",
+          "citation_key": "cleanplanet2018",
+          "locator": "catalog seed; not a cited measurement",
+          "uncertainty": null,
+          "uncertainty_status": "not_reported",
+          "usable_for": [],
+          "source_verified": false
+        },
+        "excess_heat_watts": {
+          "import_source": "LiteratureSummary",
+          "unit": "W",
+          "citation_key": "cleanplanet2018",
+          "locator": "Clean Planet Inc.",
+          "uncertainty": null,
+          "uncertainty_status": "not_reported",
+          "usable_for": [
+            "comparison_target"
+          ],
+          "source_verified": false
+        },
+        "duration_seconds": {
+          "import_source": "LiteratureSummary",
+          "unit": "s",
+          "citation_key": "cleanplanet2018",
+          "locator": "catalog row; locator not recovered in this slice",
+          "uncertainty": null,
+          "uncertainty_status": "not_reported",
+          "usable_for": [
+            "scenario_input"
+          ],
+          "source_verified": false
+        }
+      },
+      "engine_representability": {
+        "loading_ratio_representable": true,
+        "temperature_representable": true,
+        "notes": []
+      }
     },
     {
       "literature_id": "taleyarkhan-sonofusion-2002",
@@ -303,7 +1695,10 @@
       "doi": "10.1126/science.1067589",
       "claim_tag": "disputed",
       "reactant": "deuterium",
-      "open_question_ids": ["EQ-OPEN-RATE-01", "EQ-OPEN-RAD-01"],
+      "open_question_ids": [
+        "EQ-OPEN-RATE-01",
+        "EQ-OPEN-RAD-01"
+      ],
       "created_at_offset_days": 8760,
       "name": "Taleyarkhan Sonofusion (2002)",
       "description": "Acoustic cavitation in deuterated acetone claiming neutron production.",
@@ -316,19 +1711,148 @@
       "temperature_k": 273.0,
       "pressure_bar": 1.0,
       "driving_frequency_khz": 20.0,
-      "parameters": {"medium": "deuterated acetone", "acoustic_pressure_bar": 15},
+      "parameters": {
+        "medium": "deuterated acetone",
+        "acoustic_pressure_bar": 15
+      },
       "enhancement_factor": 12.0,
-      "fusion_rate": 4e-5,
+      "fusion_rate": 4e-05,
       "energy_output_kev": 2500.0,
       "duration_seconds": 3600,
-      "results": {"neutron_rate_per_s": 4e-5, "controversial": true}
+      "results": {
+        "neutron_rate_per_s": 4e-05,
+        "controversial": true
+      },
+      "study_id": "10.1126/science.1067589",
+      "import_source": "LiteratureSummary",
+      "field_provenance": {
+        "created_at_offset_days": {
+          "import_source": "Synthetic",
+          "unit": "d",
+          "citation_key": "taleyarkhan2002",
+          "locator": "catalog seed; not a cited measurement",
+          "uncertainty": null,
+          "uncertainty_status": "not_reported",
+          "usable_for": [],
+          "source_verified": false
+        },
+        "temperature_k": {
+          "import_source": "LiteratureSummary",
+          "unit": "K",
+          "citation_key": "taleyarkhan2002",
+          "locator": "catalog row; locator not recovered in this slice",
+          "uncertainty": null,
+          "uncertainty_status": "not_reported",
+          "usable_for": [
+            "scenario_input"
+          ],
+          "source_verified": false
+        },
+        "pressure_bar": {
+          "import_source": "LiteratureSummary",
+          "unit": "bar",
+          "citation_key": "taleyarkhan2002",
+          "locator": "catalog row; locator not recovered in this slice",
+          "uncertainty": null,
+          "uncertainty_status": "not_reported",
+          "usable_for": [
+            "scenario_input"
+          ],
+          "source_verified": false
+        },
+        "driving_frequency_khz": {
+          "import_source": "LiteratureSummary",
+          "unit": "kHz",
+          "citation_key": "taleyarkhan2002",
+          "locator": "catalog row; locator not recovered in this slice",
+          "uncertainty": null,
+          "uncertainty_status": "not_reported",
+          "usable_for": [
+            "scenario_input"
+          ],
+          "source_verified": false
+        },
+        "parameters.acoustic_pressure_bar": {
+          "import_source": "LiteratureSummary",
+          "unit": "1",
+          "citation_key": "taleyarkhan2002",
+          "locator": "catalog row; locator not recovered in this slice",
+          "uncertainty": null,
+          "uncertainty_status": "not_reported",
+          "usable_for": [
+            "scenario_input"
+          ],
+          "source_verified": false
+        },
+        "enhancement_factor": {
+          "import_source": "Synthetic",
+          "unit": "1",
+          "citation_key": "taleyarkhan2002",
+          "locator": "catalog seed; not a cited measurement",
+          "uncertainty": null,
+          "uncertainty_status": "not_reported",
+          "usable_for": [],
+          "source_verified": false
+        },
+        "fusion_rate": {
+          "import_source": "Synthetic",
+          "unit": "s^-1",
+          "citation_key": "taleyarkhan2002",
+          "locator": "catalog seed; not a cited measurement",
+          "uncertainty": null,
+          "uncertainty_status": "not_reported",
+          "usable_for": [],
+          "source_verified": false
+        },
+        "energy_output_kev": {
+          "import_source": "Synthetic",
+          "unit": "keV",
+          "citation_key": "taleyarkhan2002",
+          "locator": "catalog seed; not a cited measurement",
+          "uncertainty": null,
+          "uncertainty_status": "not_reported",
+          "usable_for": [],
+          "source_verified": false
+        },
+        "duration_seconds": {
+          "import_source": "LiteratureSummary",
+          "unit": "s",
+          "citation_key": "taleyarkhan2002",
+          "locator": "catalog row; locator not recovered in this slice",
+          "uncertainty": null,
+          "uncertainty_status": "not_reported",
+          "usable_for": [
+            "scenario_input"
+          ],
+          "source_verified": false
+        },
+        "results.neutron_rate_per_s": {
+          "import_source": "LiteratureSummary",
+          "unit": "1",
+          "citation_key": "taleyarkhan2002",
+          "locator": "catalog row; locator not recovered in this slice",
+          "uncertainty": null,
+          "uncertainty_status": "not_reported",
+          "usable_for": [
+            "comparison_target"
+          ],
+          "source_verified": false
+        }
+      },
+      "engine_representability": {
+        "loading_ratio_representable": true,
+        "temperature_representable": true,
+        "notes": []
+      }
     },
     {
       "literature_id": "chubb-lattice-tunneling-2004",
       "citation_key": "chubb2004",
       "claim_tag": "speculative",
       "reactant": "deuterium",
-      "open_question_ids": ["EQ-OPEN-RATE-01"],
+      "open_question_ids": [
+        "EQ-OPEN-RATE-01"
+      ],
       "created_at_offset_days": 8030,
       "name": "Chubb Lattice-Assisted Tunneling (2004)",
       "description": "Theoretical and experimental study of enhanced tunneling in metal deuteride lattices.",
@@ -343,14 +1867,130 @@
       "enhancement_factor": 28.0,
       "energy_output_kev": 30.0,
       "duration_seconds": 36000,
-      "results": {"tunneling_enhancement": 1e10, "coherence_factor": 0.8}
+      "results": {
+        "tunneling_enhancement": 10000000000.0,
+        "coherence_factor": 0.8
+      },
+      "study_id": "chubb-lattice-tunneling-2004",
+      "import_source": "LiteratureSummary",
+      "field_provenance": {
+        "created_at_offset_days": {
+          "import_source": "Synthetic",
+          "unit": "d",
+          "citation_key": "chubb2004",
+          "locator": "catalog seed; not a cited measurement",
+          "uncertainty": null,
+          "uncertainty_status": "not_reported",
+          "usable_for": [],
+          "source_verified": false
+        },
+        "temperature_k": {
+          "import_source": "LiteratureSummary",
+          "unit": "K",
+          "citation_key": "chubb2004",
+          "locator": "catalog row; locator not recovered in this slice",
+          "uncertainty": null,
+          "uncertainty_status": "not_reported",
+          "usable_for": [
+            "scenario_input"
+          ],
+          "source_verified": false
+        },
+        "pressure_bar": {
+          "import_source": "LiteratureSummary",
+          "unit": "bar",
+          "citation_key": "chubb2004",
+          "locator": "catalog row; locator not recovered in this slice",
+          "uncertainty": null,
+          "uncertainty_status": "not_reported",
+          "usable_for": [
+            "scenario_input"
+          ],
+          "source_verified": false
+        },
+        "loading_ratio": {
+          "import_source": "LiteratureSummary",
+          "unit": "D/M or H/M",
+          "citation_key": "chubb2004",
+          "locator": "catalog row; locator not recovered in this slice",
+          "uncertainty": null,
+          "uncertainty_status": "not_reported",
+          "usable_for": [
+            "scenario_input"
+          ],
+          "source_verified": false
+        },
+        "enhancement_factor": {
+          "import_source": "Synthetic",
+          "unit": "1",
+          "citation_key": "chubb2004",
+          "locator": "catalog seed; not a cited measurement",
+          "uncertainty": null,
+          "uncertainty_status": "not_reported",
+          "usable_for": [],
+          "source_verified": false
+        },
+        "energy_output_kev": {
+          "import_source": "Synthetic",
+          "unit": "keV",
+          "citation_key": "chubb2004",
+          "locator": "catalog seed; not a cited measurement",
+          "uncertainty": null,
+          "uncertainty_status": "not_reported",
+          "usable_for": [],
+          "source_verified": false
+        },
+        "duration_seconds": {
+          "import_source": "LiteratureSummary",
+          "unit": "s",
+          "citation_key": "chubb2004",
+          "locator": "catalog row; locator not recovered in this slice",
+          "uncertainty": null,
+          "uncertainty_status": "not_reported",
+          "usable_for": [
+            "scenario_input"
+          ],
+          "source_verified": false
+        },
+        "results.tunneling_enhancement": {
+          "import_source": "LiteratureSummary",
+          "unit": "1",
+          "citation_key": "chubb2004",
+          "locator": "catalog row; locator not recovered in this slice",
+          "uncertainty": null,
+          "uncertainty_status": "not_reported",
+          "usable_for": [
+            "comparison_target"
+          ],
+          "source_verified": false
+        },
+        "results.coherence_factor": {
+          "import_source": "LiteratureSummary",
+          "unit": "1",
+          "citation_key": "chubb2004",
+          "locator": "catalog row; locator not recovered in this slice",
+          "uncertainty": null,
+          "uncertainty_status": "not_reported",
+          "usable_for": [
+            "comparison_target"
+          ],
+          "source_verified": false
+        }
+      },
+      "engine_representability": {
+        "loading_ratio_representable": true,
+        "temperature_representable": true,
+        "notes": []
+      }
     },
     {
       "literature_id": "hagelstein-phonon-2010",
       "citation_key": "hagelstein2025",
       "claim_tag": "speculative",
       "reactant": "deuterium",
-      "open_question_ids": ["EQ-OPEN-MEV-01"],
+      "open_question_ids": [
+        "EQ-OPEN-MEV-01"
+      ],
       "created_at_offset_days": 5840,
       "name": "Hagelstein Phonon-Mediated Fusion (2010)",
       "description": "MIT study of phonon-coupled nuclear reactions in PdD lattice.",
@@ -362,10 +2002,101 @@
       "temperature_k": 350.0,
       "pressure_bar": 1.0,
       "loading_ratio": 0.93,
-      "parameters": {"phonon_coupling": "optical"},
+      "parameters": {
+        "phonon_coupling": "optical"
+      },
       "enhancement_factor": 48.0,
       "energy_output_kev": 95.0,
-      "duration_seconds": 172800
+      "duration_seconds": 172800,
+      "citation_status": "mismatched_or_unverified",
+      "citation_note": "Current key hagelstein2025 is a 2025 phonon-coupling key. The catalog source is Hagelstein et al., ICCF-15, which contains more than one Hagelstein paper. No single replacement paper was selected.",
+      "study_id": "hagelstein-phonon-2010",
+      "import_source": "LiteratureSummary",
+      "field_provenance": {
+        "created_at_offset_days": {
+          "import_source": "Synthetic",
+          "unit": "d",
+          "citation_key": "hagelstein2025",
+          "locator": "citation mismatched or unverified; see citation_note",
+          "uncertainty": null,
+          "uncertainty_status": "not_reported",
+          "usable_for": [],
+          "source_verified": false
+        },
+        "temperature_k": {
+          "import_source": "LiteratureSummary",
+          "unit": "K",
+          "citation_key": "hagelstein2025",
+          "locator": "citation mismatched or unverified; see citation_note",
+          "uncertainty": null,
+          "uncertainty_status": "not_reported",
+          "usable_for": [
+            "scenario_input"
+          ],
+          "source_verified": false
+        },
+        "pressure_bar": {
+          "import_source": "LiteratureSummary",
+          "unit": "bar",
+          "citation_key": "hagelstein2025",
+          "locator": "citation mismatched or unverified; see citation_note",
+          "uncertainty": null,
+          "uncertainty_status": "not_reported",
+          "usable_for": [
+            "scenario_input"
+          ],
+          "source_verified": false
+        },
+        "loading_ratio": {
+          "import_source": "LiteratureSummary",
+          "unit": "D/M or H/M",
+          "citation_key": "hagelstein2025",
+          "locator": "citation mismatched or unverified; see citation_note",
+          "uncertainty": null,
+          "uncertainty_status": "not_reported",
+          "usable_for": [
+            "scenario_input"
+          ],
+          "source_verified": false
+        },
+        "enhancement_factor": {
+          "import_source": "Synthetic",
+          "unit": "1",
+          "citation_key": "hagelstein2025",
+          "locator": "citation mismatched or unverified; see citation_note",
+          "uncertainty": null,
+          "uncertainty_status": "not_reported",
+          "usable_for": [],
+          "source_verified": false
+        },
+        "energy_output_kev": {
+          "import_source": "Synthetic",
+          "unit": "keV",
+          "citation_key": "hagelstein2025",
+          "locator": "citation mismatched or unverified; see citation_note",
+          "uncertainty": null,
+          "uncertainty_status": "not_reported",
+          "usable_for": [],
+          "source_verified": false
+        },
+        "duration_seconds": {
+          "import_source": "LiteratureSummary",
+          "unit": "s",
+          "citation_key": "hagelstein2025",
+          "locator": "citation mismatched or unverified; see citation_note",
+          "uncertainty": null,
+          "uncertainty_status": "not_reported",
+          "usable_for": [
+            "scenario_input"
+          ],
+          "source_verified": false
+        }
+      },
+      "engine_representability": {
+        "loading_ratio_representable": true,
+        "temperature_representable": true,
+        "notes": []
+      }
     },
     {
       "literature_id": "berlinguette-arpa-e-2019",
@@ -390,14 +2121,119 @@
       "energy_output_kev": 10.0,
       "excess_heat_watts": 0.0,
       "duration_seconds": 2592000,
-      "results": {"excess_heat_detected": false, "high_loading_achieved": true, "note": "No excess heat beyond calorimetry precision"}
+      "results": {
+        "excess_heat_detected": false,
+        "high_loading_achieved": true,
+        "note": "No excess heat beyond calorimetry precision"
+      },
+      "study_id": "10.1038/s41586-019-1256-6",
+      "import_source": "LiteratureSummary",
+      "field_provenance": {
+        "created_at_offset_days": {
+          "import_source": "Synthetic",
+          "unit": "d",
+          "citation_key": "berlinguette2019",
+          "locator": "catalog seed; not a cited measurement",
+          "uncertainty": null,
+          "uncertainty_status": "not_reported",
+          "usable_for": [],
+          "source_verified": false
+        },
+        "temperature_k": {
+          "import_source": "LiteratureSummary",
+          "unit": "K",
+          "citation_key": "berlinguette2019",
+          "locator": "catalog row; locator not recovered in this slice",
+          "uncertainty": null,
+          "uncertainty_status": "not_reported",
+          "usable_for": [
+            "scenario_input"
+          ],
+          "source_verified": false
+        },
+        "pressure_bar": {
+          "import_source": "LiteratureSummary",
+          "unit": "bar",
+          "citation_key": "berlinguette2019",
+          "locator": "catalog row; locator not recovered in this slice",
+          "uncertainty": null,
+          "uncertainty_status": "not_reported",
+          "usable_for": [
+            "scenario_input"
+          ],
+          "source_verified": false
+        },
+        "loading_ratio": {
+          "import_source": "LiteratureSummary",
+          "unit": "D/M or H/M",
+          "citation_key": "berlinguette2019",
+          "locator": "catalog row; locator not recovered in this slice",
+          "uncertainty": null,
+          "uncertainty_status": "not_reported",
+          "usable_for": [
+            "scenario_input"
+          ],
+          "source_verified": false
+        },
+        "enhancement_factor": {
+          "import_source": "Synthetic",
+          "unit": "1",
+          "citation_key": "berlinguette2019",
+          "locator": "catalog seed; not a cited measurement",
+          "uncertainty": null,
+          "uncertainty_status": "not_reported",
+          "usable_for": [],
+          "source_verified": false
+        },
+        "energy_output_kev": {
+          "import_source": "Synthetic",
+          "unit": "keV",
+          "citation_key": "berlinguette2019",
+          "locator": "catalog seed; not a cited measurement",
+          "uncertainty": null,
+          "uncertainty_status": "not_reported",
+          "usable_for": [],
+          "source_verified": false
+        },
+        "excess_heat_watts": {
+          "import_source": "LiteratureSummary",
+          "unit": "W",
+          "citation_key": "berlinguette2019",
+          "locator": "Berlinguette et al., Nature 570 (2019) 45",
+          "uncertainty": null,
+          "uncertainty_status": "not_reported",
+          "usable_for": [
+            "comparison_target"
+          ],
+          "source_verified": false
+        },
+        "duration_seconds": {
+          "import_source": "LiteratureSummary",
+          "unit": "s",
+          "citation_key": "berlinguette2019",
+          "locator": "catalog row; locator not recovered in this slice",
+          "uncertainty": null,
+          "uncertainty_status": "not_reported",
+          "usable_for": [
+            "scenario_input"
+          ],
+          "source_verified": false
+        }
+      },
+      "engine_representability": {
+        "loading_ratio_representable": true,
+        "temperature_representable": true,
+        "notes": []
+      }
     },
     {
       "literature_id": "safire-plasma-2020",
       "citation_key": "safire2020",
       "claim_tag": "contested",
       "reactant": "hydrogen",
-      "open_question_ids": ["EQ-OPEN-EC-01"],
+      "open_question_ids": [
+        "EQ-OPEN-EC-01"
+      ],
       "created_at_offset_days": 2190,
       "name": "SAFIRE Plasma Experiment (2020)",
       "description": "Hydrogen plasma discharge experiment reporting excess energy and transmutation.",
@@ -408,18 +2244,141 @@
       "material": "tungsten",
       "temperature_k": 5000.0,
       "pressure_bar": 0.01,
-      "parameters": {"plasma_type": "H", "discharge_voltage_v": 600},
+      "parameters": {
+        "plasma_type": "H",
+        "discharge_voltage_v": 600
+      },
       "enhancement_factor": 85.0,
       "energy_output_kev": 500.0,
       "excess_heat_watts": 100.0,
-      "duration_seconds": 7200
+      "duration_seconds": 7200,
+      "source_range_check": {
+        "catalog_temperature_k": 5000.0,
+        "source_check": "SAFIRE project reports discuss tungsten vaporization and give 5500 C as the tungsten vaporization temperature. They do not report a peer-reviewed 5000 K plasma measurement.",
+        "engine": "Unified environmental temperature maximum is 2000 K, so 5000 K is not representable on that path."
+      },
+      "study_id": "safire-plasma-2020",
+      "import_source": "LiteratureSummary",
+      "field_provenance": {
+        "created_at_offset_days": {
+          "import_source": "Synthetic",
+          "unit": "d",
+          "citation_key": "safire2020",
+          "locator": "catalog seed; not a cited measurement",
+          "uncertainty": null,
+          "uncertainty_status": "not_reported",
+          "usable_for": [],
+          "source_verified": false
+        },
+        "temperature_k": {
+          "import_source": "LiteratureSummary",
+          "unit": "K",
+          "citation_key": "safire2020",
+          "locator": "catalog 5000 K; peer-reviewed measurement not verified",
+          "uncertainty": null,
+          "uncertainty_status": "not_reported",
+          "usable_for": [
+            "scenario_input"
+          ],
+          "source_verified": false
+        },
+        "pressure_bar": {
+          "import_source": "LiteratureSummary",
+          "unit": "bar",
+          "citation_key": "safire2020",
+          "locator": "catalog row; locator not recovered in this slice",
+          "uncertainty": null,
+          "uncertainty_status": "not_reported",
+          "usable_for": [
+            "scenario_input"
+          ],
+          "source_verified": false
+        },
+        "parameters.discharge_voltage_v": {
+          "import_source": "LiteratureSummary",
+          "unit": "1",
+          "citation_key": "safire2020",
+          "locator": "catalog row; locator not recovered in this slice",
+          "uncertainty": null,
+          "uncertainty_status": "not_reported",
+          "usable_for": [
+            "scenario_input"
+          ],
+          "source_verified": false
+        },
+        "enhancement_factor": {
+          "import_source": "Synthetic",
+          "unit": "1",
+          "citation_key": "safire2020",
+          "locator": "catalog seed; not a cited measurement",
+          "uncertainty": null,
+          "uncertainty_status": "not_reported",
+          "usable_for": [],
+          "source_verified": false
+        },
+        "energy_output_kev": {
+          "import_source": "Synthetic",
+          "unit": "keV",
+          "citation_key": "safire2020",
+          "locator": "catalog seed; not a cited measurement",
+          "uncertainty": null,
+          "uncertainty_status": "not_reported",
+          "usable_for": [],
+          "source_verified": false
+        },
+        "excess_heat_watts": {
+          "import_source": "LiteratureSummary",
+          "unit": "W",
+          "citation_key": "safire2020",
+          "locator": "SAFIRE Project",
+          "uncertainty": null,
+          "uncertainty_status": "not_reported",
+          "usable_for": [
+            "comparison_target"
+          ],
+          "source_verified": false
+        },
+        "duration_seconds": {
+          "import_source": "LiteratureSummary",
+          "unit": "s",
+          "citation_key": "safire2020",
+          "locator": "catalog row; locator not recovered in this slice",
+          "uncertainty": null,
+          "uncertainty_status": "not_reported",
+          "usable_for": [
+            "scenario_input"
+          ],
+          "source_verified": false
+        },
+        "source_range_check.catalog_temperature_k": {
+          "import_source": "LiteratureSummary",
+          "unit": "1",
+          "citation_key": "safire2020",
+          "locator": "catalog row; locator not recovered in this slice",
+          "uncertainty": null,
+          "uncertainty_status": "not_reported",
+          "usable_for": [
+            "scenario_input"
+          ],
+          "source_verified": false
+        }
+      },
+      "engine_representability": {
+        "loading_ratio_representable": true,
+        "temperature_representable": false,
+        "notes": [
+          "unified environmental temperature max is 2000 K"
+        ]
+      }
     },
     {
       "literature_id": "deninno-tid-1995",
       "citation_key": "deninno1995",
       "claim_tag": "EMP",
       "reactant": "deuterium",
-      "open_question_ids": ["EQ-OPEN-YIELD-01"],
+      "open_question_ids": [
+        "EQ-OPEN-YIELD-01"
+      ],
       "created_at_offset_days": 11315,
       "name": "Titanium Deuteride Gas Loading (1995)",
       "description": "De Ninno titanium gas loading experiment with calorimetric excess heat.",
@@ -438,8 +2397,140 @@
       "sigma_Q_W": 0.02,
       "sigma_Q_systematic_W": null,
       "moe_provenance": "literature_reported_instrument_precision",
-      "moe_citation_keys": ["deninno1995"],
-      "moe_notes": "ENEA Frascati flow-mass calorimetry stated precision ~20 mW over 0–20 W (De Ninno progress report lineage). This is instrument precision, not a peer-reviewed episode MoE for the seed Q=5 W anchor. Do not treat as discovery-grade; EQ-OPEN-YIELD-01 stays OPEN."
+      "moe_citation_keys": [
+        "deninno1995"
+      ],
+      "moe_notes": "ENEA Frascati flow-mass calorimetry stated precision ~20 mW over 0–20 W (De Ninno progress report lineage). This is instrument precision, not a peer-reviewed episode MoE for the seed Q=5 W anchor. Do not treat as discovery-grade; EQ-OPEN-YIELD-01 stays OPEN.",
+      "source_range_check": {
+        "catalog_loading_ratio": 1.5,
+        "source_check": "No inspected De Ninno 1995 source reports loading 1.5. The 1989 ENEA Ti-D neutron paper and the 1995 grant of EP0394204 do not state this catalog value.",
+        "engine": "Unified loading_ratio accepts 1.5 (maximum 2.0). Some legacy routes cap loading at 1.0."
+      },
+      "study_id": "deninno-tid-1995",
+      "import_source": "LiteratureSummary",
+      "field_provenance": {
+        "created_at_offset_days": {
+          "import_source": "Synthetic",
+          "unit": "d",
+          "citation_key": "deninno1995",
+          "locator": "catalog seed; not a cited measurement",
+          "uncertainty": null,
+          "uncertainty_status": "not_reported",
+          "usable_for": [],
+          "source_verified": false
+        },
+        "temperature_k": {
+          "import_source": "LiteratureSummary",
+          "unit": "K",
+          "citation_key": "deninno1995",
+          "locator": "catalog row; locator not recovered in this slice",
+          "uncertainty": null,
+          "uncertainty_status": "not_reported",
+          "usable_for": [
+            "scenario_input"
+          ],
+          "source_verified": false
+        },
+        "pressure_bar": {
+          "import_source": "LiteratureSummary",
+          "unit": "bar",
+          "citation_key": "deninno1995",
+          "locator": "catalog row; locator not recovered in this slice",
+          "uncertainty": null,
+          "uncertainty_status": "not_reported",
+          "usable_for": [
+            "scenario_input"
+          ],
+          "source_verified": false
+        },
+        "loading_ratio": {
+          "import_source": "LiteratureSummary",
+          "unit": "D/M or H/M",
+          "citation_key": "deninno1995",
+          "locator": "catalog 1.5; source not verified",
+          "uncertainty": null,
+          "uncertainty_status": "not_reported",
+          "usable_for": [
+            "scenario_input"
+          ],
+          "source_verified": false
+        },
+        "enhancement_factor": {
+          "import_source": "Synthetic",
+          "unit": "1",
+          "citation_key": "deninno1995",
+          "locator": "catalog seed; not a cited measurement",
+          "uncertainty": null,
+          "uncertainty_status": "not_reported",
+          "usable_for": [],
+          "source_verified": false
+        },
+        "energy_output_kev": {
+          "import_source": "Synthetic",
+          "unit": "keV",
+          "citation_key": "deninno1995",
+          "locator": "catalog seed; not a cited measurement",
+          "uncertainty": null,
+          "uncertainty_status": "not_reported",
+          "usable_for": [],
+          "source_verified": false
+        },
+        "excess_heat_watts": {
+          "import_source": "LiteratureSummary",
+          "unit": "W",
+          "citation_key": "deninno1995",
+          "locator": "De Ninno et al., ENEA",
+          "uncertainty": null,
+          "uncertainty_status": "not_reported",
+          "usable_for": [
+            "comparison_target"
+          ],
+          "source_verified": false
+        },
+        "duration_seconds": {
+          "import_source": "LiteratureSummary",
+          "unit": "s",
+          "citation_key": "deninno1995",
+          "locator": "catalog row; locator not recovered in this slice",
+          "uncertainty": null,
+          "uncertainty_status": "not_reported",
+          "usable_for": [
+            "scenario_input"
+          ],
+          "source_verified": false
+        },
+        "sigma_Q_W": {
+          "import_source": "LiteratureSummary",
+          "unit": "W",
+          "citation_key": "deninno1995",
+          "locator": "De Ninno et al., ENEA",
+          "uncertainty": null,
+          "uncertainty_status": "instrument_precision",
+          "usable_for": [
+            "comparison_target"
+          ],
+          "source_verified": false
+        },
+        "source_range_check.catalog_loading_ratio": {
+          "import_source": "LiteratureSummary",
+          "unit": "1",
+          "citation_key": "deninno1995",
+          "locator": "catalog row; locator not recovered in this slice",
+          "uncertainty": null,
+          "uncertainty_status": "not_reported",
+          "usable_for": [
+            "scenario_input"
+          ],
+          "source_verified": false
+        }
+      },
+      "engine_representability": {
+        "loading_ratio_representable": true,
+        "temperature_representable": true,
+        "notes": [
+          "unified loading_ratio allows up to 2.0; some legacy routes cap at 1.0"
+        ]
+      }
     },
     {
       "literature_id": "miles-1993",
@@ -447,7 +2538,10 @@
       "doi": "10.1016/0022-0728(93)85006-4",
       "claim_tag": "EMP",
       "reactant": "deuterium",
-      "open_question_ids": ["EQ-OPEN-YIELD-01", "EQ-OPEN-RAD-01"],
+      "open_question_ids": [
+        "EQ-OPEN-YIELD-01",
+        "EQ-OPEN-RAD-01"
+      ],
       "created_at_offset_days": 12053,
       "name": "Miles Heat-Helium Correlation (1993)",
       "description": "Pd-D electrolysis heat-helium correlation. In-app handle uses 1 W excess heat = 2.63e11 He-4/s at 23.8 MeV/He (EQ-MILES-CONV-01 / miles_heat_helium). Instantaneous Miles band is EMP (24±4 MeV/He); integrated yield remains OPEN (EQ-OPEN-YIELD-01).",
@@ -463,7 +2557,7 @@
       "defect_density": 0.05,
       "parameters": {
         "q_value_mev": 23.8,
-        "miles_rate_per_watt": 2.63e11,
+        "miles_rate_per_watt": 263000000000.0,
         "miles_band_mev_per_he": "24±4",
         "literature_peak_excess_power_W": 0.52
       },
@@ -472,12 +2566,163 @@
       "sigma_Q_W": 0.02,
       "sigma_Q_systematic_W": null,
       "moe_provenance": "literature_reported_instrument_precision",
-      "moe_citation_keys": ["miles1993", "miles_calorimetric_error_followon"],
+      "moe_citation_keys": [
+        "miles1993",
+        "miles_calorimetric_error_followon"
+      ],
       "moe_notes": "EXPLORATORY MoE only — not discovery-grade. ±0.020 W is the author-stated China Lake calorimetric error from Miles metal-flask / anomalous-effects follow-on (CANR MilesManomalouse.pdf; restated in NRL Dominguez summary as ±20 mW). Citation key miles_calorimetric_error_followon names that follow-on source; miles1993 (JEAC 346) reports peak excess ≈0.52 W but does not establish ±0.020 W as the total 1σ uncertainty for that paired peak episode. Do not treat S_heat=0.52/0.02 as discovery-eligible until peak+σ pairing is verified in a primary source. Seed excess_heat_watts=1.0 remains the Miles module definition scale. He retention/contamination caveats apply; EQ-OPEN-YIELD-01 and EQ-OPEN-RAD-01 stay OPEN.",
       "results": {
         "observable": "heat_helium_correlation",
         "note": "1 W is the Miles module definition scale, not a single-run calorimetry integral",
         "literature_peak_excess_power_W": 0.52
+      },
+      "study_id": "10.1016/0022-0728(93)85006-4",
+      "import_source": "LiteratureSummary",
+      "field_provenance": {
+        "created_at_offset_days": {
+          "import_source": "Synthetic",
+          "unit": "d",
+          "citation_key": "miles1993",
+          "locator": "catalog seed; not a cited measurement",
+          "uncertainty": null,
+          "uncertainty_status": "not_reported",
+          "usable_for": [],
+          "source_verified": false
+        },
+        "temperature_k": {
+          "import_source": "LiteratureSummary",
+          "unit": "K",
+          "citation_key": "miles1993",
+          "locator": "catalog row; locator not recovered in this slice",
+          "uncertainty": null,
+          "uncertainty_status": "not_reported",
+          "usable_for": [
+            "scenario_input"
+          ],
+          "source_verified": false
+        },
+        "pressure_bar": {
+          "import_source": "LiteratureSummary",
+          "unit": "bar",
+          "citation_key": "miles1993",
+          "locator": "catalog row; locator not recovered in this slice",
+          "uncertainty": null,
+          "uncertainty_status": "not_reported",
+          "usable_for": [
+            "scenario_input"
+          ],
+          "source_verified": false
+        },
+        "loading_ratio": {
+          "import_source": "LiteratureSummary",
+          "unit": "D/M or H/M",
+          "citation_key": "miles1993",
+          "locator": "catalog row; locator not recovered in this slice",
+          "uncertainty": null,
+          "uncertainty_status": "not_reported",
+          "usable_for": [
+            "scenario_input"
+          ],
+          "source_verified": false
+        },
+        "defect_density": {
+          "import_source": "Unknown",
+          "unit": "1",
+          "citation_key": "miles1993",
+          "locator": "catalog fraction; not a cited m^-3 or cm^-3 density",
+          "uncertainty": null,
+          "uncertainty_status": "not_reported",
+          "usable_for": [],
+          "source_verified": false,
+          "note": "unusable as unified defect_density (API unit is m^-3)"
+        },
+        "parameters.q_value_mev": {
+          "import_source": "LiteratureSummary",
+          "unit": "1",
+          "citation_key": "miles1993",
+          "locator": "catalog row; locator not recovered in this slice",
+          "uncertainty": null,
+          "uncertainty_status": "not_reported",
+          "usable_for": [
+            "scenario_input"
+          ],
+          "source_verified": false
+        },
+        "parameters.miles_rate_per_watt": {
+          "import_source": "LiteratureSummary",
+          "unit": "1",
+          "citation_key": "miles1993",
+          "locator": "catalog row; locator not recovered in this slice",
+          "uncertainty": null,
+          "uncertainty_status": "not_reported",
+          "usable_for": [
+            "scenario_input"
+          ],
+          "source_verified": false
+        },
+        "parameters.literature_peak_excess_power_W": {
+          "import_source": "LiteratureSummary",
+          "unit": "1",
+          "citation_key": "miles1993",
+          "locator": "catalog row; locator not recovered in this slice",
+          "uncertainty": null,
+          "uncertainty_status": "not_reported",
+          "usable_for": [
+            "scenario_input"
+          ],
+          "source_verified": false
+        },
+        "excess_heat_watts": {
+          "import_source": "Synthetic",
+          "unit": "W",
+          "citation_key": "miles1993",
+          "locator": "Miles module definition scale, not a single-run integral",
+          "uncertainty": null,
+          "uncertainty_status": "not_reported",
+          "usable_for": [],
+          "source_verified": false
+        },
+        "duration_seconds": {
+          "import_source": "LiteratureSummary",
+          "unit": "s",
+          "citation_key": "miles1993",
+          "locator": "catalog row; locator not recovered in this slice",
+          "uncertainty": null,
+          "uncertainty_status": "not_reported",
+          "usable_for": [
+            "scenario_input"
+          ],
+          "source_verified": false
+        },
+        "sigma_Q_W": {
+          "import_source": "LiteratureSummary",
+          "unit": "W",
+          "citation_key": "miles1993",
+          "locator": "Miles et al., J. Electroanal. Chem. 346 (1993) 99-117",
+          "uncertainty": null,
+          "uncertainty_status": "instrument_precision",
+          "usable_for": [
+            "comparison_target"
+          ],
+          "source_verified": false
+        },
+        "results.literature_peak_excess_power_W": {
+          "import_source": "LiteratureSummary",
+          "unit": "1",
+          "citation_key": "miles1993",
+          "locator": "catalog row; locator not recovered in this slice",
+          "uncertainty": null,
+          "uncertainty_status": "not_reported",
+          "usable_for": [
+            "comparison_target"
+          ],
+          "source_verified": false
+        }
+      },
+      "engine_representability": {
+        "loading_ratio_representable": true,
+        "temperature_representable": true,
+        "notes": []
       }
     },
     {
@@ -485,7 +2730,10 @@
       "citation_key": "parkhomov2018",
       "claim_tag": "contested",
       "reactant": "hydrogen",
-      "open_question_ids": ["EQ-OPEN-RAD-01", "EQ-OPEN-RATE-01"],
+      "open_question_ids": [
+        "EQ-OPEN-RAD-01",
+        "EQ-OPEN-RATE-01"
+      ],
       "created_at_offset_days": 2920,
       "name": "Parkhomov Cd-wrapped SNM-14 detector talk (contested)",
       "description": "Literature/talk anchor for Cd-foil SNM-14 corona-counter differentials near overdriven halogen-lamp / water reactors. Cd wrap drops background ~10× when reading slow neutrons; under Cd near the reactor, large rates / bursts / delayed onset / afterglow were claimed, with day-scale vanish. Soft-X present with hard-γ absent motivates BRANCHING_INCONSISTENT_WITH_NEUTRON_INTERPRETATION as a detector-interpretation falsifier — never neutron proof, never ν→EQ-OPEN-EC closure. Extra simulations do not raise claim_tier.",
@@ -514,6 +2762,117 @@
         "cd_background_drop_factor_approx": 10,
         "controversial": true,
         "note": "Contested detector-interpretation row only; do not treat as neutron proof or EC closure"
+      },
+      "study_id": "parkhomov-cd-wrapped-snm14-contested",
+      "import_source": "LiteratureSummary",
+      "field_provenance": {
+        "created_at_offset_days": {
+          "import_source": "Synthetic",
+          "unit": "d",
+          "citation_key": "parkhomov2018",
+          "locator": "catalog seed; not a cited measurement",
+          "uncertainty": null,
+          "uncertainty_status": "not_reported",
+          "usable_for": [],
+          "source_verified": false
+        },
+        "temperature_k": {
+          "import_source": "LiteratureSummary",
+          "unit": "K",
+          "citation_key": "parkhomov2018",
+          "locator": "catalog row; locator not recovered in this slice",
+          "uncertainty": null,
+          "uncertainty_status": "not_reported",
+          "usable_for": [
+            "scenario_input"
+          ],
+          "source_verified": false
+        },
+        "pressure_bar": {
+          "import_source": "LiteratureSummary",
+          "unit": "bar",
+          "citation_key": "parkhomov2018",
+          "locator": "catalog row; locator not recovered in this slice",
+          "uncertainty": null,
+          "uncertainty_status": "not_reported",
+          "usable_for": [
+            "scenario_input"
+          ],
+          "source_verified": false
+        },
+        "loading_ratio": {
+          "import_source": "LiteratureSummary",
+          "unit": "D/M or H/M",
+          "citation_key": "parkhomov2018",
+          "locator": "catalog row; locator not recovered in this slice",
+          "uncertainty": null,
+          "uncertainty_status": "not_reported",
+          "usable_for": [
+            "scenario_input"
+          ],
+          "source_verified": false
+        },
+        "enhancement_factor": {
+          "import_source": "Synthetic",
+          "unit": "1",
+          "citation_key": "parkhomov2018",
+          "locator": "catalog seed; not a cited measurement",
+          "uncertainty": null,
+          "uncertainty_status": "not_reported",
+          "usable_for": [],
+          "source_verified": false
+        },
+        "energy_output_kev": {
+          "import_source": "Synthetic",
+          "unit": "keV",
+          "citation_key": "parkhomov2018",
+          "locator": "catalog seed; not a cited measurement",
+          "uncertainty": null,
+          "uncertainty_status": "not_reported",
+          "usable_for": [],
+          "source_verified": false
+        },
+        "excess_heat_watts": {
+          "import_source": "LiteratureSummary",
+          "unit": "W",
+          "citation_key": "parkhomov2018",
+          "locator": "Parkhomov, Neutron detectors and LENR (talk / LENR Academy lineage); contested instrument interpretation",
+          "uncertainty": null,
+          "uncertainty_status": "not_reported",
+          "usable_for": [
+            "comparison_target"
+          ],
+          "source_verified": false
+        },
+        "duration_seconds": {
+          "import_source": "LiteratureSummary",
+          "unit": "s",
+          "citation_key": "parkhomov2018",
+          "locator": "catalog row; locator not recovered in this slice",
+          "uncertainty": null,
+          "uncertainty_status": "not_reported",
+          "usable_for": [
+            "scenario_input"
+          ],
+          "source_verified": false
+        },
+        "results.cd_background_drop_factor_approx": {
+          "import_source": "LiteratureSummary",
+          "unit": "1",
+          "citation_key": "parkhomov2018",
+          "locator": "catalog row; locator not recovered in this slice",
+          "uncertainty": null,
+          "uncertainty_status": "not_reported",
+          "usable_for": [
+            "comparison_target"
+          ],
+          "source_verified": false
+        }
+      },
+      "engine_representability": {
+        "loading_ratio_representable": true,
+        "temperature_representable": true,
+        "notes": []
       }
     }
   ]

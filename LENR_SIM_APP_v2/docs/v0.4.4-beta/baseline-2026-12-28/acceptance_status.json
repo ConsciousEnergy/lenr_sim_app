@@ -44,12 +44,10 @@
       "state": "passing"
     },
     "E01": {
-      "state": "expected_failure",
-      "owner": "p2-provenance"
+      "state": "passing"
     },
     "E02": {
-      "state": "expected_failure",
-      "owner": "p2-provenance"
+      "state": "passing"
     },
     "E03": {
       "state": "pending_decision",

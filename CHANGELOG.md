@@ -8,6 +8,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 ### Changed
+- Curated literature rows now carry field-level provenance, a study id, and a
+  citation registry. Holdout scoring reads a frozen source snapshot. Q and
+  sigma pairing requires an explicit boolean and a pairing record. Catalog
+  defect-density fractions are not seeded as m⁻³. Markers stay **0.4.4-beta**.
+  `lenr_proved` stays false; `EQ-OPEN-*` stay OPEN.
+
 - Unknown and copper hosts are no longer treated as palladium. Unified
   simulate withholds the physical rate and ranking for an unsupported host.
   Bubble-lattice rejects that host before lattice lookup. Theory Testbed

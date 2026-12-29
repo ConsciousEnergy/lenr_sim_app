@@ -232,9 +232,9 @@ class SwartzNanorTheory:
             is_applicable=True,
             confidence=confidence,
             references=[
-                "Swartz M. (2006) Proc. ICCF-11, 335",
-                "Swartz M. & Hagelstein P.L. (2015) JCMNS 15, 66",
-                "Swartz M. (2021) JCMNS 33, 1",
+                "Swartz M. (2006) Proc. ICCF-11, 335 — swartz2006",
+                "Swartz M. & Hagelstein P.L. (2015) JCMNS 15, 66 — swartz2015",
+                "Swartz M. (2021) JCMNS 33, 1 — swartz2021",
             ],
             provenance={
                 "uncalibrated_scaling": True,
@@ -251,8 +251,8 @@ class SwartzNanorTheory:
             description=self.description,
             configurable_parameters=self.configurable_parameters,
             references=[
-                "Swartz M. (2006) Proc. ICCF-11, 335",
-                "Swartz M. & Hagelstein P.L. (2015) JCMNS 15, 66",
+                "Swartz M. (2006) Proc. ICCF-11, 335 — swartz2006",
+                "Swartz M. & Hagelstein P.L. (2015) JCMNS 15, 66 — swartz2015",
             ],
             category="engineering",
         )

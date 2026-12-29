@@ -285,9 +285,9 @@ class TakahashiTSCTheory:
             confidence=confidence,
             references=list(TSC_REFERENCES),
             primary_sources=[
-                "Takahashi A. (2011) JCMNS 4 — Progress in Condensed Cluster Fusion Theory",
-                "Takahashi A. (2016) JCMNS 19, 298",
-                "Takahashi A. (2026) 4HTSC WS Fusion Theory in brief view",
+                "Takahashi A. (2011) JCMNS 4 — Progress in Condensed Cluster Fusion Theory — takahashi2011",
+                "Takahashi A. (2016) JCMNS 19, 298 — takahashi2016",
+                "Takahashi A. (2026) 4HTSC WS Fusion Theory in brief view — takahashi2026",
             ],
             theory_model_version="takahashi_tsc_p0_approx_rate_v1",
             author_equations_vs_simulator_approximations={
@@ -347,8 +347,8 @@ class TakahashiTSCTheory:
             references=list(TSC_REFERENCES),
             category="mechanism",
             primary_sources=[
-                "Takahashi A. (2016) JCMNS 19, 298",
-                "Takahashi A. (2026) 4HTSC WS Fusion Theory in brief view",
+                "Takahashi A. (2016) JCMNS 19, 298 — takahashi2016",
+                "Takahashi A. (2026) 4HTSC WS Fusion Theory in brief view — takahashi2026",
             ],
             theory_model_version="takahashi_tsc_p0_approx_rate_v1",
             model_fidelity="approximate",

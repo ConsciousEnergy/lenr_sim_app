@@ -136,8 +136,8 @@ class NonEquilibriumThermoTheory:
                 is_applicable=True,
                 confidence=confidence,
                 references=[
-                    "de Groot S.R. & Mazur P. (1962) Non-Equilibrium Thermodynamics",
-                    "Fleischmann M. & Pons S. (1989) J. Electroanal. Chem. 261, 301",
+                    "de Groot S.R. & Mazur P. (1962) Non-Equilibrium Thermodynamics — degroot1962",
+                    "Fleischmann M. & Pons S. (1989) J. Electroanal. Chem. 261, 301 — fleischmann1989",
                 ],
                 provenance={
                     "uncalibrated_scaling": True,
@@ -158,8 +158,8 @@ class NonEquilibriumThermoTheory:
             description=self.description,
             configurable_parameters=self.configurable_parameters,
             references=[
-                "de Groot S.R. & Mazur P. (1962) Non-Equilibrium Thermodynamics",
-                "Fleischmann M. & Pons S. (1989) J. Electroanal. Chem. 261, 301",
+                "de Groot S.R. & Mazur P. (1962) Non-Equilibrium Thermodynamics — groot1962",
+                "Fleischmann M. & Pons S. (1989) J. Electroanal. Chem. 261, 301 — fleischmann1989",
             ],
             category="measurement",
         )

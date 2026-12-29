@@ -151,12 +151,12 @@ class QuantumTunnelingTheory:
             is_applicable=True,
             confidence=confidence,
             references=[
-                "Gamow G. (1928), Z. Phys. 51, 204",
-                "Wentzel G. (1926), Z. Phys. 38, 518 (WKB)",
+                "Gamow G. (1928), Z. Phys. 51, 204 — gamow1928",
+                "Wentzel G. (1926), Z. Phys. 38, 518 (WKB) — wentzel1926",
             ],
             primary_sources=[
-                "Gamow G. (1928), Z. Phys. 51, 204",
-                "Wentzel G. (1926), Z. Phys. 38, 518 (WKB)",
+                "Gamow G. (1928), Z. Phys. 51, 204 — gamow1928",
+                "Wentzel G. (1926), Z. Phys. 38, 518 (WKB) — wentzel1926",
             ],
             theory_model_version="quantum_tunneling_baseline_v1",
             author_equations_vs_simulator_approximations={
@@ -179,13 +179,13 @@ class QuantumTunnelingTheory:
             description=self.description,
             configurable_parameters=self.configurable_parameters,
             references=[
-                "Gamow (1928)",
-                "Wentzel (1926) WKB",
+                "Gamow (1928) — gamow1928",
+                "Wentzel (1926) WKB — wentzel1926",
             ],
             category="base",
             primary_sources=[
-                "Gamow G. (1928), Z. Phys. 51, 204",
-                "Wentzel G. (1926), Z. Phys. 38, 518 (WKB)",
+                "Gamow G. (1928), Z. Phys. 51, 204 — gamow1928",
+                "Wentzel G. (1926), Z. Phys. 38, 518 (WKB) — wentzel1926",
             ],
             theory_model_version="quantum_tunneling_baseline_v1",
             model_fidelity="high",

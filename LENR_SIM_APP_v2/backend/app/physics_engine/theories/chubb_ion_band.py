@@ -199,9 +199,9 @@ class ChubbIonBandTheory:
             is_applicable=True,
             confidence=confidence,
             references=[
-                "Chubb T.A. & Chubb S.R. (1990) Fusion Technology 17, 710",
-                "Chubb S.R. & Chubb T.A. (1994) Trans. Am. Nucl. Soc. 71, 302",
-                "Chubb S.R. (2005) Proc. ICCF-11, 646",
+                "Chubb T.A. & Chubb S.R. (1990) Fusion Technology 17, 710 — chubb1990",
+                "Chubb S.R. & Chubb T.A. (1994) Trans. Am. Nucl. Soc. 71, 302 — chubb1994",
+                "Chubb S.R. (2005) Proc. ICCF-11, 646 — chubb2005",
             ],
         )
 
@@ -212,8 +212,8 @@ class ChubbIonBandTheory:
             description=self.description,
             configurable_parameters=self.configurable_parameters,
             references=[
-                "Chubb T.A. & Chubb S.R. (1990) Fusion Technology 17, 710",
-                "Chubb S.R. (2005) Proc. ICCF-11, 646",
+                "Chubb T.A. & Chubb S.R. (1990) Fusion Technology 17, 710 — chubb1990",
+                "Chubb S.R. (2005) Proc. ICCF-11, 646 — chubb2005",
             ],
             category="mechanism",
         )

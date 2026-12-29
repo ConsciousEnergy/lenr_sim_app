@@ -71,23 +71,18 @@ DEFAULT_COUPLING_STRENGTH = 1e-4  # model assumption (free / simulator)
 BRANCHING_TO_ENHANCEMENT = 1.0  # model assumption (free / simulator)
 
 _PRIMARY_SOURCES = [
-    "Hagelstein P.L. (2012) J. Condensed Matter Nucl. Sci. 12, 18 "
-    "— hagelstein2012",
-    "Hagelstein P.L. & Chaudhary I.U. (2015) JCMNS 16, 46 "
-    "— hagelstein2015",
+    "Hagelstein P.L. (2012) J. Condensed Matter Nucl. Sci. 12, 18 — hagelstein2012",
+    "Hagelstein P.L. & Chaudhary I.U. (2015) JCMNS 16, 46 — hagelstein2015",
 ]
 
 _REFERENCES = [
     "Hagelstein P.L. (2010) Naturwissenschaften 97, 345 — hagelstein2010",
-    "Hagelstein P.L. (2012) J. Condensed Matter Nucl. Sci. 12, 18 "
-    "— hagelstein2012",
-    "Hagelstein P.L. & Chaudhary I.U. (2015) JCMNS 16, 46 "
-    "— hagelstein2015",
+    "Hagelstein P.L. (2012) J. Condensed Matter Nucl. Sci. 12, 18 — hagelstein2012",
+    "Hagelstein P.L. & Chaudhary I.U. (2015) JCMNS 16, 46 — hagelstein2015",
     "Hagelstein P.L. (2025) Relativistic phonon–nuclear / lossy spin-boson "
     "reviews — hagelstein2025",
     # Contested dual-laser / phonon-stimulation heat claims: non-replication.
-    "Guffey et al. (2016) JCMNS 20 [dual-laser heat non-replication] "
-    "— guffey2016",
+    "Guffey et al. (2016) JCMNS 20 [dual-laser heat non-replication] — guffey2016",
 ]
 
 _FALSIFICATION_CONDITIONS = [
