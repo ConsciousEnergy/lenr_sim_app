@@ -47,11 +47,25 @@ def paper_hash(root: Path) -> Optional[str]:
     return None
 
 
+def _dataset_roots(root: Path) -> List[Path]:
+    found: List[Path] = []
+    for candidate in (root / "LENR_SIM_APP_v2" / "datasets", root / "datasets"):
+        if candidate.is_dir():
+            found.append(candidate)
+    return found
+
+
 def dataset_manifest_hash(root: Path) -> Optional[str]:
-    for base in (root / "LENR_SIM_APP_v2" / "datasets" / "reviewer_packs", root / "datasets" / "reviewer_packs"):
-        if base.is_dir():
-            return sha256_files(base.glob("*/manifest.json"), root=root)
-    return None
+    paths: List[Path] = []
+    for datasets in _dataset_roots(root):
+        packs = datasets / "reviewer_packs"
+        if packs.is_dir():
+            paths.extend(packs.glob("*/manifest.json"))
+        paths.extend(datasets.glob("*.json"))
+        break
+    if not paths:
+        return None
+    return sha256_files(paths, root=root)
 
 
 def compute_tree_hashes(root: Path) -> Dict[str, Optional[str]]:

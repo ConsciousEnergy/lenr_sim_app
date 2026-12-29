@@ -221,7 +221,7 @@ async def hydrate_demo_pack(session: AsyncSession) -> dict:
     from app.data.dataset_io import datasets_root
     from app.services.reviewer_pack import import_pack_rows
 
-    pack_dir = datasets_root() / "reviewer_packs" / "q_campaign_demo"
+    pack_dir = datasets_root() / "reviewer_packs" / "q_campaign_demo.v044"
     logger.info("Hydrating demo pack from %s", pack_dir)
     return await import_pack_rows(session, pack_dir)
 
@@ -229,8 +229,8 @@ async def hydrate_demo_pack(session: AsyncSession) -> dict:
 # High-prob EMP / open-review packs (Kasagi/Miles/association/iccf27 + F08 MH).
 # Never fabricates σ_Q; import demotes discovery; lenr_proved stays false.
 HIGH_PROB_PACK_DIRS = (
-    "high_prob_association_v1",
-    "iccf27_hydration",
+    "high_prob_association_v1.v044",
+    "iccf27_hydration.v044",
     "driven_beam_metal_hydride_v1",
     "celani_exploratory_moe",
 )
@@ -483,13 +483,13 @@ if __name__ == "__main__":
     parser.add_argument(
         "--hydrate-demo",
         action="store_true",
-        help="Import datasets/reviewer_packs/q_campaign_demo after seeding (model outputs, 150 experiments / 132 theory_runs)",
+        help="Import datasets/reviewer_packs/q_campaign_demo.v044 after seeding (refreshed model-output pack; frozen q_campaign_demo stays read-only)",
     )
     parser.add_argument(
         "--hydrate-high-prob",
         action="store_true",
         help=(
-            "Import high_prob_association_v1 + iccf27_hydration + "
+            "Import high_prob_association_v1.v044 + iccf27_hydration.v044 + "
             "driven_beam_metal_hydride_v1 + celani_exploratory_moe "
             "(cite-gated / model-output only; never fabricates σ_Q)"
         ),

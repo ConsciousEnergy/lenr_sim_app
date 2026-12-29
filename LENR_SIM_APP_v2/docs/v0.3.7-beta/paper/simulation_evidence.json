@@ -32,7 +32,18 @@
       "manifest": "LENR_SIM_APP_v2/datasets/reviewer_packs/q_campaign_demo/manifest.json",
       "n_experiments": 150,
       "n_theory_runs": 132,
-      "pack_git_sha": "99114db41878dba280ce269633a3cfadb442efb1"
+      "pack_git_sha": "99114db41878dba280ce269633a3cfadb442efb1",
+      "status": "frozen_predecessor"
+    },
+    {
+      "preset": "q_campaign_demo",
+      "path": "LENR_SIM_APP_v2/datasets/reviewer_packs/q_campaign_demo.v044/",
+      "manifest": "LENR_SIM_APP_v2/datasets/reviewer_packs/q_campaign_demo.v044/manifest.json",
+      "n_experiments": 147,
+      "n_theory_runs": 128,
+      "pack_git_sha": "5cce999be5d9651639b3b181022ca38611ef24cd",
+      "status": "current_semantics",
+      "note": "Refreshed demo from the five current presets plus catalog baselines. Frozen q_campaign_demo size lock stays 150/132. Model output only."
     },
     {
       "preset": "cavitation_collapse",
@@ -42,15 +53,56 @@
       "n_theory_runs": 22,
       "uq_samples": 32,
       "pack_git_sha": "43a1739cf6bc0dd9791ea8e9392b7c390d73e32e",
-      "status": "on_dev",
-      "note": "Bubble-lattice host×loading×drive×frequency×dynamics_mode cells with include_uncertainty; contested Taleyarkhan sonofusion literature anchor; Pyyhtiä 2026 CR-39 cavitation confounder peer (pyyhtia2026) on a dedicated experiment row. BDS-329 deepen: N=22 + EC/MEV avenue-stress cells; every pack row stamps discovery_grade_gap + honest_closure overall_status not_met. Model output only; does not raise empirical claim tiers, meet ≥5σ discovery-grade closure, or close EQ-OPEN-*."
+      "status": "frozen_predecessor",
+      "note": "Frozen predecessor. Default comparisons use cavitation_collapse_campaign.v044."
+    },
+    {
+      "preset": "cavitation_collapse",
+      "path": "LENR_SIM_APP_v2/datasets/reviewer_packs/cavitation_collapse_campaign.v044/",
+      "manifest": "LENR_SIM_APP_v2/datasets/reviewer_packs/cavitation_collapse_campaign.v044/manifest.json",
+      "n_experiments": 22,
+      "n_theory_runs": 22,
+      "uq_samples": 32,
+      "pack_git_sha": "5cce999be5d9651639b3b181022ca38611ef24cd",
+      "status": "current_semantics",
+      "note": "Refreshed bubble-lattice campaign. Theory rows are scored. Copper is withheld rather than substituted. Model output only; does not raise empirical claim tiers or close EQ-OPEN-*."
     },
     {
       "preset": "detector_weak_screen",
       "path": "LENR_SIM_APP_v2/datasets/reviewer_packs/detector_weak_screen/",
       "manifest": "LENR_SIM_APP_v2/datasets/reviewer_packs/detector_weak_screen/manifest.json",
-      "status": "on_dev",
-      "note": "Detector/weak screen cells (Slice B): EC-threshold + detector-UL/Cd + Parkhomov Cd-wrapped SNM-14 contested; Q4/RAD/RATE lab-design stress; weight surfaces Approximate/Aspirational. WS7 #331 + Slice B. Does not close EQ-OPEN-* or set lenr_proved."
+      "status": "frozen_predecessor",
+      "note": "Frozen predecessor. Default comparisons use detector_weak_screen.v044."
+    },
+    {
+      "preset": "detector_weak_screen",
+      "path": "LENR_SIM_APP_v2/datasets/reviewer_packs/detector_weak_screen.v044/",
+      "manifest": "LENR_SIM_APP_v2/datasets/reviewer_packs/detector_weak_screen.v044/manifest.json",
+      "n_experiments": 19,
+      "n_theory_runs": 19,
+      "pack_git_sha": "5cce999be5d9651639b3b181022ca38611ef24cd",
+      "status": "current_semantics",
+      "note": "Refreshed detector/weak screen. Each cell ran through the unified simulator. Unsupported hosts are withheld. Does not close EQ-OPEN-* or set lenr_proved."
+    },
+    {
+      "preset": "iccf27_hydration",
+      "path": "LENR_SIM_APP_v2/datasets/reviewer_packs/iccf27_hydration.v044/",
+      "manifest": "LENR_SIM_APP_v2/datasets/reviewer_packs/iccf27_hydration.v044/manifest.json",
+      "n_experiments": 14,
+      "n_theory_runs": 14,
+      "pack_git_sha": "5cce999be5d9651639b3b181022ca38611ef24cd",
+      "status": "current_semantics",
+      "note": "Refreshed ICCF-27 hydration. Literature calorimetry is a separate overlay. Pairing records are on this pack only."
+    },
+    {
+      "preset": "high_prob_association_v1",
+      "path": "LENR_SIM_APP_v2/datasets/reviewer_packs/high_prob_association_v1.v044/",
+      "manifest": "LENR_SIM_APP_v2/datasets/reviewer_packs/high_prob_association_v1.v044/manifest.json",
+      "n_experiments": 13,
+      "n_theory_runs": 0,
+      "pack_git_sha": "5cce999be5d9651639b3b181022ca38611ef24cd",
+      "status": "current_semantics",
+      "note": "Refreshed high-prob pack assembled from q_campaign_demo.v044 and iccf27_hydration.v044. Never invents σ_Q."
     }
   ],
   "science_notes": [

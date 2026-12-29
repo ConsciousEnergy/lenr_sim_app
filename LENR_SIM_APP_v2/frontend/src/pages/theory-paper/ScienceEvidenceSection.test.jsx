@@ -98,7 +98,7 @@ describe('ScienceEvidenceSection', () => {
       /not lab corroboration/i,
     );
     expect(screen.getByTestId('science-evidence-emp-histogram-note')).toHaveTextContent(
-      /EMP=44/,
+      /EMP=22/,
     );
   });
 

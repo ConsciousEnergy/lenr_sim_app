@@ -427,8 +427,8 @@ def rank_avenues(
         "avenues": ranked,
         "claim_tier": "speculative_exploratory",
         "notes": (
-            "Prefers cavitation_collapse_campaign when present (else "
-            "q_campaign_demo). Scores blend decision_oracle next_measurement "
+            "Prefers cavitation_collapse_campaign.v044 when present (else "
+            "q_campaign_demo.v044). Scores blend decision_oracle next_measurement "
             "rank, pack OPEN-id coverage, reaction_rate UQ band-shrink, oracle "
             "hypothesis separation, and collapse UQ width (pack-embedded when "
             "available)."
