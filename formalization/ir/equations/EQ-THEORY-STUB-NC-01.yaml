@@ -34,3 +34,59 @@ lean_decls:
   - "LenrFormal.TheoryStubHonesty.ara_p0_stubs_all_honest"
   - "LenrFormal.TheoryStubHonesty.ara_p0_stubs_do_not_flip_lenr"
 notes: "AX honesty: santilli_icnf v1 is a phenomenological registry stub (arc+D+C regime; no invented Lie-admissible / magnecule rate). Author-claimed ~10.339 MeV/event (Lean santilliClaimedMassDefectMilliMeV=10339) is a label only — never a wattage driver. Decidable IsHonestPhenomenologicalStub + ARA P0 registry locks are lake-checkable. Stub applicability ⇏ discovery MoE, ⇏ lenr_proved, ⇏ any EQ-OPEN-* discharge. Complements EQ-HEAT-SIG-NC-01 / EQ-BBL-NR-01 / OpenObligations. Related santilli2007 remains cite-only."
+family: open_obligations_stubs
+fidelity_class: E1
+model_spec:
+  equation: \mathrm{PhenomenologicalTheoryStub}\land\neg\mathrm{inventedRate}\land E_{\mathrm{mW}}=0\land\neg\mathrm{discoveryMoe}\nRightarrow\mathrm{lenrProved}\lor\mathrm{EQ\text{-}OPEN}\,\mathrm{discharge};\quad
+    \mathrm{claimedMassDefect}_{\mathrm{label}}\nRightarrow\mathrm{wattage}
+  symbols:
+    PhenomenologicalTheoryStub: Registry stub contribution (Bool/Nat honesty fields)
+    inventedRate: hasInventedRateLaw (must stay false for stubs)
+    discoveryMoe: discovery-grade MoE underwrite flag
+    claimedMassDefect_label: author-claimed mass-defect milli-MeV label (not wattage driver)
+    lenrProved: global nature-proof token (stays false)
+  si_units: dimensionless (honesty / non-closure)
+  valid_domain: honesty and non-closure; EQ-OPEN rows stay OPEN
+  inputs:
+  - name: flag
+    unit: '1'
+    provenance_class: Simulated
+  outputs:
+  - name: open_flag
+    unit: '1'
+  assumptions:
+  - Stub modules invent no wattage and do not flip lenr_proved.
+  free_or_fitted_parameters: []
+  lean_declaration:
+  - LenrFormal.TheoryStubHonesty.PhenomenologicalTheoryStub
+  - LenrFormal.TheoryStubHonesty.santilliClaimedMassDefectMilliMeV
+  - LenrFormal.TheoryStubHonesty.IsHonestPhenomenologicalStub
+  - LenrFormal.TheoryStubHonesty.isHonestPhenomenologicalStub
+  - LenrFormal.TheoryStubHonesty.santilliIcnfStub
+  - LenrFormal.TheoryStubHonesty.santilli_stub_has_no_invented_rate
+  - LenrFormal.TheoryStubHonesty.santilli_stub_zero_watts
+  - LenrFormal.TheoryStubHonesty.santilli_stub_not_discovery_moe
+  - LenrFormal.TheoryStubHonesty.santilli_stub_is_honest
+  - LenrFormal.TheoryStubHonesty.claimed_mass_defect_label_is_not_wattage_driver
+  - LenrFormal.TheoryStubHonesty.santilli_claimed_mev_label_not_wattage
+  - LenrFormal.TheoryStubHonesty.phenomenological_stub_does_not_discharge_eq_open
+  - LenrFormal.TheoryStubHonesty.santilli_icnf_stub_does_not_discharge_eq_open
+  - LenrFormal.TheoryStubHonesty.araP0PhenomenologicalStubs
+  - LenrFormal.TheoryStubHonesty.ara_p0_stubs_all_honest
+  - LenrFormal.TheoryStubHonesty.ara_p0_stubs_do_not_flip_lenr
+  python_code_symbols:
+  - path: LENR_SIM_APP_v2/backend/app/physics_engine/theories/santilli_icnf.py
+    symbol: SantilliICNFTheory
+  dimensional_rule:
+    output: open_flag
+    expression: '1'
+  disagreements: []
+  model_fidelity: core_pilot
+  empirical_support: not_a_closure_claim
+  source_domain_limits:
+  - honesty and non-closure; EQ-OPEN rows stay OPEN
+  author_equations_vs_simulator_approximations: []
+  equation_citations:
+  - kadeisvili2013
+  - santilli2007
+  identifiability_warnings: []

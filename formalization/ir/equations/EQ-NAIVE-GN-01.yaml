@@ -17,3 +17,54 @@ lean_decls:
   - "LenrFormal.Phonon.naive_gN_fails_n1"
   - "LenrFormal.Phonon.naive_gN_fails_n40"
 notes: "Naive independent multi-phonon pathway is negligible. Alias of EQ-PHONON-NAIVE-01."
+family: phonon_mev_gap
+fidelity_class: E3
+model_spec:
+  equation: floor((1/2)^n) = 0 for n >= 1 in Nat
+  symbols:
+    g: naive coupling < 1
+    N: phonon order
+  si_units: dimensionless
+  valid_domain: positive phonon energy; naive independent-phonon product only
+  inputs:
+  - name: Q
+    unit: eV
+    provenance_class: LiteratureSummary
+  - name: hbar_omega
+    unit: eV
+    provenance_class: Simulated
+  outputs:
+  - name: N_phonon
+    unit: '1'
+  assumptions:
+  - N = Q / (hbar omega) is kinematics, not a discharge of EQ-OPEN-MEV-01.
+  free_or_fitted_parameters:
+  - phonon frequency
+  - coupling g
+  lean_declaration:
+  - LenrFormal.Phonon.naiveHalfPowFloor
+  - LenrFormal.Phonon.naive_gN_fails_n1
+  - LenrFormal.Phonon.naive_gN_fails_n40
+  python_code_symbols:
+  - path: LENR_SIM_APP_v2/backend/app/physics_engine/theories/hagelstein_phonon.py
+    symbol: phonon_energy_accounting
+  - path: LENR_SIM_APP_v2/backend/app/physics_engine/open_questions.py
+    symbol: _phonon_order
+  dimensional_rule:
+    output: N_phonon
+    expression: Q / hbar_omega
+  disagreements:
+  - Lean phononOrderN hardcodes q * 20 (0.05 eV); Python defaults to 10 THz (~0.041 eV).
+  - Lean naiveHalfPowFloor is a Nat floor artifact; Python uses g^N.
+  model_fidelity: core_pilot
+  empirical_support: not_a_closure_claim
+  source_domain_limits:
+  - positive phonon energy; naive independent-phonon product only
+  author_equations_vs_simulator_approximations:
+  - Lean phononOrderN hardcodes q * 20 (0.05 eV); Python defaults to 10 THz (~0.041 eV).
+  - Lean naiveHalfPowFloor is a Nat floor artifact; Python uses g^N.
+  equation_citations:
+  - hagelstein2025
+  identifiability_warnings:
+  - phonon frequency
+  - coupling g

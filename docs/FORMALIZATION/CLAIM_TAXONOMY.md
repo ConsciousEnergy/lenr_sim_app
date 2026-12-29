@@ -37,7 +37,7 @@ Overloaded paper symbols map to distinct IR / Lean names:
 | ID | Claim (short) | Paper | Code | Citation / label | Tag | Lean / IR |
 |----|---------------|-------|------|------------------|-----|-----------|
 | EQ-RYD-01 | \(E_n = -13.6\,\mathrm{eV}/n_{\mathrm{prin}}^2\); at \(n=10\), \(E=-0.136\,\mathrm{eV}\) | §2.1 | `physics/rydberg_matter.py` | hydrogen Rydberg (CODATA) | `THM` | `Rydberg.lean` / `rydberg.yaml` |
-| EQ-OVERLAP-01 | \(P_{\mathrm{overlap}} \approx (r_0/a)^3 e^{-2r_0/a}\) | §2.2 | `constants.py` `NUCLEAR_RADIUS_*` | model construct | `DEF` | `Overlap.lean` / `EQ-OVERLAP-01.yaml` |
+| EQ-OVERLAP-01 | \(P_{1s} = 1 - e^{-2x}(1+2x+2x^{2})\), \(x=r_0/a\), \(r_0=5\) fm; cubic form is a proxy | §2.2 | `constants.py` `NUCLEAR_RADIUS_*`, `proton_phase_model.py` | model construct | `DEF` | `Overlap.lean` / `EQ-OVERLAP-01.yaml` |
 | EQ-OVERLAP-02 | Ensemble \(R_{\mathrm{overlap\_count}} = N_{\mathrm{sites}}\, f_{\mathrm{attempt}}\, P_{\mathrm{overlap}}\) is an **upper-bound count** \([\mathrm{s^{-1}}]\), not a nuclear rate | §2.2 | `proton_phase_model.py` | model assumption | `AX` | `Overlap.lean` / `EQ-OVERLAP-02.yaml` |
 | EQ-FIELD-01 | \(E_{\mathrm{field}}=\Delta V/d\) (e.g. \(0.1\,\mathrm{V}/1\,\mathrm{nm}=10^8\,\mathrm{V/m}\)) | §2.3 | double-layer / QED paths | [23],[33] | `THM` | algebraic |
 | EQ-EC-THRESH-01 | \(p+e^-\to n+\nu_e\) threshold \(\Delta E\approx 0.782\,\mathrm{MeV}\) | §2.4 | `weak_interaction.py` | CODATA mass defect | `THM` | `WeakInteraction.lean` / `EQ-EC-THRESH-01.yaml` |
@@ -72,8 +72,8 @@ Overloaded paper symbols map to distinct IR / Lean names:
 | EQ-ASSEN-DOM-01 | Applicability requires \(U_e \ll E\) (Lean/code: \(U_e < E_{\mathrm{kin}}\); outside ⇒ `formula_claimed=false`) | §5A.3 | `screening_kernel.py`, `unified_lenr_model/screening.py` | Assenbaum domain | `THM` | `Assenbaum.lean` |
 | EQ-ASSEN-ACC-01 | F07 accuracy license \(U_e/E\le\varepsilon\) (ε=0.1; Lean: \(E_{\mathrm{kin}}>0 \land 10 U_e\le E_{\mathrm{kin}}\), meV with \(U_e\) ceil / \(E_{\mathrm{kin}}\) floor; shared boundary table `formalization/ir/boundary/assenbaum_accuracy.json`); else `approximation_not_licensed` / no physical Assenbaum | §5A.3 | `screening_kernel.py` | Assenbaum accuracy | `DEF` | `Assenbaum.lean` |
 | EQ-SCR-UE-01 | Material-dependent \(U_e\) ranges (not single 800 eV) | §2.1/2.8 | `screening_data.py` | raiola2002, … | `EMP`/`AX` | data |
-| EQ-COMP-01 | `grouped_max_confidence_product` then cap at \(10^5\) | software | `theory_pipeline.py` | RR composition | `THM` | `Composition.lean` |
-| EQ-COMP-02 | Intra-group mechanisms: max only (no product) | software | `THEORY_COMPOSITION_GROUPS` | RR | `THM` | `Composition.lean` |
+| EQ-COMP-01 | Eligible unique max of \(f\cdot\max(c,10^{-6})\); unresolved ties withhold the group; product then cap at \(10^5\) | software | `theory_pipeline.py`, `theory_group_selection.py` | RR composition | `THM` | `Composition.lean` |
+| EQ-COMP-02 | Intra-group mechanisms: unique confidence-weighted max only (no product); ties stay unresolved | software | `THEORY_COMPOSITION_GROUPS` | RR | `THM` | `Composition.lean` |
 | EQ-COLL-CAP-01 | Collective factor hard cap \(10^6\) | software | theory modules | **model assumption** | `AX` | — |
 | EQ-QDD-01 | D+D→⁴He \(Q\approx 23.8\,\mathrm{MeV}\) | §5.2.1 | miles / energy accounting | nuclear data | `THM` | `Miles.lean` |
 | EQ-MILES-CONV-01 | \(N_{\mathrm{He}}\approx P_{\mathrm{W}}/Q\) ⇒ \(\sim 2.63\times 10^{11}\) atoms/s/W at 23.8 MeV | §5.2.2 | `MILES_HEAT_HELIUM_RATE` | conversion identity | `THM` | `Miles.lean` |

@@ -1203,9 +1203,9 @@ class BubbleLatticeInteraction:
         each additionally gated on the loading ratio required for that phase.
 
         Note: ``ProtonPhaseModel.calculate_overlap_probability`` is deliberately not
-        used as the capture gate. Even after the density-form units fix (~9e-18
-        for a 10 a0 orbital), the nuclear-volume overlap is many orders below any
-        useful threshold, so the field criterion from the same theory section
+        used as the capture gate. The D8 hydrogenic 1s comparator is about
+        1.13e-15 at 5 fm and a 10 a0 orbital, many orders below the historical
+        1e-3 phase threshold, so the field criterion from the same theory section
         remains the capture gate. Overlap is still computed on the
         ``ProtonPhaseModel`` path for diagnostics.
 

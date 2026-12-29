@@ -5,14 +5,17 @@ Machine-checkable front-end for paper ↔ code ↔ Lean ↔ Wolfram.
 ## Layout
 
 - `equations/*.yaml` — one file per equation ID (or a tightly related cluster).
-- Schema fields: `id`, `latex`, `symbols`, `units`, `tag`, `paper_ref`, `code_refs`, `citation_keys`, `lean_target`, `lean_decls`, `adopted_value` (optional), `notes`.
+- Schema fields: `id`, `latex`, `symbols`, `units`, `tag`, `paper_ref`, `code_refs`, `citation_keys`, `lean_target`, `lean_decls`, `adopted_value` (optional), `code_symbols` (optional numeric bindings), `family`, `fidelity_class` (`E1`–`E4`), `model_spec`, `notes`.
+- `model_spec` records the equation, symbols, SI units, valid domain, inputs with provenance class, outputs with units, assumptions, free or fitted parameters, Lean declaration, Python symbols, and a dimensional rule whose output unit must follow from the inputs.
 - `lean_decls` is a nonempty list of fully qualified Lean names that must exist in `lean_target`. `THM` rows must include a `theorem` or `lemma`.
+- Theory modules with no IR row of their own, and comparison models kept outside the rate product, are listed in `declared_gaps/catalog.yaml`. Most of those entries are `E4`.
 
 ## Commands
 
 ```bash
 # From repo root
 python formalization/scripts/check_ir.py
+python formalization/scripts/check_model_specs.py
 python formalization/scripts/diff_code_literals.py
 ```
 

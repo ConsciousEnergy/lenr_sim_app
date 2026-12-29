@@ -21,3 +21,63 @@ lean_decls:
   - "LenrFormal.YieldAccounting.miles_emp_lacks_efficiency_not_Eligible"
   - "LenrFormal.YieldAccounting.expected_yield_bookkeeping_keeps_miles_emp_ineligible"
 notes: "AX honesty: EQ-OPEN-YIELD-01 affirmative discharge needs time-resolved simultaneous calorimetry + He with retention/collection efficiency provenance. Instantaneous Miles EMP band membership and EQ-YIELD-ACCT-01 expected-yield bookkeeping supply none of that. OpenQuestionBounds twins: ineligible_he_efficiency_does_not_close_q5 / miles_emp_without_efficiency_does_not_close_q5. Complements EQ-OPEN-YIELD-NC-01 / EQ-HEAT-SIG-NC-01. EQ-OPEN-YIELD-01 stays OPEN; lenr_proved stays false."
+family: heat_helium_yield
+fidelity_class: E2
+model_spec:
+  equation: \neg\mathrm{Eligible}(\mathrm{HeYieldEfficiencyProvenance})\nRightarrow q_5\mathrm{IntegratedYieldClosed};\quad
+    \mathrm{MilesEMP}\nRightarrow\mathrm{efficiencyProvenance}
+  symbols:
+    HeYieldEfficiencyProvenance: retention/collection efficiency + calibration + simultaneous heat+He
+      flags
+    Eligible: calibrated ∧ simultaneousHeatHe ∧ retention>0 ∧ collection>0
+    milesEmpLacksEfficiencyProvenance: instantaneous Miles EMP posture with zero efficiency provenance
+  si_units: dimensionless (honesty / non-closure)
+  valid_domain: duty in [0, 1]; deposited energy <= released energy for 0 <= eta <= 1
+  inputs:
+  - name: P_W
+    unit: W
+    provenance_class: Simulated
+  - name: Q_J
+    unit: J
+    provenance_class: LiteratureSummary
+  outputs:
+  - name: Ndot_He
+    unit: s^-1
+  assumptions:
+  - Miles conversion is an identity at 23.8 MeV, not integrated-yield closure.
+  - Cycles, Hz, seconds, and event counts stay separate units.
+  free_or_fitted_parameters:
+  - duty cycle
+  - channel Q
+  lean_declaration:
+  - LenrFormal.YieldAccounting.HeYieldEfficiencyProvenance
+  - LenrFormal.YieldAccounting.HeYieldEfficiencyProvenance.Eligible
+  - LenrFormal.YieldAccounting.milesEmpLacksEfficiencyProvenance
+  - LenrFormal.YieldAccounting.miles_emp_lacks_efficiency_not_Eligible
+  - LenrFormal.YieldAccounting.expected_yield_bookkeeping_keeps_miles_emp_ineligible
+  python_code_symbols:
+  - path: LENR_SIM_APP_v2/backend/app/physics_engine/discovery_grade_gap.py
+    symbol: discovery_grade_gap_bookkeeping
+  - path: LENR_SIM_APP_v2/backend/app/physics_engine/open_question_details.py
+    symbol: affirmative_underwrite_honesty
+  dimensional_rule:
+    output: Ndot_He
+    expression: P_W / Q_J
+  disagreements:
+  - Lean Miles locks a rounded 2627e8 beside the 2.63e11 governance value.
+  - Lean dutyCycleYield uses integer division with unbounded duty.
+  - consistency_calculator.py and bubble_simulated_duration.py are unmapped.
+  model_fidelity: core_pilot
+  empirical_support: not_a_closure_claim
+  source_domain_limits:
+  - duty in [0, 1]; deposited energy <= released energy for 0 <= eta <= 1
+  author_equations_vs_simulator_approximations:
+  - Lean Miles locks a rounded 2627e8 beside the 2.63e11 governance value.
+  - Lean dutyCycleYield uses integer division with unbounded duty.
+  - consistency_calculator.py and bubble_simulated_duration.py are unmapped.
+  equation_citations:
+  - miles1993
+  - mckubre2008
+  identifiability_warnings:
+  - duty cycle
+  - channel Q
