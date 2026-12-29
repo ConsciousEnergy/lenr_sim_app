@@ -24,3 +24,49 @@ code_symbols:
     path: LENR_SIM_APP_v2/backend/app/physics/weak_interaction.py
     symbol: G_F_GEV_INV2
 notes: "Integer lock of the PDG Fermi constant used by weak_interaction.py. Algebraic bookkeeping only; not a proof of condensed-matter EC or LENR."
+family: weak_ec
+fidelity_class: E2
+model_spec:
+  equation: G_F \approx 1.166\times 10^{-5}\,\mathrm{GeV}^{-2}
+  symbols:
+    G_F: Fermi coupling constant (PDG)
+  si_units: GeV^{-2}; Lean stores G_F × 10^8 as Nat 1166
+  valid_domain: electron energy at or above the kinematic threshold for capture bookkeeping
+  inputs:
+  - name: E_e
+    unit: eV
+    provenance_class: Simulated
+  - name: threshold
+    unit: eV
+    provenance_class: LiteratureSummary
+  outputs:
+  - name: sigma_ec
+    unit: m^2
+  assumptions:
+  - Fermi-theory envelopes are not condensed-matter EC proof.
+  free_or_fitted_parameters:
+  - G_F
+  lean_declaration:
+  - LenrFormal.WeakInteraction.gF_x1e8
+  - LenrFormal.WeakInteraction.gF_anchor
+  - LenrFormal.WeakInteraction.gF2_x1e16
+  - LenrFormal.WeakInteraction.gF2_is_square
+  python_code_symbols:
+  - path: LENR_SIM_APP_v2/backend/app/physics/weak_interaction.py
+    symbol: G_F_GEV_INV2
+  dimensional_rule:
+    output: sigma_ec
+    expression: m^2
+  disagreements:
+  - EQ-WL-MASS-01 remains taxonomy only.
+  model_fidelity: core_pilot
+  empirical_support: not_a_closure_claim
+  source_domain_limits:
+  - electron energy at or above the kinematic threshold for capture bookkeeping
+  author_equations_vs_simulator_approximations:
+  - EQ-WL-MASS-01 remains taxonomy only.
+  equation_citations:
+  - paper_2_4
+  - pdg_fermi_constant
+  identifiability_warnings:
+  - G_F

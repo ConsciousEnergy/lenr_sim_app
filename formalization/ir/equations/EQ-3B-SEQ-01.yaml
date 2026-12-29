@@ -15,3 +15,49 @@ lean_decls:
   - "LenrFormal.NBody.threeBodySequence"
   - "LenrFormal.NBody.defaultThreeBodyConversionMillionths"
 notes: "Not Faddeev three-body. Reopens EQ-OPEN-EC-01."
+family: nbody_tsc
+fidelity_class: E3
+model_spec:
+  equation: three_body := sequential p+e then n+d; eta_conv default 1e-6
+  symbols:
+    eta_conv: conversion probability
+  si_units: dimensionless
+  valid_domain: author-hypothesis TSC and trap bookkeeping; not a discharged nuclear rate
+  inputs:
+  - name: n_sites
+    unit: m^-3
+    provenance_class: Simulated
+  - name: Gamma
+    unit: s^-1
+    provenance_class: Simulated
+  outputs:
+  - name: R_trap
+    unit: m^-3/s
+  assumptions:
+  - TSC and 3-body rows keep author-hypothesis labels.
+  free_or_fitted_parameters:
+  - trap separation
+  - occupation factors
+  lean_declaration:
+  - LenrFormal.NBody.ThreeBodyStage
+  - LenrFormal.NBody.threeBodySequence
+  - LenrFormal.NBody.defaultThreeBodyConversionMillionths
+  python_code_symbols:
+  - path: LENR_SIM_APP_v2/backend/app/physics_engine/unified_lenr_model/reaction_rate_engine.py
+    symbol: compute_three_body_rate
+  dimensional_rule:
+    output: R_trap
+    expression: n_sites * Gamma
+  disagreements:
+  - um/tsc_formation_yield.py is unmapped.
+  model_fidelity: core_pilot
+  empirical_support: not_a_closure_claim
+  source_domain_limits:
+  - author-hypothesis TSC and trap bookkeeping; not a discharged nuclear rate
+  author_equations_vs_simulator_approximations:
+  - um/tsc_formation_yield.py is unmapped.
+  equation_citations:
+  - widomlarsen2006
+  identifiability_warnings:
+  - trap separation
+  - occupation factors

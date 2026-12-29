@@ -8,6 +8,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 ### Changed
+- Equation IR rows now carry a unit-checked model specification: family,
+  fidelity class E1–E4, SI inputs and outputs, provenance class, Lean
+  declaration, and Python symbols. D8 composition eligibility, tie rule, and
+  confidence definition are recorded on the composition rows. Overlap uses
+  the hydrogenic 1s comparator at 5 fm; the cubic proxy and unlicensed
+  screening factor stay labelled separately. Theory modules with no IR row
+  are inventoried in the declared-gap catalog. Lean mismatch repairs stay
+  with the later fidelity slice. Markers stay **0.4.4-beta**. `lenr_proved`
+  stays false; `EQ-OPEN-*` stay OPEN.
+
 - Stored runs keep observables provenance, reaction identity records, and the
   typed result block, so a saved fusion rate retains its model ID and rate
   status. Analytics leaves missing fusion rate, temperature, and pressure

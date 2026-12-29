@@ -40,7 +40,6 @@ def test_composition_ir_and_lean_match_selection() -> None:
     _table("composition")
 
 
-@known_gap("overlap", OWNER)
 def test_overlap_uses_normalized_comparator_at_shared_radius() -> None:
     radius = CONTRACT["model_choices"]["overlap_radius_m"]
     assert radius == NUCLEAR_RADIUS_M

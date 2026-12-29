@@ -17,3 +17,47 @@ lean_decls:
   - "LenrFormal.WorkingHypothesis.geometryIsFccTetrahedral"
   - "LenrFormal.WorkingHypothesis.occupationNat"
 notes: "Speculative coupled hypothesis ledger. Does not discharge EQ-OPEN-*."
+family: working_hypothesis
+fidelity_class: E1
+model_spec:
+  equation: \mathrm{WH\text{-}ENP\text{-}01}\colon\text{shared geometry, occupation, operator for Q1--Q3}
+  symbols:
+    WH_ENP_01: coupled working hypothesis identifier
+  si_units: dimensionless
+  valid_domain: working-hypothesis bookkeeping; does not close EQ-OPEN rows
+  inputs:
+  - name: S
+    unit: '1'
+    provenance_class: Simulated
+  outputs:
+  - name: P_N
+    unit: '1'
+  assumptions:
+  - Working-hypothesis bounds are honesty locks.
+  free_or_fitted_parameters:
+  - Huang-Rhys S
+  - Dicke volume
+  lean_declaration:
+  - LenrFormal.WorkingHypothesis.hypothesisId
+  - LenrFormal.WorkingHypothesis.geometryIsFccTetrahedral
+  - LenrFormal.WorkingHypothesis.occupationNat
+  python_code_symbols:
+  - path: LENR_SIM_APP_v2/backend/app/physics_engine/working_hypothesis.py
+    symbol: compute_working_hypothesis
+  - path: LENR_SIM_APP_v2/backend/app/physics_engine/open_questions.py
+    symbol: build_open_questions
+  dimensional_rule:
+    output: P_N
+    expression: '1'
+  disagreements: []
+  model_fidelity: core_pilot
+  empirical_support: not_a_closure_claim
+  source_domain_limits:
+  - working-hypothesis bookkeeping; does not close EQ-OPEN rows
+  author_equations_vs_simulator_approximations: []
+  equation_citations:
+  - hagelstein2025
+  - takahashi2016
+  identifiability_warnings:
+  - Huang-Rhys S
+  - Dicke volume

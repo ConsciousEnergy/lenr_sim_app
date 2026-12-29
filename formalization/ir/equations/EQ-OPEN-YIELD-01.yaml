@@ -21,3 +21,43 @@ lean_decls:
   - "LenrFormal.OpenObligations.q5IntegratedYieldClosed"
   - "LenrFormal.OpenObligations.positive_yield_discrepancy_implies_q5_not_closed"
 notes: "This obligation remains open. Instantaneous Miles EMP (~2×) is not integrated-yield closure. See EQ-OPEN-YIELD-BAND-01; EQ-OPEN-YIELD-NC-01 proves Miles band membership does not discharge Q5 (bound, not closure); EQ-YIELD-MILES-EMP-NC-01 (BDS-395) densifies ~2× heat/He EMP kinds ⇏ IntegratedYieldDischarge / lenr_proved; EQ-YIELD-ACCT-01 is expected-yield duty bookkeeping only. Distinct from EQ-YIELD-EFF-NC-01 (efficiency provenance). EQ-YIELD-SIMULT-NC-01 (BDS-400) densifies non-simultaneous / efficiency-less He+calorimetry pairing ⇏ SimultaneousPairedYieldDischarge. Affirmative would-close-if densification lives in companion EQ-OPEN-AFFIRM-01 (Q5AffirmativeUnderwrite: ΔN=0 AND simultaneous heat+He AND efficiency provenance; zero-remainder alone is not Eligible). EQ-HEAT-SIG-NC-01 (BDS-362) proves cite-gated DiscoveryGradeAnalytics (nonempty citations + verified pairing + ≥5σ) still does not underwrite Q5 closure. ISSUE_LEDGER 'FIXED' means a paper section was written, not that this obligation is discharged."
+family: open_obligations_stubs
+fidelity_class: E1
+model_spec:
+  equation: Q_5\text{ closed} \iff \Delta N_{^4\mathrm{He},\mathrm{integrated}} = 0
+  symbols:
+    Delta_N_He4_integrated: integrated He-4 yield discrepancy
+  si_units: atoms (integer-scaled bookkeeping)
+  valid_domain: honesty and non-closure; EQ-OPEN rows stay OPEN
+  inputs:
+  - name: flag
+    unit: '1'
+    provenance_class: Simulated
+  outputs:
+  - name: open_flag
+    unit: '1'
+  assumptions:
+  - Stub modules invent no wattage and do not flip lenr_proved.
+  free_or_fitted_parameters: []
+  lean_declaration:
+  - LenrFormal.OpenObligations.q5IntegratedYieldClosed
+  - LenrFormal.OpenObligations.positive_yield_discrepancy_implies_q5_not_closed
+  python_code_symbols:
+  - path: LENR_SIM_APP_v2/backend/app/physics_engine/open_question_details.py
+    symbol: build_integrated_yield_question
+  - path: LENR_SIM_APP_v2/backend/app/physics_engine/open_questions.py
+    symbol: build_open_questions
+  dimensional_rule:
+    output: open_flag
+    expression: '1'
+  disagreements: []
+  model_fidelity: core_pilot
+  empirical_support: not_a_closure_claim
+  source_domain_limits:
+  - honesty and non-closure; EQ-OPEN rows stay OPEN
+  author_equations_vs_simulator_approximations: []
+  equation_citations:
+  - miles1993
+  - mckubre2008
+  - paper_5A_5
+  identifiability_warnings: []

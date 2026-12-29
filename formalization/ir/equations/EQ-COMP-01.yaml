@@ -1,13 +1,17 @@
 id: EQ-COMP-01
-latex: "f_total = min( product_g max_{i in g}(f_i * c_i), 1e5 )"
+latex: "f_total = min( product_g f_{selected,g}, 1e5 ); eligible i selected by unique max(f_i * max(c_i, 1e-6)); a tied maximum withholds the group"
 symbols:
   f_total: "composed enhancement"
+  f_i: "enhancement factor of an eligible contribution"
+  c_i: "rubric weighted_score copied onto contribution.confidence"
   MAX_ENHANCEMENT_FACTOR: "1e5"
+  confidence_floor: "1e-6 selection floor; not a probability"
 units: "dimensionless"
 tag: THM
 paper_ref: "software composition; §2.8 band"
 code_refs:
   - LENR_SIM_APP_v2/backend/app/physics_engine/theory_pipeline.py
+  - LENR_SIM_APP_v2/backend/app/physics_engine/theory_group_selection.py
   - LENR_SIM_APP_v2/backend/app/physics_engine/constants.py
 citation_keys:
   - model_assumption_RR001
@@ -18,4 +22,62 @@ lean_decls:
   - "LenrFormal.Composition.cap_value"
 adopted_value:
   MAX_ENHANCEMENT_FACTOR: 100000
-notes: "grouped_max_confidence_product + cap."
+notes: "D8 composition: eligibility first (applicable, not a D17 uncalibrated scaling, not omitted, finite non-negative factor), then a unique maximum of enhancement_factor * max(confidence, 1e-6). Confidence is the rubric weighted_score. An unresolved tie withholds the group multiplier and lists every tied theory. Selected group factors multiply, then the product is capped at MAX_ENHANCEMENT_FACTOR. Lean Composition still scores uncapped Nat winners and omits confidence; that disagreement stays visible until the Lean fidelity slice."
+family: composition
+fidelity_class: E3
+model_spec:
+  equation: f_total = min( product_g f_{selected,g}, 1e5 ); eligible i selected by unique max(f_i * max(c_i,
+    1e-6)); a tied maximum withholds the group
+  symbols:
+    f_total: composed enhancement
+    f_i: enhancement factor of an eligible contribution
+    c_i: rubric weighted_score copied onto contribution.confidence
+    MAX_ENHANCEMENT_FACTOR: 1e5
+    confidence_floor: 1e-6 selection floor; not a probability
+  si_units: dimensionless
+  valid_domain: eligible contributions only; unique group winner or an unresolved tie
+  inputs:
+  - name: f_i
+    unit: '1'
+    provenance_class: Simulated
+  - name: c_i
+    unit: '1'
+    provenance_class: Simulated
+  outputs:
+  - name: f_total
+    unit: '1'
+  assumptions:
+  - 'Eligibility: applicable, not a D17 uncalibrated scaling, not omitted, finite non-negative factor.'
+  - Confidence is the rubric weighted_score. Selection uses max(confidence, 1e-6).
+  - A tied maximum withholds the group multiplier and lists every tied theory.
+  - Pipeline and bubble-lattice totals are separate engines and must not be multiplied.
+  free_or_fitted_parameters:
+  - MAX_ENHANCEMENT_FACTOR = 1e5
+  lean_declaration:
+  - LenrFormal.Composition.composeCapped
+  - LenrFormal.Composition.composeCapped_le_max
+  - LenrFormal.Composition.cap_value
+  python_code_symbols:
+  - path: LENR_SIM_APP_v2/backend/app/physics_engine/theory_pipeline.py
+    symbol: THEORY_COMPOSITION_GROUPS
+  - path: LENR_SIM_APP_v2/backend/app/physics_engine/theory_group_selection.py
+    symbol: combine_grouped_contributions
+  - path: LENR_SIM_APP_v2/backend/app/physics_engine/constants.py
+    symbol: MAX_ENHANCEMENT_FACTOR
+  dimensional_rule:
+    output: f_total
+    expression: '1'
+  disagreements:
+  - Lean Composition omits confidence, eligibility, and the unresolved-tie rule.
+  - EQ-COMP-03 still records the illegal product of two capped engines.
+  model_fidelity: core_pilot
+  empirical_support: not_a_closure_claim
+  source_domain_limits:
+  - eligible contributions only; unique group winner or an unresolved tie
+  author_equations_vs_simulator_approximations:
+  - Lean Composition omits confidence, eligibility, and the unresolved-tie rule.
+  - EQ-COMP-03 still records the illegal product of two capped engines.
+  equation_citations:
+  - model_assumption_RR001
+  identifiability_warnings:
+  - MAX_ENHANCEMENT_FACTOR = 1e5

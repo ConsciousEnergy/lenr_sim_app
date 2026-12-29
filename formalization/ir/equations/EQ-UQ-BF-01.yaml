@@ -26,3 +26,51 @@ notes: >
   ExpHom-conditioned multiplicative cocycle / reciprocal / swap identities are
   proved under the DEF; still not MCMC or empirical proof. Odds do not flip
   EQ-OPEN-* rows or set lenr_proved.
+family: decision_oracle
+fidelity_class: E2
+model_spec:
+  equation: Bayes factor approx exp(log_evidence_i - log_evidence_j)
+  symbols:
+    BF: approximate Bayes factor
+  si_units: dimensionless
+  valid_domain: priors on the declared hypothesis set; zero prior stays zero
+  inputs:
+  - name: prior
+    unit: '1'
+    provenance_class: Simulated
+  outputs:
+  - name: posterior_weight
+    unit: '1'
+  assumptions:
+  - Default priors are skeptical model assumptions.
+  free_or_fitted_parameters:
+  - ANCHORED_PRIORS
+  lean_declaration:
+  - LenrFormal.Decision.logBayesFactor
+  - LenrFormal.Decision.approxBayesFactor
+  - LenrFormal.Decision.ExpHom
+  - LenrFormal.Decision.log_bayes_factor_self_zero
+  - LenrFormal.Decision.log_bayes_factor_antisymm
+  - LenrFormal.Decision.log_bayes_factor_cocycle
+  - LenrFormal.Decision.approx_bayes_factor_self_consistent
+  - LenrFormal.Decision.approx_bayes_factor_multiplicative_cocycle
+  - LenrFormal.Decision.approx_bayes_factor_reciprocal
+  - LenrFormal.Decision.approx_bayes_factor_swap
+  python_code_symbols:
+  - path: LENR_SIM_APP_v2/backend/app/physics_engine/decision_oracle.py
+    symbol: log_bayes_factor
+  dimensional_rule:
+    output: posterior_weight
+    expression: '1'
+  disagreements:
+  - Python has 5 hypotheses; Lean encodes only the 4 nonzero default priors.
+  model_fidelity: core_pilot
+  empirical_support: not_a_closure_claim
+  source_domain_limits:
+  - priors on the declared hypothesis set; zero prior stays zero
+  author_equations_vs_simulator_approximations:
+  - Python has 5 hypotheses; Lean encodes only the 4 nonzero default priors.
+  equation_citations:
+  - model_assumption_decision_priors
+  identifiability_warnings:
+  - ANCHORED_PRIORS

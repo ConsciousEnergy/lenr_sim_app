@@ -17,3 +17,47 @@ lean_decls:
   - "LenrFormal.WorkingHypothesis.floorIdentity"
   - "LenrFormal.WorkingHypothesis.floor_is_threshold"
 notes: "Floor identity is WhenHow.thresholdCrossed. Two-body log10 N = -40 remains a non-closure theorem."
+family: working_hypothesis
+fidelity_class: E1
+model_spec:
+  equation: R_{\mathrm{obs}}=P_{\mathrm{W}}/(Q V)\land\mathrm{threshold}\iff R_{\mathrm{mode}}\ge R_{\mathrm{obs}}
+  symbols:
+    R_obs: calorimetric volumetric floor
+    P_W: excess power
+    V: active volume
+  si_units: s^{-1} m^{-3}
+  valid_domain: working-hypothesis bookkeeping; does not close EQ-OPEN rows
+  inputs:
+  - name: S
+    unit: '1'
+    provenance_class: Simulated
+  outputs:
+  - name: P_N
+    unit: '1'
+  assumptions:
+  - Working-hypothesis bounds are honesty locks.
+  free_or_fitted_parameters:
+  - Huang-Rhys S
+  - Dicke volume
+  lean_declaration:
+  - LenrFormal.WorkingHypothesis.floorIdentity
+  - LenrFormal.WorkingHypothesis.floor_is_threshold
+  python_code_symbols:
+  - path: LENR_SIM_APP_v2/backend/app/physics_engine/working_hypothesis.py
+    symbol: compute_working_hypothesis
+  - path: LENR_SIM_APP_v2/backend/app/physics_engine/open_questions.py
+    symbol: build_open_questions
+  dimensional_rule:
+    output: P_N
+    expression: '1'
+  disagreements: []
+  model_fidelity: core_pilot
+  empirical_support: not_a_closure_claim
+  source_domain_limits:
+  - working-hypothesis bookkeeping; does not close EQ-OPEN rows
+  author_equations_vs_simulator_approximations: []
+  equation_citations:
+  - miles1993
+  identifiability_warnings:
+  - Huang-Rhys S
+  - Dicke volume
