@@ -193,9 +193,9 @@ class PiantelliNiHTheory:
             is_applicable=True,
             confidence=confidence,
             references=[
-                "Focardi S. & Piantelli F. (1998) Nuovo Cimento A 111, 1233",
-                "Piantelli F. (2012) Patent WO2012147045A1",
-                "Focardi S. et al. (1994) Proc. ICCF-4, EPRI TR-104188",
+                "Focardi S. & Piantelli F. (1998) Nuovo Cimento A 111, 1233 — focardi1998",
+                "Piantelli F. (2012) Patent WO2012147045A1 — piantelli2012",
+                "Focardi S. et al. (1994) Proc. ICCF-4, EPRI TR-104188 — focardi1994",
             ],
         )
 
@@ -206,8 +206,8 @@ class PiantelliNiHTheory:
             description=self.description,
             configurable_parameters=self.configurable_parameters,
             references=[
-                "Focardi S. & Piantelli F. (1998) Nuovo Cimento A 111, 1233",
-                "Piantelli F. (2012) Patent WO2012147045A1",
+                "Focardi S. & Piantelli F. (1998) Nuovo Cimento A 111, 1233 — focardi1998",
+                "Piantelli F. (2012) Patent WO2012147045A1 — piantelli2012",
             ],
             category="engineering",
         )

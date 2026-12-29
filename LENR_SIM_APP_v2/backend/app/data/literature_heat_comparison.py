@@ -38,6 +38,8 @@ COMPARISON_IDS: tuple[str, ...] = (
 KASAGI_DISCOVERY_PAIR_IDS = frozenset(
     {"kasagi-nicu-radiant-2026", "kasagi-ni-radiant-2026"}
 )
+HISTORICAL_DISCOVERY_PAIR_IDS = KASAGI_DISCOVERY_PAIR_IDS
+KASAGI_STUDY_ID = "10.70923/001c.163335"
 
 HONESTY = (
     "Literature Q, typed MoE class, and pairing status sit beside model "
@@ -78,7 +80,7 @@ def family_for_literature_id(literature_id: Optional[str]) -> Optional[str]:
 def _pairing_status(fields: Mapping[str, Any]) -> str:
     if fields.get("sigma_q_w") is None:
         return "sigma_q_absent"
-    if fields.get("moe_sigma_q_pairing_verified"):
+    if fields.get("moe_sigma_q_pairing_verified") is True:
         return "verified"
     return "unverified"
 
@@ -110,15 +112,18 @@ def comparison_row(record: Mapping[str, Any]) -> Dict[str, Any]:
         "moe_provenance": fields.get("moe_provenance"),
         "moe_citation_keys": list(fields.get("moe_citation_keys") or []),
         "pairing_status": pairing,
-        "moe_sigma_q_pairing_verified": bool(
-            fields.get("moe_sigma_q_pairing_verified")
-        ),
+        "moe_sigma_q_pairing_verified": fields.get("moe_sigma_q_pairing_verified") is True,
         "s_heat": analytics.get("s_heat"),
         "discovery_grade_eligible": bool(
             analytics.get("discovery_grade_eligible")
         ),
-        "discovery_grade_calorimetry_pair": literature_id
-        in KASAGI_DISCOVERY_PAIR_IDS,
+        "discovery_grade_calorimetry_pair": bool(
+            analytics.get("discovery_grade_eligible")
+        ),
+        "historical_discovery_pair": literature_id in HISTORICAL_DISCOVERY_PAIR_IDS,
+        "study_id": record.get("study_id") or (
+            KASAGI_STUDY_ID if literature_id.startswith("kasagi-") else record.get("doi")
+        ),
         "miles_two_scales": is_miles,
         "miles_band_mev_per_he": "24±4" if is_miles else None,
         "claim_tier_raised": False,
@@ -177,10 +182,16 @@ def literature_heat_comparison_board() -> Dict[str, Any]:
         for row in rows
         if row["discovery_grade_calorimetry_pair"]
     ]
+    study_ids = sorted({str(row.get("study_id")) for row in rows if row.get("study_id")})
     return {
         "schema": BOARD_SCHEMA,
         "rows": rows,
         "n_rows": len(rows),
+        "n_studies": len(study_ids),
+        "study_ids": study_ids,
+        "kasagi_study_id": KASAGI_STUDY_ID,
+        "kasagi_study_count": 1,
+        "historical_discovery_pair_ids": sorted(HISTORICAL_DISCOVERY_PAIR_IDS),
         "kasagi_discovery_grade_pair_ids": kasagi_pairs,
         "n_discovery_grade_calorimetry_pairs": len(kasagi_pairs),
         "only_discovery_grade_calorimetry_pairs_in_tree": True,

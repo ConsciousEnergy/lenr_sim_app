@@ -1394,3 +1394,140 @@ These `AuthorYear` keys resolve claims in the companion app and `docs/REVIEW_202
 - **[ishikawa2004]** Ishikawa, T., Paradis, P.-F., & Saita, Y. (2004). Thermophysical Property Measurements of Molten Nickel Using an Electrostatic Levitation Furnace. *Journal of the Japan Institute of Metals*, 68, 781–786. ESL liquid-Ni density / thermophysics for `liquid_phase_ni` \(T_m\) planning. DOI: [10.2320/jinstmet.68.781](https://doi.org/10.2320/jinstmet.68.781)
 - **[rsc_ni]** Royal Society of Chemistry. Periodic Table — Nickel. Elemental \(T_m = 1728\,\mathrm{K}\) anchor for `liquid_phase_ni`. [periodic-table.rsc.org/element/28/nickel](https://periodic-table.rsc.org/element/28/nickel)
 
+### Citation registry (v0.4.4 provenance)
+
+Keys used by equation IR, curated datasets, and theory-module references. A catalog-source-only or unresolved line is not a recovered bibliography. Listing a key does not raise claim_tier or close EQ-OPEN-*.
+
+- **[Assenbaum1987]** Assenbaum, H. J., Langanke, K. and Rolfs, C. (1987). Z. Phys. A 327, 461. IR key spelling retained.
+- **[CODATA_rydberg]** CODATA Rydberg-constant anchor used by EQ-RYD-01. Edition year was not recovered in this slice.
+- **[Cambridge]** Davidson (2001) Intro. to MHD
+- **[Hill]** Sutton & Sherman (1965) Engineering MHD, McGraw-Hill
+- **[adr_liquid_phase_pd_ni]** Internal ADR_LIQUID_PHASE_PD_NI reference used by the liquid-phase Pd/Ni helpers. Not a publication.
+- **[assenbaum1993]** IR key on EQ-PRED-02. No Assenbaum 1993 bibliography line was found in the paper, traceability matrix, or module references. Left unresolved.
+- **[berlinguette2019]** Berlinguette, C. P. et al. (2019). Revisiting the cold case of cold fusion. Nature 570, 45-51. doi:10.1038/s41586-019-1256-6
+- **[brenner_sbsl_rev_mod_phys_2002]** Brenner, Hilgenfeldt and Lohse, Rev. Mod. Phys. 74, 425 (2002). Citation string already used by collapse_calculated_bounds.
+- **[brillouin2012]** Catalog source string: Brillouin Energy Corp.. A fuller bibliography was not recovered in this slice.
+- **[bush1991]** Bush B.F. et al. (1991) J. Electroanal. Chem. 304, 271
+- **[cagran2006]** Cagran, C. and Pottlacher, G. (2006). Thermophysical Properties of Palladium. Platinum Metals Rev. 50, 144-149. doi:10.1595/147106706X129079
+- **[casimir1948]** Casimir, H. B. G. (1948). Proc. K. Ned. Akad. Wet. 51, 793.
+- **[caughlan1988]** Caughlan & Fowler (1988) At. Data Nucl. Data Tables 40, 283
+- **[celani2019]** Catalog source string: Celani et al., JCMNS 29 (2019) 52-74. A fuller bibliography was not recovered in this slice.
+- **[chubb1990]** Chubb T.A. & Chubb S.R. (1990) Fusion Technology 17, 710
+- **[chubb1994]** Chubb S.R. & Chubb T.A. (1994) Trans. Am. Nucl. Soc. 71, 302
+- **[chubb2004]** Catalog source string: Chubb & Chubb, Fusion Technology. A fuller bibliography was not recovered in this slice.
+- **[chubb2005]** Chubb S.R. (2005) Proc. ICCF-11, 646
+- **[cleanplanet2018]** Catalog source string: Clean Planet Inc.. A fuller bibliography was not recovered in this slice.
+- **[conservation]** Model conservation note on EQ-WH-PART-02. Not a publication.
+- **[czerski2022]** Czerski et al., Phys. Rev. C 106, L011601 (2022)
+- **[czerski2024a]** Czerski et al., Observation of Thermal Deuteron-Deuteron Fusion in Ion Tracks, arXiv:2409.02112
+- **[czerski2026]** Thulichery et al., Zakopane 2026 / ICCF-27 thermal-spike talks
+- **[davidson2001]** Davidson P.A. (2001) An Intro. to MHD, Cambridge Univ. Press
+- **[degroot1962]** de Groot S.R. & Mazur P. (1962) Non-Equilibrium Thermodynamics
+- **[delgiudice1998]** Del Giudice & Preparata (1998), J. Biol. Phys. 24, 121-137
+- **[delgiudice2005]** Del Giudice E. et al. (2005), Electromagnetic Biology and Medicine
+- **[deninno1995]** Catalog source string: De Ninno et al., ENEA. A fuller bibliography was not recovered in this slice.
+- **[driven_beam_mh_null]** LENR_SIM F08 honesty null. Synthetic catalog record, not a publication.
+- **[dubridge1932]** DuBridge, L. A. and Roehr, W. W. (1932). Photoelectric and thermionic properties of palladium. Phys. Rev. 39, 99. doi:10.1103/PhysRev.39.99
+- **[flannigan_suslick_nature_2005]** Flannigan and Suslick, Nature 2005, emission-band anchor named in collapse_calculated_bounds. Title and pages were not recovered in this slice.
+- **[fleischmann1989]** Fleischmann, M. and Pons, S. (1989). Electrochemically induced nuclear fusion of deuterium. J. Electroanal. Chem. 261, 301-308. doi:10.1016/0022-0728(89)80006-3
+- **[focardi1994]** Focardi S. et al. (1994) Proc. ICCF-4, EPRI TR-104188
+- **[focardi1998]** Focardi S. & Piantelli F. (1998) Nuovo Cimento A 111, 1233
+- **[fox1933]** Fox, G. W., & Bowie, R. M. (1933). A New Method for Determining the Thermionic Work Functions of Metals and Its Application to Nickel. *Physical Review*, 44, 345–348. Ni Richardson \(A \approx 1.38\times10^3\,\mathrm{A\,cm^{-2}\,K^{-2}}\) anchor for `liquid_phase_ni` (solid surface). DOI: [10.1103/PhysRev.44.345](https://doi.org/10.1103/PhysRev.44.345)
+- **[gamow1928]** Gamow, G. (1928). Z. Phys. 51, 204.
+- **[groot1962]** de Groot S.R. & Mazur P. (1962) Non-Equilibrium Thermodynamics
+- **[guffey2016]** Guffey et al. (2016) JCMNS 20 [dual-laser heat non-replication]
+- **[hagelstein2010]** Hagelstein, P. L. (2010). Lattice-induced nuclear excitation and energy release. Naturwissenschaften 97, 345-352. Cited by hagelstein_phonon.
+- **[hagelstein2010a]** Legacy module phonon_coupling_legacy cites Hagelstein P.L. (2010) J. Cond. Mat. Nucl. Phys. 3, 41. The inspected JCMNS 3 (2010) 41-49 article at that location is Hagelstein, Secondary Neutron Yield in the Presence of Energetic Alpha Particles in PdD, doi:10.70923/001c.72119. That article is not the Naturwissenschaften phonon paper cited as hagelstein2010. The legacy module text was not retargeted.
+- **[hagelstein2012]** Hagelstein P.L. (2012) J. Condensed Matter Nucl. Sci. 12, 18
+- **[hagelstein2015]** Hagelstein P.L. & Chaudhary I.U. (2015) JCMNS 16, 46
+- **[hagelstein2025]** Hagelstein phonon-coupling / lossy spin-boson key used by IR and hagelstein_phonon. The catalog row hagelstein-phonon-2010 still carries this key; its catalog source is ICCF-15, and no single ICCF-15 replacement was selected.
+- **[hartmann1937]** Hartmann J. (1937) Kgl. Danske Videnskab. Mat.-Fys. Medd. 15(6)
+- **[heisenberg_euler_1936]** Heisenberg-Euler effective Lagrangian, named in bubble_lattice_interaction. The key year is 1936; a fuller bibliographic line was not recovered in this slice.
+- **[higashizono2009]** Higashizono Y. et al. (2009) Proc. ICCF-15, 435
+- **[holmlid2013]** Holmlid, L. (2013). Direct observation of particles >10 MeV/u from ultra-dense deuterium. arXiv:1302.2781.
+- **[holmlid2015]** Holmlid, L. (2015). Neutral multi-MeV/u particles from laser-induced processes. Catalogued as arXiv:1508.01332 in holmlid_udh.
+- **[huba2003]** Huba J.D. (2003) Space Sci. Rev. 107, 175–190 — Hall MHD
+- **[hylenr2026]** Catalog source string: ICCF-27 presentation; 22 Sep 2026 press. A fuller bibliography was not recovered in this slice.
+- **[ichimaru1993]** Ichimaru S. (1993), Rev. Mod. Phys. 65, 255
+- **[ishikawa2004]** Ishikawa, T., Paradis, P.-F. and Saita, Y. (2004). Thermophysical Property Measurements of Molten Nickel Using an Electrostatic Levitation Furnace. J. Jpn. Inst. Met. 68, 781-786. doi:10.2320/jinstmet.68.781
+- **[iwamura2002]** Iwamura, Y. et al. (2002). Elemental analysis of Pd complexes: effects of D2 gas permeation. Jpn. J. Appl. Phys. 41, 4642. doi:10.1143/JJAP.41.4642. This key remains on iwamura-sr-mo-2006 because the ICCF-12 source named on that row was not uniquely identified.
+- **[iwamura2004]** Iwamura Y. et al. (2004) Proc. ICCF-11, 339
+- **[kadeisvili2013]** Kadeisvili, J. V., Lynch, C., & Yang, Y. (2013). Confirmations of Santilli’s Intermediate Controlled Nuclear Fusion of Deuterium and Carbon Into Nitrogen Without Harmful Radiations. *Open Physical Chemistry Journal*, 5, 17–27. Primary source for the speculative `santilli_icnf` phenomenological stub; does **not** prove LENR.
+- **[kasagi2026]** Kasagi, J. et al. (2026). Radiation calorimetry of NiCu multilayer films. J. Condensed Matter Nucl. Sci. 41, 62-72. doi:10.70923/001c.163335
+- **[kim2009]** Kim, Y. E. (2009). Theory of Bose-Einstein condensation mechanism for deuteron-induced nuclear reactions. Naturwissenschaften 96, 803-811.
+- **[kim2012]** Kim Y.E. & Ward T.E. (2012) JCMNS 6, 101
+- **[kim2013]** Kim Y.E. (2013) J. Condensed Matter Nucl. Sci. 13, 265
+- **[klimchitskaya2009]** Klimchitskaya G.L. et al. (2009), Rev. Mod. Phys. 81, 1827
+- **[larsenwidom2008]** Larsen L. & Widom A. (2008) arXiv:0709.3905
+- **[letts2003]** Letts D. & Cravens D. (2003) Proc. ICCF-10, 159
+- **[letts2006]** Letts D. (2006) Proc. ICCF-12, 159
+- **[letts2009]** Letts D. & Hagelstein P.L. (2009) Proc. ICCF-14, 265
+- **[lifshitz1956]** Lifshitz E.M. (1956), Sov. Phys. JETP 2, 73
+- **[lindemuth1983]** Lindemuth & Kirkpatrick (1983) Nucl. Fusion 23, 263
+- **[matsumoto1992]** Matsumoto T. (1992) Fusion Technology 22, 164
+- **[matsumoto1995]** Matsumoto T. (1995) Fusion Technology 27, 235
+- **[matsumoto1999]** Matsumoto T. collected Nattoh / ENR / ENC papers (1989–1999)
+- **[matsumoto2000]** Matsumoto T. (2000) J. New Energy 5(1), 23
+- **[mckubre1998]** McKubre, M. C. H. and Tanzella, F. L. (1998). Materials issues of loading deuterium into palladium and the association with excess heat production. Proc. ICCF-7, Vancouver, 230.
+- **[mckubre2000]** IR key on EQ-PRED-02. No McKubre 2000 bibliography line was found in the paper, traceability matrix, or module references. Left unresolved.
+- **[mckubre2008]** McKubre, M. C. H. (2008). The importance of replication. ICCF-14. This key does not name the P13/P14 1992 row; no replacement key was assigned.
+- **[michaelson1977]** Michaelson, H. B. (1977). The work function of the elements and its periodicity. *Journal of Applied Physics*, 48, 4729. Preferred polycrystal Pd/Ni \(W_f\) for liquid-phase thermionic helpers. DOI: [10.1063/1.323539](https://doi.org/10.1063/1.323539)
+- **[miles1993]** Miles M.H. et al. (1993) J. Electroanal. Chem. 346, 99
+- **[miles2000]** Miles M.H. (2000) Proc. ICCF-8, 105
+- **[miles_calorimetric_error_followon]** Miles metal-flask anomalous-effects follow-on, CANR MilesManomalouse.pdf, author-stated calorimetric error +/-0.020 W. Not the miles1993 peak-episode uncertainty.
+- **[mit1989replication]** Catalog source string: MIT Replication Study 1989. A fuller bibliography was not recovered in this slice.
+- **[mosierboss2009]** Mosier-Boss, P. A. et al. (2009). Triple tracks in CR-39 as the result of Pd-D co-deposition. Naturwissenschaften 96, 135-142. doi:10.1007/s00114-008-0449-x. This key does not identify the SPAWAR DPF 2009 technical report; no replacement key was assigned.
+- **[moss_ion_ceiling_jasa_1996]** Moss et al., JASA 1996, peak ion temperature anchor named in collapse_calculated_bounds. Title and pages were not recovered in this slice.
+- **[natcommun2026subkev]** Enhanced nuclear fusion in the sub-keV energy regime. Nature Communications (2026). doi:10.1038/s41467-026-74421-1
+- **[nature2025loading]** Electrochemical loading enhances deuterium fusion rates in a metal target. Nature (2025). doi:10.1038/s41586-025-09042-7
+- **[nuclear_mass_tables]** Nuclear mass-table anchor used by EQ-QDD-01. Specific compilation year was not recovered in this slice.
+- **[paper_2_4]** This manuscript, section 2.4.
+- **[paper_5A_1]** This manuscript, section 5A.1.
+- **[paper_5A_2]** This manuscript, section 5A.2.
+- **[paper_5A_3]** This manuscript, section 5A.3.
+- **[paper_5A_4]** This manuscript, section 5A.4.
+- **[paper_5A_5]** This manuscript, section 5A.5.
+- **[parkhomov2018]** Parkhomov, A. G. (2018). Nuclear reactions in LENR: review of experimental results (LENR Academy curated subset).
+- **[parkin2004]** Parkin & Pudritz (2004) astro-ph/0410075
+- **[pdg_fermi_constant]** PDG Fermi-constant anchor used by EQ-EC-GF-01. Edition year was not recovered in this slice.
+- **[piantelli2012]** Piantelli F. (2012) Patent WO2012147045A1
+- **[plesset1949]** Plesset M.S. (1949) J. Appl. Mech. 16, 277–282
+- **[pouquet1976]** Pouquet A. et al. (1976) J. Fluid Mech. 77, 321
+- **[preparata1991]** Preparata G. (1991) QED Coherence in Matter, World Scientific
+- **[preparata1995]** Preparata G. (1995) QED Coherence in Matter, World Scientific
+- **[pyyhtia2026]** Pyyhtiä, K., et al. (2026). Investigation of CR-39 damaging mechanisms in electrochemical environments. *Journal of Electroanalytical Chemistry*, 1013, 120104. DOI: [10.1016/j.jelechem.2026.120104](https://doi.org/10.1016/j.jelechem.2026.120104). OA experimental support that HER nanobubble cavitation damages CR-39 and confounds pit=nuclear interpretations; does **not** prove LENR.
+- **[raiola2002]** Raiola, F. et al. (2002). Electron screening in d(d,p)t for deuterated metals. Eur. Phys. J. A 13, 377-382. doi:10.1007/s10050-002-8766-5
+- **[rayleigh1917]** Rayleigh, Lord (1917) Philos. Mag. 34, 94–98
+- **[rsc_ni]** Royal Society of Chemistry Periodic Table, Nickel. Elemental melting point 1728 K anchor named by liquid_phase_ni. https://periodic-table.rsc.org/element/28/nickel
+- **[safire2020]** Catalog source string: SAFIRE Project. A fuller bibliography was not recovered in this slice.
+- **[santilli2007]** Santilli, R. M. (2007). The Novel Controlled Intermediate Nuclear Fusion and its Possible Industrial Realization…. *Journal of Applied Sciences*, 7, 1679–1698. Related-only precursor for `santilli_icnf` v1 — **not modeled**. DOI: [10.3923/jas.2007.1679.1698](https://doi.org/10.3923/jas.2007.1679.1698)
+- **[schwinger_cold_fusion]** Schwinger J. Cold Fusion: A Hypothesis. LENR-CANR acrobat/SchwingerJcoldfusion.pdf. Paper bibliography entry 24.
+- **[schwinger_neal]** Schwinger J. Nuclear Energy in an Atomic Lattice. LENR-CANR acrobat/SchwingerJnuclearene.pdf.
+- **[screening]** Ichimaru (1993) Rev. Mod. Phys. 65
+- **[shercliff1953]** Shercliff J.A. (1953) Proc. Camb. Phil. Soc. 49, 136
+- **[shoulders1991]** Shoulders K. (1991) EVOs / charge clusters (phenomenological reports). Phenomenological stub only.
+- **[shoulders1996]** Shoulders K. & Shoulders S. (1996) observations of charge clusters
+- **[steinetz2020exp]** Steinetz, B. M. et al. (2020). Novel nuclear reactions observed in bremsstrahlung-irradiated deuterated metals. Phys. Rev. C 101, 044610. doi:10.1103/PhysRevC.101.044610
+- **[storms2007]** Storms E. (2007) The Science of Low Energy Nuclear Reaction, World Scientific
+- **[storms2012]** Storms E. (2012) JCMNS 9 — An Explanation of LENR
+- **[storms2013]** Storms E. (2013) JCMNS 11 — Role of Voids
+- **[storms2014]** Storms E. (2014) The Explanation of LENR, Infinite Energy Press
+- **[storms2026]** Storms E. (2026) JCMNS 41 — New and Improved Understanding
+- **[swartz2006]** Swartz M. (2006) Proc. ICCF-11, 335
+- **[swartz2015]** Swartz M. & Hagelstein P.L. (2015) JCMNS 15, 66
+- **[swartz2021]** Swartz M. (2021) JCMNS 33, 1
+- **[takahashi2011]** Takahashi A. (2011) JCMNS 4 — Progress in Condensed Cluster Fusion Theory
+- **[takahashi2016]** Takahashi A. (2016) JCMNS 19, 298
+- **[takahashi2026]** Takahashi A. (2026) 4HTSC WS Fusion Theory in brief view
+- **[takahashi2026brief]** Takahashi A. (2026) 4HTSC WS Fusion Theory in brief view
+- **[taleyarkhan2002]** Taleyarkhan, R. P. et al. (2002). Evidence for nuclear emissions during acoustic cavitation. Science 295, 1868-1873. doi:10.1126/science.1067589. Contested anchor, not proof.
+- **[tennfors2013]** Tennfors, E. (2013). On the assumptions for an effective electron mass. Eur. Phys. J. Plus 128, 15. doi:10.1140/epjp/i2013-13015-3
+- **[valat2026]** Catalog source string: ICCF-27 Session 5. A fuller bibliography was not recovered in this slice.
+- **[verbruggen1984]** Verbruggen, A. H., et al. (1984). Hall Voltage Induced by Hydrogen Diffusion in Palladium. *Physical Review Letters*, 52, 1625. Hall / direct-force contribution; total electromigration \(Z^*\) ≈1 used as a **model assumption** while \(f_L=0\) (not a total-\(Z^*\) measurement); liquid H/D \(Z^*\) remains GAP. DOI: [10.1103/PhysRevLett.52.1625](https://doi.org/10.1103/PhysRevLett.52.1625)
+- **[vysotskii2001]** Vysotskii V.I. et al. (2001) Ann. Fond. L. de Broglie 26, 475
+- **[vysotskii2009]** Vysotskii V.I. & Kornilova A.A. (2009) Nuclear Fusion in Biological Systems
+- **[vysotskii2013]** Vysotskii V.I. & Kornilova A.A. (2013) Eur. Phys. J. A 49, 99
+- **[wentzel1926]** Wentzel G. (1926), Z. Phys. 38, 518 (WKB)
+- **[widomlarsen2006]** Widom, A. and Larsen, L. (2006). Ultra low momentum neutron catalyzed nuclear reactions on metallic hydride surfaces. Eur. Phys. J. C 46, 107. doi:10.1140/epjc/s2006-02479-8. arXiv:nucl-th/0608059.
+- **[widomlarsen2007]** Widom A. & Larsen L. (2007) arXiv:nucl-th/0608059v2
+- **[xu2013]** NACRE II — Xu et al. (2013) Nucl. Phys. A 918, 61–169

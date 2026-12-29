@@ -15,8 +15,9 @@ Hard honesty:
 - instrument precision / floor MoE is exploratory only (not discovery)
 - literature adapter prefers measured Q (e.g. ``literature_peak_excess_power_W``);
   seed-scale ``excess_heat_watts`` alone does not grant discovery
-- discovery requires verified Q↔σ_Q pairing (``moe_sigma_q_pairing_verified``
-  or same-results envelope); Miles peak + follow-on ±0.02 stays exploratory
+- discovery requires verified Q↔σ_Q pairing (boolean ``True`` plus a
+  ``pairing_record`` naming the run or condition); Miles peak + follow-on
+  ±0.02 stays exploratory
 - Oracle B null-falsify SNR≥3 remains **exploratory**, distinct from ≥5σ
 """
 
@@ -26,6 +27,10 @@ import math
 from typing import Any, Dict, Mapping, Optional, Sequence, Tuple
 
 from app.campaign.avenue_catalog import OPEN_IDS
+from app.physics_engine.pairing_record import (
+    is_explicit_pairing_verified,
+    strict_pairing_flag,
+)
 
 #: Paper / discovery bar for calorimetry excess heat (σ-equivalent).
 DISCOVERY_GRADE_SIGMA = 5.0
@@ -203,28 +208,13 @@ def is_sigma_q_pairing_verified(
 ) -> bool:
     """True only when Q and σ_Q are an explicitly verified measurement pair.
 
-    Explicit ``moe_sigma_q_pairing_verified`` wins. Otherwise, same-results
-    envelope with both ``q_ex_w`` and ``sigma_Q_W`` counts as verified **only
-    when the selected top-level σ_Q matches the results envelope σ** (or no
-    conflicting top-level σ is set). Miles peak + follow-on ±0.02 without the
-    flag stays unverified.
+    Only the boolean ``True`` verifies pairing. Strings, integers, conflicting
+    flags, and same-results inference do not. A verified flag also needs a
+    ``pairing_record`` naming the same run or condition. Miles peak + follow-on
+    ±0.02 stays unverified.
     """
-    bags: Tuple[Mapping[str, Any], ...] = (
-        record,
-        record.get("parameters") or {},
-        record.get("results") or {},
-    )
-    for bag in bags:
-        if "moe_sigma_q_pairing_verified" in bag:
-            return bool(bag["moe_sigma_q_pairing_verified"])
-    results = record.get("results") or {}
-    results_sigma = _safe_float(results.get("sigma_Q_W"))
-    if q_source != "results.q_ex_w" or results_sigma is None:
-        return False
-    selected = _safe_float(record.get("sigma_Q_W"))
-    if selected is None:
-        return True
-    return abs(selected - results_sigma) <= 1e-12
+    del q_source
+    return is_explicit_pairing_verified(record)
 
 
 def discovery_grade_analytics(
@@ -239,7 +229,7 @@ def discovery_grade_analytics(
     literature_id: Optional[str] = None,
     q_source: Optional[str] = None,
     q_is_seed_scale: bool = False,
-    moe_sigma_q_pairing_verified: bool = False,
+    moe_sigma_q_pairing_verified: Any = False,
 ) -> Dict[str, Any]:
     """Compute S_heat and discovery_grade_eligible analytics flag (RORO).
 
@@ -269,7 +259,7 @@ def discovery_grade_analytics(
         significance is not None and significance >= EXPLORATORY_NULL_FALSIFY_SNR
     )
     discovery_provenance_ok = moe_provenance in DISCOVERY_ELIGIBLE_PROVENANCE
-    pairing_ok = bool(moe_sigma_q_pairing_verified)
+    pairing_ok = strict_pairing_flag(moe_sigma_q_pairing_verified) is True
     discovery = (
         provenance_gate["ok"]
         and discovery_provenance_ok

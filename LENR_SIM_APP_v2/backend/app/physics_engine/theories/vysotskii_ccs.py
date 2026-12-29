@@ -199,9 +199,9 @@ class VysotskiiCCSTheory:
             is_applicable=True,
             confidence=confidence,
             references=[
-                "Vysotskii V.I. & Kornilova A.A. (2009) Nuclear Fusion in Biological Systems",
-                "Vysotskii V.I. et al. (2001) Ann. Fond. L. de Broglie 26, 475",
-                "Vysotskii V.I. & Kornilova A.A. (2013) Eur. Phys. J. A 49, 99",
+                "Vysotskii V.I. & Kornilova A.A. (2009) Nuclear Fusion in Biological Systems — vysotskii2009",
+                "Vysotskii V.I. et al. (2001) Ann. Fond. L. de Broglie 26, 475 — vysotskii2001",
+                "Vysotskii V.I. & Kornilova A.A. (2013) Eur. Phys. J. A 49, 99 — vysotskii2013",
             ],
         )
 
@@ -212,8 +212,8 @@ class VysotskiiCCSTheory:
             description=self.description,
             configurable_parameters=self.configurable_parameters,
             references=[
-                "Vysotskii V.I. & Kornilova A.A. (2009) Nuclear Fusion in Biological Systems",
-                "Vysotskii V.I. & Kornilova A.A. (2013) Eur. Phys. J. A 49, 99",
+                "Vysotskii V.I. & Kornilova A.A. (2009) Nuclear Fusion in Biological Systems — vysotskii2009",
+                "Vysotskii V.I. & Kornilova A.A. (2013) Eur. Phys. J. A 49, 99 — vysotskii2013",
             ],
             category="mechanism",
         )

@@ -214,7 +214,10 @@ def test_import_iccf27_pack_persists_kasagi_moe_columns() -> None:
             row = by_lit[lit_id]
             assert float(row.sigma_q_w) == 0.08
             assert row.moe_provenance == "literature_reported"
-            assert row.moe_sigma_q_pairing_verified is True
+            # Frozen pack bytes still carry the historical boolean. Import
+            # recomputes pairing and does not treat that boolean as verified
+            # without a pairing_record. Pack refresh is a later slice.
+            assert row.moe_sigma_q_pairing_verified is False
             assert row.s_heat in (13.75, 11.25)
             # Pack import demotes discovery flag; MoE columns still land.
             assert row.discovery_grade_eligible is False

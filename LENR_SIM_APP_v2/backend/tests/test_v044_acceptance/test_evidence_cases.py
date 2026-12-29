@@ -34,7 +34,6 @@ def _accepted(read) -> bool:
         return False
 
 
-@known_gap("E01", "p2-provenance")
 @pytest.mark.parametrize("flag", given("E01")["moe_sigma_q_pairing_verified"])
 def test_e01_only_strict_booleans_verify_pairing(flag) -> None:
     record = {"moe_sigma_q_pairing_verified": flag}
@@ -51,7 +50,6 @@ def test_e01_only_strict_booleans_verify_pairing(flag) -> None:
     assert {name: _accepted(read) for name, read in readers.items()} == dict.fromkeys(readers, False)
 
 
-@known_gap("E02", "p2-provenance")
 def test_e02_matching_sigma_does_not_restore_another_runs_power() -> None:
     inputs = given("E02")
     row = {

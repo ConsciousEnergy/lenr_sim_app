@@ -177,12 +177,12 @@ class ElectronScreeningTheory:
             is_applicable=True,
             confidence=confidence,
             references=[
-                "Assenbaum H.J. et al. (1987), Z. Phys. A 327, 461",
-                "Ichimaru S. (1993), Rev. Mod. Phys. 65, 255",
+                "Assenbaum H.J. et al. (1987), Z. Phys. A 327, 461 — Assenbaum1987",
+                "Ichimaru S. (1993), Rev. Mod. Phys. 65, 255 — ichimaru1993",
             ],
             primary_sources=[
-                "Assenbaum H.J. et al. (1987), Z. Phys. A 327, 461",
-                "Ichimaru S. (1993), Rev. Mod. Phys. 65, 255",
+                "Assenbaum H.J. et al. (1987), Z. Phys. A 327, 461 — Assenbaum1987",
+                "Ichimaru S. (1993), Rev. Mod. Phys. 65, 255 — ichimaru1993",
             ],
             theory_model_version="electron_screening_kernel_v2",
             author_equations_vs_simulator_approximations={
@@ -210,13 +210,13 @@ class ElectronScreeningTheory:
             description=self.description,
             configurable_parameters=self.configurable_parameters,
             references=[
-                "Assenbaum H.J. et al. (1987), Z. Phys. A 327, 461",
-                "Ichimaru S. (1993), Rev. Mod. Phys. 65, 255",
+                "Assenbaum H.J. et al. (1987), Z. Phys. A 327, 461 — Assenbaum1987",
+                "Ichimaru S. (1993), Rev. Mod. Phys. 65, 255 — ichimaru1993",
             ],
             category="primary",
             primary_sources=[
-                "Assenbaum H.J. et al. (1987), Z. Phys. A 327, 461",
-                "Ichimaru S. (1993), Rev. Mod. Phys. 65, 255",
+                "Assenbaum H.J. et al. (1987), Z. Phys. A 327, 461 — Assenbaum1987",
+                "Ichimaru S. (1993), Rev. Mod. Phys. 65, 255 — ichimaru1993",
             ],
             theory_model_version="electron_screening_kernel_v2",
             model_fidelity="approximate",
