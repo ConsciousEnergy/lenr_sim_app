@@ -86,6 +86,10 @@ def compact_saturation_snippet(
     except (TypeError, ValueError):
         return snippet
     snippet["is_saturated"] = enhancement_is_saturated(raw, ceiling)
+    # A capped display value cannot recover the uncapped log. Leave it unavailable.
+    if snippet["is_saturated"]:
+        snippet["log10_value_raw"] = None
+        return snippet
     snippet["log10_value_raw"] = _safe_log10(raw)
     return snippet
 
@@ -108,15 +112,43 @@ def pipeline_total_watts(pipeline_result: Any) -> Optional[float]:
     return watts
 
 
-def prefer_heat_watts(observables_heat: Any, pipeline_result: Any) -> Optional[float]:
-    """Use observables heat when positive; else copy pipeline watts."""
+def canonical_heat_from_quantity_results(quantity_results: Any) -> Optional[float]:
+    """Linear canonical nuclear heat, or None when the ledger value is not linear."""
+    if not isinstance(quantity_results, dict):
+        return None
+    heat = ((quantity_results.get("quantities") or {}).get("nuclear_heat") or {})
+    if not isinstance(heat, dict):
+        return None
+    if heat.get("status") not in {"finite", "exact_zero"}:
+        return None
+    value = heat.get("value")
+    if value is None:
+        return None
     try:
-        heat = float(observables_heat) if observables_heat is not None else 0.0
+        watts = float(value)
     except (TypeError, ValueError):
-        heat = 0.0
-    if math.isfinite(heat) and heat > 0.0:
-        return heat
-    return pipeline_total_watts(pipeline_result)
+        return None
+    if not math.isfinite(watts):
+        return None
+    return watts
+
+
+def prefer_heat_watts(
+    observables_heat: Any,
+    pipeline_result: Any,
+    quantity_results: Any = None,
+) -> Optional[float]:
+    """Store canonical nuclear heat. Never substitute pipeline scenario watts."""
+    del pipeline_result  # scenario total; not a canonical substitute
+    if isinstance(quantity_results, dict) and quantity_results.get("quantities"):
+        return canonical_heat_from_quantity_results(quantity_results)
+    try:
+        heat = float(observables_heat) if observables_heat is not None else None
+    except (TypeError, ValueError):
+        return None
+    if heat is None or not math.isfinite(heat):
+        return None
+    return heat
 
 
 def wrap_attached_pipeline(theory_result: Any, pipeline_scores: Any) -> Any:

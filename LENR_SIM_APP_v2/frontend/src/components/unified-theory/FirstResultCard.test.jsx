@@ -110,7 +110,11 @@ describe('FirstResultCard', () => {
       <FirstResultCard
         simulationData={{
           ...UNDERFLOW_RUN,
-          observables: { excess_heat_watts: 1e-18 },
+          quantity_results: {
+            quantities: {
+              nuclear_heat: { status: 'finite', value: 1e-18 },
+            },
+          },
         }}
         parameters={{ hostMaterial: 'palladium', reactant: 'deuterium' }}
         eventBasis={{}}
@@ -127,6 +131,9 @@ describe('FirstResultCard', () => {
     );
     expect(screen.getByTestId('first-result-literature-heat-readout-honesty')).toHaveTextContent(
       /not the literature wattage/i,
+    );
+    expect(screen.getByTestId('first-result-heat-source')).toHaveTextContent(
+      /canonical nuclear heat from the event ledger/i,
     );
   });
 

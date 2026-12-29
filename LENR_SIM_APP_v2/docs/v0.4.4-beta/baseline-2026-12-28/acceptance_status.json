@@ -27,12 +27,10 @@
       "state": "passing"
     },
     "H01": {
-      "state": "expected_failure",
-      "owner": "p1-rate-heat"
+      "state": "passing"
     },
     "H02": {
-      "state": "expected_failure",
-      "owner": "p1-rate-heat"
+      "state": "passing"
     },
     "H03": {
       "state": "passing"
@@ -44,8 +42,7 @@
       "state": "passing"
     },
     "H06": {
-      "state": "partial",
-      "owner": "p1-rate-heat"
+      "state": "passing"
     },
     "E01": {
       "state": "expected_failure",

@@ -57,7 +57,11 @@ def test_simulate_stamps_literature_heat_beside_model_watts() -> None:
     stamp = body["analytics_transparency"]["literature_heat_comparison"]
     assert stamp["associated"] is True
     assert stamp["families"] == ["miles"]
-    assert stamp["simulated_watts"] == body["observables"]["excess_heat_watts"]
+    heat = body["quantity_results"]["quantities"]["nuclear_heat"]
+    if heat["status"] in {"finite", "exact_zero"}:
+        assert stamp["simulated_watts"] == heat["value"]
+    else:
+        assert stamp["simulated_watts"] is None
     assert stamp["simulated_watts_are_model_output"] is True
     assert stamp["lenr_proved"] is False
     assert stamp["engine_fitted_to_literature_watts"] is False
@@ -112,7 +116,8 @@ def test_bubble_lattice_keeps_theory_model_watts_beside_literature_q() -> None:
         response = client.post("/api/unified/bubble-lattice", json=payload)
     assert response.status_code == 200
     stamp = response.json()["validation"]["literature_heat_comparison"]
-    assert stamp["simulated_watts"] == 1.7e-14
+    # Pipeline watts are a scenario, not canonical nuclear heat.
+    assert stamp["simulated_watts"] is None
     assert stamp["simulated_watts"] != 0.52
     assert stamp["simulated_watts_are_model_output"] is True
     assert stamp["engine_fitted_to_literature_watts"] is False

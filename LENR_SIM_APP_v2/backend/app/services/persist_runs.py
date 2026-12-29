@@ -101,7 +101,11 @@ async def persist_unified_simulation(
     rate_mode = req.get("rate_mode") or "two_body"
     temperature = float(env.get("temperature") or 300.0)
     provenance = provenance_from_mapping(req)
-    heat = prefer_heat_watts(observables.get("excess_heat_watts"), pipeline_result)
+    heat = prefer_heat_watts(
+        observables.get("excess_heat_watts"),
+        pipeline_result,
+        resp.get("quantity_results"),
+    )
     saturation = compact_saturation_snippet(
         enhancement_factor=enhancement,
         report=(resp.get("enhancement") or {}).get("saturation"),
