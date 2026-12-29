@@ -36,7 +36,7 @@ describe('unifiedTheoryScienceEvidence honesty', () => {
 
   test('campaign pointer names cavitation_collapse without claiming proof', () => {
     expect(CAMPAIGN_EVIDENCE.preset).toBe('cavitation_collapse');
-    expect(CAMPAIGN_EVIDENCE.pack_path).toMatch(/cavitation_collapse_campaign/);
+    expect(CAMPAIGN_EVIDENCE.pack_path).toMatch(/cavitation_collapse_campaign\.v044/);
     expect(CAMPAIGN_EVIDENCE.hydro_label).toMatch(/contested hydro/i);
     expect(CAMPAIGN_EVIDENCE.note).toMatch(/model output only/i);
     expect(CAMPAIGN_EVIDENCE.densification_note).toMatch(/not weight-of-numbers/i);
@@ -55,13 +55,13 @@ describe('unifiedTheoryScienceEvidence honesty', () => {
     expect(roles['taleyarkhan-sonofusion-2002']).toBe('contested_positive_claim');
     expect(roles['pyyhtia-cr39-cavitation-2026']).toBe('detector_confounder_peer');
     expect(CAMPAIGN_EVIDENCE.claim_tier_histogram_note).toMatch(/not lab/i);
-    expect(CAMPAIGN_EVIDENCE.claim_tier_histogram.empirical_lenr_correlation).toBe(44);
+    expect(CAMPAIGN_EVIDENCE.claim_tier_histogram.empirical_lenr_correlation).toBe(22);
   });
 
   test('CAMPAIGN_EVIDENCE n_* mirrors cavitation_collapse pack manifest', () => {
     const manifestPath = path.resolve(
       __dirname,
-      '../../../datasets/reviewer_packs/cavitation_collapse_campaign/manifest.json',
+      '../../../datasets/reviewer_packs/cavitation_collapse_campaign.v044/manifest.json',
     );
     const manifest = JSON.parse(fs.readFileSync(manifestPath, 'utf8'));
     expect(CAMPAIGN_EVIDENCE.n_experiments).toBe(manifest.n_experiments);

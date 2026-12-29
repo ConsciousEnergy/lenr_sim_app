@@ -752,7 +752,7 @@ export const CAMPAIGN_EVIDENCE = Object.freeze({
   title: 'Campaign / reviewer-pack evidence',
   preset: 'cavitation_collapse',
   pack_path:
-    'LENR_SIM_APP_v2/datasets/reviewer_packs/cavitation_collapse_campaign/',
+    'LENR_SIM_APP_v2/datasets/reviewer_packs/cavitation_collapse_campaign.v044/',
   simulation_evidence_path:
     'LENR_SIM_APP_v2/docs/v0.3.7-beta/paper/simulation_evidence.json',
   /** Mirrors simulation_evidence.json paper_revision (Review 03/07 honesty sync 2026-12-18). */
@@ -791,8 +791,9 @@ export const CAMPAIGN_EVIDENCE = Object.freeze({
     'toward ≥5σ discovery or EQ-OPEN discharge.',
   /** Theory-score bins from pack manifest — not lab corroboration counts (BDS-334 P2). */
   claim_tier_histogram: Object.freeze({
-    speculative_exploratory: 528,
-    empirical_lenr_correlation: 44,
+    speculative_exploratory: 594,
+    established_reference: 44,
+    empirical_lenr_correlation: 22,
   }),
   claim_tier_histogram_note:
     'Pack claim_tier_histogram EMP counts are theory-score bins on model rows — not lab ' +

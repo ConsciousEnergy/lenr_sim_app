@@ -120,3 +120,12 @@ export const S_HEAT_LADDER_FREEZE = Object.freeze({
   honesty:
     'SPA freeze of HIP-02 ladder. High-success ranking filters seed-scale Q and non-literature_reported MoE (ENG-HS-08). Never invent σ_Q; never set lenr_proved; never close EQ-OPEN-*.',
 });
+
+export function sHeatLadderFromCoverage(coverage = CORPUS_MOE_COVERAGE) {
+  const nRecords = coverage?.n_records ?? CORPUS_MOE_COVERAGE.n_records;
+  return {
+    ...S_HEAT_LADDER_FREEZE,
+    n_records: nRecords,
+    n_null_sigma: nRecords - 5,
+  };
+}

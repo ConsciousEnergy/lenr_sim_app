@@ -479,10 +479,10 @@ class TheoryRun(Base):
     theory_scores: Mapped[Optional[dict]] = mapped_column(JSON, nullable=True)
 
     # Combined / summary results
-    combined_enhancement: Mapped[float] = mapped_column(Float, default=1.0)
-    total_energy_watts: Mapped[float] = mapped_column(Float, default=0.0)
+    combined_enhancement: Mapped[Optional[float]] = mapped_column(Float, nullable=True)
+    total_energy_watts: Mapped[Optional[float]] = mapped_column(Float, nullable=True)
     top_theory_id: Mapped[Optional[str]] = mapped_column(String(100), nullable=True)
-    top_theory_score: Mapped[float] = mapped_column(Float, default=0.0)
+    top_theory_score: Mapped[Optional[float]] = mapped_column(Float, nullable=True)
 
     # Validation report summary
     validation_summary: Mapped[Optional[dict]] = mapped_column(JSON, nullable=True)

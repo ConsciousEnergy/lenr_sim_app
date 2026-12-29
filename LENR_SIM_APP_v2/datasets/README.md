@@ -26,6 +26,7 @@ simulations do not raise `claim_tier` or close `EQ-OPEN-*`.
 | `open_question_register.v1.json` | Q1–Q5 | campaigns / docs / Lean IR |
 | `testable_predictions.v1.json` | Predictions 1–10 | virtual-lab crosswalk |
 | `reviewer_packs/` | export envelopes | `export_reviewer_pack` / `GET /api/docs/campaign-packs` |
+| `reviewer_packs/*.v044/` | refreshed v0.4.4 packs | Seed `--hydrate-demo` / `--hydrate-high-prob`; frozen sibling packs stay read-only |
 
 Optional cite-gated calorimetry MoE on EMP rows: `sigma_Q_W`,
 `sigma_Q_statistical_W`, `sigma_Q_systematic_W`,
@@ -44,7 +45,9 @@ Curated literature rows carry `study_id`, `import_source`, and optional
 0.08 are unitless fractions and are not seeded into the m⁻³ column. Q and
 `sigma_Q` pairing requires a boolean `true` and a `pairing_record` naming the
 run or condition. Same-envelope inference is not used. Existing baseline SQL
-rows change only when seed is run with `--force`.
+rows change only when seed is run with `--force`. Hydration of
+`q_campaign_demo.v044` and `high_prob_association_v1.v044` /
+`iccf27_hydration.v044` does not rewrite existing baseline SQL rows.
 
 Alembic `003` persists first-class SQL columns on `experiments`
 (`literature_id`, `claim_tag`, `citation_key`, MoE fields, `s_heat`,
