@@ -1414,7 +1414,7 @@ Keys used by equation IR, curated datasets, and theory-module references. A cata
 - **[celani2019]** Catalog source string: Celani et al., JCMNS 29 (2019) 52-74. A fuller bibliography was not recovered in this slice.
 - **[chubb1990]** Chubb T.A. & Chubb S.R. (1990) Fusion Technology 17, 710
 - **[chubb1994]** Chubb S.R. & Chubb T.A. (1994) Trans. Am. Nucl. Soc. 71, 302
-- **[chubb2004]** Catalog source string: Chubb & Chubb, Fusion Technology. A fuller bibliography was not recovered in this slice.
+- **[chubb2004]** Catalog source string: Chubb & Chubb, Fusion Technology. Inspected ICCF-11 paper: T.A. Chubb, I. Bloch Ions, Condensed Matter Nuclear Science, 665-677 (2006), https://www.lenr-canr.org/acrobat/ChubbTAiblochions.pdf. Proceedings DOI was not assigned to this catalog row.
 - **[chubb2005]** Chubb S.R. (2005) Proc. ICCF-11, 646
 - **[cleanplanet2018]** Catalog source string: Clean Planet Inc.. A fuller bibliography was not recovered in this slice.
 - **[conservation]** Model conservation note on EQ-WH-PART-02. Not a publication.

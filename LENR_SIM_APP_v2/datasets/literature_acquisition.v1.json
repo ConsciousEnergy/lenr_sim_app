@@ -10,10 +10,10 @@
     "null_nonreplication"
   ],
   "counts": {
-    "acquired": 15,
+    "acquired": 16,
     "unavailable": 18,
     "rejected": 8,
-    "n_attempts": 41
+    "n_attempts": 42
   },
   "attempts": [
     {
@@ -188,9 +188,9 @@
       "target": "chubb-lattice-tunneling-2004",
       "status": "unavailable",
       "citation_key": "chubb2004",
-      "locator": "Chubb, I. Bloch Ions, ICCF-11 (2004)",
-      "source_url": null,
-      "reason": "No 2004 Fusion Technology DOI. Candidate ICCF-11 PDF URL did not return the paper. 1990/1993 Fusion Technology DOIs not assigned.",
+      "locator": "Chubb T.A., I. Bloch Ions, ICCF-11 (2004), CANR PDF",
+      "source_url": "https://www.lenr-canr.org/acrobat/ChubbTAiblochions.pdf",
+      "reason": "Catalog source is Chubb & Chubb, Fusion Technology. Inspected ICCF-11 paper is T.A. Chubb alone. Crossref lists doi 10.1142/9789812774354_0053 for that chapter. Publisher page returned 403, so the DOI was not assigned to this row. 1990 and 1991 Fusion Technology references were not assigned.",
       "extracted": null,
       "doi": null
     },
@@ -200,11 +200,13 @@
       "target": "chubb-lattice-tunneling-2004.results.tunneling_enhancement",
       "status": "rejected",
       "citation_key": "chubb2004",
-      "locator": "ICCF-11 2004 I. Bloch Ions inspected text",
-      "reason": "Inspected paper does not report catalog 1e10 tunneling enhancement or coherence 0.8.",
-      "extracted": null,
+      "locator": "Chubb T.A., I. Bloch Ions, ICCF-11 (2004), CANR PDF",
+      "reason": "Inspected ICCF-11 paper does not report catalog 1e10 tunneling enhancement or coherence 0.8. It reports a volume-overlap figure of about 10^-15, which is a different quantity. Catalog values left unchanged.",
+      "extracted": {
+        "volume_overlap_approx": 1e-15
+      },
       "doi": null,
-      "source_url": null
+      "source_url": "https://www.lenr-canr.org/acrobat/ChubbTAiblochions.pdf"
     },
     {
       "attempt_id": "doi-hagelstein-2010",
@@ -318,6 +320,18 @@
       "doi": null,
       "locator": "Bertalot, De Ninno et al., ICCF-5 proceedings",
       "source_url": "https://lenr-canr.org/acrobat/PonsSproceeding.pdf"
+    },
+    {
+      "attempt_id": "locator-chubb-iccf11",
+      "queue_group": "doi_locator_12",
+      "target": "chubb-lattice-tunneling-2004.source_url",
+      "status": "acquired",
+      "citation_key": "chubb2004",
+      "doi": null,
+      "locator": "Chubb T.A., I. Bloch Ions, ICCF-11 (2004)",
+      "source_url": "https://www.lenr-canr.org/acrobat/ChubbTAiblochions.pdf",
+      "reason": "Working CANR PDF recovered and inspected. Catalog source still names Chubb & Chubb, Fusion Technology, so the proceedings DOI was not assigned to this row.",
+      "extracted": null
     },
     {
       "attempt_id": "sigma-miles-peak",

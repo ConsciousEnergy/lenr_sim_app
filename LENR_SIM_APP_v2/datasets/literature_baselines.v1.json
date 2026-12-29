@@ -1868,6 +1868,7 @@
       "status": "completed",
       "is_baseline": true,
       "source": "Chubb & Chubb, Fusion Technology",
+      "source_url": "https://www.lenr-canr.org/acrobat/ChubbTAiblochions.pdf",
       "material": "palladium",
       "temperature_k": 300.0,
       "pressure_bar": 1.0,
@@ -1986,7 +1987,7 @@
         "temperature_representable": true,
         "notes": []
       },
-      "citation_note": "No 2004 Chubb and Chubb Fusion Technology paper was identified. A candidate ICCF-11 PDF URL did not return the paper. Catalog tunneling_enhancement 1e10 and coherence_factor 0.8 were not source-verified and were not rewritten. 1990 and 1993 Fusion Technology DOIs were not assigned."
+      "citation_note": "Catalog source names Chubb & Chubb, Fusion Technology. Inspected ICCF-11 paper is T.A. Chubb, I. Bloch Ions, at https://www.lenr-canr.org/acrobat/ChubbTAiblochions.pdf. Crossref lists that chapter as doi 10.1142/9789812774354_0053, pages 665-677, published 2006. The publisher page returned 403, and the catalog source names a different venue and author list, so the DOI was not assigned to this row. The inspected paper does not report catalog tunneling_enhancement 1e10 or coherence_factor 0.8. It reports a volume-overlap figure of about 10^-15, which is a different quantity. Catalog values were not rewritten. 1990 and 1991 Fusion Technology references were not assigned."
     },
     {
       "literature_id": "hagelstein-phonon-2010",

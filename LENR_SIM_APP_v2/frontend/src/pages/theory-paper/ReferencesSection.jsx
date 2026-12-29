@@ -1069,7 +1069,7 @@ export default function ReferencesSection() {
               <Typography variant="body2" paragraph sx={{ mb: 0.5 }}>[celani2019] Catalog source string: Celani et al., JCMNS 29 (2019) 52-74. A fuller bibliography was not recovered in this slice.</Typography>
               <Typography variant="body2" paragraph sx={{ mb: 0.5 }}>[chubb1990] Chubb T.A. &amp; Chubb S.R. (1990) Fusion Technology 17, 710</Typography>
               <Typography variant="body2" paragraph sx={{ mb: 0.5 }}>[chubb1994] Chubb S.R. &amp; Chubb T.A. (1994) Trans. Am. Nucl. Soc. 71, 302</Typography>
-              <Typography variant="body2" paragraph sx={{ mb: 0.5 }}>[chubb2004] Catalog source string: Chubb &amp; Chubb, Fusion Technology. A fuller bibliography was not recovered in this slice.</Typography>
+              <Typography variant="body2" paragraph sx={{ mb: 0.5 }}>[chubb2004] Catalog source string: Chubb &amp; Chubb, Fusion Technology. Inspected ICCF-11 paper: T.A. Chubb, I. Bloch Ions, Condensed Matter Nuclear Science, 665-677 (2006), https://www.lenr-canr.org/acrobat/ChubbTAiblochions.pdf. Proceedings DOI was not assigned to this catalog row.</Typography>
               <Typography variant="body2" paragraph sx={{ mb: 0.5 }}>[chubb2005] Chubb S.R. (2005) Proc. ICCF-11, 646</Typography>
               <Typography variant="body2" paragraph sx={{ mb: 0.5 }}>[cleanplanet2018] Catalog source string: Clean Planet Inc.. A fuller bibliography was not recovered in this slice.</Typography>
               <Typography variant="body2" paragraph sx={{ mb: 0.5 }}>[conservation] Model conservation note on EQ-WH-PART-02. Not a publication.</Typography>
