@@ -110,8 +110,11 @@ def build_confidence_breakdown(
     }
 
 
+# The pipeline appends this after any module-specific falsifiers, so it
+# speaks only for this registry.
 GENERIC_NO_TESTABLE_PREDICTION = (
-    "No independently testable prediction is registered for this module. "
+    "No shared-registry falsifier for this module. Module-specific falsifiers, "
+    "if any, are listed separately. "
     "Generic confidence wording is not a falsifier and does not raise a score."
 )
 
@@ -140,9 +143,9 @@ def build_falsification_conditions(theory_id: str) -> List[str]:
     """
     Minimal theory-level disconfirmation criteria for display and testing.
 
-    Modules without a registered falsifier receive an explicit statement that
-    they make no independently testable prediction. That statement is not
-    evidence and does not raise a score.
+    Modules without an entry here receive a placeholder saying this registry
+    adds no falsifier. That statement does not deny module-specific or
+    structured falsifiers, is not evidence, and does not raise a score.
     """
     defaults = [GENERIC_NO_TESTABLE_PREDICTION]
     by_theory = {

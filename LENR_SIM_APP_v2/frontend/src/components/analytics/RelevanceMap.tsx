@@ -36,7 +36,7 @@ import {
   Close as CloseIcon,
   Circle as CircleIcon,
 } from '@mui/icons-material';
-import { formatAssociationScore } from './analyticsFormatters';
+import { formatAssociationScore, isUncalibratedScore } from './analyticsFormatters';
 
 /* ---------- Constants ---------- */
 
@@ -346,7 +346,7 @@ const RelevanceMap = ({
     node
       .append('text')
       .attr('class', 'score-label')
-      .text((d: any) => (d.score * 100).toFixed(0))
+      .text((d: any) => (isUncalibratedScore(d.id, scores?.[d.id]) ? '—' : (d.score * 100).toFixed(0)))
       .attr('text-anchor', 'middle')
       .attr('dy', '0.35em')
       .attr('font-size', (d: any) => `${Math.max(9, rScale(d.score) * 0.5)}px`)
@@ -828,6 +828,7 @@ const RelevanceMap = ({
                     {['physical_consistency', 'experimental_agreement', 'parameter_sensitivity', 'cross_theory_agreement', 'observables_completeness'].map((key) => {
                       const val = scores[selectedNode.id]?.[key];
                       if (val == null) return null;
+                      if (isUncalibratedScore(selectedNode.id, scores[selectedNode.id])) return null;
                       const short = key.replace('_', ' ').replace(/\b\w/g, (c: string) => c.toUpperCase()).substring(0, 12);
                       const sensitivityMissing =
                         key === 'parameter_sensitivity'
@@ -853,7 +854,10 @@ const RelevanceMap = ({
               {campaignOverlay?.per_theory?.[selectedNode.id] && (
                 <Typography variant="caption" color="text.secondary" sx={{ display: 'block', mt: 1 }}>
                   Campaign mean score:{' '}
-                  {(campaignOverlay.per_theory[selectedNode.id].mean_score * 100).toFixed(0)}%
+                  {formatAssociationScore(campaignOverlay.per_theory[selectedNode.id].mean_score, {
+                    ...campaignOverlay.per_theory[selectedNode.id],
+                    theory_id: selectedNode.id,
+                  })}
                   {' '}({campaignOverlay.per_theory[selectedNode.id].n} model runs; not empirical)
                 </Typography>
               )}

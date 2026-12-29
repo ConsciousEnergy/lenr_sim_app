@@ -11,8 +11,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Theory scores credit only derived product fractions. Assumed hardcoded
   fractions and missing keys earn no agreement credit, and missing is
   unknown rather than zero. `branch_Dd_pT` is no longer counted as He-4.
-  Generic falsifier fallback states that no independently testable
-  prediction is registered. Skipped sensitivity is labelled not computed.
+  Generic falsifier fallback is a placeholder stating that the shared
+  registry adds no falsifier. Skipped sensitivity is labelled not computed.
   Stored-run percentiles and heuristic score widths are labelled as spread
   across runs and heuristic width, not 95% confidence intervals. Analytics
   history keeps unavailable, exact-zero, and underflow fusion rates

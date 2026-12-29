@@ -30,7 +30,7 @@ import AssociationRankPanel from './AssociationRankPanel';
 import ClaimTierChip from './ClaimTierChip';
 import RelevanceMap from './RelevanceMap';
 import ReviewerAnalyticsPanels from './ReviewerAnalyticsPanels';
-import { formatAssociationScore, formatRunSpread, formatSensitivity } from './analyticsFormatters';
+import { formatAssociationScore, formatRunSpread, formatSensitivity, isUncalibratedScore } from './analyticsFormatters';
 
 export default function AnalyticsRankingTab({
   campaignOverlay,
@@ -242,20 +242,27 @@ export default function AnalyticsRankingTab({
                           display: 'flex',
                           justifyContent: 'space-between',
                           alignItems: 'center',
+                          flexWrap: isUncalibratedScore(tid, s) ? 'wrap' : 'nowrap',
                           gap: 0.5,
                         }}
                       >
                         <Typography variant="body2" fontWeight={600} sx={{ fontSize: '0.8rem' }}>
                           {tid.replace(/_/g, ' ')}
                         </Typography>
-                        <Stack direction="row" spacing={0.5} alignItems="center">
+                        <Stack
+                          direction="row"
+                          spacing={0.5}
+                          alignItems="center"
+                          useFlexGap={isUncalibratedScore(tid, s)}
+                          flexWrap={isUncalibratedScore(tid, s) ? 'wrap' : 'nowrap'}
+                        >
                           <Chip
                             label={formatAssociationScore(s.final_score, { ...s, theory_id: tid })}
                             size="small"
                             sx={{
                               fontWeight: 700,
                               bgcolor:
-                                formatAssociationScore(s.final_score, { ...s, theory_id: tid }) === 'not scored'
+                                isUncalibratedScore(tid, s)
                                   ? '#607D8B'
                                   : s.final_score > 0.7
                                     ? '#4CAF50'
@@ -285,25 +292,29 @@ export default function AnalyticsRankingTab({
                         spacing={0.3}
                         sx={{ mt: 0.5, flexWrap: 'wrap', gap: 0.3 }}
                       >
-                        <Chip
-                          label={`Phys: ${(s.physical_consistency * 100).toFixed(0)}%`}
-                          size="small"
-                          variant="outlined"
-                          sx={{ fontSize: '0.6rem' }}
-                        />
-                        <Chip
-                          label={`Exp: ${(s.experimental_agreement * 100).toFixed(0)}%`}
-                          size="small"
-                          variant="outlined"
-                          sx={{ fontSize: '0.6rem' }}
-                        />
-                        <Chip
-                          label={formatSensitivity(s)}
-                          size="small"
-                          variant="outlined"
-                          sx={{ fontSize: '0.6rem' }}
-                          data-testid={`score-sens-${tid}`}
-                        />
+                        {!isUncalibratedScore(tid, s) && (
+                          <>
+                            <Chip
+                              label={`Phys: ${(s.physical_consistency * 100).toFixed(0)}%`}
+                              size="small"
+                              variant="outlined"
+                              sx={{ fontSize: '0.6rem' }}
+                            />
+                            <Chip
+                              label={`Exp: ${(s.experimental_agreement * 100).toFixed(0)}%`}
+                              size="small"
+                              variant="outlined"
+                              sx={{ fontSize: '0.6rem' }}
+                            />
+                            <Chip
+                              label={formatSensitivity(s)}
+                              size="small"
+                              variant="outlined"
+                              sx={{ fontSize: '0.6rem' }}
+                              data-testid={`score-sens-${tid}`}
+                            />
+                        </>
+                      )}
                         {Number.isFinite(s.n) && (
                           <Chip
                             label={`N=${s.n}`}
@@ -313,7 +324,7 @@ export default function AnalyticsRankingTab({
                             data-testid={`score-n-${tid}`}
                           />
                         )}
-                        {formatRunSpread(s.spread_lo ?? s.ci_lo, s.spread_hi ?? s.ci_hi) && (
+                        {!isUncalibratedScore(tid, s) && formatRunSpread(s.spread_lo ?? s.ci_lo, s.spread_hi ?? s.ci_hi) && (
                           <Chip
                             label={formatRunSpread(s.spread_lo ?? s.ci_lo, s.spread_hi ?? s.ci_hi)}
                             size="small"

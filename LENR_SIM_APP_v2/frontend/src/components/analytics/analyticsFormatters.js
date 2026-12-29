@@ -32,7 +32,6 @@ export function isUncalibratedScore(theoryId, score) {
   if (theoryId && UNCALIBRATED_SCALING_IDS.has(theoryId)) return true;
   if (score && typeof score === 'object') {
     if (score.scoring_status === 'uncalibrated_not_scored') return true;
-    if (score.empirical_scoring === false) return true;
   }
   return false;
 }
@@ -55,7 +54,6 @@ export function scoresFromOverlay(overlay) {
       scoring_status: uncalibrated
         ? 'uncalibrated_not_scored'
         : (rec.scoring_status || 'scored'),
-      empirical_scoring: !uncalibrated,
       physical_consistency: rec.mean_physical_consistency ?? 0,
       experimental_agreement: rec.mean_experimental_agreement ?? 0,
       parameter_sensitivity: rec.mean_parameter_sensitivity ?? 0,

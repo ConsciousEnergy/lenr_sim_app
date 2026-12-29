@@ -994,7 +994,12 @@ function renderTheoryAccordion(args: RenderTheoryAccordionArgs): React.ReactElem
         {contribution?.falsification_conditions?.length ? (
           <Box sx={{ mt: 0.5 }}>
             <Typography variant="caption" color="text.secondary">
-              Invalid if: {contribution.falsification_conditions[0]}
+              {contribution.falsification_conditions[0].startsWith('No shared-registry falsifier')
+                ? 'Falsifier status: '
+                : contribution.falsification_conditions[0].startsWith('Invalid if')
+                  ? ''
+                  : 'Invalid if: '}
+              {contribution.falsification_conditions[0]}
             </Typography>
           </Box>
         ) : null}

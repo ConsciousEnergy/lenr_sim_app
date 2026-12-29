@@ -1,5 +1,4 @@
 import React from 'react';
-import { formatAssociationScore } from './analyticsFormatters';
 import {
   Alert,
   Box,
@@ -13,6 +12,7 @@ import {
   TableRow,
   Typography,
 } from '@mui/material';
+import { formatAssociationScore, isUncalibratedScore } from './analyticsFormatters';
 
 function formatCi(lo, hi) {
   if (!Number.isFinite(lo) || !Number.isFinite(hi)) return '—';
@@ -78,7 +78,9 @@ export default function AssociationRankPanel({ overlay }) {
                       <TableCell align="right">{formatAssociationScore(rec.mean_final_score, { ...rec, theory_id: tid })}</TableCell>
                       <TableCell align="right">{rec.n ?? '—'}</TableCell>
                       <TableCell align="right">
-                        {formatCi(rec.spread_lo ?? rec.ci_lo, rec.spread_hi ?? rec.ci_hi)}
+                        {isUncalibratedScore(tid, rec)
+                          ? '—'
+                          : formatCi(rec.spread_lo ?? rec.ci_lo, rec.spread_hi ?? rec.ci_hi)}
                       </TableCell>
                       <TableCell>{rec.claim_tier || '—'}</TableCell>
                     </TableRow>

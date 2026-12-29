@@ -142,6 +142,9 @@ async def aggregate_theory_run_history(
                 key=bucket["claim_tiers"].count,
             )
         uncalibrated = theory_id in UNCALIBRATED_SCALING_IDS
+        # Runs stored before the D17 exclusion must not keep score credit.
+        spread_lo = 0.0 if uncalibrated else _percentile(values, 2.5)
+        spread_hi = 0.0 if uncalibrated else _percentile(values, 97.5)
         entry = {
             "n": int(bucket["n"]),
             "mean_score": 0.0 if uncalibrated else bucket["sum_score"] / n,
@@ -149,21 +152,21 @@ async def aggregate_theory_run_history(
             "scoring_status": (
                 "uncalibrated_not_scored" if uncalibrated else "scored"
             ),
-            "empirical_scoring": not uncalibrated,
             "mean_weighted_score": bucket["sum_weighted"] / n,
             "mean_enhancement": bucket["sum_enhancement"] / n,
             "mean_confidence": bucket["sum_confidence"] / n,
             "claim_tier": claim_tier,
-            "ci_lo": _percentile(values, 2.5),
-            "ci_hi": _percentile(values, 97.5),
+            "ci_lo": spread_lo,
+            "ci_hi": spread_hi,
             "ci_method": "percentile_2.5_97.5",
-            "spread_lo": _percentile(values, 2.5),
-            "spread_hi": _percentile(values, 97.5),
+            "spread_lo": spread_lo,
+            "spread_hi": spread_hi,
             "interval_kind": "spread_across_runs",
             "interval_label": "Spread across stored runs (not a confidence interval)",
             "mean_parameter_sensitivity_status": (
                 "computed"
-                if bucket["sensitivity_statuses"]
+                if not uncalibrated
+                and bucket["sensitivity_statuses"]
                 and all(item == "computed" for item in bucket["sensitivity_statuses"])
                 else "not_computed"
             ),
@@ -171,6 +174,9 @@ async def aggregate_theory_run_history(
         }
         for key in _SUBSCORE_KEYS:
             entry[f"mean_{key}"] = bucket[f"sum_{key}"] / n
+        if uncalibrated:
+            entry.update({f"mean_{key}": 0.0 for key in _SUBSCORE_KEYS})
+            entry["mean_parameter_sensitivity"] = 0.5
         per_theory[theory_id] = entry
 
     ranked_theory_ids = sorted(

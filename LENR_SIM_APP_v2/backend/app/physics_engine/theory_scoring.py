@@ -356,7 +356,6 @@ def compute_theory_scores(
                 "energy_output_watts": contrib.energy_output_watts,
                 "score_mode": score_mode or SCORE_MODE_FIVE_FACTOR,
                 "scoring_status": "uncalibrated_not_scored",
-                "empirical_scoring": False,
             }
             continue
 

@@ -2,6 +2,9 @@
 
 from __future__ import annotations
 
+import asyncio
+from types import SimpleNamespace
+
 from app.physics_engine.literature_likelihood import (
     literature_likelihood_score,
     product_fraction_status,
@@ -11,6 +14,7 @@ from app.physics_engine.scientific_guardrails import (
     build_falsification_conditions,
     build_uncertainty_interval,
 )
+from app.physics_engine.theory_pipeline import get_default_pipeline
 from app.physics_engine.theory_protocol import TheoryContribution
 from app.physics_engine.theory_scoring import (
     _experimental_agreement_score,
@@ -18,6 +22,7 @@ from app.physics_engine.theory_scoring import (
     compute_theory_scores,
 )
 from app.physics_engine.theory_validation import validate_theory
+from app.services.theory_run_history import aggregate_theory_run_history
 
 
 def _contrib(**observables) -> TheoryContribution:
@@ -95,6 +100,17 @@ def test_generic_falsifier_is_not_a_testable_prediction() -> None:
     assert "Confidence is materially reduced" not in defaults[0]
 
 
+def test_placeholder_keeps_module_falsifiers_and_does_not_deny_them() -> None:
+    rows = get_default_pipeline().run(
+        {"temperature": 300.0, "loading_ratio": 0.9},
+        enabled_theories=["nae_model"],
+    ).to_dict()["per_theory"]
+    conditions = rows[0]["falsification_conditions"]
+    assert len(conditions) > 1 and conditions[-1] == GENERIC_NO_TESTABLE_PREDICTION
+    assert "shared-registry" in GENERIC_NO_TESTABLE_PREDICTION
+    assert "No independently testable prediction" not in GENERIC_NO_TESTABLE_PREDICTION
+
+
 def test_uncertainty_interval_is_labelled_heuristic_width() -> None:
     interval = build_uncertainty_interval(0.6)
     assert interval["heuristic_kind"] == 1.0
@@ -144,7 +160,6 @@ def test_d17_uncalibrated_scalings_earn_no_score_credit() -> None:
         entry = scores[theory_id]
         assert entry["final_score"] == 0.0
         assert entry["scoring_status"] == "uncalibrated_not_scored"
-        assert entry["empirical_scoring"] is False
         assert entry["enhancement_factor"] > 1.0 or theory_id == "non_equilibrium_thermo"
 
 
@@ -157,3 +172,24 @@ def test_d17_loading_threshold_is_not_empirical_evidence() -> None:
     loading = next(check for check in report.checks if check.check_id == "loading_threshold")
     assert loading.passed is False
     assert "uncalibrated" in loading.detail.lower()
+
+
+def test_history_drops_stale_d17_credit() -> None:
+    stale = {"final_score": 0.3, "physical_consistency": 0.8, "confidence": 0.4}
+    run = SimpleNamespace(
+        session_id=None,
+        theory_scores={"hagelstein_phonon": stale, "electron_screening": stale},
+    )
+
+    class _Session:
+        async def execute(self, _query):
+            return SimpleNamespace(scalars=lambda: SimpleNamespace(all=lambda: [run]))
+
+    per_theory = asyncio.run(aggregate_theory_run_history(_Session()))["per_theory"]
+    d17 = per_theory["hagelstein_phonon"]
+    assert d17["scoring_status"] == "uncalibrated_not_scored"
+    assert d17["mean_final_score"] == d17["spread_hi"] == d17["ci_hi"] == 0.0
+    assert d17["mean_physical_consistency"] == 0.0
+    assert d17["mean_confidence"] == 0.4
+    assert per_theory["electron_screening"]["spread_hi"] == 0.3
+    assert per_theory["electron_screening"]["interval_kind"] == "spread_across_runs"

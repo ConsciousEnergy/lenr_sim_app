@@ -202,8 +202,9 @@ jest.mock('../services/analyticsApi', () => ({
           ci_method: 'percentile_2.5_97.5',
           claim_tier: 'validated_lenr_mechanism',
         },
+        hagelstein_phonon: { n: 2, mean_final_score: 0.33, ci_lo: 0.30, ci_hi: 0.35 },
       },
-      ranked_theory_ids: ['electron_screening'],
+      ranked_theory_ids: ['electron_screening', 'hagelstein_phonon'],
     }),
     parameterSweep: jest.fn().mockResolvedValue({
       sweep_param: 'loading_ratio',
@@ -502,6 +503,9 @@ describe('AnalyticsPage honest metrics', () => {
     expect(screen.getByTestId('score-n-electron_screening')).toHaveTextContent('N=2');
     expect(screen.getByTestId('score-ci-electron_screening')).toHaveTextContent('Spread 40–44%');
     expect(screen.getByTestId('score-sens-electron_screening')).toHaveTextContent('Sens: not computed');
+    expect(screen.getByTestId('score-association-hagelstein_phonon')).toHaveTextContent('not scored');
+    expect(screen.queryByTestId('score-ci-hagelstein_phonon')).toBeNull();
+    expect(screen.getByTestId('association-rank-row-hagelstein_phonon')).not.toHaveTextContent('30–35%');
     expect(screen.getByTestId('ranking-advanced-reviewer')).toBeInTheDocument();
     await userEvent.click(
       screen.getByText(/Advanced: parameter sweep & validation/i),
