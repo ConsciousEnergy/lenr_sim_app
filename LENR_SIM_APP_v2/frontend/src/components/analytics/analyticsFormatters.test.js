@@ -1,4 +1,5 @@
 import {
+  formatAssociationScore,
   formatFusionRate,
   formatRunSpread,
   formatSensitivity,
@@ -38,5 +39,11 @@ describe('analytics honesty formatters', () => {
     expect(formatSensitivity({ parameter_sensitivity: 0.8, parameter_sensitivity_status: 'computed' }))
       .toBe('Sens: 80%');
     expect(formatRunSpread(0.4, 0.44)).toBe('Spread 40–44%');
+  });
+
+  it('does not display D17 uncalibrated scalings as association credit', () => {
+    expect(formatAssociationScore(0.16, 'hagelstein_phonon')).toBe('not scored');
+    expect(formatAssociationScore(0.16, 'electron_screening')).toBe('16%');
+    expect(formatAssociationScore(0, { scoring_status: 'uncalibrated_not_scored' })).toBe('not scored');
   });
 });

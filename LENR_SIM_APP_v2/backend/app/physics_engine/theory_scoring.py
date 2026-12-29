@@ -22,7 +22,16 @@ from app.physics_engine.literature_likelihood import (
     SCORE_MODE_FIVE_FACTOR,
     blend_experimental_agreement,
     derived_product_fraction,
+    is_uncalibrated_scaling,
     product_fraction_status,
+)
+
+_NON_CREDIT_OBSERVABLE_KEYS = frozenset(
+    {
+        "uncalibrated_scaling",
+        "scaling_is_model_assumption",
+        "log10_enhancement_raw",
+    }
 )
 
 logger = logging.getLogger(__name__)
@@ -268,7 +277,7 @@ def _observables_completeness_score(contrib: TheoryContribution) -> float:
     for key in contrib.observables:
         if key in derived_keys or key.endswith("_status"):
             continue
-        if key in expected_keys:
+        if key in expected_keys or key in _NON_CREDIT_OBSERVABLE_KEYS:
             continue
         extra_obs += 1
     bonus = min(extra_obs / 10.0, 0.2)
@@ -321,12 +330,36 @@ def compute_theory_scores(
             logger.exception("Failed to run theory %s for scoring", tid)
 
     # Separate applicable from inapplicable for fairer scoring
-    applicable_contribs = [c for c in all_contribs if c.is_applicable]
+    applicable_contribs = [
+        c for c in all_contribs if c.is_applicable and not is_uncalibrated_scaling(c)
+    ]
 
     results = {}
     for contrib in all_contribs:
         # Inapplicable theories get a neutral score rather than being
         # penalised by the full scoring pipeline with empty observables.
+        if is_uncalibrated_scaling(contrib):
+            results[contrib.theory_id] = {
+                "physical_consistency": 0.0,
+                "experimental_agreement": 0.0,
+                "parameter_sensitivity": 0.5,
+                "parameter_sensitivity_status": "not_computed",
+                "cross_theory_agreement": 0.0,
+                "observables_completeness": 0.0,
+                "final_score": 0.0,
+                "raw_score_pre_tier": 0.0,
+                "claim_tier": getattr(contrib, "claim_tier", "speculative_exploratory"),
+                "claim_tier_multiplier": round(_claim_tier_multiplier(contrib), 4),
+                "confidence": round(float(contrib.confidence or 0.0), 4),
+                "enhancement_factor": contrib.enhancement_factor,
+                "is_applicable": contrib.is_applicable,
+                "energy_output_watts": contrib.energy_output_watts,
+                "score_mode": score_mode or SCORE_MODE_FIVE_FACTOR,
+                "scoring_status": "uncalibrated_not_scored",
+                "empirical_scoring": False,
+            }
+            continue
+
         if not contrib.is_applicable:
             tier_multiplier = _claim_tier_multiplier(contrib)
             raw_neutral = 0.5

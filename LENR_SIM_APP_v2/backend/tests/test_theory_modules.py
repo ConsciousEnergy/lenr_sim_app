@@ -613,6 +613,9 @@ class TestScoringFairness:
         from app.physics_engine.theory_scoring import compute_theory_scores
         scores = compute_theory_scores(FULL_CONDITIONS)
         for tid, s in scores.items():
+            if s.get("scoring_status") == "uncalibrated_not_scored":
+                assert s["final_score"] == 0.0
+                continue
             if s["is_applicable"]:
                 assert s["final_score"] >= 0.10, (
                     f"{tid} scored {s['final_score']:.2%}, expected >= 10%"
@@ -644,6 +647,9 @@ class TestScoringFairness:
         from app.physics_engine.theory_scoring import compute_theory_scores
         scores = compute_theory_scores(FULL_CONDITIONS)
         for tid, s in scores.items():
+            if s.get("scoring_status") == "uncalibrated_not_scored":
+                assert s["final_score"] == 0.0
+                continue
             if s["is_applicable"]:
                 assert s["final_score"] >= 0.05, (
                     f"{tid} scored below geometric mean floor"

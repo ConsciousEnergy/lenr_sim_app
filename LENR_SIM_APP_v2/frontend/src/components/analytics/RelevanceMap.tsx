@@ -36,6 +36,7 @@ import {
   Close as CloseIcon,
   Circle as CircleIcon,
 } from '@mui/icons-material';
+import { formatAssociationScore } from './analyticsFormatters';
 
 /* ---------- Constants ---------- */
 
@@ -763,7 +764,7 @@ const RelevanceMap = ({
                 </Stack>
                 {scores?.[hoveredNode.id] && (
                   <Typography variant="caption" sx={{ mt: 0.5, display: 'block', color: 'grey.300' }}>
-                    Score: <strong style={{ color: '#4FC3F7' }}>{(scores[hoveredNode.id].final_score * 100).toFixed(1)}%</strong>
+                    Score: <strong style={{ color: '#4FC3F7' }}>{formatAssociationScore(scores[hoveredNode.id].final_score, { ...scores[hoveredNode.id], theory_id: hoveredNode.id })}</strong>
                     {' | '}Confidence: {(scores[hoveredNode.id].confidence * 100).toFixed(0)}%
                   </Typography>
                 )}
@@ -817,7 +818,7 @@ const RelevanceMap = ({
                   <Typography variant="overline" color="text.secondary">Predictive Score</Typography>
                   <Box sx={{ display: 'flex', alignItems: 'baseline', gap: 1 }}>
                     <Typography variant="h4" fontWeight={700} color="primary.main">
-                      {(scores[selectedNode.id].final_score * 100).toFixed(0)}%
+                      {formatAssociationScore(scores[selectedNode.id].final_score, { ...scores[selectedNode.id], theory_id: selectedNode.id })}
                     </Typography>
                     <Typography variant="caption" color="text.secondary">
                       confidence: {(scores[selectedNode.id].confidence * 100).toFixed(0)}%

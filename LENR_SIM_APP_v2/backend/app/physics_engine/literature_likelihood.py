@@ -13,6 +13,7 @@ from app.data.observation_typing import (
     measured_excess_heat_watts,
     usable_for_empirical_likelihood,
 )
+from app.physics_engine.theory_group_selection import UNCALIBRATED_SCALING_IDS
 from app.physics_engine.theory_protocol import TheoryContribution
 
 SCORE_MODE_FIVE_FACTOR = "five_factor"
@@ -65,6 +66,17 @@ def product_fraction_status(contrib: TheoryContribution, key: str) -> str:
     if explicit == FRACTION_STATUS_ASSUMED:
         return FRACTION_STATUS_ASSUMED
     return FRACTION_STATUS_ASSUMED
+
+
+def is_uncalibrated_scaling(contrib: TheoryContribution) -> bool:
+    """D17 free scalings stay inspectable and do not earn empirical score credit."""
+    if getattr(contrib, "theory_id", None) in UNCALIBRATED_SCALING_IDS:
+        return True
+    observables = contrib.observables or {}
+    if observables.get("uncalibrated_scaling") in (1, 1.0, True):
+        return True
+    provenance = getattr(contrib, "provenance", None) or {}
+    return provenance.get("uncalibrated_scaling") is True
 
 
 def derived_product_fraction(contrib: TheoryContribution, key: str) -> float | None:

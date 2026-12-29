@@ -21,12 +21,41 @@ export function experimentSourceChip(row) {
   return { label: 'User', color: 'default', variant: 'outlined', title: row.source || 'User Simulation' };
 }
 
+export const UNCALIBRATED_SCALING_IDS = new Set([
+  'iwamura_transmutation',
+  'swartz_nanor',
+  'hagelstein_phonon',
+  'non_equilibrium_thermo',
+]);
+
+export function isUncalibratedScore(theoryId, score) {
+  if (theoryId && UNCALIBRATED_SCALING_IDS.has(theoryId)) return true;
+  if (score && typeof score === 'object') {
+    if (score.scoring_status === 'uncalibrated_not_scored') return true;
+    if (score.empirical_scoring === false) return true;
+  }
+  return false;
+}
+
+export function formatAssociationScore(value, theoryIdOrScore) {
+  const theoryId = typeof theoryIdOrScore === 'string' ? theoryIdOrScore : null;
+  const score = theoryIdOrScore && typeof theoryIdOrScore === 'object' ? theoryIdOrScore : null;
+  if (isUncalibratedScore(theoryId, score)) return 'not scored';
+  if (score && isUncalibratedScore(score.theory_id, score)) return 'not scored';
+  return formatAssociation(value);
+}
+
 export function scoresFromOverlay(overlay) {
   const scores = {};
   Object.entries(overlay?.per_theory || {}).forEach(([tid, rec]) => {
-    const finalScore = rec.mean_final_score ?? rec.mean_score ?? 0;
+    const uncalibrated = isUncalibratedScore(tid, rec);
+    const finalScore = uncalibrated ? 0 : (rec.mean_final_score ?? rec.mean_score ?? 0);
     scores[tid] = {
       final_score: finalScore,
+      scoring_status: uncalibrated
+        ? 'uncalibrated_not_scored'
+        : (rec.scoring_status || 'scored'),
+      empirical_scoring: !uncalibrated,
       physical_consistency: rec.mean_physical_consistency ?? 0,
       experimental_agreement: rec.mean_experimental_agreement ?? 0,
       parameter_sensitivity: rec.mean_parameter_sensitivity ?? 0,

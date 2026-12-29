@@ -18,6 +18,7 @@ from app.physics_engine.theory_protocol import TheoryContribution
 from app.physics_engine.constants import MILES_HEAT_HELIUM_RATE
 from app.physics_engine.literature_likelihood import (
     derived_product_fraction,
+    is_uncalibrated_scaling,
     product_fraction_status,
 )
 
@@ -160,6 +161,18 @@ def _check_loading_threshold(
     loading = conditions.get("loading_ratio", 0)
     is_applicable = contrib.is_applicable
     enhancement = contrib.enhancement_factor
+
+    if is_uncalibrated_scaling(contrib):
+        return ValidationResult(
+            check_id="loading_threshold",
+            check_name="Loading Threshold (>0.85 Pd-D McKubre correlation)",
+            passed=False,
+            score=0.0,
+            detail=(
+                "Uncalibrated D17 scaling is a model assumption and is not "
+                "loading-threshold evidence."
+            ),
+        )
 
     if loading < PD_D_LOADING_CORRELATION:
         # Below threshold: theory should show minimal enhancement

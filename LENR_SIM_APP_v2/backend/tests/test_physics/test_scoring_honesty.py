@@ -113,3 +113,47 @@ def test_skip_sensitivity_records_not_computed_status() -> None:
     entry = scores["electron_screening"]
     assert entry["parameter_sensitivity"] == 0.5
     assert entry["parameter_sensitivity_status"] == "not_computed"
+
+
+def test_d17_uncalibrated_scalings_earn_no_score_credit() -> None:
+    scores = compute_theory_scores(
+        {
+            "temperature": 300.0,
+            "loading_ratio": 0.9,
+            "pressure": 101325.0,
+            "electron_density": 6.8e28,
+        },
+        enabled_theories=[
+            "electron_screening",
+            "iwamura_transmutation",
+            "swartz_nanor",
+            "hagelstein_phonon",
+            "non_equilibrium_thermo",
+        ],
+        skip_sensitivity=True,
+    )
+    screening = scores["electron_screening"]
+    assert screening["final_score"] > 0.0
+    assert screening.get("scoring_status") != "uncalibrated_not_scored"
+    for theory_id in (
+        "iwamura_transmutation",
+        "swartz_nanor",
+        "hagelstein_phonon",
+        "non_equilibrium_thermo",
+    ):
+        entry = scores[theory_id]
+        assert entry["final_score"] == 0.0
+        assert entry["scoring_status"] == "uncalibrated_not_scored"
+        assert entry["empirical_scoring"] is False
+        assert entry["enhancement_factor"] > 1.0 or theory_id == "non_equilibrium_thermo"
+
+
+def test_d17_loading_threshold_is_not_empirical_evidence() -> None:
+    contrib = _contrib()
+    contrib.theory_id = "hagelstein_phonon"
+    contrib.enhancement_factor = 1.0e5
+    contrib.observables["uncalibrated_scaling"] = 1.0
+    report = validate_theory(contrib, {"loading_ratio": 0.9, "temperature": 300})
+    loading = next(check for check in report.checks if check.check_id == "loading_threshold")
+    assert loading.passed is False
+    assert "uncalibrated" in loading.detail.lower()

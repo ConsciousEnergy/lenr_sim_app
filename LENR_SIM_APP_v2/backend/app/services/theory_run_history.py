@@ -17,6 +17,7 @@ from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.models.database_models import TheoryRun
+from app.physics_engine.theory_group_selection import UNCALIBRATED_SCALING_IDS
 from app.services.simulation_persistence import DISCLAIMER, SOURCE_CAMPAIGN
 
 HISTORY_SCHEMA = "lenr-theory-run-history-v1"
@@ -140,10 +141,15 @@ async def aggregate_theory_run_history(
                 set(bucket["claim_tiers"]),
                 key=bucket["claim_tiers"].count,
             )
+        uncalibrated = theory_id in UNCALIBRATED_SCALING_IDS
         entry = {
             "n": int(bucket["n"]),
-            "mean_score": bucket["sum_score"] / n,
-            "mean_final_score": bucket["sum_score"] / n,
+            "mean_score": 0.0 if uncalibrated else bucket["sum_score"] / n,
+            "mean_final_score": 0.0 if uncalibrated else bucket["sum_score"] / n,
+            "scoring_status": (
+                "uncalibrated_not_scored" if uncalibrated else "scored"
+            ),
+            "empirical_scoring": not uncalibrated,
             "mean_weighted_score": bucket["sum_weighted"] / n,
             "mean_enhancement": bucket["sum_enhancement"] / n,
             "mean_confidence": bucket["sum_confidence"] / n,

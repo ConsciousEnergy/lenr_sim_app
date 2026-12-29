@@ -30,7 +30,7 @@ import AssociationRankPanel from './AssociationRankPanel';
 import ClaimTierChip from './ClaimTierChip';
 import RelevanceMap from './RelevanceMap';
 import ReviewerAnalyticsPanels from './ReviewerAnalyticsPanels';
-import { formatRunSpread, formatSensitivity } from './analyticsFormatters';
+import { formatAssociationScore, formatRunSpread, formatSensitivity } from './analyticsFormatters';
 
 export default function AnalyticsRankingTab({
   campaignOverlay,
@@ -250,19 +250,22 @@ export default function AnalyticsRankingTab({
                         </Typography>
                         <Stack direction="row" spacing={0.5} alignItems="center">
                           <Chip
-                            label={`${(s.final_score * 100).toFixed(0)}%`}
+                            label={formatAssociationScore(s.final_score, { ...s, theory_id: tid })}
                             size="small"
                             sx={{
                               fontWeight: 700,
                               bgcolor:
-                                s.final_score > 0.7
-                                  ? '#4CAF50'
-                                  : s.final_score > 0.4
-                                    ? '#FF9800'
-                                    : '#F44336',
+                                formatAssociationScore(s.final_score, { ...s, theory_id: tid }) === 'not scored'
+                                  ? '#607D8B'
+                                  : s.final_score > 0.7
+                                    ? '#4CAF50'
+                                    : s.final_score > 0.4
+                                      ? '#FF9800'
+                                      : '#F44336',
                               color: '#fff',
                               fontSize: '0.7rem',
                             }}
+                            data-testid={`score-association-${tid}`}
                           />
                           {s.claim_tier ? (
                             <ClaimTierChip
