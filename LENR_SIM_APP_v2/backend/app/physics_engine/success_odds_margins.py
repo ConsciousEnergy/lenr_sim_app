@@ -174,7 +174,11 @@ def enhancement_residual_margins(
     """Residual above the display ceiling for saturated cells."""
     capped = _safe_float(enhancement_factor)
     log10_raw = _safe_float(log10_enhancement_raw)
-    if log10_raw is None and capped is not None and capped > 0:
+    saturated_guess = bool(is_saturated)
+    if is_saturated is None and capped is not None:
+        saturated_guess = capped >= float(ceiling) * (1.0 - 1e-9)
+    # A display-capped total is not the uncapped raw value.
+    if log10_raw is None and capped is not None and capped > 0 and not saturated_guess:
         log10_raw = math.log10(capped)
     log10_ceiling = math.log10(float(ceiling)) if ceiling > 0 else None
     residual = None

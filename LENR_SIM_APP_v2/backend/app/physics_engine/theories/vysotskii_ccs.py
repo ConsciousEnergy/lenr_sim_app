@@ -38,7 +38,13 @@ from typing import Any, Dict, List, Optional
 from scipy import constants as const
 
 from app.physics_engine.theory_protocol import TheoryContribution, TheoryMetadata
-from app.physics_engine.constants import MAX_ENHANCEMENT_FACTOR
+from app.physics_engine.gamow_log import (
+    display_enhancement_from_log10,
+    linear_gamow_probability,
+    log10_gamow_probability,
+    log10_gamow_ratio,
+    stamp_observables,
+)
 
 logger = logging.getLogger(__name__)
 
@@ -135,20 +141,14 @@ class VysotskiiCCSTheory:
         E_eff_ccs = E_thermal / max(1.0 - r_corr**2, 1e-15)
         eta_ccs = ALPHA * math.sqrt(mu * C**2 / (2.0 * E_eff_ccs))
 
-        # Tunnelling probabilities
-        exp_standard = min(2.0 * math.pi * eta_standard, 500.0)
-        exp_ccs = min(2.0 * math.pi * eta_ccs, 500.0)
-
-        P_standard = math.exp(-exp_standard)
-        P_ccs = math.exp(-exp_ccs)
-
-        # CCS enhancement factor
-        if P_standard > 0:
-            enhancement = P_ccs / max(P_standard, 1e-300)
-        else:
-            enhancement = min(P_ccs * 1e100, MAX_ENHANCEMENT_FACTOR) if P_ccs > 0 else 1.0
-
-        enhancement = max(1.0, min(enhancement, MAX_ENHANCEMENT_FACTOR))
+        # Unclamped Gamow exponents. Linear P underflows; the ratio stays in log space.
+        exp_standard = 2.0 * math.pi * eta_standard
+        exp_ccs = 2.0 * math.pi * eta_ccs
+        P_standard, status_std = linear_gamow_probability(exp_standard)
+        P_ccs, status_ccs = linear_gamow_probability(exp_ccs)
+        log10_raw = log10_gamow_ratio(exp_ccs, exp_standard)
+        cap = display_enhancement_from_log10(log10_raw)
+        enhancement = cap["enhancement_factor"]
 
         # Oscillation quality: how well the potential drives CCS formation
         # The oscillation must be faster than decoherence but slower than nuclear
@@ -167,22 +167,28 @@ class VysotskiiCCSTheory:
             enhancement_factor=enhancement,
             reaction_rate_modifier=enhancement,
             energy_output_watts=0.0,
-            observables={
+            observables=stamp_observables({
                 "correlation_coefficient": r_corr,
                 "squeeze_factor": squeeze_factor,
                 "E_eff_ccs_eV": E_eff_ccs / E_CHARGE,
                 "E_thermal_eV": E_thermal / E_CHARGE,
                 "eta_standard": eta_standard,
                 "eta_ccs": eta_ccs,
+                "gamow_exponent_standard": exp_standard,
+                "gamow_exponent_ccs": exp_ccs,
                 "P_tunnel_standard": P_standard,
                 "P_tunnel_ccs": P_ccs,
-                "log10_enhancement": math.log10(max(enhancement, 1.0)),
+                "log10_P_tunnel_standard": log10_gamow_probability(exp_standard),
+                "log10_P_tunnel_ccs": log10_gamow_probability(exp_ccs),
+                "P_tunnel_standard_status": status_std,
+                "P_tunnel_ccs_status": status_ccs,
+                "log10_enhancement": cap["log10_enhancement_raw"],
                 "oscillation_quality": osc_quality,
                 # CCS enhances D+D -> He-4 tunneling (Vysotskii 2013)
                 "product_He4": 1.0,
                 "product_neutrons": 0.0,
                 "product_gamma": 0.0,
-            },
+            }, cap),
             parameters_used={
                 "temperature": T,
                 "loading_ratio": loading,

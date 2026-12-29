@@ -14,7 +14,7 @@ papers compute multi-body barriers as exp(-n*Gamma) through EQPET potentials
 (ICCF-10; JCMNS 1) and condensation dynamics by a Langevin code (ACS 2008/2009,
 JCF14, JCF16).  The enhancement here comes from an E_G/(4*coherence) Gamow
 energy scaling that appears in none of those papers; it is labelled a simulator
-surrogate and clamped at exp(-200) (see ``gamow_exponent_*`` observables).
+surrogate. Gamow probabilities are carried in log space (see ``gamow_exponent_*`` observables).
 
 References
 ----------
@@ -62,7 +62,15 @@ from typing import Any, Dict, List, Optional
 from scipy import constants as const
 
 from app.physics_engine.theory_protocol import TheoryContribution, TheoryMetadata
-from app.physics_engine.constants import MAX_ENHANCEMENT_FACTOR
+from app.physics_engine.gamow_log import (
+    display_enhancement_from_log10,
+    linear_from_log10,
+    linear_gamow_probability,
+    log10_gamow_probability,
+    log10_gamow_ratio,
+    log10_product,
+    stamp_observables,
+)
 from app.physics_engine.many_body.fgr_model import (
     TETRAHEDRAL_SITE_FRACTION,
     bernoulli_p4,
@@ -87,7 +95,6 @@ Q_VALUE_4D_MEV = 47.6  # 4D -> 2He4 Q-value in MeV
 Q_VALUE_4D_J = Q_VALUE_4D_MEV * 1e6 * E_CHARGE
 
 # Simulator conventions (not taken from Takahashi's papers).
-GAMOW_EXPONENT_CLAMP = 200.0  # overflow guard; the returned P is exp(-200) when active
 TSC_SITES_PER_CELL_ASSUMED = 4  # FCC has 8 tetrahedral + 4 octahedral sites per cell
 REFERENCE_VOLUME_M3 = 1e-6  # 1 cm^3 (not 1 mm^3)
 TSC_MODEL_MATURITY_WEIGHT = 0.85  # simulator heuristic confidence weight; no paper source
@@ -194,30 +201,22 @@ class TakahashiTSCTheory:
         coherence_reduction = 1.0 / (4.0 * max(coherence, 0.01))
         E_gamow_tsc = E_gamow_2body * coherence_reduction
 
-        # Tunnelling probability: P ∝ exp(-π√(E_G/E))
+        # Tunnelling probability: P ∝ exp(-π√(E_G/E)). Exponents stay unclamped.
         if E_thermal_J > 0:
             gamow_exponent_tsc_raw = math.pi * math.sqrt(E_gamow_tsc / max(E_thermal_J, 1e-30))
-            gamow_exponent = min(gamow_exponent_tsc_raw, GAMOW_EXPONENT_CLAMP)  # prevent overflow
-            P_tunnel_tsc = math.exp(-gamow_exponent)
         else:
             gamow_exponent_tsc_raw = 0.0
-            P_tunnel_tsc = 0.0
+        P_tunnel_tsc, status_tsc = linear_gamow_probability(gamow_exponent_tsc_raw)
 
         # Standard 2-body for comparison
         gamow_exp_2body_raw = math.pi * math.sqrt(E_gamow_2body / max(E_thermal_J, 1e-30))
-        gamow_exp_2body = min(gamow_exp_2body_raw, GAMOW_EXPONENT_CLAMP)
-        tsc_clamped = gamow_exponent_tsc_raw > GAMOW_EXPONENT_CLAMP
-        two_body_clamped = gamow_exp_2body_raw > GAMOW_EXPONENT_CLAMP
-        P_tunnel_2body = math.exp(-gamow_exp_2body)
+        P_tunnel_2body, status_2body = linear_gamow_probability(gamow_exp_2body_raw)
 
-        # Enhancement = TSC tunnelling / bare 2-body tunnelling
-        if P_tunnel_2body > 0:
-            enhancement = P_tunnel_tsc / max(P_tunnel_2body, 1e-300)
-        else:
-            enhancement = P_tunnel_tsc * 1e100 if P_tunnel_tsc > 0 else 1.0
-
-        enhancement *= p_4_occupation
-        enhancement = max(1.0, min(enhancement, MAX_ENHANCEMENT_FACTOR))
+        log10_ratio = log10_gamow_ratio(gamow_exponent_tsc_raw, gamow_exp_2body_raw)
+        extra = log10_product(max(p_4_occupation, 1e-300))
+        log10_raw = None if log10_ratio is None or extra is None else log10_ratio + extra
+        cap = display_enhancement_from_log10(log10_raw)
+        enhancement = cap["enhancement_factor"]
 
         # Reaction rate estimate (per site per second)
         # Rate = n_sites × P_4_occupation × tunnelling_rate × nuclear_S_factor
@@ -225,7 +224,11 @@ class TakahashiTSCTheory:
         # 4 octahedral interstitial sites; 4 sites per cell is the count used here.
         n_sites_per_m3 = TSC_SITES_PER_CELL_ASSUMED / a_lattice**3
         attempt_frequency = KB * T / HBAR  # thermal attempt frequency
-        rate_per_m3 = n_sites_per_m3 * p_4_occupation * P_tunnel_tsc * attempt_frequency
+        log10_p_tsc = log10_gamow_probability(gamow_exponent_tsc_raw)
+        log10_rate = log10_product(n_sites_per_m3, max(p_4_occupation, 1e-300), attempt_frequency)
+        if log10_rate is not None and log10_p_tsc is not None:
+            log10_rate += log10_p_tsc
+        rate_per_m3 = linear_from_log10(log10_rate) if log10_rate is not None else 0.0
 
         # Energy output
         energy_per_reaction = Q_VALUE_4D_J
@@ -243,25 +246,29 @@ class TakahashiTSCTheory:
             enhancement_factor=enhancement,
             reaction_rate_modifier=enhancement,
             energy_output_watts=power_W,
-            observables={
+            observables=stamp_observables({
                 "d_DD_separation_pm": d_DD * 1e12,
                 "p_4_occupation": p_4_occupation,
                 "P_tunnel_tsc": P_tunnel_tsc,
                 "P_tunnel_2body": P_tunnel_2body,
+                "log10_P_tunnel_tsc": log10_gamow_probability(gamow_exponent_tsc_raw),
+                "log10_P_tunnel_2body": log10_gamow_probability(gamow_exp_2body_raw),
+                "P_tunnel_tsc_status": status_tsc,
+                "P_tunnel_2body_status": status_2body,
                 "gamow_energy_tsc_keV": E_gamow_tsc / (1e3 * E_CHARGE),
                 "gamow_energy_2body_keV": E_gamow_2body / (1e3 * E_CHARGE),
                 "reaction_rate_per_m3_s": rate_per_m3,
+                "log10_reaction_rate_per_m3_s": log10_rate,
                 "gamow_exponent_tsc_unclamped": gamow_exponent_tsc_raw,
                 "gamow_exponent_2body_unclamped": gamow_exp_2body_raw,
-                "gamow_exponent_clamp_limit": GAMOW_EXPONENT_CLAMP,
-                "gamow_exponent_tsc_clamped": 1.0 if tsc_clamped else 0.0,
-                "gamow_exponent_2body_clamped": 1.0 if two_body_clamped else 0.0,
+                "gamow_exponent_tsc_clamped": 0.0,
+                "gamow_exponent_2body_clamped": 0.0,
                 "Q_value_MeV": Q_VALUE_4D_MEV,
                 "power_density_W_m3": rate_per_m3 * energy_per_reaction,
                 "product_He4": 1.0,
                 "product_neutrons": 0.0,
                 "product_gamma": 0.0,
-            },
+            }, cap),
             parameters_used={
                 "temperature": T,
                 "loading_ratio": loading,
@@ -292,9 +299,8 @@ class TakahashiTSCTheory:
             ],
             source_domain_limits=[
                 "P0 uses approximate TSC rate path; full Langevin condensation dynamics = 0.3.9 P1.",
-                "Gamow exponents are clamped at 200 (P = exp(-200)); at 300-2056 K both the surrogate "
-                "and 2-body exponents exceed it (unclamped ~3,000-15,800), so P and enhancement "
-                "there reflect the clamp, not the barrier. See gamow_exponent_*_clamped observables.",
+                "Gamow exponents are unclamped; linear P underflows at 300-2056 K while "
+                "log10 P and the enhancement ratio stay finite. See log10_P_tunnel_* observables.",
                 "4H/TSC WS (protium) channel is literature context only and is not implemented; its WS "
                 "yield is the author's estimate, conditional on an assumed end-state lifetime and an "
                 "unresolved weak-capture threshold (272 keV in the decks vs 0.782 MeV free).",
@@ -310,8 +316,7 @@ class TakahashiTSCTheory:
                 "dynamics_status": "approximate_rate_pending_Langevin_p1",
                 "not_generic_bec": True,
                 "surrogate_barrier_rule": "E_G/(4*coherence) — simulator surrogate, not from Takahashi papers",
-                "gamow_exponent_clamp_limit": GAMOW_EXPONENT_CLAMP,
-                "gamow_exponent_clamped": bool(tsc_clamped or two_body_clamped),
+                "gamow_exponent_clamped": False,
                 "sites_per_cell_assumed": TSC_SITES_PER_CELL_ASSUMED,
                 "reference_volume_m3": REFERENCE_VOLUME_M3,
                 "model_maturity_weight": TSC_MODEL_MATURITY_WEIGHT,

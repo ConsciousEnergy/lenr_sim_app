@@ -145,7 +145,6 @@ def test_e07_cap_saturation_earns_no_evidence() -> None:
     assert blocks[2]["enhancement_residual"]["log10_residual_above_ceiling"] == pytest.approx(10.0)
 
 
-@known_gap("E08", "p1-clamps-hosts")
 def test_e08_selection_tie_is_order_independent(monkeypatch) -> None:
     candidates = given("E08")["candidates"]
     for item in candidates:

@@ -38,7 +38,7 @@ from typing import Any, Dict, Optional
 from scipy import constants as const
 
 from app.physics_engine.theory_protocol import TheoryContribution, TheoryMetadata
-from app.physics_engine.constants import MAX_ENHANCEMENT_FACTOR
+from app.physics_engine.gamow_log import display_enhancement, stamp_observables
 from app.physics_engine.workbench_enrichment import catalog_entry
 
 logger = logging.getLogger(__name__)
@@ -242,6 +242,8 @@ class HagelsteinPhononTheory:
         n_ph = 1.0 + n_bose
         gamma_gamma = (const.alpha / math.pi) * (Q_VALUE_DD_HE4_J / (HBAR * C)) ** 3 * HBAR
 
+        log_stim_uncapped = None
+        log_N_fac_uncapped = None
         if mechanism == "naive":
             enhancement = 1e-50 if naive_ruled_out else min(P_naive, 1e-20)
             branching_ratio = 0.0
@@ -252,16 +254,21 @@ class HagelsteinPhononTheory:
                     / max(math.factorial(min(int(N_phonons), 170)), 1e-300)
                 )
             else:
-                log_stim = min(N_phonons, 1e4) * math.log(max(n_ph, 1e-300))
+                # Uncapped log of the stimulated cascade. Linear stim_cascade
+                # still uses a 1e4 model-assumption ceiling for overflow safety.
+                n_used = min(N_phonons, 1e4)
+                log_stim = n_used * math.log(max(n_ph, 1e-300))
                 log_N_fac = (
-                    min(N_phonons, 1e4) * math.log(max(N_phonons, 1))
-                    - min(N_phonons, 1e4)
+                    n_used * math.log(max(N_phonons, 1))
+                    - n_used
                 )
                 stim_cascade = (
                     math.exp(log_stim - log_N_fac)
                     if (log_stim - log_N_fac) > -700
                     else 0.0
                 )
+                log_stim_uncapped = N_phonons * math.log(max(n_ph, 1e-300))
+                log_N_fac_uncapped = N_phonons * math.log(max(N_phonons, 1.0)) - N_phonons
             branching_ratio = (
                 (gamma_transfer / max(gamma_gamma, 1e-100)) * max(stim_cascade, 1e-20)
             )
@@ -298,7 +305,10 @@ class HagelsteinPhononTheory:
             enhancement = 1.0
             branching_ratio = 0.0
 
-        enhancement = min(enhancement, MAX_ENHANCEMENT_FACTOR)
+        # D17: BRANCHING_TO_ENHANCEMENT is an uncalibrated model assumption.
+        raw_enhancement = float(enhancement)
+        cap = display_enhancement(raw_enhancement, floor=0.0 if raw_enhancement < 1.0 else 1.0)
+        enhancement = cap["enhancement_factor"]
 
         phonon_fraction = (
             branching_ratio / (1.0 + branching_ratio) if branching_ratio > 0 else 0.0
@@ -321,8 +331,11 @@ class HagelsteinPhononTheory:
             enhancement_factor=enhancement,
             reaction_rate_modifier=enhancement,
             energy_output_watts=0.0,  # coupling model, not absolute rate
-            observables={
+            observables=stamp_observables({
                 "Q_value_MeV": Q_VALUE_DD_HE4_MEV,
+                "uncalibrated_scaling": 1.0,
+                "scaling_is_model_assumption": 1.0,
+                "n_phonons_linear_cap": 1.0e4,
                 "naive_multi_phonon_probability": P_naive,
                 "naive_ruled_out": naive_ruled_out,
                 "N_phonons_needed": N_phonons,
@@ -340,7 +353,9 @@ class HagelsteinPhononTheory:
                 "product_He4": 1.0,
                 "product_neutrons": 0.0,
                 "product_gamma": 1.0 - phonon_fraction,
-            },
+                "log_stimulated_cascade_uncapped": log_stim_uncapped,
+                "log_n_factorial_uncapped": log_N_fac_uncapped,
+            }, cap),
             parameters_used={
                 "temperature": T,
                 "loading_ratio": loading,
@@ -406,6 +421,10 @@ class HagelsteinPhononTheory:
             claim_tier="speculative_exploratory",
             falsification_conditions=list(_FALSIFICATION_CONDITIONS),
             provenance={
+                "uncalibrated_scaling": True,
+                "scaling_kind": "model_assumption",
+                "scaling_rule": "BRANCHING_TO_ENHANCEMENT and N_phonons cap",
+                "primary_composition": False,
                 "coupling_matrix_status": "approximate_pending_relativistic_rebuild",
                 "excitation_transfer": "partial_energy_accounting",
                 "implementation_role": "equation_driven_with_simulator_scale",

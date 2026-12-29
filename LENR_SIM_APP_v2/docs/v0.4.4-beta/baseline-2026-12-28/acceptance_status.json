@@ -72,8 +72,7 @@
       "state": "passing"
     },
     "E08": {
-      "state": "expected_failure",
-      "owner": "p1-clamps-hosts"
+      "state": "passing"
     },
     "T01": {
       "state": "expected_failure",
