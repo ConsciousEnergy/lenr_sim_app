@@ -189,7 +189,7 @@ def test_bubble_persist_attaches_scores_without_changing_peak() -> None:
             assert row["literatureId"] == "miles-1993"
             assert row["energy_output_kev"] is None
             assert row["topTheoryId"] == "electron_screening"
-            assert row["excessHeatWatts"] == 0.003
+            assert row["excessHeatWatts"] is None
             scores = (row.get("results") or {}).get("pipeline_scores") or {}
             assert "electron_screening" in scores
             assert row["results"]["composition_contract"]["not_combinable_with"] == [
@@ -236,13 +236,12 @@ def test_unified_persist_keeps_kev_null_and_stamps_saturation() -> None:
             sat = (row.get("results") or {}).get("enhancement_saturation") or {}
             assert "is_saturated" in sat
             assert "excessHeatWatts" in row
-            heat = (data.get("observables") or {}).get("excess_heat_watts") or 0.0
-            if float(heat or 0.0) <= 0.0:
-                pipeline_watts = data.get("total_energy_watts")
-                if pipeline_watts is None:
-                    pipeline_watts = (data.get("observables") or {}).get("total_energy_watts")
-                if pipeline_watts is not None and float(pipeline_watts) > 0.0:
-                    assert row["excessHeatWatts"] == float(pipeline_watts)
+            # Pipeline scenario watts must not replace a missing canonical heat.
+            pipeline_watts = data.get("total_energy_watts")
+            if pipeline_watts is None:
+                pipeline_watts = (data.get("observables") or {}).get("total_energy_watts")
+            if pipeline_watts is not None and float(pipeline_watts) > 0.0:
+                assert row["excessHeatWatts"] != float(pipeline_watts)
             if row.get("enhancement_factor") is not None and float(
                 row["enhancement_factor"]
             ) >= MAX_ENHANCEMENT_FACTOR * (1.0 - 1e-9):

@@ -12,7 +12,6 @@ from tests.test_v044_acceptance.support import (
     assert_unavailable,
     expect,
     given,
-    known_gap,
     quantity,
     quantity_block,
     reference_request,
@@ -35,7 +34,6 @@ def _swartz(current_density: float, area=None) -> dict:
     return SwartzNanorTheory().calculate(conditions).observables
 
 
-@known_gap("H01", "p1-rate-heat")
 def test_h01_unsupported_ni_h_has_no_nuclear_products() -> None:
     body = simulate(reference_request("ni_h_unsupported"))
     assert body["reaction_spec"]["rate_status"] == given("H01")["rate_status"]
@@ -47,7 +45,6 @@ def test_h01_unsupported_ni_h_has_no_nuclear_products() -> None:
     assert _scenarios(body, "null_control"), "conventional heat stays visible as its own kind"
 
 
-@known_gap("H02", "p1-rate-heat")
 def test_h02_default_scale_heat_is_a_scenario() -> None:
     body = simulate(reference_request("ni_h_unsupported", enabled_theories=WATT_SOURCES))
     curves = [row for row in _scenarios(body, "response_curve") if row.get("model_id") == "swartz_nanor"]
@@ -101,7 +98,6 @@ def test_h06_identity_records_separate_branch_and_deposition() -> None:
     assert scenario["is_selected_branch_verdict"] is False
 
 
-@known_gap("H06", "p1-rate-heat")
 def test_h06_deposition_scenario_is_not_merged_into_canonical_heat() -> None:
     body = simulate(reference_request("pd_d"))
     heat = quantity(body, "nuclear_heat")

@@ -66,25 +66,21 @@ export function resolveLiteratureHeatComparison({
     associated: true,
     families,
     rows,
-    simulated_watts:
-      stamp?.simulated_watts
-      ?? simulationData?.observables?.excess_heat_watts
-      ?? null,
+    simulated_watts: stamp?.simulated_watts ?? null,
   };
 }
 
 export function resolveModelWatts(simulationData, fallbackWatts) {
-  const candidates = [
-    fallbackWatts,
-    simulationData?.observables?.excess_heat_watts,
-    simulationData?.analytics_transparency?.literature_heat_comparison?.simulated_watts,
-    simulationData?.validation?.literature_heat_comparison?.simulated_watts,
-    simulationData?.observables_bridge?.excess_heat?.value,
-    simulationData?.analytics_transparency?.coupled_heat_he?.excess_heat_watts,
-    simulationData?.total_energy_watts,
-  ];
-  const found = candidates.find((value) => Number.isFinite(value));
-  return found ?? null;
+  const typed = simulationData?.quantity_results?.quantities?.nuclear_heat;
+  if (typed && (typed.status === 'finite' || typed.status === 'exact_zero') && Number.isFinite(typed.value)) {
+    return typed.value;
+  }
+  if (typed) return null;
+  const stamp = simulationData?.analytics_transparency?.literature_heat_comparison?.simulated_watts
+    ?? simulationData?.validation?.literature_heat_comparison?.simulated_watts;
+  if (Number.isFinite(stamp)) return stamp;
+  if (Number.isFinite(fallbackWatts)) return null;
+  return null;
 }
 
 /**

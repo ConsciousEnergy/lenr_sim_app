@@ -453,6 +453,8 @@ describe('AnalyticsPage honest metrics', () => {
     expect(screen.getByTestId('association-history-caption')).toHaveTextContent(/not a laboratory/);
     expect(screen.getByTestId('association-history-caption')).toHaveTextContent(/governance ceiling/);
     expect(screen.getByTestId('association-history-caption')).toHaveTextContent(/Power \(W\)/);
+    expect(screen.getByTestId('association-history-caption')).toHaveTextContent(/excluded from that mean/);
+    expect(screen.getByTestId('association-history-caption')).toHaveTextContent(/older stored runs/);
     expect(screen.getByText('62%')).toBeInTheDocument();
     expect(screen.getByText('miles heat helium')).toBeInTheDocument();
     expect(screen.getAllByText('miles-1993').length).toBeGreaterThanOrEqual(1);

@@ -8,6 +8,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 ### Changed
+- Canonical nuclear heat, He-4, and neutrons come from the channel-consistent
+  event ledger. Pipeline and legacy watts stay labelled scenarios. Unsupported
+  Ni-H reports no derived nuclear products. The 23.8 MeV deposition account is
+  a named scenario and is not merged into the selected D(d,n)He3 heat. Stored
+  heat does not substitute pipeline watts. Saturated display enhancement no
+  longer invents an uncapped log. Analytics association means exclude D17
+  modules, including older stored runs. Markers stay **0.4.4-beta**.
+  `lenr_proved` stays false; `EQ-OPEN-*` stay OPEN.
 - Theory scores credit only derived product fractions. Assumed hardcoded
   fractions and missing keys earn no agreement credit, and missing is
   unknown rather than zero. `branch_Dd_pT` is no longer counted as He-4.

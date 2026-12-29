@@ -148,6 +148,16 @@ def _hip04_transparency_fields(
     }
 
 
+def _canonical_nuclear_watts(quantity_results: Dict[str, Any]) -> Optional[float]:
+    heat = ((quantity_results or {}).get("quantities") or {}).get("nuclear_heat") or {}
+    if heat.get("status") not in {"finite", "exact_zero"}:
+        return None
+    value = heat.get("value")
+    if value is None:
+        return None
+    return float(value)
+
+
 def _literature_heat_comparison_stamp(
     *,
     request: Any,
@@ -172,8 +182,7 @@ def _literature_heat_comparison_stamp(
             (bridge.get("excess_heat") or {}).get("heating_mode")
         )
     watts = simulated_watts
-    if watts is None and result is not None and hasattr(result, "excess_heat_watts"):
-        watts = float(getattr(result, "excess_heat_watts", 0.0) or 0.0)
+    # Canonical nuclear heat only. Pipeline and legacy scenario watts are not stamped.
     if bridged is None and coupled:
         bridged = bool(coupled.get("bridged"))
     material = getattr(request, "material", None)
@@ -192,17 +201,11 @@ def _literature_heat_comparison_stamp(
 
 def _bubble_lattice_literature_heat_stamp(request: Any) -> Dict[str, Any]:
     """Stamp literature comparison on the Unified bubble-lattice route."""
-    theory = getattr(request, "theory_result", None) or {}
-    watts = None
-    if isinstance(theory, dict) and theory.get("total_energy_watts") is not None:
-        try:
-            watts = float(theory["total_energy_watts"])
-        except (TypeError, ValueError):
-            watts = None
+    # Bubble-lattice has no event-ledger heat. Pipeline watts stay unstamped.
     return _literature_heat_comparison_stamp(
         request=request,
-        simulated_watts=watts,
-        bridged=False if watts is None else None,
+        simulated_watts=None,
+        bridged=False,
     )
 
 
@@ -855,6 +858,7 @@ def _compute_unified_simulation(request: SimulationRequest):
             simulate_identity, request.material.reactant
         )
         try:
+            pipeline = getattr(model, "last_pipeline_result", None)
             quantity_results = build_quantity_results(
                 rate_block=reaction_rate_engine_block,
                 observables=observables,
@@ -865,6 +869,9 @@ def _compute_unified_simulation(request: SimulationRequest):
                 temperature_k=float(config.temperature),
                 loading_ratio=float(request.lattice.loading_ratio),
                 engine_failed=not bool(reaction_rate_engine_block.get("bare_reference")),
+                active_volume_m3=request.active_volume_m3,
+                duty_fraction=request.duty_fraction,
+                pipeline_contributions=getattr(pipeline, "contributions", None),
             )
         except Exception as exc:  # pragma: no cover - additive block must not 500
             logger.warning("Typed quantity_results block skipped: %s", exc)
@@ -878,7 +885,20 @@ def _compute_unified_simulation(request: SimulationRequest):
                 temperature_k=float(config.temperature),
                 loading_ratio=float(request.lattice.loading_ratio),
                 engine_failed=True,
+                active_volume_m3=request.active_volume_m3,
+                duty_fraction=request.duty_fraction,
             )
+        observables_provenance = {
+            **observables_provenance,
+            "excess_heat_watts": {
+                "legacy_value_is_scenario": True,
+                "canonical_source": "quantity_results.quantities.nuclear_heat",
+                "canonical_status": (
+                    (quantity_results.get("quantities") or {}).get("nuclear_heat") or {}
+                ).get("status"),
+            },
+            "time_series_kind": "schematic",
+        }
         response = SimulationResponse(
             success=True,
             enhancement={
@@ -932,6 +952,7 @@ def _compute_unified_simulation(request: SimulationRequest):
                 "literature_heat_comparison": _literature_heat_comparison_stamp(
                     request=request,
                     result=result,
+                    simulated_watts=_canonical_nuclear_watts(quantity_results),
                 ),
             },
             analytics_transparency={
@@ -950,6 +971,7 @@ def _compute_unified_simulation(request: SimulationRequest):
                 "literature_heat_comparison": _literature_heat_comparison_stamp(
                     request=request,
                     result=result,
+                    simulated_watts=_canonical_nuclear_watts(quantity_results),
                 ),
                 **hip04_fields,
             },
@@ -1430,6 +1452,18 @@ async def compare_systems(request: CompareRequest):
     try:
         from app.physics_engine.unified_lenr_model import create_simulation
 
+        known_systems = {"pd_d", "ni_h", "ti_d", "pd_h", "ni_d", "li_h", "zro2_pd"}
+        unknown = [
+            name
+            for name in (request.system1, request.system2)
+            if str(name) not in known_systems
+        ]
+        if unknown:
+            raise HTTPException(
+                status_code=400,
+                detail=f"Unknown system type: {', '.join(unknown)}",
+            )
+
         def _compare() -> CompareResponse:
             model1 = create_simulation(
                 request.system1,
@@ -1458,9 +1492,11 @@ async def compare_systems(request: CompareRequest):
                 / max(result2.total_enhancement, 1e-10),
                 "heat_ratio": result1.excess_heat_watts
                 / max(result2.excess_heat_watts, 1e-10),
-                "recommended_system": request.system1
-                if result1.total_enhancement > result2.total_enhancement
-                else request.system2,
+                "recommended_system": None,
+                "recommendation_note": (
+                    "No system is recommended. Legacy enhancement and scenario "
+                    "heat are not a ranking of canonical nuclear rates."
+                ),
             }
             return CompareResponse(
                 system1=format_result(result1, request.system1),

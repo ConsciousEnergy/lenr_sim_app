@@ -23,6 +23,7 @@ from app.physics_engine.theory_protocol import (
     TheoryModule,
 )
 from app.physics_engine.constants import MILES_HEAT_HELIUM_RATE
+from app.physics_engine.heat_component_kinds import heat_components_from_contributions
 from app.physics_engine.theory_group_selection import combine_grouped_contributions
 from app.physics_engine.heating_mode import resolve_heating_mode
 from app.physics_engine.scientific_guardrails import (
@@ -265,6 +266,8 @@ class TheoryPipelineResult:
             "combined_enhancement": float(self.combined_enhancement),
             "combined_reaction_rate_modifier": float(self.combined_reaction_rate_modifier),
             "total_energy_watts": float(self.total_energy_watts),
+            "total_energy_watts_are_canonical_nuclear_heat": False,
+            "heat_components": heat_components_from_contributions(self.contributions),
             "conditions": to_json_safe(self.conditions),
             "enabled_theories": self.enabled_theories,
             "contract_version": f"v{settings.APP_VERSION}-science-gate-1",

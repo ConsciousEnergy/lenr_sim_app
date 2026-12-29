@@ -3,8 +3,8 @@
 The primary reaction rate is the bare two-body reference (D15). A failed or
 missing engine leaves that quantity unavailable; the legacy observable is
 never substituted. Underflow keeps a finite log10 and a null linear value.
-Nuclear heat and products stay unavailable until the event-ledger slice
-lands; current model numbers remain labelled scenarios.
+Nuclear heat and product rates come from the event ledger. Pipeline watts
+and the 23.8 MeV deposition account stay labelled scenarios.
 
 RORO: callers pass mappings and receive one block dict.
 """
@@ -270,6 +270,9 @@ def build_quantity_results(
     temperature_k: Optional[float] = None,
     loading_ratio: Optional[float] = None,
     engine_failed: bool = False,
+    active_volume_m3: Optional[float] = None,
+    duty_fraction: Optional[float] = None,
+    pipeline_contributions: Optional[Any] = None,
 ) -> Dict[str, Any]:
     """Build the additive ``quantity_results`` response block."""
     exec_id = execution_id or new_execution_id()
@@ -295,27 +298,44 @@ def build_quantity_results(
         rate_entry = reaction_rate_quantity(
             block, branch_id=branch_id, domain=domain, input_ref=exec_id
         )
-    quantities = {
-        "reaction_rate": rate_entry,
-        "nuclear_heat": _ledger_unavailable(
-            "nuclear_heat", branch_id=branch_id, domain=domain, input_ref=exec_id
-        ),
-        "helium4_rate": _ledger_unavailable(
-            "helium4_rate", branch_id=branch_id, domain=domain, input_ref=exec_id
-        ),
-        "neutron_rate": _ledger_unavailable(
-            "neutron_rate", branch_id=branch_id, domain=domain, input_ref=exec_id
-        ),
-    }
+    from app.physics_engine.event_ledger import build_event_ledger
+    from app.physics_engine.heat_component_kinds import heat_components_from_contributions
+
+    ledger = build_event_ledger(
+        rate_entry=rate_entry,
+        reaction_spec=spec,
+        active_volume_m3=active_volume_m3,
+        duty_fraction=duty_fraction,
+        branch_id=branch_id,
+        domain=domain,
+        input_ref=exec_id,
+    )
+    quantities = {"reaction_rate": rate_entry, **ledger["quantities"]}
+    scenarios = _legacy_scenarios(
+        rate_block=block,
+        observables=dict(observables or {}),
+        observables_provenance=dict(observables_provenance or {}),
+    )
+    if ledger.get("scenario"):
+        scenarios.append(ledger["scenario"])
+    for component in heat_components_from_contributions(pipeline_contributions):
+        scenarios.append(
+            _scenario(
+                scenario_id=f"pipeline_{component['theory_id']}",
+                kind=component["kind"],
+                value=component["energy_output_watts"],
+                unit=QUANTITY_UNITS["nuclear_heat"],
+                model_id=component["theory_id"],
+                source=f"theory_pipeline.{component['theory_id']}.energy_output_watts",
+                status="exact_zero" if component["energy_output_watts"] == 0.0 else "finite",
+            )
+        )
     return {
         "schema": SCHEMA,
         "semantics_revision": SEMANTICS_REVISION,
         "execution_id": exec_id,
         "quantities": quantities,
-        "scenarios": _legacy_scenarios(
-            rate_block=block,
-            observables=dict(observables or {}),
-            observables_provenance=dict(observables_provenance or {}),
-        ),
+        "scenarios": scenarios,
+        "event_ledger": ledger["ledger"],
         "used_legacy_fallback": False,
     }

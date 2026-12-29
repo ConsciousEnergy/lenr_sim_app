@@ -168,6 +168,11 @@ export default function FirstResultCard({
             modelWatts={modelWatts}
             testIdPrefix="first-result-literature-heat-readout"
           />
+          <Typography variant="caption" color="text.secondary" display="block" data-testid="first-result-heat-source">
+            {simulationData?.quantity_results?.quantities?.nuclear_heat
+              ? 'Model watts are canonical nuclear heat from the event ledger, or unavailable when that ledger cannot form a linear value. Pipeline watts are labelled scenarios.'
+              : 'Canonical nuclear heat is not on this route. Pipeline scenario watts are not shown as nuclear heat.'}
+          </Typography>
           <HeatBridgeHonestyChips
             observablesBridge={simulationData?.observables_bridge}
             analyticsTransparency={simulationData?.analytics_transparency}

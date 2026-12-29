@@ -666,14 +666,20 @@ function UnifiedTheoryPage() {
           ),
           electrolyte_molarity_mol_l: suppliedNumber(frozenParams.electrolyteMolarityMolL, 0.3),
         },
-        enhancement_factor: frozenResponse.peak_conditions?.enhancement_factor || 1,
-        fusion_rate: frozenResponse.peak_conditions?.fusion_rate,
-        energy_output_kev: Number.isFinite(frozenResponse.total_energy_output)
-          ? frozenResponse.total_energy_output
-          : null,
-        excess_heat_watts: Number.isFinite(theoryResult?.total_energy_watts)
-          ? theoryResult.total_energy_watts
-          : null,
+        enhancement_factor: frozenResponse.peak_conditions?.enhancement_factor
+          || frozenResponse.enhancement?.total
+          || 1,
+        fusion_rate: frozenResponse.quantity_results?.quantities?.reaction_rate?.value
+          ?? frozenResponse.observables?.reaction_rate
+          ?? null,
+        energy_output_kev: null,
+        excess_heat_watts: (() => {
+          const heat = frozenResponse.quantity_results?.quantities?.nuclear_heat;
+          if (heat && (heat.status === 'finite' || heat.status === 'exact_zero')) {
+            return heat.value;
+          }
+          return null;
+        })(),
         duration_seconds: durationSeconds,
         results: attachTestbedScoresToResults(
           {
@@ -681,9 +687,18 @@ function UnifiedTheoryPage() {
             enhancement_breakdown:
               frozenResponse.peak_conditions?.enhancement_breakdown ||
               frozenResponse.enhancement_breakdown ||
+              frozenResponse.enhancement?.breakdown ||
               {},
             lawson_progress: frozenResponse.lawson_criterion_progress,
             run_id: frozen.run_id,
+            quantity_results: frozenResponse.quantity_results || null,
+            excess_heat_source: frozenResponse.quantity_results?.quantities?.nuclear_heat
+              ? 'quantity_results.nuclear_heat'
+              : 'unavailable',
+            excess_heat_kind: frozenResponse.quantity_results?.quantities?.nuclear_heat
+              ? 'canonical_nuclear'
+              : 'unavailable',
+            pipeline_watts_are_scenario: true,
           },
           theoryResult,
         ),
@@ -1217,11 +1232,14 @@ function UnifiedTheoryPage() {
       const exportUq = exportCommittedRun?.include_uncertainty ?? includeUncertainty;
       const exportSamples = exportCommittedRun?.uncertainty_samples ?? uncertaintySamples;
       const exportSeed = exportCommittedRun?.random_seed ?? randomSeed;
+      const exportBasis = exportCommittedRun?.event_basis || eventBasis;
       const payload = buildUnifiedExportPayload(exportParams, {
         rateMode: exportRate,
         includeUncertainty: exportUq,
         uncertaintySamples: exportSamples,
         randomSeed: exportSeed,
+        activeVolumeM3: exportBasis?.volumeM3,
+        dutyFraction: exportBasis?.dutyFraction,
       });
       const res = await apiClient.post(UNIFIED_EXPORT_ENDPOINT, payload, {
         timeout: 120000,
@@ -1275,6 +1293,7 @@ function UnifiedTheoryPage() {
     uncertaintySamples,
     randomSeed,
     exportCommittedRun,
+    eventBasis,
   ]);
 
   const downloadBenchmarkPack = useCallback(async () => {

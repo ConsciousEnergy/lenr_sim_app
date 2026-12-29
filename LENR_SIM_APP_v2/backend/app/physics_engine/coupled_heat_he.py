@@ -150,6 +150,8 @@ def couple_pipeline_heat_he(
             "volumetric_excess_heat_watts": float(volumetric_excess_heat_watts),
             "volumetric_helium4_rate": float(volumetric_helium4_rate),
             "miles_he4_per_watt": float(MILES_HEAT_HELIUM_RATE),
+            "canonical_nuclear_heat": False,
+            "scenario_kind": "model_estimate" if bridged else "legacy_shift",
             "note": " ".join(note_bits),
         },
     }
