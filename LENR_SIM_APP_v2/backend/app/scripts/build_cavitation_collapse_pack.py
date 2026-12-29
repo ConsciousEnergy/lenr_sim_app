@@ -29,6 +29,7 @@ from app.services.pack_refresh import (
     parse_out_dir,
     stamp_cell_contract,
     withheld_cell_contract,
+    withheld_invariant_payload,
     write_refreshed_pack,
 )
 
@@ -141,6 +142,7 @@ async def _run() -> tuple[List[Dict[str, Any]], List[Dict[str, Any]], List[Dict[
             payloads.append(body)
         except HTTPException as exc:
             withheld_reason = str(exc.detail)
+            payloads.append(withheld_invariant_payload(withheld_reason))
         summary = _collapse_summary(body) if body else {}
         exp = {
             "id": f"cav-collapse-v044-{index:02d}",

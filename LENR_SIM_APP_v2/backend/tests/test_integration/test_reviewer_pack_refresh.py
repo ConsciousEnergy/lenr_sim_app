@@ -12,7 +12,13 @@ from pathlib import Path
 from app.data.dataset_io import datasets_root
 from app.physics_engine.sigma_distance import literature_corpus_moe_coverage
 from app.scripts.build_iccf27_hydration_pack import apply_corpus_moe_overlay
-from app.services.pack_refresh import FROZEN_PACK_IDS, REFRESHED_PACK_IDS, SEMANTICS_REVISION
+from app.services.pack_refresh import (
+    FROZEN_PACK_IDS,
+    REFRESHED_PACK_IDS,
+    SEMANTICS_REVISION,
+    evaluate_pack_invariants,
+    withheld_cell_contract,
+)
 from app.services.reviewer_pack import PACK_SCHEMA, import_pack_rows, read_pack
 from app.services.runtime_manifest_hashes import dataset_manifest_hash
 
@@ -187,6 +193,89 @@ def test_spa_fallback_coverage_matches_backend() -> None:
     assert coverage["n_records"] == 26
     assert coverage["discovery_grade_eligible_count"] == 2
     assert coverage["lenr_proved"] is False
+
+
+CAVITATION_V044_WITHHELD_IDS = {
+    "cav-collapse-v044-05",
+    "cav-collapse-v044-10",
+    "cav-collapse-v044-11",
+    "cav-collapse-v044-13",
+    "cav-collapse-v044-21",
+}
+
+
+def test_cavitation_v044_withheld_cells_and_invariant_counts() -> None:
+    pack = _pack_root() / "cavitation_collapse_campaign.v044"
+    manifest, experiments, _runs = read_pack(pack)
+    unsupported = [
+        row for row in experiments if row.get("rate_status") == "unsupported_channel"
+    ]
+    assert {row["id"] for row in unsupported} == CAVITATION_V044_WITHHELD_IDS
+    for row in unsupported:
+        results = row.get("results") or {}
+        assert results.get("withheld") is True, f"{row['id']} missing results.withheld"
+        assert row.get("enhancement_factor") is None
+        assert row.get("excess_heat_watts") is None
+    copper = next(row for row in experiments if row["id"] == "cav-collapse-v044-10")
+    assert "palladium is not substituted" in str(
+        (copper.get("results") or {}).get("withheld_reason") or ""
+    )
+    evaluation = manifest["campaign_invariant_evaluation"]
+    assert evaluation["passed"] is True
+    assert evaluation["n_withheld"] == len(unsupported)
+    assert evaluation["n_runs"] == len(experiments) - len(unsupported)
+    assert manifest["lenr_proved"] is False
+
+
+def test_withheld_cell_contract_sets_results_withheld() -> None:
+    contract = withheld_cell_contract(
+        "Unsupported host; bubble-lattice rate is withheld and palladium is not substituted."
+    )
+    assert contract["withheld"] is True
+    assert contract["rate_status"] == "unsupported_channel"
+    assert contract["lenr_proved"] is False
+
+
+def test_pack_invariants_count_bubble_lattice_unsupported_and_http_withheld() -> None:
+    computed = {
+        "contract_version": "v0.4.4-beta-science-gate-1",
+        "open_questions": {
+            "lenr_proved": False,
+            "open_ids": list(OPEN_IDS),
+            "q_electron_capture": {"status": "OPEN", "occurrence_claimed": False},
+            "q_integrated_yield": {"status": "OPEN", "occurrence_claimed": False},
+            "q_mev_gap": {"status": "OPEN"},
+            "q_radiation": {"status": "OPEN"},
+            "rate_mode": "two_body",
+            "q_statistical": {
+                "n_events_log10_two_body": -40.0,
+                "status": "BUDGET_DOES_NOT_CLOSE",
+            },
+            "composition": {"not_combinable": True},
+        },
+        "reaction_identity_records": {
+            "selected_rate_branch": {"rate_status": "computed"},
+        },
+    }
+    unsupported = {
+        **computed,
+        "reaction_identity_records": {
+            "selected_rate_branch": {"rate_status": "unsupported_channel"},
+        },
+        "rate_observation_window": {
+            "selected_peak": {"rate_status": "unsupported_channel"},
+        },
+    }
+    http_withheld = {
+        "withheld": True,
+        "rate_status": "unsupported_channel",
+        "physical_status": "unsupported_channel",
+        "lenr_proved": False,
+    }
+    result = evaluate_pack_invariants([computed, unsupported, http_withheld])
+    assert result["passed"] is True
+    assert result["n_runs"] == 1
+    assert result["n_withheld"] == 2
 
 
 def test_seed_baselines_carry_field_provenance() -> None:

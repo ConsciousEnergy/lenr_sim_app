@@ -106,9 +106,9 @@
   },
   "campaign_invariant_evaluation": {
     "passed": true,
-    "n_runs": 21,
+    "n_runs": 17,
     "n_failed_runs": 0,
-    "n_withheld": 0
+    "n_withheld": 5
   },
   "score_formula": "five_factor_gm_x_claim_tier",
   "frozen_predecessor": "cavitation_collapse_campaign",
