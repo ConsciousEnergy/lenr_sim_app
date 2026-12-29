@@ -176,7 +176,12 @@ class TakahashiTSCTheory:
 
         site_type = config.get("site_type", "tetrahedral")
         coherence = config.get("coherence_factor", 1.0)
-        a_lattice = config.get("lattice_constant_A", 3.89) * 1e-10  # -> metres
+        if "lattice_constant_A" in config:
+            a_lattice = config.get("lattice_constant_A", 3.89) * 1e-10
+        elif conditions.get("host_lattice_constant_m") is not None:
+            a_lattice = float(conditions.get("host_lattice_constant_m"))
+        else:
+            a_lattice = 3.89e-10  # Pd default when the host lattice is not supplied
 
         # Tetrahedral site geometry via shared FGR library (EQ-TSC-GEOM-01).
         d_DD = fcc_d_dd_m(a_lattice)

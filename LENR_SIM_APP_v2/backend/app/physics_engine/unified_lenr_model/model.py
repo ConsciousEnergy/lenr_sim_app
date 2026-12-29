@@ -243,7 +243,30 @@ class UnifiedLENRModel:
             "electrolyte_species": self.config.electrolyte_species,
             "electrolyte_molarity_mol_l": self.config.electrolyte_molarity_mol_l,
             "host_material": (self.config.host_material.name or "palladium").lower().replace(" ", "_"),
+            "host_lattice_constant_m": float(self.config.host_material.lattice_constant),
+            "host_debye_temperature_k": float(self.config.host_material.debye_temperature),
+            "host_atomic_number": float(self.config.host_material.atomic_number),
+            "host_atomic_mass": float(self.config.host_material.atomic_mass),
+            "material_system": (
+                f"{(self.config.host_material.name or 'palladium').lower().replace(' ', '_')}"
+                f"_{(self.config.reactant.name or 'deuterium').lower()}"
+            ),
+            "pressure_quantity": self.config.pressure_quantity or "unspecified_ambient",
         }
+        from app.physics_engine.unified_lenr_model.host_support import (
+            module_allowed_on_host,
+            route_pressure_conditions,
+        )
+
+        conditions = route_pressure_conditions(conditions)
+        enabled = self.config.enabled_theories
+        if enabled is None:
+            enabled = list(pipeline.registered_ids)
+        enabled = [
+            theory_id
+            for theory_id in enabled
+            if module_allowed_on_host(theory_id, conditions.get("host_material"))
+        ]
         if self.config.beam_energy_kev is not None:
             conditions["beam_energy_kev"] = float(self.config.beam_energy_kev)
         if self.config.molecular_beam_species:
@@ -269,7 +292,7 @@ class UnifiedLENRModel:
             conditions["P_photonic"] = float(self.config.p_photonic_watts)
         pipeline_result = pipeline.run(
             conditions=conditions,
-            enabled_theories=self.config.enabled_theories,
+            enabled_theories=enabled,
             theory_configs=self.config.theory_configs,
         )
         self._last_pipeline_result = pipeline_result

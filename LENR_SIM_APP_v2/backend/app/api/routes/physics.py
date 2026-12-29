@@ -439,6 +439,26 @@ class TheoryConditions(BaseModel):
     host_material: Optional[str] = Field(
         None, description="Optional host key (palladium, graphite, silicon_carbide, ...).",
     )
+    pressure_quantity: Optional[str] = Field(
+        None,
+        description=(
+            "Quantity the pressure field represents: acoustic_drive_amplitude, "
+            "static_absolute, h2_partial_pressure, literature_pressure_bar, or unspecified_ambient."
+        ),
+    )
+    pressure_unit: Optional[str] = Field(None, description="Unit of the pressure field, typically Pa.")
+    pressure_basis: Optional[str] = Field(None, description="How the pressure number was obtained.")
+    defect_density: Optional[float] = Field(
+        None, ge=0, description="Sample defect density as supplied. Units are not reinterpreted here.",
+    )
+    grain_size: Optional[float] = Field(None, ge=0, description="Sample grain size as supplied.")
+    electrolyte_species: Optional[str] = Field(None, description="Electrolyte species label.")
+    h2_absorb_pressure_pa: Optional[float] = Field(
+        None, ge=0, description="H2/D2 absorb or partial pressure in Pa.",
+    )
+    static_pressure_pa: Optional[float] = Field(
+        None, ge=0, description="Declared static absolute pressure in Pa.",
+    )
 
 class TheoryRunRequest(BaseModel):
     """Request to run one or more theories."""
@@ -517,17 +537,56 @@ async def run_theories(request: TheoryRunRequest) -> Dict[str, Any]:
         if v is not None
     }
     from app.physics_engine.host_conditions import apply_host_electron_density
+    from app.physics_engine.unified_lenr_model.host_support import (
+        assess_support,
+        module_allowed_on_host,
+        route_pressure_conditions,
+    )
+    conditions = route_pressure_conditions(conditions)
+    support = assess_support(
+        host_material=conditions.get("host_material"),
+        pressure_quantity=conditions.get("pressure_quantity"),
+        model="theory_testbed",
+    )
+    if not support["supported"] and (
+        conditions.get("host_material")
+        or not support["pressure_quantity_supported"]
+        or not support["isotope_supported"]
+        or not support["phase_supported"]
+    ):
+        return {
+            "host_support": support,
+            "eligible_for_ranking": False,
+            "withheld": True,
+            "combined_enhancement": None,
+            "contributions": [],
+            "per_theory": [],
+            "reason": "unsupported_combination",
+        }
     apply_host_electron_density(conditions)
+    enabled = request.enabled_theories
+    if enabled is None:
+        enabled = [
+            tid for tid in pipeline.registered_ids
+            if module_allowed_on_host(tid, conditions.get("host_material"))
+        ]
+    else:
+        enabled = [
+            tid for tid in enabled
+            if module_allowed_on_host(tid, conditions.get("host_material"))
+        ]
     try:
         async with heavy_compute_slot("physics/theories/run"):
             result = await run_in_threadpool(
                 lambda: pipeline.run(
                     conditions=conditions,
-                    enabled_theories=request.enabled_theories,
+                    enabled_theories=enabled,
                     theory_configs=request.theory_configs,
                 )
             )
         payload = result.to_dict()
+        payload["host_support"] = support
+        payload["eligible_for_ranking"] = bool(support["eligible_for_ranking"])
         from app.services.persist_runs import persist_theory_pipeline
         persistence = await persist_theory_pipeline(
             request,
@@ -563,6 +622,32 @@ async def run_single_theory(
         if v is not None
     }
     from app.physics_engine.host_conditions import apply_host_electron_density
+    from app.physics_engine.unified_lenr_model.host_support import (
+        assess_support,
+        module_allowed_on_host,
+        route_pressure_conditions,
+    )
+    conditions = route_pressure_conditions(conditions)
+    support = assess_support(
+        host_material=conditions.get("host_material"),
+        pressure_quantity=conditions.get("pressure_quantity"),
+        model="theory_testbed",
+    )
+    if not support["supported"] and (
+        conditions.get("host_material")
+        or not support["pressure_quantity_supported"]
+        or not support["isotope_supported"]
+        or not support["phase_supported"]
+    ):
+        raise HTTPException(
+            status_code=400,
+            detail="Unsupported host or pressure quantity; physical theory output is withheld.",
+        )
+    if not module_allowed_on_host(theory_id, conditions.get("host_material")):
+        raise HTTPException(
+            status_code=400,
+            detail=f"Theory '{theory_id}' is not supported on this host.",
+        )
     apply_host_electron_density(conditions)
     try:
         async with heavy_compute_slot(f"physics/theories/{theory_id}/run"):

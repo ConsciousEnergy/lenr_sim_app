@@ -279,20 +279,20 @@ class LatticeParameters:
                 "bulk_modulus": 1.60e11,        # Pa (model assumption)
             },
         }
-        mat_key = (material or "").strip().lower()
-        aliases = {
-            "carbon": "graphite",
-            "sic": "silicon_carbide",
-            "zr": "zirconium",
-            "constantan_cu55ni44mn1": "constantan",
-            "cu55ni44mn1": "constantan",
-        }
-        mat_key = aliases.get(mat_key, mat_key)
-        if mat_key in material_data:
-            data = material_data[mat_key].copy()
-        else:
-            # Generic/custom fallback: use Pd-like structure, work function 5.0 eV
-            data = {**material_data["palladium"], "work_function": 5.0}
+        from app.physics_engine.unified_lenr_model.host_support import (
+            HOST_ALIASES,
+            LATTICE_GAPS,
+        )
+
+        mat_key = (material or "palladium").strip().lower().replace(" ", "_")
+        mat_key = HOST_ALIASES.get(mat_key, mat_key)
+        if mat_key not in material_data:
+            gap = LATTICE_GAPS.get(mat_key)
+            raise ValueError(
+                gap
+                or f"Host {material!r} has no lattice mapping; palladium is not substituted."
+            )
+        data = material_data[mat_key].copy()
         return cls(host_material=material, **data)
 
 

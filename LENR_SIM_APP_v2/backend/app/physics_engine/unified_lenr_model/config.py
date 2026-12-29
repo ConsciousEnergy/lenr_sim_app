@@ -175,16 +175,10 @@ class MaterialProperties:
 
     @classmethod
     def from_name(cls, material_name: str) -> "MaterialProperties":
-        """Resolve a host key to cited properties; unknown names use generic()."""
-        key = (material_name or "palladium").strip().lower()
-        aliases = {
-            "carbon": "graphite",
-            "sic": "silicon_carbide",
-            "zr": "zirconium",
-            "constantan_cu55ni44mn1": "constantan",
-            "cu55ni44mn1": "constantan",
-        }
-        key = aliases.get(key, key)
+        """Resolve a supported host key. Unknown names raise; they are not palladium."""
+        from .host_support import require_supported_host
+
+        key = require_supported_host(material_name)
         factories = {
             "palladium": cls.palladium,
             "nickel": cls.nickel,
@@ -195,23 +189,15 @@ class MaterialProperties:
             "zirconium": cls.zirconium,
             "constantan": cls.constantan,
         }
-        factory = factories.get(key)
-        if factory is not None:
-            return factory()
-        return cls.generic(material_name)
+        return factories[key]()
 
     @classmethod
     def generic(cls, material_name: str) -> "MaterialProperties":
-        """Generic/custom material using work-function lookup. Unknown materials fallback to 5.0 eV."""
-        name = (material_name or "custom").strip()
-        if not name:
-            name = "custom"
-        wf = get_material_work_function(name)
-        # Palladium proxy for every non-work-function property (model assumption).
-        return cls(name=name.title(), atomic_number=46, atomic_mass=106.42,
-            lattice_constant=3.89e-10, debye_temperature=274, work_function=wf,
-            electron_density=6.8e28, crystal_structure="fcc",
-            mass_density_kg_m3=12023.0)
+        """Custom hosts are unsupported. A palladium proxy is not returned."""
+        raise ValueError(
+            f"Host {material_name!r} has no supported property mapping; "
+            "unknown hosts are not palladium."
+        )
 
 
 @dataclass
@@ -240,6 +226,7 @@ class SimulationConfig:
     reactant: ReactantProperties = field(default_factory=ReactantProperties.deuterium)
     temperature: float = 300.0
     pressure: float = 101325.0
+    pressure_quantity: str = "unspecified_ambient"
     electric_field: float = 1e6
     loading_ratio: float = 0.9
     defect_density: float = 1e16

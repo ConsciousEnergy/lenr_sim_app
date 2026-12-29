@@ -96,7 +96,24 @@ def _score_rate_uq(
     n_samples: int,
     seed: int,
 ) -> Dict[str, Any]:
-    config = config_from_row(row)
+    try:
+        config = config_from_row(row)
+    except ValueError as exc:
+        return {
+            "interval_kind_prior": "unavailable",
+            "interval_kind_posterior": "unavailable",
+            "experimental_band": None,
+            "band_kind": "unsupported_host",
+            "band_source": "host_support",
+            "band_is_measurement": False,
+            "band_note": str(exc),
+            "width_shrink_log10": 0.0,
+            "claim_tier": None,
+            "scenario_id": None,
+            "model_id": None,
+            "uncertainty_status": "unsupported_host",
+            "eligible_for_ranking": False,
+        }
     params = row.get("parameters") or {}
     results = row.get("results") or {}
     mode = str(params.get("rate_mode") or results.get("rate_mode") or "two_body")

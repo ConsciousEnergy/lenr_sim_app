@@ -128,7 +128,9 @@ class NAEModelTheory:
         # --- Ni-H thermal activation threshold ---
         # For Ni-H systems reactions only activate above ~700°C (973 K)
         thermal_activation = 1.0
-        is_nih = "ni" in str(material).lower()
+        from app.physics_engine.unified_lenr_model.host_support import is_ni_h_system
+
+        is_nih = is_ni_h_system(str(material))
         if is_nih:
             if T < NIH_ACTIVATION_TEMPERATURE_K:
                 thermal_activation = math.exp(

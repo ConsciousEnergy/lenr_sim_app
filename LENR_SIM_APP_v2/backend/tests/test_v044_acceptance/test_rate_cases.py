@@ -17,7 +17,6 @@ from tests.test_v044_acceptance.support import (
     assert_unavailable,
     expect,
     given,
-    known_gap,
     quantity,
     reference_request,
     simulate,
@@ -124,7 +123,6 @@ def test_r06_nonfinite_quadrature_is_invalid(monkeypatch, fault: str) -> None:
     assert rate_availability(_block(terms))["available"] is False
 
 
-@known_gap("R07", "p1-clamps-hosts")
 @pytest.mark.parametrize("host", given("R07")["host"])
 def test_r07_unsupported_host_is_not_palladium(host: str) -> None:
     try:
@@ -139,7 +137,13 @@ def test_r07_unsupported_host_is_not_palladium(host: str) -> None:
     except HTTPException as exc:
         assert 400 <= exc.status_code < 500
         return
-    assert_unavailable(quantity(body, "reaction_rate"))
+    rate = quantity(body, "reaction_rate")
+    assert_unavailable(rate)
+    assert expect("R07")["substitute_Pd"] is False
+    assert expect("R07")["physical_rate"] is None
+    block = body["quantity_results"]
+    assert block.get("eligible_for_ranking") is expect("R07")["eligible_for_ranking"]
+    assert rate.get("eligible_for_ranking") is False
 
 
 def test_r08_zero_loading_survives_campaign_replay(monkeypatch) -> None:

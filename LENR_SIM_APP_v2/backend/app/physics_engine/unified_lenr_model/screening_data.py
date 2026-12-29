@@ -92,22 +92,20 @@ MEASURED_SCREENING_POTENTIAL_EV: Dict[str, ScreeningPotentialRange] = (
 def get_screening_potential_range(material: str) -> ScreeningPotentialRange:
     """Return the cited screening-potential range for ``material``.
 
-    Falls back to palladium (the best-characterised host) for unknown materials.
+    Unknown hosts raise. They are not given the palladium prior.
+    Constantan keeps the documented Ni-class prior (ENG-HS-06).
     """
-    key = (material or "").strip().lower()
-    aliases = {
-        "carbon": "graphite",
-        "sic": "silicon_carbide",
-        "zr": "zirconium",
-        "zrd2": "zirconium",
-        # Celani constantan → Ni-class prior (ENG-HS-06); never invents discovery σ.
-        "constantan": "nickel",
-        "constantan_cu55ni44mn1": "nickel",
-        "cu55ni44mn1": "nickel",
-    }
-    key = aliases.get(key, key)
-    return MEASURED_SCREENING_POTENTIAL_EV.get(
-        key, MEASURED_SCREENING_POTENTIAL_EV["palladium"]
+    from .host_support import HOST_ALIASES, SCREENING_ALIASES, SCREENING_ONLY_HOSTS
+
+    key = (material or "").strip().lower().replace(" ", "_")
+    key = SCREENING_ALIASES.get(key, HOST_ALIASES.get(key, key))
+    found = MEASURED_SCREENING_POTENTIAL_EV.get(key)
+    if found is not None:
+        return found
+    if key in SCREENING_ONLY_HOSTS:
+        raise ValueError(f"Screening prior for {material!r} is missing from the dataset.")
+    raise ValueError(
+        f"No screening-potential prior for host {material!r}; palladium is not substituted."
     )
 
 

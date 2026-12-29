@@ -90,7 +90,20 @@ class PiantelliNiHTheory:
 
     def is_applicable(self, conditions: Dict[str, float]) -> bool:
         T = conditions.get("temperature", 0)
-        return T > 200  # minimum for Ni-H system
+        if T <= 200:
+            return False
+        from app.physics_engine.unified_lenr_model.host_support import (
+            is_ni_h_system,
+            normalize_host,
+        )
+
+        host = conditions.get("host_material")
+        if host:
+            return normalize_host(str(host)) == "nickel"
+        system = conditions.get("material_system")
+        if system:
+            return is_ni_h_system(str(system))
+        return True
 
     def calculate(
         self,
@@ -100,7 +113,15 @@ class PiantelliNiHTheory:
         config = config or {}
         T = conditions.get("temperature", 300.0)
         loading = conditions.get("loading_ratio", 0.5)
-        pressure = conditions.get("pressure", 50000.0)
+        from app.physics_engine.unified_lenr_model.host_support import pressure_quantity_kind
+
+        quantity = conditions.get("pressure_quantity")
+        if conditions.get("h2_absorb_pressure_pa") is not None:
+            pressure = conditions.get("h2_absorb_pressure_pa")
+        elif pressure_quantity_kind(quantity if isinstance(quantity, str) else None) == "acoustic":
+            pressure = 50000.0
+        else:
+            pressure = conditions.get("pressure", 50000.0)
 
         if not self.is_applicable(conditions):
             return self._neutral("Temperature too low for Ni-H system")
