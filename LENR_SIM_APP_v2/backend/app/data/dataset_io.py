@@ -63,6 +63,24 @@ def screening_priors() -> Dict[str, Any]:
 
 
 @lru_cache(maxsize=8)
+def literature_acquisition() -> Dict[str, Any]:
+    """Fixed acquisition queue outcomes: acquired, unavailable, or rejected."""
+    return load_dataset("literature_acquisition.v1.json")
+
+
+@lru_cache(maxsize=8)
+def literature_prospective() -> Dict[str, Any]:
+    """Prospective literature rows. Not part of the frozen holdout or the 26-row corpus."""
+    return load_dataset("literature_prospective.v1.json")
+
+
+@lru_cache(maxsize=8)
+def screening_measured() -> Dict[str, Any]:
+    """Measured accelerator Ue observations. Does not replace engine screening priors."""
+    return load_dataset("screening_measured.v1.json")
+
+
+@lru_cache(maxsize=8)
 def parkhomov_curated() -> Dict[str, Any]:
     return load_dataset("parkhomov_curated.v1.json")
 
@@ -133,6 +151,13 @@ def curated_literature_corpus_records() -> List[Dict[str, Any]]:
         + list(iccf27_literature_records())
         + list(exploratory_moe_literature_records())
     )
+
+
+def prospective_literature_records() -> List[Dict[str, Any]]:
+    records = literature_prospective().get("records") or []
+    if not isinstance(records, list):
+        raise ValueError("literature_prospective.v1.json records must be a list")
+    return records
 
 
 def literature_records() -> List[Dict[str, Any]]:

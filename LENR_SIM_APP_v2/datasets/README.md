@@ -18,6 +18,9 @@ simulations do not raise `claim_tier` or close `EQ-OPEN-*`.
 | `literature_baselines.holdout_source.v1.json` | 19 frozen scoring inputs | Snapshot taken before field-provenance edits. Holdout residuals read this file. Live baseline ids must still match. New rows do not enter this split. |
 | `citation_registry.v1.json` | citation keys | One registry keyed by citation key. A catalog-source-only or unresolved row is not a recovered bibliography. |
 | `joint_observation_mvp.v1.json` | synthetic events | Review 02 F15 joint ledger MVP — shared event_id heat/He/radiation; missing≠0; H0/H1/H2; not empirical |
+| `literature_acquisition.v1.json` | acquisition attempts | Fixed queue outcomes: `acquired`, `unavailable`, or `rejected`. Extracted values stay in this ledger. Catalog seed values are not rewritten. |
+| `literature_prospective.v1.json` | prospective rows | Huang 2024, Fomitchev-Zamilov 2024 neutron row, and Guffey 2016 null. Not in the 26-row corpus and not in the frozen holdout. Detector rows stay detector-only. |
+| `screening_measured.v1.json` | measured Ue observations | Accelerator Ue for hosts whose engine priors are estimates or theoretical. `screening_priors.v1.json` typicals are unchanged. |
 | `screening_priors.v1.json` | 9 hosts | `unified_lenr_model.screening_data` |
 | `parkhomov_curated.v1.json` | curated subset | `parkhomov_validation.py` |
 | `open_question_register.v1.json` | Q1–Q5 | campaigns / docs / Lean IR |

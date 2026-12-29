@@ -1359,7 +1359,7 @@ These `AuthorYear` keys resolve claims in the companion app and `docs/REVIEW_202
 - **[steinetz2020exp]** → entry 8 above  
 - **[pines2020theory]** → entry 9 above  
 - **[raiola2002]** → entry 10 above  
-- **[huke2008]** → entry 11 above  
+- **[huke2008]** Huke, A., Czerski, K., Heide, P. et al. (2008). Enhancement of deuteron-fusion reactions in metals and experimental implications. Phys. Rev. C 78, 015803. doi:10.1103/PhysRevC.78.015803. Inspected CANR overview reports a Li upper bound of 150 eV and no point Ue.  
 - **[czerski2023]** → entry 12 above  
 - **[miles1993]** → entry 7 above  
 - **[takahashi2016]** → entry 20 above  
@@ -1406,7 +1406,7 @@ Keys used by equation IR, curated datasets, and theory-module references. A cata
 - **[assenbaum1993]** IR key on EQ-PRED-02. No Assenbaum 1993 bibliography line was found in the paper, traceability matrix, or module references. Left unresolved.
 - **[berlinguette2019]** Berlinguette, C. P. et al. (2019). Revisiting the cold case of cold fusion. Nature 570, 45-51. doi:10.1038/s41586-019-1256-6
 - **[brenner_sbsl_rev_mod_phys_2002]** Brenner, Hilgenfeldt and Lohse, Rev. Mod. Phys. 74, 425 (2002). Citation string already used by collapse_calculated_bounds.
-- **[brillouin2012]** Catalog source string: Brillouin Energy Corp.. A fuller bibliography was not recovered in this slice.
+- **[brillouin2012]** Godes, R., George, R., Tanzella, F. and McKubre, M. (2014). Controlled Electron Capture and the Path toward Commercialization. JCMNS 13, 127-137. doi:10.70923/001c.72246. ICCF-17 2012. Percent excess, not catalog 8 W.
 - **[bush1991]** Bush B.F. et al. (1991) J. Electroanal. Chem. 304, 271
 - **[cagran2006]** Cagran, C. and Pottlacher, G. (2006). Thermophysical Properties of Palladium. Platinum Metals Rev. 50, 144-149. doi:10.1595/147106706X129079
 - **[casimir1948]** Casimir, H. B. G. (1948). Proc. K. Ned. Akad. Wet. 51, 793.
@@ -1425,17 +1425,19 @@ Keys used by equation IR, curated datasets, and theory-module references. A cata
 - **[degroot1962]** de Groot S.R. & Mazur P. (1962) Non-Equilibrium Thermodynamics
 - **[delgiudice1998]** Del Giudice & Preparata (1998), J. Biol. Phys. 24, 121-137
 - **[delgiudice2005]** Del Giudice E. et al. (2005), Electromagnetic Biology and Medicine
-- **[deninno1995]** Catalog source string: De Ninno et al., ENEA. A fuller bibliography was not recovered in this slice.
+- **[deninno1995]** Catalog source string: De Ninno et al., ENEA. Inspected ICCF-5 Bertalot, De Ninno et al. paper is Pd electrolysis and has no DOI; it was not assigned as the catalog Ti-D heat row.
 - **[driven_beam_mh_null]** LENR_SIM F08 honesty null. Synthetic catalog record, not a publication.
 - **[dubridge1932]** DuBridge, L. A. and Roehr, W. W. (1932). Photoelectric and thermionic properties of palladium. Phys. Rev. 39, 99. doi:10.1103/PhysRev.39.99
 - **[flannigan_suslick_nature_2005]** Flannigan and Suslick, Nature 2005, emission-band anchor named in collapse_calculated_bounds. Title and pages were not recovered in this slice.
 - **[fleischmann1989]** Fleischmann, M. and Pons, S. (1989). Electrochemically induced nuclear fusion of deuterium. J. Electroanal. Chem. 261, 301-308. doi:10.1016/0022-0728(89)80006-3
 - **[focardi1994]** Focardi S. et al. (1994) Proc. ICCF-4, EPRI TR-104188
+- **[fomitchevzamilov2024]** Fomitchev-Zamilov, M. (2024). Observation of neutron emission during acoustic cavitation of deuterated titanium powder. Sci. Rep. 14, 11517. doi:10.1038/s41598-024-62055-6. Peak neutron rate in excess of 6500 CPM. Author: spallation not ruled out. Detector-only.
+- **[fomitchevzamilov2024a]** Fomitchev-Zamilov, M. (2024-05-29). Critical Review of Bin-Juine Huang et al. Paper. Maximus Energy. Methodology critique of Huang 2024, not a measured heat value and not a veto.
 - **[focardi1998]** Focardi S. & Piantelli F. (1998) Nuovo Cimento A 111, 1233
 - **[fox1933]** Fox, G. W., & Bowie, R. M. (1933). A New Method for Determining the Thermionic Work Functions of Metals and Its Application to Nickel. *Physical Review*, 44, 345–348. Ni Richardson \(A \approx 1.38\times10^3\,\mathrm{A\,cm^{-2}\,K^{-2}}\) anchor for `liquid_phase_ni` (solid surface). DOI: [10.1103/PhysRev.44.345](https://doi.org/10.1103/PhysRev.44.345)
 - **[gamow1928]** Gamow, G. (1928). Z. Phys. 51, 204.
 - **[groot1962]** de Groot S.R. & Mazur P. (1962) Non-Equilibrium Thermodynamics
-- **[guffey2016]** Guffey et al. (2016) JCMNS 20 [dual-laser heat non-replication]
+- **[guffey2016]** Guffey, M. J., Tang, Y. and King, P. J. (2016). Attempted Replication of Excess Heat in the Letts Dual-laser Experiment. JCMNS 20, 1-28. doi:10.70923/001c.72403. Average excess 6.1 +/- 21.6 mW. Does not close EQ-OPEN-MEV-01.
 - **[hagelstein2010]** Hagelstein, P. L. (2010). Lattice-induced nuclear excitation and energy release. Naturwissenschaften 97, 345-352. Cited by hagelstein_phonon.
 - **[hagelstein2010a]** Legacy module phonon_coupling_legacy cites Hagelstein P.L. (2010) J. Cond. Mat. Nucl. Phys. 3, 41. The inspected JCMNS 3 (2010) 41-49 article at that location is Hagelstein, Secondary Neutron Yield in the Presence of Energetic Alpha Particles in PdD, doi:10.70923/001c.72119. That article is not the Naturwissenschaften phonon paper cited as hagelstein2010. The legacy module text was not retargeted.
 - **[hagelstein2012]** Hagelstein P.L. (2012) J. Condensed Matter Nucl. Sci. 12, 18
@@ -1446,6 +1448,7 @@ Keys used by equation IR, curated datasets, and theory-module references. A cata
 - **[higashizono2009]** Higashizono Y. et al. (2009) Proc. ICCF-15, 435
 - **[holmlid2013]** Holmlid, L. (2013). Direct observation of particles >10 MeV/u from ultra-dense deuterium. arXiv:1302.2781.
 - **[holmlid2015]** Holmlid, L. (2015). Neutral multi-MeV/u particles from laser-induced processes. Catalogued as arXiv:1508.01332 in holmlid_udh.
+- **[huang2024]** Huang, B.-J. et al. (2024). Water can trigger nuclear reaction to produce energy and isotope gases. Sci. Rep. 14, 214. doi:10.1038/s41598-023-50824-8. Editor note 5 January 2024: conclusions under criticism. Contested EMP. Not Miles 4He.
 - **[huba2003]** Huba J.D. (2003) Space Sci. Rev. 107, 175–190 — Hall MHD
 - **[hylenr2026]** Catalog source string: ICCF-27 presentation; 22 Sep 2026 press. A fuller bibliography was not recovered in this slice.
 - **[ichimaru1993]** Ichimaru S. (1993), Rev. Mod. Phys. 65, 255
@@ -1475,7 +1478,7 @@ Keys used by equation IR, curated datasets, and theory-module references. A cata
 - **[miles1993]** Miles M.H. et al. (1993) J. Electroanal. Chem. 346, 99
 - **[miles2000]** Miles M.H. (2000) Proc. ICCF-8, 105
 - **[miles_calorimetric_error_followon]** Miles metal-flask anomalous-effects follow-on, CANR MilesManomalouse.pdf, author-stated calorimetric error +/-0.020 W. Not the miles1993 peak-episode uncertainty.
-- **[mit1989replication]** Catalog source string: MIT Replication Study 1989. A fuller bibliography was not recovered in this slice.
+- **[mit1989replication]** Albagli, D. et al. (1990). Measurement and analysis of neutron and gamma-ray emission rates, other fusion products, and power in electrochemical cells having Pd cathodes. J. Fusion Energy 9, 133-148. doi:10.1007/BF02627578. Abstract reports no excess power. Catalog 2.0 W was not recovered.
 - **[mosierboss2009]** Mosier-Boss, P. A. et al. (2009). Triple tracks in CR-39 as the result of Pd-D co-deposition. Naturwissenschaften 96, 135-142. doi:10.1007/s00114-008-0449-x. This key does not identify the SPAWAR DPF 2009 technical report; no replacement key was assigned.
 - **[moss_ion_ceiling_jasa_1996]** Moss et al., JASA 1996, peak ion temperature anchor named in collapse_calculated_bounds. Title and pages were not recovered in this slice.
 - **[natcommun2026subkev]** Enhanced nuclear fusion in the sub-keV energy regime. Nature Communications (2026). doi:10.1038/s41467-026-74421-1
@@ -1497,6 +1500,7 @@ Keys used by equation IR, curated datasets, and theory-module references. A cata
 - **[preparata1995]** Preparata G. (1995) QED Coherence in Matter, World Scientific
 - **[pyyhtia2026]** Pyyhtiä, K., et al. (2026). Investigation of CR-39 damaging mechanisms in electrochemical environments. *Journal of Electroanalytical Chemistry*, 1013, 120104. DOI: [10.1016/j.jelechem.2026.120104](https://doi.org/10.1016/j.jelechem.2026.120104). OA experimental support that HER nanobubble cavitation damages CR-39 and confounds pit=nuclear interpretations; does **not** prove LENR.
 - **[raiola2002]** Raiola, F. et al. (2002). Electron screening in d(d,p)t for deuterated metals. Eur. Phys. J. A 13, 377-382. doi:10.1007/s10050-002-8766-5
+- **[raiola2002b]** Raiola, F. et al. (2002). Electron screening in d(d,p)t for deuterated metals and the periodic table. Phys. Lett. B 547, 193-199. doi:10.1016/S0370-2693(02)02774-0. Table 1 metal Ue values. Distinct from raiola2002.
 - **[rayleigh1917]** Rayleigh, Lord (1917) Philos. Mag. 34, 94–98
 - **[rsc_ni]** Royal Society of Chemistry Periodic Table, Nickel. Elemental melting point 1728 K anchor named by liquid_phase_ni. https://periodic-table.rsc.org/element/28/nickel
 - **[safire2020]** Catalog source string: SAFIRE Project. A fuller bibliography was not recovered in this slice.

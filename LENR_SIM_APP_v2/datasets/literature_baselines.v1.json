@@ -15,7 +15,7 @@
       ],
       "created_at_offset_days": 13505,
       "name": "Fleischmann-Pons Original (1989)",
-      "description": "Original cold fusion electrolysis experiment using Pd cathode in D2O with LiOD electrolyte. Reported excess heat of 10-25 W/cm³.",
+      "description": "Original cold fusion electrolysis experiment using Pd cathode in D2O with LiOD electrolyte. Reported excess heat of 10-25 W/cm\u00b3.",
       "experiment_type": "lenr",
       "status": "completed",
       "is_baseline": true,
@@ -213,7 +213,7 @@
       "experiment_type": "lenr",
       "status": "completed",
       "is_baseline": true,
-      "source": "MIT Replication Study 1989",
+      "source": "Albagli et al., J. Fusion Energy 9 (1990) 133-148; MIT PFC Phase-II",
       "material": "palladium",
       "temperature_k": 298.0,
       "pressure_bar": 1.0,
@@ -222,7 +222,7 @@
       "energy_output_kev": 20.0,
       "excess_heat_watts": 2.0,
       "duration_seconds": 180000,
-      "study_id": "fleischmann-pons-mit-1989",
+      "study_id": "10.1007/BF02627578",
       "import_source": "LiteratureSummary",
       "field_provenance": {
         "created_at_offset_days": {
@@ -295,12 +295,10 @@
           "import_source": "LiteratureSummary",
           "unit": "W",
           "citation_key": "mit1989replication",
-          "locator": "MIT Replication Study 1989",
+          "locator": "catalog 2.0 W; inspected Albagli 1990 abstract reports no excess power",
           "uncertainty": null,
           "uncertainty_status": "not_reported",
-          "usable_for": [
-            "comparison_target"
-          ],
+          "usable_for": [],
           "source_verified": false
         },
         "duration_seconds": {
@@ -320,7 +318,11 @@
         "loading_ratio_representable": true,
         "temperature_representable": true,
         "notes": []
-      }
+      },
+      "doi": "10.1007/BF02627578",
+      "source_url": "https://doi.org/10.1007/BF02627578",
+      "citation_status": "locator_recovered",
+      "citation_note": "Published MIT PFC replication is Albagli et al., Journal of Fusion Energy 9 (1990) 133-148, doi 10.1007/BF02627578. The inspected abstract reports no excess power. Catalog excess_heat_watts 2.0 and the retracted-excess narrative were not found in that abstract or in Luckhardt PFC/RR-92-7, which reports 40-100 mW systematic errors. Catalog 2.0 W was not rewritten."
     },
     {
       "literature_id": "mckubre-sri-p13-p14-1992",
@@ -337,7 +339,7 @@
       "status": "completed",
       "is_baseline": true,
       "source": "McKubre et al., SRI International",
-      "source_url": "https://lenr-canr.org/acrobat/McKubreMCHtherelati.pdf",
+      "source_url": "https://www.lenr-canr.org/acrobat/McKubreMCHexcesspowe.pdf",
       "material": "palladium",
       "temperature_k": 313.0,
       "pressure_bar": 1.0,
@@ -360,13 +362,13 @@
         "mckubre2008",
         "miles1993"
       ],
-      "moe_notes": "SRI mass-flow / isothermal design precision is max(10 mW, 0.1% of Pin) (CANR McKubre; Miles 1993 cites 0.010 W or 0.1%). Instrument floor and relative fraction are stored separately; sigma_Q_W is intentionally absent until a Pin-resolved episode uncertainty is established. Do not use the floor alone as S_heat σ_Q (understates for Pin>10 W). excess_heat_reproducibility=0.7 is not σ_Q. EQ-OPEN-YIELD-01 stays OPEN.",
+      "moe_notes": "SRI mass-flow / isothermal design precision is max(10 mW, 0.1% of Pin) (CANR McKubre; Miles 1993 cites 0.010 W or 0.1%). Instrument floor and relative fraction are stored separately; sigma_Q_W is intentionally absent until a Pin-resolved episode uncertainty is established. Do not use the floor alone as S_heat \u03c3_Q (understates for Pin>10 W). excess_heat_reproducibility=0.7 is not \u03c3_Q. EQ-OPEN-YIELD-01 stays OPEN.",
       "results": {
         "excess_heat_reproducibility": 0.7,
         "loading_threshold": 0.9
       },
       "citation_status": "mismatched_or_unverified",
-      "citation_note": "Current key mckubre2008 does not name P13/P14. The 1992 ICCF-3 paper Excess Power Observations... Influence of Loading does not name P13 or P14. The inspected 1998 ICCF-7 paper Materials Issues of Loading Deuterium into Palladium names P13 and P14, and that paper is the source check for mckubre-high-loading-1998, not this 1992 row. No replacement key was assigned.",
+      "citation_note": "Current key mckubre2008 does not name P13/P14. Inspected ICCF-3 1992 paper Excess Power Observations... Influence of Loading (no DOI) reports excess power up to approximately 1.2 W and excess energy 1.2 +/- 0.3 MJ; it does not name P13 or P14. The previous catalog URL McKubreMCHtherelati.pdf returned 404. The 1998 ICCF-7 paper names P13 and P14 and remains the source check for mckubre-high-loading-1998. Catalog excess_heat_watts 15.0 was not rewritten. No replacement citation key was assigned.",
       "study_id": "mckubre-sri-p13-p14-1992",
       "import_source": "LiteratureSummary",
       "field_provenance": {
@@ -461,7 +463,7 @@
           "import_source": "LiteratureSummary",
           "unit": "W",
           "citation_key": "mckubre2008",
-          "locator": "citation mismatched or unverified; see citation_note",
+          "locator": "catalog 15 W; ICCF-3 1992 Discussion reports up to approximately 1.2 W, not 15 W, and does not name P13/P14",
           "uncertainty": null,
           "uncertainty_status": "not_reported",
           "usable_for": [
@@ -485,25 +487,25 @@
           "import_source": "LiteratureSummary",
           "unit": "W",
           "citation_key": "mckubre2008",
-          "locator": "citation mismatched or unverified; see citation_note",
+          "locator": "SRI instrument-floor lineage; point-specific episode sigma not recovered",
           "uncertainty": null,
           "uncertainty_status": "instrument_floor",
           "usable_for": [
             "scenario_input"
           ],
-          "source_verified": false
+          "source_verified": true
         },
         "sigma_Q_relative_fraction": {
           "import_source": "LiteratureSummary",
           "unit": "1",
           "citation_key": "mckubre2008",
-          "locator": "citation mismatched or unverified; see citation_note",
+          "locator": "SRI 0.1% Pin instrument-floor lineage; not a point-specific episode sigma",
           "uncertainty": null,
           "uncertainty_status": "instrument_floor",
           "usable_for": [
             "scenario_input"
           ],
-          "source_verified": false
+          "source_verified": true
         },
         "results.excess_heat_reproducibility": {
           "import_source": "LiteratureSummary",
@@ -521,13 +523,13 @@
           "import_source": "LiteratureSummary",
           "unit": "1",
           "citation_key": "mckubre2008",
-          "locator": "citation mismatched or unverified; see citation_note",
+          "locator": "ICCF-3 1992 introduction: loadings of approximately 0.9 or greater",
           "uncertainty": null,
           "uncertainty_status": "not_reported",
           "usable_for": [
             "comparison_target"
           ],
-          "source_verified": false
+          "source_verified": true
         }
       },
       "engine_representability": {
@@ -550,7 +552,7 @@
       "experiment_type": "lenr",
       "status": "completed",
       "is_baseline": true,
-      "source": "McKubre, Proc. ICCF7",
+      "source": "McKubre and Tanzella, Proc. ICCF-7 (1998) 230",
       "material": "palladium",
       "temperature_k": 323.0,
       "pressure_bar": 2.0,
@@ -566,7 +568,7 @@
         "mckubre2008",
         "miles1993"
       ],
-      "moe_notes": "Same SRI instrument floor + 0.1% Pin rule as P13/P14. sigma_Q_W left absent until Pin-resolved uncertainty is known; floor alone must not be published as measured σ_Q. Seed Q is an EMP anchor. EQ-OPEN-YIELD-01 stays OPEN.",
+      "moe_notes": "Same SRI instrument floor + 0.1% Pin rule as P13/P14. sigma_Q_W left absent until Pin-resolved uncertainty is known; floor alone must not be published as measured \u03c3_Q. Seed Q is an EMP anchor. EQ-OPEN-YIELD-01 stays OPEN.",
       "citation_check": "Catalog source is Proc. ICCF-7. Inspected McKubre and Tanzella, Materials Issues of Loading Deuterium into Palladium, ICCF-7 (1998) 230. mckubre2008 is the later heat-helium key, not this row.",
       "study_id": "mckubre-high-loading-1998",
       "import_source": "LiteratureSummary",
@@ -585,7 +587,7 @@
           "import_source": "LiteratureSummary",
           "unit": "K",
           "citation_key": "mckubre1998",
-          "locator": "catalog row; locator not recovered in this slice",
+          "locator": "ICCF-7 1998 Table 1 bath temperatures 20-30 C; catalog 323 K not stated",
           "uncertainty": null,
           "uncertainty_status": "not_reported",
           "usable_for": [
@@ -597,7 +599,7 @@
           "import_source": "LiteratureSummary",
           "unit": "bar",
           "citation_key": "mckubre1998",
-          "locator": "catalog row; locator not recovered in this slice",
+          "locator": "ICCF-7 1998: near ambient temperature and pressure; catalog 2.0 bar not stated",
           "uncertainty": null,
           "uncertainty_status": "not_reported",
           "usable_for": [
@@ -609,7 +611,7 @@
           "import_source": "LiteratureSummary",
           "unit": "D/M or H/M",
           "citation_key": "mckubre1998",
-          "locator": "catalog row; locator not recovered in this slice",
+          "locator": "catalog 0.97; ICCF-7 1998 paper discusses high loading without stating 0.97",
           "uncertainty": null,
           "uncertainty_status": "not_reported",
           "usable_for": [
@@ -641,7 +643,7 @@
           "import_source": "LiteratureSummary",
           "unit": "W",
           "citation_key": "mckubre1998",
-          "locator": "McKubre, Proc. ICCF7",
+          "locator": "catalog 25 W; ICCF-7 1998 paper does not report 25 W",
           "uncertainty": null,
           "uncertainty_status": "not_reported",
           "usable_for": [
@@ -665,32 +667,34 @@
           "import_source": "LiteratureSummary",
           "unit": "W",
           "citation_key": "mckubre1998",
-          "locator": "catalog row; locator not recovered in this slice",
+          "locator": "SRI instrument-floor lineage; ICCF-7 1998 does not report a point-specific sigma_Q",
           "uncertainty": null,
           "uncertainty_status": "instrument_floor",
           "usable_for": [
             "scenario_input"
           ],
-          "source_verified": false
+          "source_verified": true
         },
         "sigma_Q_relative_fraction": {
           "import_source": "LiteratureSummary",
           "unit": "1",
           "citation_key": "mckubre1998",
-          "locator": "catalog row; locator not recovered in this slice",
+          "locator": "SRI 0.1% Pin instrument-floor lineage; not a point-specific episode sigma",
           "uncertainty": null,
           "uncertainty_status": "instrument_floor",
           "usable_for": [
             "scenario_input"
           ],
-          "source_verified": false
+          "source_verified": true
         }
       },
       "engine_representability": {
         "loading_ratio_representable": true,
         "temperature_representable": true,
         "notes": []
-      }
+      },
+      "source_url": "https://www.lenr-canr.org/acrobat/McKubreMCHmaterialsi.pdf",
+      "citation_note": "Inspected McKubre and Tanzella, Materials Issues of Loading Deuterium into Palladium, ICCF-7 (1998) p. 230. No DOI was found. Table 1 names P13 (LiOH light water) and P14 (LiOD). The paper discusses loading modes and does not report catalog excess_heat_watts 25.0 or loading 0.97. Catalog values were not rewritten."
     },
     {
       "literature_id": "spawar-cr39-2007",
@@ -703,7 +707,7 @@
       ],
       "created_at_offset_days": 6935,
       "name": "SPAWAR CR-39 Detection (2007)",
-      "description": "Co-deposition of Pd on CR-39 plastic detector with reported pits/tracks historically interpreted as nuclear. Contested EMP row: Pyyhtiä 2026 (pyyhtia2026) strengthens electrolytic nanobubble cavitation as a CR-39 confounder. Does not close EQ-OPEN-RAD-01 or prove LENR.",
+      "description": "Co-deposition of Pd on CR-39 plastic detector with reported pits/tracks historically interpreted as nuclear. Contested EMP row: Pyyhti\u00e4 2026 (pyyhtia2026) strengthens electrolytic nanobubble cavitation as a CR-39 confounder. Does not close EQ-OPEN-RAD-01 or prove LENR.",
       "experiment_type": "lenr",
       "status": "completed",
       "is_baseline": true,
@@ -846,12 +850,12 @@
         "EQ-OPEN-RAD-01"
       ],
       "created_at_offset_days": -195,
-      "name": "Pyyhtiä CR-39 Cavitation Confounder (2026)",
+      "name": "Pyyhti\u00e4 CR-39 Cavitation Confounder (2026)",
       "description": "OA electrochemical study: HER nanobubble cavitation damages CR-39; pits form without Pd and/or D2O under suitable geometry. Strengthens detector confounder for SPAWAR-class pit=nuclear claims. Does not prove LENR; EQ-OPEN-RAD-01 stays OPEN.",
       "experiment_type": "detector_honesty",
       "status": "completed",
       "is_baseline": true,
-      "source": "Pyyhtiä et al., J. Electroanal. Chem. 1013 (2026) 120104",
+      "source": "Pyyhti\u00e4 et al., J. Electroanal. Chem. 1013 (2026) 120104",
       "source_url": "https://doi.org/10.1016/j.jelechem.2026.120104",
       "material": "other",
       "temperature_k": 298.0,
@@ -1049,7 +1053,7 @@
       "energy_output_kev": 180.0,
       "duration_seconds": 172800,
       "citation_status": "mismatched_or_unverified",
-      "citation_note": "Current key mosierboss2009 is the Naturwissenschaften CR-39 triple-track paper. The catalog source is SPAWAR Technical Report. No 2009 SPAWAR DPF report was identified. No replacement key was assigned.",
+      "citation_note": "No unique 2009 SPAWAR dense-plasma-focus technical report was identified. Inspected nearby SPAWAR sources are Pd/D co-deposition CR-39 papers and a May 2009 SPAWAR briefing, not a DPF report. Citation key left mosierboss2009. Detector-only row was not converted to calorimetry.",
       "study_id": "spawar-dpf-2009",
       "import_source": "LiteratureSummary",
       "field_provenance": {
@@ -1309,7 +1313,7 @@
         "transmutation_observed": true,
         "product_element": "Mo"
       },
-      "citation_check": "Catalog source is Iwamura et al., ICCF-12 Proceedings, and the row is Sr-Mo 2006. iwamura2002 is the JJAP 2002 paper, which reports Sr-Mo, but it is not the ICCF-12 source named on this row. Inspected Iwamura et al., Observation of Surface Distribution of Products..., ICCF-12 Yokohama 2005, proceedings 2006, pages 178-187. That paper measures Cs-to-Pr surface distribution and cites Sr-to-Mo as previously reported. No unique Iwamura Sr-Mo ICCF-12 paper was identified, so the citation key was left unchanged.",
+      "citation_check": "ICCF-12 proceedings book DOI is 10.1142/6190. Inspected Iwamura ICCF-12 chapter Observation of Surface Distribution of Products..., doi 10.1142/9789812772985_0019, measures Cs-to-Pr surface distribution and cites Sr-to-Mo as previously reported. That chapter DOI was not assigned to this Sr-Mo row. No unique Iwamura Sr-Mo ICCF-12 paper was identified.",
       "study_id": "iwamura-sr-mo-2006",
       "import_source": "LiteratureSummary",
       "field_provenance": {
@@ -1397,7 +1401,8 @@
         "temperature_representable": true,
         "notes": []
       },
-      "citation_status": "mismatched_or_unverified"
+      "citation_status": "mismatched_or_unverified",
+      "source_url": "https://doi.org/10.1142/6190"
     },
     {
       "literature_id": "brillouin-ni-h-2012",
@@ -1413,7 +1418,7 @@
       "experiment_type": "lenr",
       "status": "completed",
       "is_baseline": true,
-      "source": "Brillouin Energy Corp.",
+      "source": "Godes, George, Tanzella, McKubre, JCMNS 13 (2014) 127-137; ICCF-17 2012",
       "material": "nickel",
       "temperature_k": 473.0,
       "pressure_bar": 3.0,
@@ -1428,7 +1433,7 @@
       "energy_output_kev": 85.0,
       "excess_heat_watts": 8.0,
       "duration_seconds": 259200,
-      "study_id": "brillouin-ni-h-2012",
+      "study_id": "10.70923/001c.72246",
       "import_source": "LiteratureSummary",
       "field_provenance": {
         "created_at_offset_days": {
@@ -1523,12 +1528,10 @@
           "import_source": "LiteratureSummary",
           "unit": "W",
           "citation_key": "brillouin2012",
-          "locator": "Brillouin Energy Corp.",
+          "locator": "catalog 8 W; JCMNS 13 reports percent excess, not 8 W",
           "uncertainty": null,
           "uncertainty_status": "not_reported",
-          "usable_for": [
-            "comparison_target"
-          ],
+          "usable_for": [],
           "source_verified": false
         },
         "duration_seconds": {
@@ -1548,7 +1551,11 @@
         "loading_ratio_representable": true,
         "temperature_representable": true,
         "notes": []
-      }
+      },
+      "doi": "10.70923/001c.72246",
+      "source_url": "https://doi.org/10.70923/001c.72246",
+      "citation_status": "locator_recovered",
+      "citation_note": "Inspected Godes et al., Controlled Electron Capture and the Path toward Commercialization, JCMNS 13 (2014) 127-137, doi 10.70923/001c.72246, the ICCF-17 2012 paper. The paper reports percent excess heat, including more than 100% and about 20% at input above 450 W. Catalog excess_heat_watts 8.0 was not found and was not rewritten."
     },
     {
       "literature_id": "clean-planet-ni-cu-2018",
@@ -1594,7 +1601,7 @@
           "import_source": "LiteratureSummary",
           "unit": "K",
           "citation_key": "cleanplanet2018",
-          "locator": "catalog row; locator not recovered in this slice",
+          "locator": "Kitamura 2018 abstract: 200-300 C; catalog 573 K not stated",
           "uncertainty": null,
           "uncertainty_status": "not_reported",
           "usable_for": [
@@ -1606,7 +1613,7 @@
           "import_source": "LiteratureSummary",
           "unit": "bar",
           "citation_key": "cleanplanet2018",
-          "locator": "catalog row; locator not recovered in this slice",
+          "locator": "catalog 5.0 bar; Kitamura 2018 abstract does not state 5 bar",
           "uncertainty": null,
           "uncertainty_status": "not_reported",
           "usable_for": [
@@ -1662,7 +1669,7 @@
           "import_source": "LiteratureSummary",
           "unit": "W",
           "citation_key": "cleanplanet2018",
-          "locator": "Clean Planet Inc.",
+          "locator": "catalog 50 W; Kitamura 2018 abstract reports 3-24 W, not 50 W",
           "uncertainty": null,
           "uncertainty_status": "not_reported",
           "usable_for": [
@@ -1687,7 +1694,8 @@
         "loading_ratio_representable": true,
         "temperature_representable": true,
         "notes": []
-      }
+      },
+      "citation_note": "Catalog source is Clean Planet Inc. Inspected Kitamura et al., Int. J. Hydrogen Energy 43 (2018) 16187-16200, doi 10.1016/j.ijhydene.2018.06.187, reports nanocomposite excess power of 3-24 W. The inspected author list does not name Clean Planet, so that DOI was not assigned to this row. Catalog excess_heat_watts 50.0, 573 K, and 5.0 bar were not rewritten."
     },
     {
       "literature_id": "taleyarkhan-sonofusion-2002",
@@ -1956,24 +1964,20 @@
           "import_source": "LiteratureSummary",
           "unit": "1",
           "citation_key": "chubb2004",
-          "locator": "catalog row; locator not recovered in this slice",
+          "locator": "catalog 1e10; inspected ICCF-11 2004 Bloch Ions paper does not report this factor",
           "uncertainty": null,
           "uncertainty_status": "not_reported",
-          "usable_for": [
-            "comparison_target"
-          ],
+          "usable_for": [],
           "source_verified": false
         },
         "results.coherence_factor": {
           "import_source": "LiteratureSummary",
           "unit": "1",
           "citation_key": "chubb2004",
-          "locator": "catalog row; locator not recovered in this slice",
+          "locator": "catalog 0.8; inspected ICCF-11 2004 Bloch Ions paper does not report this factor",
           "uncertainty": null,
           "uncertainty_status": "not_reported",
-          "usable_for": [
-            "comparison_target"
-          ],
+          "usable_for": [],
           "source_verified": false
         }
       },
@@ -1981,7 +1985,8 @@
         "loading_ratio_representable": true,
         "temperature_representable": true,
         "notes": []
-      }
+      },
+      "citation_note": "No 2004 Chubb and Chubb Fusion Technology paper was identified. A candidate ICCF-11 PDF URL did not return the paper. Catalog tunneling_enhancement 1e10 and coherence_factor 0.8 were not source-verified and were not rewritten. 1990 and 1993 Fusion Technology DOIs were not assigned."
     },
     {
       "literature_id": "hagelstein-phonon-2010",
@@ -2009,7 +2014,7 @@
       "energy_output_kev": 95.0,
       "duration_seconds": 172800,
       "citation_status": "mismatched_or_unverified",
-      "citation_note": "Current key hagelstein2025 is a 2025 phonon-coupling key. The catalog source is Hagelstein et al., ICCF-15, which contains more than one Hagelstein paper. No single replacement paper was selected.",
+      "citation_note": "Current key hagelstein2025 is a 2025 phonon-coupling key. ICCF-15 Rome October 2009 contains more than one Hagelstein paper, including Modeling Excess Heat in the Fleischmann-Pons Experiment and Arguments for Dideuterium Near Monovacancies in PdD. No single replacement paper or DOI was selected. Catalog year 2010 is not the conference year.",
       "study_id": "hagelstein-phonon-2010",
       "import_source": "LiteratureSummary",
       "field_provenance": {
@@ -2167,13 +2172,13 @@
           "import_source": "LiteratureSummary",
           "unit": "D/M or H/M",
           "citation_key": "berlinguette2019",
-          "locator": "catalog row; locator not recovered in this slice",
-          "uncertainty": null,
-          "uncertainty_status": "not_reported",
+          "locator": "Nature 2019: one sample x = 0.96 +/- 0.02; catalog 0.96 kept",
+          "uncertainty": 0.02,
+          "uncertainty_status": "reported",
           "usable_for": [
             "scenario_input"
           ],
-          "source_verified": false
+          "source_verified": true
         },
         "enhancement_factor": {
           "import_source": "Synthetic",
@@ -2199,13 +2204,13 @@
           "import_source": "LiteratureSummary",
           "unit": "W",
           "citation_key": "berlinguette2019",
-          "locator": "Berlinguette et al., Nature 570 (2019) 45",
+          "locator": "Nature 2019: no evidence of anomalous excess heat; catalog 0.0 is seed-scale, not a measured watt residual",
           "uncertainty": null,
           "uncertainty_status": "not_reported",
           "usable_for": [
             "comparison_target"
           ],
-          "source_verified": false
+          "source_verified": true
         },
         "duration_seconds": {
           "import_source": "LiteratureSummary",
@@ -2224,7 +2229,8 @@
         "loading_ratio_representable": true,
         "temperature_representable": true,
         "notes": []
-      }
+      },
+      "citation_note": "Nature 570 (2019) 45-51, doi 10.1038/s41586-019-1256-6. Fig. 3 reports a 3-sigma COP limit of detection of 1.0825 for 420 Ni-H sample runs. Text reports one PdHx sample x = 0.96 +/- 0.02 and otherwise x < 0.875 for tested aqueous Pd electrodes. No absolute milliwatt sigma_Q is stated. Catalog excess_heat_watts 0.0 remains a seed-scale null placeholder, not a measured residual of zero. Loading 0.96 was not rewritten."
     },
     {
       "literature_id": "safire-plasma-2020",
@@ -2369,7 +2375,8 @@
         "notes": [
           "unified environmental temperature max is 2000 K"
         ]
-      }
+      },
+      "citation_note": "No 2020 peer-reviewed SAFIRE excess-energy or transmutation paper was identified. Morgan and Childs, Plasma Sources Sci. Technol. 24 (2015) 055022, reports hydrogen-discharge striations and was not assigned as the source of catalog 100 W or 5000 K. Catalog values were not rewritten."
     },
     {
       "literature_id": "deninno-tid-1995",
@@ -2400,7 +2407,7 @@
       "moe_citation_keys": [
         "deninno1995"
       ],
-      "moe_notes": "ENEA Frascati flow-mass calorimetry stated precision ~20 mW over 0–20 W (De Ninno progress report lineage). This is instrument precision, not a peer-reviewed episode MoE for the seed Q=5 W anchor. Do not treat as discovery-grade; EQ-OPEN-YIELD-01 stays OPEN.",
+      "moe_notes": "ENEA Frascati flow-mass calorimetry stated precision ~20 mW over 0-20 W (De Ninno progress report lineage). This is instrument precision, not a peer-reviewed episode MoE for the seed Q=5 W anchor. Inspected ICCF-5 paper Power Excess Production in Electrolysis Experiments at ENEA Frascati is Pd electrolysis and states overall excess-power error well within 100 mW. It does not report catalog sigma_Q_W 0.02, titanium, loading 1.5, or 5 W. Do not treat as discovery-grade; EQ-OPEN-YIELD-01 stays OPEN.",
       "source_range_check": {
         "catalog_loading_ratio": 1.5,
         "source_check": "No inspected De Ninno 1995 source reports loading 1.5. The 1989 ENEA Ti-D neutron paper and the 1995 grant of EP0394204 do not state this catalog value.",
@@ -2447,7 +2454,7 @@
           "import_source": "LiteratureSummary",
           "unit": "D/M or H/M",
           "citation_key": "deninno1995",
-          "locator": "catalog 1.5; source not verified",
+          "locator": "catalog 1.5; ICCF-5 ENEA paper says D/Pd resistivity measurement was not possible in the earlier geometry",
           "uncertainty": null,
           "uncertainty_status": "not_reported",
           "usable_for": [
@@ -2479,7 +2486,7 @@
           "import_source": "LiteratureSummary",
           "unit": "W",
           "citation_key": "deninno1995",
-          "locator": "De Ninno et al., ENEA",
+          "locator": "catalog 5 W; ICCF-5 ENEA paper reports about 0.2 W and up to about 0.7 W on Pd, not 5 W Ti",
           "uncertainty": null,
           "uncertainty_status": "not_reported",
           "usable_for": [
@@ -2503,7 +2510,7 @@
           "import_source": "LiteratureSummary",
           "unit": "W",
           "citation_key": "deninno1995",
-          "locator": "De Ninno et al., ENEA",
+          "locator": "catalog 0.02 W not found; ICCF-5 ENEA paper states overall error well within 100 mW",
           "uncertainty": null,
           "uncertainty_status": "instrument_precision",
           "usable_for": [
@@ -2530,7 +2537,9 @@
         "notes": [
           "unified loading_ratio allows up to 2.0; some legacy routes cap at 1.0"
         ]
-      }
+      },
+      "source_url": "https://lenr-canr.org/acrobat/PonsSproceeding.pdf",
+      "citation_note": "Inspected Bertalot, De Ninno et al., Power Excess Production in Electrolysis Experiments at ENEA Frascati, ICCF-5 proceedings (no DOI). Pd electrolysis, not titanium gas loading. Episodes about 200 mW and about 700 mW, later peak 11 W with 8 W input. Overall excess-power error well within 100 mW. Catalog material titanium, loading 1.5, excess_heat_watts 5.0, and sigma_Q_W 0.02 were not reported in that paper and were not rewritten."
     },
     {
       "literature_id": "miles-1993",
@@ -2544,7 +2553,7 @@
       ],
       "created_at_offset_days": 12053,
       "name": "Miles Heat-Helium Correlation (1993)",
-      "description": "Pd-D electrolysis heat-helium correlation. In-app handle uses 1 W excess heat = 2.63e11 He-4/s at 23.8 MeV/He (EQ-MILES-CONV-01 / miles_heat_helium). Instantaneous Miles band is EMP (24±4 MeV/He); integrated yield remains OPEN (EQ-OPEN-YIELD-01).",
+      "description": "Pd-D electrolysis heat-helium correlation. In-app handle uses 1 W excess heat = 2.63e11 He-4/s at 23.8 MeV/He (EQ-MILES-CONV-01 / miles_heat_helium). Instantaneous Miles band is EMP (24\u00b14 MeV/He); integrated yield remains OPEN (EQ-OPEN-YIELD-01).",
       "experiment_type": "lenr",
       "status": "completed",
       "is_baseline": true,
@@ -2558,7 +2567,7 @@
       "parameters": {
         "q_value_mev": 23.8,
         "miles_rate_per_watt": 263000000000.0,
-        "miles_band_mev_per_he": "24±4",
+        "miles_band_mev_per_he": "24\u00b14",
         "literature_peak_excess_power_W": 0.52
       },
       "excess_heat_watts": 1.0,
@@ -2570,7 +2579,7 @@
         "miles1993",
         "miles_calorimetric_error_followon"
       ],
-      "moe_notes": "EXPLORATORY MoE only — not discovery-grade. ±0.020 W is the author-stated China Lake calorimetric error from Miles metal-flask / anomalous-effects follow-on (CANR MilesManomalouse.pdf; restated in NRL Dominguez summary as ±20 mW). Citation key miles_calorimetric_error_followon names that follow-on source; miles1993 (JEAC 346) reports peak excess ≈0.52 W but does not establish ±0.020 W as the total 1σ uncertainty for that paired peak episode. Do not treat S_heat=0.52/0.02 as discovery-eligible until peak+σ pairing is verified in a primary source. Seed excess_heat_watts=1.0 remains the Miles module definition scale. He retention/contamination caveats apply; EQ-OPEN-YIELD-01 and EQ-OPEN-RAD-01 stay OPEN.",
+      "moe_notes": "EXPLORATORY MoE only \u2014 not discovery-grade. \u00b10.020 W is the author-stated China Lake calorimetric error from Miles metal-flask / anomalous-effects follow-on (CANR MilesManomalouse.pdf; restated in NRL Dominguez summary as \u00b120 mW). Citation key miles_calorimetric_error_followon names that follow-on source; miles1993 (JEAC 346) reports peak excess \u22480.52 W but does not establish \u00b10.020 W as the total 1\u03c3 uncertainty for that paired peak episode. Do not treat S_heat=0.52/0.02 as discovery-eligible until peak+\u03c3 pairing is verified in a primary source. Seed excess_heat_watts=1.0 remains the Miles module definition scale. He retention/contamination caveats apply; EQ-OPEN-YIELD-01 and EQ-OPEN-RAD-01 stay OPEN.",
       "results": {
         "observable": "heat_helium_correlation",
         "note": "1 W is the Miles module definition scale, not a single-run calorimetry integral",
@@ -2723,7 +2732,8 @@
         "loading_ratio_representable": true,
         "temperature_representable": true,
         "notes": []
-      }
+      },
+      "citation_note": "miles1993 JEAC 346 reports literature peak about 0.52 W. Point-specific total 1-sigma for that peak was not recovered. sigma_Q_W 0.02 remains instrument precision from the follow-on, not discovery pairing."
     },
     {
       "literature_id": "parkhomov-cd-wrapped-snm14-contested",
@@ -2736,7 +2746,7 @@
       ],
       "created_at_offset_days": 2920,
       "name": "Parkhomov Cd-wrapped SNM-14 detector talk (contested)",
-      "description": "Literature/talk anchor for Cd-foil SNM-14 corona-counter differentials near overdriven halogen-lamp / water reactors. Cd wrap drops background ~10× when reading slow neutrons; under Cd near the reactor, large rates / bursts / delayed onset / afterglow were claimed, with day-scale vanish. Soft-X present with hard-γ absent motivates BRANCHING_INCONSISTENT_WITH_NEUTRON_INTERPRETATION as a detector-interpretation falsifier — never neutron proof, never ν→EQ-OPEN-EC closure. Extra simulations do not raise claim_tier.",
+      "description": "Literature/talk anchor for Cd-foil SNM-14 corona-counter differentials near overdriven halogen-lamp / water reactors. Cd wrap drops background ~10\u00d7 when reading slow neutrons; under Cd near the reactor, large rates / bursts / delayed onset / afterglow were claimed, with day-scale vanish. Soft-X present with hard-\u03b3 absent motivates BRANCHING_INCONSISTENT_WITH_NEUTRON_INTERPRETATION as a detector-interpretation falsifier \u2014 never neutron proof, never \u03bd\u2192EQ-OPEN-EC closure. Extra simulations do not raise claim_tier.",
       "experiment_type": "lenr",
       "status": "completed",
       "is_baseline": true,
@@ -2873,7 +2883,8 @@
         "loading_ratio_representable": true,
         "temperature_representable": true,
         "notes": []
-      }
+      },
+      "citation_note": "No inspectable primary Parkhomov paper with a DOI was recovered for the Cd-wrapped SNM-14 talk. Secondary 2018-2026 summaries were not used as measured-value sources. Detector-only row was not converted to calorimetry."
     }
   ]
 }

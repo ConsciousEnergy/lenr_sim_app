@@ -1,0 +1,575 @@
+{
+  "schema": "lenr-app-dataset-v1",
+  "id": "literature_acquisition.v1",
+  "disclaimer": "Fixed acquisition queue for v0.4.4-beta. Each attempt is acquired, unavailable, or rejected. Extracted values come from inspected sources. Catalog seed values were not rewritten. This ledger does not close EQ-OPEN-* or set lenr_proved.",
+  "queue": [
+    "doi_locator_12",
+    "point_specific_uncertainty",
+    "screening_hosts",
+    "huang_fomitchev",
+    "null_nonreplication"
+  ],
+  "counts": {
+    "acquired": 15,
+    "unavailable": 18,
+    "rejected": 8,
+    "n_attempts": 41
+  },
+  "attempts": [
+    {
+      "attempt_id": "doi-mit-1989",
+      "queue_group": "doi_locator_12",
+      "target": "fleischmann-pons-mit-1989",
+      "status": "acquired",
+      "citation_key": "mit1989replication",
+      "doi": "10.1007/BF02627578",
+      "locator": "Albagli et al., J. Fusion Energy 9 (1990) 133-148, abstract",
+      "source_url": "https://doi.org/10.1007/BF02627578",
+      "reason": "Published MIT PFC replication identified. Catalog 2.0 W was not in the inspected abstract.",
+      "extracted": {
+        "excess_power_reported": false,
+        "cells_operated_days": 10
+      }
+    },
+    {
+      "attempt_id": "heat-mit-2w",
+      "queue_group": "doi_locator_12",
+      "target": "fleischmann-pons-mit-1989.excess_heat_watts",
+      "status": "rejected",
+      "citation_key": "mit1989replication",
+      "doi": "10.1007/BF02627578",
+      "locator": "Albagli 1990 abstract; Luckhardt PFC/RR-92-7",
+      "reason": "Inspected sources do not report catalog 2.0 W. Luckhardt reports 40-100 mW systematic errors. Catalog value left unchanged.",
+      "extracted": null,
+      "source_url": null
+    },
+    {
+      "attempt_id": "doi-mckubre-1992",
+      "queue_group": "doi_locator_12",
+      "target": "mckubre-sri-p13-p14-1992",
+      "status": "unavailable",
+      "citation_key": "mckubre2008",
+      "locator": "ICCF-3 1992 Excess Power Observations; 1998 ICCF-7 Table 1",
+      "source_url": "https://www.lenr-canr.org/acrobat/McKubreMCHexcesspowe.pdf",
+      "reason": "No DOI for the 1992 P13/P14 row. ICCF-3 paper does not name P13 or P14. Previous catalog URL returned 404. Citation key left unchanged.",
+      "extracted": null,
+      "doi": null
+    },
+    {
+      "attempt_id": "heat-mckubre-1992-15w",
+      "queue_group": "doi_locator_12",
+      "target": "mckubre-sri-p13-p14-1992.excess_heat_watts",
+      "status": "rejected",
+      "citation_key": "mckubre2008",
+      "locator": "ICCF-3 1992 Discussion",
+      "source_url": "https://www.lenr-canr.org/acrobat/McKubreMCHexcesspowe.pdf",
+      "reason": "ICCF-3 paper reports excess power up to approximately 1.2 W and 1.2 +/- 0.3 MJ, not catalog 15 W. Catalog value left unchanged.",
+      "extracted": {
+        "excess_power_up_to_w": 1.2,
+        "excess_energy_mj": 1.2,
+        "excess_energy_uncertainty_mj": 0.3
+      },
+      "doi": null
+    },
+    {
+      "attempt_id": "doi-mckubre-1998",
+      "queue_group": "doi_locator_12",
+      "target": "mckubre-high-loading-1998",
+      "status": "unavailable",
+      "citation_key": "mckubre1998",
+      "locator": "McKubre and Tanzella, ICCF-7 (1998) p. 230, Table 1",
+      "source_url": "https://www.lenr-canr.org/acrobat/McKubreMCHmaterialsi.pdf",
+      "reason": "Locator recovered. No DOI found for the ICCF-7 proceedings paper.",
+      "extracted": null,
+      "doi": null
+    },
+    {
+      "attempt_id": "locator-mckubre-1998",
+      "queue_group": "doi_locator_12",
+      "target": "mckubre-high-loading-1998.source_url",
+      "status": "acquired",
+      "citation_key": "mckubre1998",
+      "locator": "ICCF-7 1998 Table 1 names P13 and P14",
+      "source_url": "https://www.lenr-canr.org/acrobat/McKubreMCHmaterialsi.pdf",
+      "reason": "Inspectable CANR PDF recovered. Catalog 25 W and loading 0.97 were not reported.",
+      "extracted": null,
+      "doi": null
+    },
+    {
+      "attempt_id": "heat-mckubre-1998-25w",
+      "queue_group": "doi_locator_12",
+      "target": "mckubre-high-loading-1998.excess_heat_watts",
+      "status": "rejected",
+      "citation_key": "mckubre1998",
+      "locator": "ICCF-7 1998 inspected text",
+      "reason": "Inspected paper does not report catalog 25 W. Catalog value left unchanged.",
+      "extracted": null,
+      "doi": null,
+      "source_url": null
+    },
+    {
+      "attempt_id": "doi-spawar-dpf-2009",
+      "queue_group": "doi_locator_12",
+      "target": "spawar-dpf-2009",
+      "status": "unavailable",
+      "citation_key": "mosierboss2009",
+      "reason": "No unique 2009 SPAWAR DPF technical report identified. Detector-only row not converted to calorimetry.",
+      "extracted": null,
+      "doi": null,
+      "locator": null,
+      "source_url": null
+    },
+    {
+      "attempt_id": "doi-iwamura-sr-mo-2006",
+      "queue_group": "doi_locator_12",
+      "target": "iwamura-sr-mo-2006",
+      "status": "unavailable",
+      "citation_key": "iwamura2002",
+      "locator": "ICCF-12 proceedings book doi 10.1142/6190; chapter 10.1142/9789812772985_0019",
+      "source_url": "https://doi.org/10.1142/6190",
+      "reason": "Proceedings locator recovered. Unique Iwamura Sr-Mo ICCF-12 paper not identified. Cs-Pr chapter DOI not assigned.",
+      "extracted": null,
+      "doi": null
+    },
+    {
+      "attempt_id": "doi-brillouin-2012",
+      "queue_group": "doi_locator_12",
+      "target": "brillouin-ni-h-2012",
+      "status": "acquired",
+      "citation_key": "brillouin2012",
+      "doi": "10.70923/001c.72246",
+      "locator": "Godes et al., JCMNS 13 (2014) 127-137",
+      "source_url": "https://doi.org/10.70923/001c.72246",
+      "reason": "ICCF-17 2012 / JCMNS 2014 paper identified. Catalog 8.0 W not reported.",
+      "extracted": null
+    },
+    {
+      "attempt_id": "heat-brillouin-8w",
+      "queue_group": "doi_locator_12",
+      "target": "brillouin-ni-h-2012.excess_heat_watts",
+      "status": "rejected",
+      "citation_key": "brillouin2012",
+      "doi": "10.70923/001c.72246",
+      "locator": "JCMNS 13 (2014) Experiments 5-6 and Conclusions",
+      "reason": "Paper reports percent excess, including >100% and about 20% at input above 450 W, not catalog 8 W.",
+      "extracted": null,
+      "source_url": null
+    },
+    {
+      "attempt_id": "doi-clean-planet-2018",
+      "queue_group": "doi_locator_12",
+      "target": "clean-planet-ni-cu-2018",
+      "status": "unavailable",
+      "citation_key": "cleanplanet2018",
+      "doi": null,
+      "locator": "Catalog source Clean Planet Inc.; inspected Kitamura 2018 is a separate nanocomposite paper",
+      "source_url": null,
+      "reason": "No inspectable 2018 Clean Planet source was identified. Kitamura 2018 reports 3-24 W but the inspected author list does not name Clean Planet, so that DOI was not assigned.",
+      "extracted": null
+    },
+    {
+      "attempt_id": "heat-clean-planet-50w",
+      "queue_group": "doi_locator_12",
+      "target": "clean-planet-ni-cu-2018.excess_heat_watts",
+      "status": "rejected",
+      "citation_key": "cleanplanet2018",
+      "doi": null,
+      "locator": "Kitamura 2018 abstract",
+      "reason": "Catalog 50 W was not found on an identified Clean Planet 2018 source. Kitamura 2018 reports 3-24 W and was not assigned as this row's source. Catalog value left unchanged.",
+      "extracted": {
+        "kitamura_2018_excess_power_min_w": 3.0,
+        "kitamura_2018_excess_power_max_w": 24.0
+      },
+      "source_url": null
+    },
+    {
+      "attempt_id": "doi-chubb-2004",
+      "queue_group": "doi_locator_12",
+      "target": "chubb-lattice-tunneling-2004",
+      "status": "unavailable",
+      "citation_key": "chubb2004",
+      "locator": "Chubb, I. Bloch Ions, ICCF-11 (2004)",
+      "source_url": null,
+      "reason": "No 2004 Fusion Technology DOI. Candidate ICCF-11 PDF URL did not return the paper. 1990/1993 Fusion Technology DOIs not assigned.",
+      "extracted": null,
+      "doi": null
+    },
+    {
+      "attempt_id": "chubb-tunneling-1e10",
+      "queue_group": "doi_locator_12",
+      "target": "chubb-lattice-tunneling-2004.results.tunneling_enhancement",
+      "status": "rejected",
+      "citation_key": "chubb2004",
+      "locator": "ICCF-11 2004 I. Bloch Ions inspected text",
+      "reason": "Inspected paper does not report catalog 1e10 tunneling enhancement or coherence 0.8.",
+      "extracted": null,
+      "doi": null,
+      "source_url": null
+    },
+    {
+      "attempt_id": "doi-hagelstein-2010",
+      "queue_group": "doi_locator_12",
+      "target": "hagelstein-phonon-2010",
+      "status": "unavailable",
+      "citation_key": "hagelstein2025",
+      "locator": "ICCF-15 Rome October 2009 proceedings index",
+      "source_url": null,
+      "reason": "ICCF-15 contains more than one Hagelstein paper. No single DOI selected.",
+      "extracted": null,
+      "doi": null
+    },
+    {
+      "attempt_id": "doi-safire-2020",
+      "queue_group": "doi_locator_12",
+      "target": "safire-plasma-2020",
+      "status": "unavailable",
+      "citation_key": "safire2020",
+      "reason": "No 2020 peer-reviewed SAFIRE excess-energy paper identified. 2015 striation paper not assigned to catalog 100 W or 5000 K.",
+      "extracted": null,
+      "doi": null,
+      "locator": null,
+      "source_url": null
+    },
+    {
+      "attempt_id": "heat-safire-100w",
+      "queue_group": "doi_locator_12",
+      "target": "safire-plasma-2020.excess_heat_watts",
+      "status": "rejected",
+      "citation_key": "safire2020",
+      "reason": "Catalog 100 W and 5000 K were not found in an inspectable 2020 peer-reviewed source.",
+      "extracted": null,
+      "doi": null,
+      "locator": null,
+      "source_url": null
+    },
+    {
+      "attempt_id": "doi-deninno-1995",
+      "queue_group": "doi_locator_12",
+      "target": "deninno-tid-1995",
+      "status": "unavailable",
+      "citation_key": "deninno1995",
+      "locator": "Bertalot, De Ninno et al., ICCF-5 (1995)",
+      "source_url": "https://lenr-canr.org/acrobat/PonsSproceeding.pdf",
+      "reason": "ICCF-5 1995 ENEA paper is Pd electrolysis, not Ti-D gas loading, and has no DOI. Unique 1995 Ti-D heat paper not identified.",
+      "extracted": null,
+      "doi": null
+    },
+    {
+      "attempt_id": "heat-deninno-5w",
+      "queue_group": "doi_locator_12",
+      "target": "deninno-tid-1995.excess_heat_watts",
+      "status": "rejected",
+      "citation_key": "deninno1995",
+      "locator": "ICCF-5 ENEA results: about 200 mW and up to about 700 mW",
+      "reason": "Inspected ICCF-5 ENEA paper is Pd electrolysis and reports about 0.2 W, about 0.7 W, and a later peak of 11 W. It does not report catalog 5 W on titanium. Catalog value left unchanged.",
+      "extracted": {
+        "excess_power_first_episode_w_approx": 0.2,
+        "excess_power_second_episode_w_approx": 0.7,
+        "later_peak_excess_power_w": 11.0,
+        "input_power_at_later_peak_w": 8.0
+      },
+      "doi": null,
+      "source_url": null
+    },
+    {
+      "attempt_id": "doi-parkhomov-snm14",
+      "queue_group": "doi_locator_12",
+      "target": "parkhomov-cd-wrapped-snm14-contested",
+      "status": "unavailable",
+      "citation_key": "parkhomov2018",
+      "reason": "No inspectable primary paper with DOI recovered. Secondary summaries not used as measured sources. Detector-only row not converted to calorimetry.",
+      "extracted": null,
+      "doi": null,
+      "locator": null,
+      "source_url": null
+    },
+    {
+      "attempt_id": "locator-mckubre-1992",
+      "queue_group": "doi_locator_12",
+      "target": "mckubre-sri-p13-p14-1992.source_url",
+      "status": "acquired",
+      "reason": "Working ICCF-3 PDF recovered. The paper does not name P13 or P14 and has no DOI.",
+      "extracted": null,
+      "citation_key": "mckubre2008",
+      "doi": null,
+      "locator": "McKubre et al., Excess Power Observations..., ICCF-3 (1992)",
+      "source_url": "https://www.lenr-canr.org/acrobat/McKubreMCHexcesspowe.pdf"
+    },
+    {
+      "attempt_id": "locator-iwamura-iccf12",
+      "queue_group": "doi_locator_12",
+      "target": "iwamura-sr-mo-2006.source_url",
+      "status": "acquired",
+      "reason": "ICCF-12 proceedings locator recovered. Unique Sr-Mo paper DOI remains unavailable.",
+      "extracted": null,
+      "citation_key": "iwamura2002",
+      "doi": null,
+      "locator": "ICCF-12 proceedings book doi 10.1142/6190",
+      "source_url": "https://doi.org/10.1142/6190"
+    },
+    {
+      "attempt_id": "locator-deninno-iccf5",
+      "queue_group": "doi_locator_12",
+      "target": "deninno-tid-1995.source_url",
+      "status": "acquired",
+      "reason": "ICCF-5 proceedings PDF recovered. It identifies a Pd electrolysis paper, not the catalog Ti-D heat row, and has no DOI.",
+      "extracted": null,
+      "citation_key": "deninno1995",
+      "doi": null,
+      "locator": "Bertalot, De Ninno et al., ICCF-5 proceedings",
+      "source_url": "https://lenr-canr.org/acrobat/PonsSproceeding.pdf"
+    },
+    {
+      "attempt_id": "sigma-miles-peak",
+      "queue_group": "point_specific_uncertainty",
+      "target": "miles-1993",
+      "status": "unavailable",
+      "citation_key": "miles1993",
+      "doi": "10.1016/0022-0728(93)85006-4",
+      "locator": "Miles et al., J. Electroanal. Chem. 346 (1993); follow-on +/-0.020 W",
+      "reason": "Peak about 0.52 W is already recorded. Point-specific total 1-sigma for that peak was not recovered. 0.02 W remains instrument precision.",
+      "extracted": null,
+      "source_url": null
+    },
+    {
+      "attempt_id": "sigma-kasagi-nicu",
+      "queue_group": "point_specific_uncertainty",
+      "target": "kasagi-nicu-radiant-2026",
+      "status": "unavailable",
+      "citation_key": "kasagi2026",
+      "doi": "10.70923/001c.163335",
+      "locator": "JCMNS 41 (2026) Fig. 5 discussion: typical uncertainty in Q_ex is ~0.08 W (1 sigma)",
+      "reason": "Paper reports typical 0.08 W, Q_ex about 1.1 W for NiCu at Pin > 21 W. Point-specific episode sigma was not reported. D4 split not implemented.",
+      "extracted": {
+        "q_ex_w_approx": 1.1,
+        "typical_sigma_q_w": 0.08,
+        "pin_threshold_w": 21
+      },
+      "source_url": null
+    },
+    {
+      "attempt_id": "sigma-kasagi-ni",
+      "queue_group": "point_specific_uncertainty",
+      "target": "kasagi-ni-radiant-2026",
+      "status": "unavailable",
+      "citation_key": "kasagi2026",
+      "doi": "10.70923/001c.163335",
+      "locator": "JCMNS 41 (2026) Fig. 5: just under 1 W for pure Ni at Pin > 23 W; typical ~0.08 W",
+      "reason": "Catalog 0.9 W remains an estimate. Point-specific episode sigma was not reported. D4 not implemented.",
+      "extracted": {
+        "q_ex_w_description": "just under 1 W",
+        "typical_sigma_q_w": 0.08,
+        "pin_threshold_w": 23
+      },
+      "source_url": null
+    },
+    {
+      "attempt_id": "sigma-mckubre-1992",
+      "queue_group": "point_specific_uncertainty",
+      "target": "mckubre-sri-p13-p14-1992.sigma_Q_W",
+      "status": "unavailable",
+      "citation_key": "mckubre2008",
+      "reason": "Instrument floor max(10 mW, 0.1% Pin) remains. Pin-resolved episode sigma_Q was not recovered. Floor is not used as S_heat sigma.",
+      "extracted": null,
+      "doi": null,
+      "locator": null,
+      "source_url": null
+    },
+    {
+      "attempt_id": "sigma-mckubre-1998",
+      "queue_group": "point_specific_uncertainty",
+      "target": "mckubre-high-loading-1998.sigma_Q_W",
+      "status": "unavailable",
+      "citation_key": "mckubre1998",
+      "locator": "ICCF-7 1998: excess power more than 3 times the uncertainty, no numeric sigma",
+      "reason": "Point-specific sigma_Q not reported. Instrument floor left in place.",
+      "extracted": null,
+      "doi": null,
+      "source_url": null
+    },
+    {
+      "attempt_id": "sigma-deninno-002",
+      "queue_group": "point_specific_uncertainty",
+      "target": "deninno-tid-1995.sigma_Q_W",
+      "status": "unavailable",
+      "citation_key": "deninno1995",
+      "locator": "ICCF-5 ENEA calorimetry: overall error well within 100 mW",
+      "reason": "Inspected ICCF-5 ENEA paper states overall excess-power error well within 100 mW and does not report catalog 0.02 W. The prior catalog note attributes 20 mW to a progress-report lineage that was not re-inspected here. Point-specific pairing remains unavailable. Catalog field left unchanged.",
+      "extracted": {
+        "overall_error_upper_w": 0.1
+      },
+      "doi": null,
+      "source_url": null
+    },
+    {
+      "attempt_id": "sigma-celani",
+      "queue_group": "point_specific_uncertainty",
+      "target": "celani-constantan-2019",
+      "status": "unavailable",
+      "citation_key": "celani2019",
+      "doi": "10.70923/001c.72494",
+      "reason": "Existing 12 +/- 2 W remains instrument-precision / near-miss. Point-specific discovery pairing still unverified. Pairing stays false.",
+      "extracted": null,
+      "locator": null,
+      "source_url": null
+    },
+    {
+      "attempt_id": "ue-nickel",
+      "queue_group": "screening_hosts",
+      "target": "screening.nickel",
+      "status": "acquired",
+      "citation_key": "raiola2002b",
+      "doi": "10.1016/S0370-2693(02)02774-0",
+      "locator": "Raiola et al., Phys. Lett. B 547 (2002) Table 1 and footnote i",
+      "source_url": "https://doi.org/10.1016/S0370-2693(02)02774-0",
+      "reason": "Measured d(d,p)t Ue in deuterated Ni: foil 450 +/- 80 eV; single crystal 290 +/- 70 eV. Engine Ni prior is labelled H-H estimate and was not rewritten.",
+      "extracted": {
+        "ue_foil_ev": 450,
+        "ue_foil_uncertainty_ev": 80,
+        "ue_single_crystal_ev": 290,
+        "ue_single_crystal_uncertainty_ev": 70
+      }
+    },
+    {
+      "attempt_id": "ue-lithium",
+      "queue_group": "screening_hosts",
+      "target": "screening.lithium",
+      "status": "acquired",
+      "citation_key": "huke2008",
+      "locator": "Huke et al., arXiv:0805.4538 / Phys. Rev. C 78, 015803 (2008) table: Li at most 150 eV; CANR overview also reports upper bound 150 eV",
+      "reason": "Inspected 2008 table reports Li screening energy at most 150 eV, impaired by layer formation. No point Ue. Engine Li estimate 100/300/600 eV was not rewritten.",
+      "extracted": {
+        "ue_upper_bound_ev": 150,
+        "point_value_reported": false
+      },
+      "doi": "10.1103/PhysRevC.78.015803",
+      "source_url": "https://doi.org/10.1103/PhysRevC.78.015803"
+    },
+    {
+      "attempt_id": "ue-graphite",
+      "queue_group": "screening_hosts",
+      "target": "screening.graphite",
+      "status": "acquired",
+      "citation_key": "raiola2002b",
+      "doi": "10.1016/S0370-2693(02)02774-0",
+      "locator": "Raiola 2002 Table 1, carbon semiconductor",
+      "reason": "Measured carbon Ue 52 +/- 20 eV. Engine graphite prior remains a theoretical LENR-host prior and was not rewritten.",
+      "extracted": {
+        "ue_ev": 52,
+        "uncertainty_ev": 20,
+        "host": "carbon_semiconductor"
+      },
+      "source_url": null
+    },
+    {
+      "attempt_id": "ue-sic",
+      "queue_group": "screening_hosts",
+      "target": "screening.silicon_carbide",
+      "status": "unavailable",
+      "citation_key": "raiola2002b",
+      "locator": "Raiola 2002 Table 1 reports Si 45 +/- 20 eV, not SiC",
+      "reason": "No inspectable SiC Ue found. Silicon value not transferred to SiC. Engine SiC prior left unchanged.",
+      "extracted": null,
+      "doi": null,
+      "source_url": null
+    },
+    {
+      "attempt_id": "ue-iridium",
+      "queue_group": "screening_hosts",
+      "target": "screening.iridium",
+      "status": "acquired",
+      "citation_key": "raiola2002b",
+      "doi": "10.1016/S0370-2693(02)02774-0",
+      "locator": "Raiola 2002 Table 1, Ir",
+      "reason": "Measured d(d,p)t Ir Ue 330 +/- 30 eV. Engine Ir prior remains the DFT theoretical range and was not rewritten.",
+      "extracted": {
+        "ue_ev": 330,
+        "uncertainty_ev": 30
+      },
+      "source_url": null
+    },
+    {
+      "attempt_id": "huang-2024-cop",
+      "queue_group": "huang_fomitchev",
+      "target": "huang-water-cavitation-2024",
+      "status": "acquired",
+      "citation_key": "huang2024",
+      "doi": "10.1038/s41598-023-50824-8",
+      "locator": "Sci. Rep. 14, 214 (2024) text and Table 1; Editor's Note 5 January 2024",
+      "source_url": "https://doi.org/10.1038/s41598-023-50824-8",
+      "reason": "Inspected paper reports max COPx 4.26 (VCS) and 2.55 (DHX), Table 1 COPx values, and an editor note that conclusions are under criticism. Contested EMP. Not Miles 4He. Prospective row only.",
+      "extracted": {
+        "copx_max_vcs": 4.26,
+        "copx_max_dhx": 2.55,
+        "table1_copx_examples": [
+          1.53,
+          1.61,
+          1.02,
+          1.17
+        ]
+      }
+    },
+    {
+      "attempt_id": "fomitchev-critique-2024",
+      "queue_group": "huang_fomitchev",
+      "target": "fomitchev-huang-critique-2024",
+      "status": "acquired",
+      "citation_key": "fomitchevzamilov2024a",
+      "locator": "Maximus Energy, 29 May 2024 critique",
+      "source_url": "https://maximus.energy/index.php/2024/05/29/critical-review-of-bin-juine-huang-et-al-paper/",
+      "reason": "Critique recovered: flow-calorimetry COP systematics undocumented; m/z=22 is not elemental ID; missing m/z=22 plots; optical spectroscopy not done; SEM/EDX without controls. Methodology, not a veto and not a measured heat value.",
+      "extracted": null,
+      "doi": null
+    },
+    {
+      "attempt_id": "fomitchev-neutrons-2024",
+      "queue_group": "huang_fomitchev",
+      "target": "fomitchev-ti-d-cavitation-2024",
+      "status": "acquired",
+      "citation_key": "fomitchevzamilov2024",
+      "doi": "10.1038/s41598-024-62055-6",
+      "locator": "Sci. Rep. 14, 11517 (2024) abstract and discussion",
+      "source_url": "https://doi.org/10.1038/s41598-024-62055-6",
+      "reason": "Nearby EMP, not Huang. Peak neutron count rate in excess of 6500 CPM. Author states spallation still needs to be ruled out. Detector-only prospective row; not converted to calorimetry.",
+      "extracted": {
+        "peak_neutron_cpm_gt": 6500,
+        "spallation_ruled_out": false
+      }
+    },
+    {
+      "attempt_id": "null-berlinguette-2019",
+      "queue_group": "null_nonreplication",
+      "target": "berlinguette-arpa-e-2019",
+      "status": "acquired",
+      "citation_key": "berlinguette2019",
+      "doi": "10.1038/s41586-019-1256-6",
+      "locator": "Nature 570 (2019) Fig. 3; loading discussion",
+      "source_url": "https://doi.org/10.1038/s41586-019-1256-6",
+      "reason": "Null result recovered. 3-sigma COP LOD 1.0825 over 420 runs. One PdHx sample x=0.96 +/- 0.02. No milliwatt sigma_Q. Existing holdout row not re-split. Catalog 0.0 W remains seed-scale.",
+      "extracted": {
+        "cop_lod_3sigma": 1.0825,
+        "n_null_runs": 420,
+        "loading_one_sample": 0.96,
+        "loading_uncertainty": 0.02
+      }
+    },
+    {
+      "attempt_id": "null-guffey-2016",
+      "queue_group": "null_nonreplication",
+      "target": "guffey-dual-laser-2016",
+      "status": "acquired",
+      "citation_key": "guffey2016",
+      "doi": "10.70923/001c.72403",
+      "locator": "Guffey, Tang, King, JCMNS 20 (2016) 1-28 abstract",
+      "source_url": "https://doi.org/10.70923/001c.72403",
+      "reason": "Non-replication recovered. 231 trials, 9 cathode runs, average excess 6.1 +/- 21.6 mW, no 100 mW Letts-scale events. Prospective null row. Does not close EQ-OPEN-MEV-01.",
+      "extracted": {
+        "n_trials": 231,
+        "n_cathode_runs": 9,
+        "mean_excess_w": 0.0061,
+        "sigma_w": 0.0216,
+        "input_power_w_approx": 10
+      }
+    }
+  ]
+}
