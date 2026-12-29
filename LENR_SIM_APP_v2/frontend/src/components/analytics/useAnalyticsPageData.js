@@ -4,7 +4,7 @@
 import { useState, useEffect, useCallback } from 'react';
 import { analyticsApi } from '../../services/analyticsApi';
 import { normalizeExperimentDiscoveryEnvelopes } from './experimentDiscoveryEnvelopes';
-import { scoresFromOverlay } from './analyticsFormatters';
+import { formatFusionRate, scoresFromOverlay } from './analyticsFormatters';
 
 export function useAnalyticsPageData() {
   const [page, setPage] = useState(0);
@@ -100,7 +100,15 @@ export function useAnalyticsPageData() {
           temperature: exp.temperature_k || 300,
           pressure: exp.pressure_bar || 1,
           enhancementFactor: exp.enhancement_factor,
-          fusionRate: exp.fusion_rate || 0,
+          fusionRate: exp.fusion_rate ?? null,
+          fusionRateStatus:
+            exp.results?.quantity_results?.quantities?.reaction_rate?.status
+            || exp.fusion_rate_status
+            || (exp.fusion_rate == null ? 'unavailable' : null),
+          fusionRateLog10:
+            exp.results?.quantity_results?.quantities?.reaction_rate?.log10_value
+            ?? null,
+          fusionRateLabel: formatFusionRate(exp),
           energyOutput: exp.energy_output_kev,
           excessHeatWatts: exp.excessHeatWatts ?? exp.excess_heat_watts,
           enhancementSaturated: Boolean(exp.enhancementSaturated),

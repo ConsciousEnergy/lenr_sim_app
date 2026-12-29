@@ -110,9 +110,22 @@ def build_confidence_breakdown(
     }
 
 
+# The pipeline appends this after any module-specific falsifiers, so it
+# speaks only for this registry.
+GENERIC_NO_TESTABLE_PREDICTION = (
+    "No shared-registry falsifier for this module. Module-specific falsifiers, "
+    "if any, are listed separately. "
+    "Generic confidence wording is not a falsifier and does not raise a score."
+)
+
+
 def build_uncertainty_interval(score: float) -> Dict[str, float]:
     """
-    Attach deterministic uncertainty bounds for UI/result cards.
+    Attach a heuristic width around a score for UI/result cards.
+
+    The locked response types this block as ``Dict[str, float]``, so the
+    sibling kind is recorded as ``heuristic_kind`` = 1.0. That flag means
+    the bounds are a heuristic score width, not a 95% confidence interval.
     """
     width = 0.08 + (1.0 - _clamp01(score)) * 0.18
     lower = _clamp01(score - width)
@@ -121,17 +134,20 @@ def build_uncertainty_interval(score: float) -> Dict[str, float]:
         "lower_95": float(lower),
         "upper_95": float(upper),
         "interval_width": float(upper - lower),
+        "heuristic_kind": 1.0,
+        "coverage_claim": 0.0,
     }
 
 
 def build_falsification_conditions(theory_id: str) -> List[str]:
     """
     Minimal theory-level disconfirmation criteria for display and testing.
+
+    Modules without an entry here receive a placeholder saying this registry
+    adds no falsifier. That statement does not deny module-specific or
+    structured falsifiers, is not evidence, and does not raise a score.
     """
-    defaults = [
-        "Confidence is materially reduced if predicted observables are not reproduced within uncertainty bounds.",
-        "Confidence is reduced when operating parameters are outside validated electrolyte/loading windows.",
-    ]
+    defaults = [GENERIC_NO_TESTABLE_PREDICTION]
     by_theory = {
         "miles_heat_helium": [
             "Invalid if sustained excess heat does not correlate with He-4 proxy within uncertainty.",

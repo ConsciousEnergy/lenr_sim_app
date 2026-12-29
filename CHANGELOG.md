@@ -7,6 +7,19 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Changed
+- Theory scores credit only derived product fractions. Assumed hardcoded
+  fractions and missing keys earn no agreement credit, and missing is
+  unknown rather than zero. `branch_Dd_pT` is no longer counted as He-4.
+  Generic falsifier fallback is a placeholder stating that the shared
+  registry adds no falsifier. Skipped sensitivity is labelled not computed.
+  Stored-run percentiles and heuristic score widths are labelled as spread
+  across runs and heuristic width, not 95% confidence intervals. Analytics
+  history keeps unavailable, exact-zero, and underflow fusion rates
+  distinct. D17 uncalibrated scalings stay inspectable and earn no
+  association-score credit. Markers stay **0.4.4-beta**. `lenr_proved`
+  stays false; `EQ-OPEN-*` stay OPEN.
+
 ### Added
 - Unified simulate returns an additive `quantity_results` block
   (`quantity-results-v1`, semantics `v044-finalization-1`). The primary

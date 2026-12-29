@@ -930,8 +930,16 @@ function renderTheoryAccordion(args: RenderTheoryAccordionArgs): React.ReactElem
               </Typography>
             )}
             {contribution.uncertainty_interval?.lower_95 !== undefined && contribution.uncertainty_interval?.upper_95 !== undefined && (
-              <Typography variant="caption" color="text.secondary" sx={{ display: 'block' }}>
-                95% CI: {Number(contribution.uncertainty_interval.lower_95).toFixed(2)} - {Number(contribution.uncertainty_interval.upper_95).toFixed(2)}
+              <Typography
+                variant="caption"
+                color="text.secondary"
+                sx={{ display: 'block' }}
+                data-testid={`heuristic-score-width-${contribution.theory_id}`}
+              >
+                Heuristic score width:{' '}
+                {Number(contribution.uncertainty_interval.lower_95).toFixed(2)} -{' '}
+                {Number(contribution.uncertainty_interval.upper_95).toFixed(2)}
+                {' '}(not a 95% confidence interval)
               </Typography>
             )}
           </Box>
@@ -986,7 +994,12 @@ function renderTheoryAccordion(args: RenderTheoryAccordionArgs): React.ReactElem
         {contribution?.falsification_conditions?.length ? (
           <Box sx={{ mt: 0.5 }}>
             <Typography variant="caption" color="text.secondary">
-              Invalid if: {contribution.falsification_conditions[0]}
+              {contribution.falsification_conditions[0].startsWith('No shared-registry falsifier')
+                ? 'Falsifier status: '
+                : contribution.falsification_conditions[0].startsWith('Invalid if')
+                  ? ''
+                  : 'Invalid if: '}
+              {contribution.falsification_conditions[0]}
             </Typography>
           </Box>
         ) : null}
