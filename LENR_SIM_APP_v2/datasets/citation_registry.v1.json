@@ -46,8 +46,8 @@
     },
     "brillouin2012": {
       "key": "brillouin2012",
-      "status": "catalog_source_only",
-      "citation": "Catalog source string: Brillouin Energy Corp.. A fuller bibliography was not recovered in this slice."
+      "status": "recorded",
+      "citation": "Godes, R., George, R., Tanzella, F. and McKubre, M. (2014). Controlled Electron Capture and the Path toward Commercialization. JCMNS 13, 127-137. doi:10.70923/001c.72246. ICCF-17 2012 Brillouin paper. Reports percent excess, not catalog 8 W."
     },
     "bush1991": {
       "key": "bush1991",
@@ -87,7 +87,7 @@
     "chubb2004": {
       "key": "chubb2004",
       "status": "catalog_source_only",
-      "citation": "Catalog source string: Chubb & Chubb, Fusion Technology. A fuller bibliography was not recovered in this slice."
+      "citation": "Catalog source string: Chubb & Chubb, Fusion Technology. Inspected ICCF-11 paper: T.A. Chubb, I. Bloch Ions, Condensed Matter Nuclear Science, 665-677 (2006), https://www.lenr-canr.org/acrobat/ChubbTAiblochions.pdf. Proceedings DOI was not assigned to this catalog row."
     },
     "chubb2005": {
       "key": "chubb2005",
@@ -142,7 +142,7 @@
     "deninno1995": {
       "key": "deninno1995",
       "status": "catalog_source_only",
-      "citation": "Catalog source string: De Ninno et al., ENEA. A fuller bibliography was not recovered in this slice."
+      "citation": "Catalog source string: De Ninno et al., ENEA. Inspected ICCF-5 paper Bertalot, De Ninno et al., Power Excess Production in Electrolysis Experiments at ENEA Frascati, is Pd electrolysis and has no DOI. It was not assigned as the catalog Ti-D heat row."
     },
     "driven_beam_mh_null": {
       "key": "driven_beam_mh_null",
@@ -174,10 +174,20 @@
       "status": "recorded_from_module_reference",
       "citation": "Focardi S. & Piantelli F. (1998) Nuovo Cimento A 111, 1233"
     },
+    "fomitchevzamilov2024": {
+      "key": "fomitchevzamilov2024",
+      "status": "recorded",
+      "citation": "Fomitchev-Zamilov, M. (2024). Observation of neutron emission during acoustic cavitation of deuterated titanium powder. Sci. Rep. 14, 11517. doi:10.1038/s41598-024-62055-6. Peak neutron rate in excess of 6500 CPM. Author: spallation not ruled out. Detector-only."
+    },
+    "fomitchevzamilov2024a": {
+      "key": "fomitchevzamilov2024a",
+      "status": "recorded",
+      "citation": "Fomitchev-Zamilov, M. (2024-05-29). Critical Review of Bin-Juine Huang et al. Paper. Maximus Energy. https://maximus.energy/index.php/2024/05/29/critical-review-of-bin-juine-huang-et-al-paper/. Methodology critique, not a measured heat value and not a veto."
+    },
     "fox1933": {
       "key": "fox1933",
       "status": "recorded_from_existing_bibliography",
-      "citation": "Fox, G. W., & Bowie, R. M. (1933). A New Method for Determining the Thermionic Work Functions of Metals and Its Application to Nickel. *Physical Review*, 44, 345–348. Ni Richardson \\(A \\approx 1.38\\times10^3\\,\\mathrm{A\\,cm^{-2}\\,K^{-2}}\\) anchor for `liquid_phase_ni` (solid surface). DOI: [10.1103/PhysRev.44.345](https://doi.org/10.1103/PhysRev.44.345)"
+      "citation": "Fox, G. W., & Bowie, R. M. (1933). A New Method for Determining the Thermionic Work Functions of Metals and Its Application to Nickel. *Physical Review*, 44, 345\u2013348. Ni Richardson \\(A \\approx 1.38\\times10^3\\,\\mathrm{A\\,cm^{-2}\\,K^{-2}}\\) anchor for `liquid_phase_ni` (solid surface). DOI: [10.1103/PhysRev.44.345](https://doi.org/10.1103/PhysRev.44.345)"
     },
     "gamow1928": {
       "key": "gamow1928",
@@ -191,8 +201,8 @@
     },
     "guffey2016": {
       "key": "guffey2016",
-      "status": "recorded_from_module_reference",
-      "citation": "Guffey et al. (2016) JCMNS 20 [dual-laser heat non-replication]"
+      "status": "recorded",
+      "citation": "Guffey, M. J., Tang, Y. and King, P. J. (2016). Attempted Replication of Excess Heat in the Letts Dual-laser Experiment. JCMNS 20, 1-28. doi:10.70923/001c.72403. Average excess 6.1 +/- 21.6 mW. Does not close EQ-OPEN-MEV-01."
     },
     "hagelstein2010": {
       "key": "hagelstein2010",
@@ -244,10 +254,20 @@
       "status": "recorded",
       "citation": "Holmlid, L. (2015). Neutral multi-MeV/u particles from laser-induced processes. Catalogued as arXiv:1508.01332 in holmlid_udh."
     },
+    "huang2024": {
+      "key": "huang2024",
+      "status": "recorded",
+      "citation": "Huang, B.-J. et al. (2024). Water can trigger nuclear reaction to produce energy and isotope gases. Sci. Rep. 14, 214. doi:10.1038/s41598-023-50824-8. Editor note 5 January 2024: conclusions under criticism. Contested EMP. Not Miles 4He."
+    },
     "huba2003": {
       "key": "huba2003",
       "status": "recorded_from_module_reference",
-      "citation": "Huba J.D. (2003) Space Sci. Rev. 107, 175–190 — Hall MHD"
+      "citation": "Huba J.D. (2003) Space Sci. Rev. 107, 175\u2013190 \u2014 Hall MHD"
+    },
+    "huke2008": {
+      "key": "huke2008",
+      "status": "recorded",
+      "citation": "Huke, A., Czerski, K., Heide, P. et al. (2008). Enhancement of deuteron-fusion reactions in metals and experimental implications. Phys. Rev. C 78, 015803. doi:10.1103/PhysRevC.78.015803. arXiv:0805.4538 table: Li screening energy at most 150 eV, impaired by layer formation. No point Ue."
     },
     "hylenr2026": {
       "key": "hylenr2026",
@@ -277,7 +297,7 @@
     "kadeisvili2013": {
       "key": "kadeisvili2013",
       "status": "recorded_from_existing_bibliography",
-      "citation": "Kadeisvili, J. V., Lynch, C., & Yang, Y. (2013). Confirmations of Santilli’s Intermediate Controlled Nuclear Fusion of Deuterium and Carbon Into Nitrogen Without Harmful Radiations. *Open Physical Chemistry Journal*, 5, 17–27. Primary source for the speculative `santilli_icnf` phenomenological stub; does **not** prove LENR."
+      "citation": "Kadeisvili, J. V., Lynch, C., & Yang, Y. (2013). Confirmations of Santilli\u2019s Intermediate Controlled Nuclear Fusion of Deuterium and Carbon Into Nitrogen Without Harmful Radiations. *Open Physical Chemistry Journal*, 5, 17\u201327. Primary source for the speculative `santilli_icnf` phenomenological stub; does **not** prove LENR."
     },
     "kasagi2026": {
       "key": "kasagi2026",
@@ -347,7 +367,7 @@
     "matsumoto1999": {
       "key": "matsumoto1999",
       "status": "recorded_from_module_reference",
-      "citation": "Matsumoto T. collected Nattoh / ENR / ENC papers (1989–1999)"
+      "citation": "Matsumoto T. collected Nattoh / ENR / ENC papers (1989\u20131999)"
     },
     "matsumoto2000": {
       "key": "matsumoto2000",
@@ -391,8 +411,8 @@
     },
     "mit1989replication": {
       "key": "mit1989replication",
-      "status": "catalog_source_only",
-      "citation": "Catalog source string: MIT Replication Study 1989. A fuller bibliography was not recovered in this slice."
+      "status": "recorded",
+      "citation": "Albagli, D. et al. (1990). Measurement and analysis of neutron and gamma-ray emission rates, other fusion products, and power in electrochemical cells having Pd cathodes. J. Fusion Energy 9, 133-148. doi:10.1007/BF02627578. Published MIT PFC replication; abstract reports no excess power. Catalog 2.0 W was not recovered."
     },
     "mosierboss2009": {
       "key": "mosierboss2009",
@@ -472,7 +492,7 @@
     "plesset1949": {
       "key": "plesset1949",
       "status": "recorded_from_module_reference",
-      "citation": "Plesset M.S. (1949) J. Appl. Mech. 16, 277–282"
+      "citation": "Plesset M.S. (1949) J. Appl. Mech. 16, 277\u2013282"
     },
     "pouquet1976": {
       "key": "pouquet1976",
@@ -492,17 +512,22 @@
     "pyyhtia2026": {
       "key": "pyyhtia2026",
       "status": "recorded_from_existing_bibliography",
-      "citation": "Pyyhtiä, K., et al. (2026). Investigation of CR-39 damaging mechanisms in electrochemical environments. *Journal of Electroanalytical Chemistry*, 1013, 120104. DOI: [10.1016/j.jelechem.2026.120104](https://doi.org/10.1016/j.jelechem.2026.120104). OA experimental support that HER nanobubble cavitation damages CR-39 and confounds pit=nuclear interpretations; does **not** prove LENR."
+      "citation": "Pyyhti\u00e4, K., et al. (2026). Investigation of CR-39 damaging mechanisms in electrochemical environments. *Journal of Electroanalytical Chemistry*, 1013, 120104. DOI: [10.1016/j.jelechem.2026.120104](https://doi.org/10.1016/j.jelechem.2026.120104). OA experimental support that HER nanobubble cavitation damages CR-39 and confounds pit=nuclear interpretations; does **not** prove LENR."
     },
     "raiola2002": {
       "key": "raiola2002",
       "status": "recorded_from_existing_bibliography",
       "citation": "Raiola, F. et al. (2002). Electron screening in d(d,p)t for deuterated metals. Eur. Phys. J. A 13, 377-382. doi:10.1007/s10050-002-8766-5"
     },
+    "raiola2002b": {
+      "key": "raiola2002b",
+      "status": "recorded",
+      "citation": "Raiola, F. et al. (2002). Electron screening in d(d,p)t for deuterated metals and the periodic table. Phys. Lett. B 547, 193-199. doi:10.1016/S0370-2693(02)02774-0. Table 1: Ni foil 450 +/- 80 eV; C 52 +/- 20 eV; Ir 330 +/- 30 eV. Distinct from raiola2002 Eur. Phys. J. A."
+    },
     "rayleigh1917": {
       "key": "rayleigh1917",
       "status": "recorded_from_module_reference",
-      "citation": "Rayleigh, Lord (1917) Philos. Mag. 34, 94–98"
+      "citation": "Rayleigh, Lord (1917) Philos. Mag. 34, 94\u201398"
     },
     "rsc_ni": {
       "key": "rsc_ni",
@@ -517,7 +542,7 @@
     "santilli2007": {
       "key": "santilli2007",
       "status": "recorded_from_existing_bibliography",
-      "citation": "Santilli, R. M. (2007). The Novel Controlled Intermediate Nuclear Fusion and its Possible Industrial Realization…. *Journal of Applied Sciences*, 7, 1679–1698. Related-only precursor for `santilli_icnf` v1 — **not modeled**. DOI: [10.3923/jas.2007.1679.1698](https://doi.org/10.3923/jas.2007.1679.1698)"
+      "citation": "Santilli, R. M. (2007). The Novel Controlled Intermediate Nuclear Fusion and its Possible Industrial Realization\u2026. *Journal of Applied Sciences*, 7, 1679\u20131698. Related-only precursor for `santilli_icnf` v1 \u2014 **not modeled**. DOI: [10.3923/jas.2007.1679.1698](https://doi.org/10.3923/jas.2007.1679.1698)"
     },
     "schwinger_cold_fusion": {
       "key": "schwinger_cold_fusion",
@@ -562,12 +587,12 @@
     "storms2012": {
       "key": "storms2012",
       "status": "recorded_from_module_reference",
-      "citation": "Storms E. (2012) JCMNS 9 — An Explanation of LENR"
+      "citation": "Storms E. (2012) JCMNS 9 \u2014 An Explanation of LENR"
     },
     "storms2013": {
       "key": "storms2013",
       "status": "recorded_from_module_reference",
-      "citation": "Storms E. (2013) JCMNS 11 — Role of Voids"
+      "citation": "Storms E. (2013) JCMNS 11 \u2014 Role of Voids"
     },
     "storms2014": {
       "key": "storms2014",
@@ -577,7 +602,7 @@
     "storms2026": {
       "key": "storms2026",
       "status": "recorded_from_module_reference",
-      "citation": "Storms E. (2026) JCMNS 41 — New and Improved Understanding"
+      "citation": "Storms E. (2026) JCMNS 41 \u2014 New and Improved Understanding"
     },
     "swartz2006": {
       "key": "swartz2006",
@@ -597,7 +622,7 @@
     "takahashi2011": {
       "key": "takahashi2011",
       "status": "recorded_from_module_reference",
-      "citation": "Takahashi A. (2011) JCMNS 4 — Progress in Condensed Cluster Fusion Theory"
+      "citation": "Takahashi A. (2011) JCMNS 4 \u2014 Progress in Condensed Cluster Fusion Theory"
     },
     "takahashi2016": {
       "key": "takahashi2016",
@@ -632,7 +657,7 @@
     "verbruggen1984": {
       "key": "verbruggen1984",
       "status": "recorded_from_existing_bibliography",
-      "citation": "Verbruggen, A. H., et al. (1984). Hall Voltage Induced by Hydrogen Diffusion in Palladium. *Physical Review Letters*, 52, 1625. Hall / direct-force contribution; total electromigration \\(Z^*\\) ≈1 used as a **model assumption** while \\(f_L=0\\) (not a total-\\(Z^*\\) measurement); liquid H/D \\(Z^*\\) remains GAP. DOI: [10.1103/PhysRevLett.52.1625](https://doi.org/10.1103/PhysRevLett.52.1625)"
+      "citation": "Verbruggen, A. H., et al. (1984). Hall Voltage Induced by Hydrogen Diffusion in Palladium. *Physical Review Letters*, 52, 1625. Hall / direct-force contribution; total electromigration \\(Z^*\\) \u22481 used as a **model assumption** while \\(f_L=0\\) (not a total-\\(Z^*\\) measurement); liquid H/D \\(Z^*\\) remains GAP. DOI: [10.1103/PhysRevLett.52.1625](https://doi.org/10.1103/PhysRevLett.52.1625)"
     },
     "vysotskii2001": {
       "key": "vysotskii2001",
@@ -667,7 +692,7 @@
     "xu2013": {
       "key": "xu2013",
       "status": "recorded_from_module_reference",
-      "citation": "NACRE II — Xu et al. (2013) Nucl. Phys. A 918, 61–169"
+      "citation": "NACRE II \u2014 Xu et al. (2013) Nucl. Phys. A 918, 61\u2013169"
     }
   }
 }
