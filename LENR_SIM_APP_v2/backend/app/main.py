@@ -73,6 +73,13 @@ except ImportError as e:
     print(f"Warning: Could not import tsc_paper_benchmark_router: {e}")
     tsc_paper_benchmark_router = None
 
+# v0.4.4 Phase 4 computational comparison table (model comparison, not a posterior)
+try:
+    from .api.routes.computational_comparison import router as computational_comparison_router
+except ImportError as e:
+    print(f"Warning: Could not import computational_comparison_router: {e}")
+    computational_comparison_router = None
+
 # Import database manager (v0.2.3-beta)
 from .core.database import db_manager, get_database_url
 
@@ -465,6 +472,17 @@ if tsc_paper_benchmark_router:
         app_logger.info("Takahashi TSC paper-benchmark router included successfully")
     except Exception as e:
         app_logger.error(f"Failed to include Takahashi TSC paper-benchmark router: {e}")
+
+if computational_comparison_router:
+    try:
+        app.include_router(
+            computational_comparison_router,
+            prefix="/api",
+            tags=["Computational comparison"],
+        )
+        app_logger.info("Computational comparison router included successfully")
+    except Exception as e:
+        app_logger.error(f"Failed to include computational comparison router: {e}")
 
 # Docs router (markdown from project docs)
 if docs_router:
