@@ -25,6 +25,7 @@ simulations do not raise `claim_tier` or close `EQ-OPEN-*`.
 | `parkhomov_curated.v1.json` | curated subset | `parkhomov_validation.py` |
 | `open_question_register.v1.json` | Q1–Q5 | campaigns / docs / Lean IR |
 | `testable_predictions.v1.json` | Predictions 1–10 | virtual-lab crosswalk |
+| `experiment_coverage.v1.json` | coverage matrix rows | `GET /api/physics/experiment-coverage` / `/lab-experiments` |
 | `reviewer_packs/` | export envelopes | `export_reviewer_pack` / `GET /api/docs/campaign-packs` |
 | `reviewer_packs/*.v044/` | refreshed v0.4.4 packs | Seed `--hydrate-demo` / `--hydrate-high-prob`; frozen sibling packs stay read-only |
 

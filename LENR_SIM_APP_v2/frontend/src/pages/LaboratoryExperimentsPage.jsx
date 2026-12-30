@@ -27,6 +27,7 @@ import { track } from '../analytics/events';
 import NextLabChecklist from '../components/science/NextLabChecklist';
 import DischargeWalkthrough from '../components/science/DischargeWalkthrough';
 import PositiveResultsOperatorPath from '../components/science/PositiveResultsOperatorPath';
+import ExperimentCoverageMatrix from '../components/science/ExperimentCoverageMatrix';
 
 export default function LaboratoryExperimentsPage() {
   const { coverage: corpusCoverage, source: coverageSource } = useLiteratureCorpusMoeCoverage();
@@ -226,6 +227,10 @@ export default function LaboratoryExperimentsPage() {
           </MuiLink>
         </Stack>
       </Paper>
+
+      <Box id="coverage" sx={{ scrollMarginTop: 96, mb: 3 }}>
+        <ExperimentCoverageMatrix />
+      </Box>
 
       <Box id="next-lab" sx={{ scrollMarginTop: 96, mb: 3 }}>
         <NextLabChecklist testIdPrefix="lab-hub-next-lab" />

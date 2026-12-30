@@ -6,7 +6,7 @@ import pytest
 from app.data import holdout_split
 from app.physics_engine.joint_observation_ledger import empirically_equivalent
 from app.physics_engine.many_body.branching_model import detector_gamma_ul_log10
-from tests.test_v044_acceptance.support import expect, given, known_gap, pending_decision, planned
+from tests.test_v044_acceptance.support import expect, given, planned
 
 pytestmark = pytest.mark.unit
 
@@ -25,7 +25,6 @@ def _holdout_with_z(monkeypatch, z_values) -> dict:
     return holdout_split.holdout_null_residual_report()
 
 
-@known_gap("T01", "p5-thresholds")
 def test_t01_covariance_enters_the_residual_margin() -> None:
     inputs, outputs = given("T01"), expect("T01")
     covariance = inputs["corr"] * inputs["u_obs_W"] * inputs["u_pred_W"]
@@ -37,7 +36,6 @@ def test_t01_covariance_enters_the_residual_margin() -> None:
     assert result["margin"] == pytest.approx(outputs["margin_W"], rel=1e-12)
 
 
-@known_gap("T02", "p5-thresholds")
 def test_t02_impossible_covariance_is_invalid() -> None:
     inputs = given("T02")
     result = planned(ASSESSMENT, "residual_margin")(
@@ -47,9 +45,18 @@ def test_t02_impossible_covariance_is_invalid() -> None:
     assert result["margin"] is None
 
 
-@pending_decision("T03", "D21")
 def test_t03_scenario_range_threshold() -> None:
-    """Encoded once D21 settles how scenario-only ranges are reported."""
+    """D21 stays pending. Follow the review: withhold and show a sweep."""
+    inputs, outputs = given("T03"), expect("T03")
+    result = planned(ASSESSMENT, "scenario_range_assessment")(
+        prediction_range=inputs["prediction_range_W"],
+        model_standard_uncertainty=inputs["model_standard_uncertainty"],
+        calibrated_distribution=inputs["calibrated_distribution"],
+    )
+    assert result["inferred_SD_W"] is None
+    assert result["automatic_numeric_threshold"] is None
+    assert result["state"] == outputs["state"]
+    assert result["allow_scenario_sweep"] is outputs["allow_scenario_sweep"]
 
 
 def test_t04_frozen_holdout_departs_at_absolute_z_of_three(monkeypatch) -> None:
@@ -61,14 +68,12 @@ def test_t04_frozen_holdout_departs_at_absolute_z_of_three(monkeypatch) -> None:
     assert departures == expect("T04")["frozen_two_sided_departure"]
 
 
-@known_gap("T04", "p5-thresholds")
 def test_t04_positive_deviation_is_a_separate_flag() -> None:
     positive_deviation = planned(ASSESSMENT, "positive_deviation")
     flags = [positive_deviation(z=z, threshold=3.0) for z in given("T04")["z"]]
     assert flags == expect("T04")["positive_deviation"]
 
 
-@known_gap("T05", "p5-thresholds")
 def test_t05_upper_bound_alone_cannot_be_contradicted_by_zero() -> None:
     inputs = given("T05")
     result = planned(ASSESSMENT, "bound_contradiction")(
@@ -80,7 +85,6 @@ def test_t05_upper_bound_alone_cannot_be_contradicted_by_zero() -> None:
     assert result["reason"]
 
 
-@known_gap("T06", "p5-thresholds")
 def test_t06_zero_count_poisson_upper_limit() -> None:
     inputs, outputs = given("T06"), expect("T06")
     result = planned(ASSESSMENT, "poisson_upper_limit")(
@@ -104,7 +108,6 @@ def test_t08_equivalence_requires_containment() -> None:
     assert flags == [verdict == "equivalent" for verdict in expect("T08")["verdict"]]
 
 
-@known_gap("T08", "p5-thresholds")
 def test_t08_equivalence_verdicts() -> None:
     verdict = planned("app.physics_engine.joint_observation_ledger", "equivalence_verdict")
     inputs = given("T08")

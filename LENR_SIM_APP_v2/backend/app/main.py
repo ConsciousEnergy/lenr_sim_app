@@ -80,6 +80,13 @@ except ImportError as e:
     print(f"Warning: Could not import computational_comparison_router: {e}")
     computational_comparison_router = None
 
+# v0.4.4 Phase 5 laboratory experiment coverage (read-only)
+try:
+    from .api.routes.experiment_coverage import router as experiment_coverage_router
+except ImportError as e:
+    print(f"Warning: Could not import experiment_coverage_router: {e}")
+    experiment_coverage_router = None
+
 # Import database manager (v0.2.3-beta)
 from .core.database import db_manager, get_database_url
 
@@ -483,6 +490,17 @@ if computational_comparison_router:
         app_logger.info("Computational comparison router included successfully")
     except Exception as e:
         app_logger.error(f"Failed to include computational comparison router: {e}")
+
+if experiment_coverage_router:
+    try:
+        app.include_router(
+            experiment_coverage_router,
+            prefix="/api",
+            tags=["Experiment coverage"],
+        )
+        app_logger.info("Experiment coverage router included successfully")
+    except Exception as e:
+        app_logger.error(f"Failed to include experiment coverage router: {e}")
 
 # Docs router (markdown from project docs)
 if docs_router:

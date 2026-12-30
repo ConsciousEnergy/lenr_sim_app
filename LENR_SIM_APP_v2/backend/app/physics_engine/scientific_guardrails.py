@@ -147,20 +147,12 @@ def build_falsification_conditions(theory_id: str) -> List[str]:
     adds no falsifier. That statement does not deny module-specific or
     structured falsifiers, is not evidence, and does not raise a score.
     """
-    defaults = [GENERIC_NO_TESTABLE_PREDICTION]
-    by_theory = {
-        "miles_heat_helium": [
-            "Invalid if sustained excess heat does not correlate with He-4 proxy within uncertainty.",
-            "Invalid if inferred nuclear power implies radiation signatures above measured detector bounds.",
-        ],
-        "electron_screening": [
-            "Invalid if inferred screening potential remains below barrier-lowering threshold under claimed gains.",
-        ],
-        "bubble_mhd_confinement": [
-            "Invalid if collapse compression and field estimates fail to exceed modeled confinement threshold.",
-        ],
-    }
-    return by_theory.get(theory_id, defaults)
+    from app.physics_engine.theory_falsifiers import falsification_texts
+
+    specific = falsification_texts(theory_id)
+    if specific:
+        return specific
+    return [GENERIC_NO_TESTABLE_PREDICTION]
 
 
 #: Claim tiers ordered from strongest to weakest. Used to decide whether the

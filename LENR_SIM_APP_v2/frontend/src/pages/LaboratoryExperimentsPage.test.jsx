@@ -10,6 +10,40 @@ jest.mock('../analytics/events', () => ({
   track: { docsViewed: jest.fn() },
 }));
 
+jest.mock('../api/client', () => ({
+  apiClient: {
+    get: jest.fn(() =>
+      Promise.resolve({
+        data: {
+          lenr_proved: false,
+          closes_eq_open: false,
+          completeness: { complete: true },
+          record_template: { schema: 'lab-protocol-freeze-v1' },
+          rows: [
+            {
+              id: 'COV-HEHEAT',
+              observable: 'q_mev_per_he4',
+              status: 'partial',
+              unit: 'MeV',
+              assessment: {
+                decision_rule: { kind: 'equivalence_band', boundary_operator: 'outside_closed_band' },
+                model_uncertainty: { standard_uncertainty: null },
+                measurement_uncertainty: { label: 'missing' },
+                assumptions: ['retention caveat'],
+                recommendation: {
+                  threshold_value: { lo: 20, hi: 28 },
+                  withheld_reason: null,
+                  decision_rule: { kind: 'equivalence_band', boundary_operator: 'outside_closed_band' },
+                },
+              },
+            },
+          ],
+        },
+      }),
+    ),
+  },
+}));
+
 describe('LaboratoryExperimentsPage (HIP-03)', () => {
   test('renders first-class hub with honesty locks', () => {
     render(<LaboratoryExperimentsPage />);
@@ -118,5 +152,19 @@ describe('LaboratoryExperimentsPage (HIP-03)', () => {
       'href',
       '/paper-benchmark-tsc',
     );
+  });
+
+  test('shows the coverage matrix with provisional thresholds', async () => {
+    render(<LaboratoryExperimentsPage />);
+    expect(await screen.findByTestId('lab-coverage-matrix')).toBeInTheDocument();
+    expect(screen.getByTestId('lab-coverage-provisional-chip')).toHaveTextContent(
+      /Recommended, provisional/i,
+    );
+    expect(await screen.findByTestId('lab-coverage-row-COV-HEHEAT')).toBeInTheDocument();
+    expect(screen.getByTestId('lab-coverage-assessment-COV-HEHEAT')).toHaveTextContent(
+      /Decision rule: equivalence_band/i,
+    );
+    expect(screen.getByTestId('lab-coverage-row-COV-HEHEAT')).toHaveTextContent(/20–28 MeV/);
+    expect(screen.getByTestId('lab-coverage-download-template')).toBeInTheDocument();
   });
 });
