@@ -64,7 +64,6 @@ model_spec:
     output: R_overlap_count
     expression: f_attempt * P_overlap
   disagreements:
-  - Lean Overlap still uses the integer (r0/a)^3 skeleton and mixes fm and pm scales.
   - PhaseThresholds.overlap_probability remains 1e-3, far above the 1.125e-15 comparator.
   - Historical Python used 1 fm and (4/3)(r0/a)^3 times a capped screening factor.
   model_fidelity: core_pilot
@@ -72,7 +71,6 @@ model_spec:
   source_domain_limits:
   - r0 >= 0, a > 0; comparator only
   author_equations_vs_simulator_approximations:
-  - Lean Overlap still uses the integer (r0/a)^3 skeleton and mixes fm and pm scales.
   - PhaseThresholds.overlap_probability remains 1e-3, far above the 1.125e-15 comparator.
   - Historical Python used 1 fm and (4/3)(r0/a)^3 times a capped screening factor.
   equation_citations:

@@ -12,9 +12,11 @@ citation_keys:
   - model_assumption_composition
 lean_target: LenrFormal.Composition
 lean_decls:
-  - "LenrFormal.Composition.intra_group_is_max"
-  - "LenrFormal.Composition.intra_group_not_product"
-notes: "Intra-group selection prevents double-counting rival mechanisms. Python withholds the group on a tied score and sorts tied ids; it does not pick the first array entry. Lean intra_group_is_max still takes max of Nat scores without confidence or a tie rule."
+  - "LenrFormal.Composition.selectGroupFactor"
+  - "LenrFormal.Composition.unique_confidence_winner"
+  - "LenrFormal.Composition.tied_maximum_withholds"
+  - "LenrFormal.Composition.ineligible_is_skipped"
+notes: "Intra-group selection prevents double-counting rival mechanisms. Python and Lean withhold the group on a tied confidence-weighted score. Eligibility is applied before the score."
 family: composition
 fidelity_class: E3
 model_spec:
@@ -42,8 +44,10 @@ model_spec:
   free_or_fitted_parameters:
   - MAX_ENHANCEMENT_FACTOR = 1e5
   lean_declaration:
-  - LenrFormal.Composition.intra_group_is_max
-  - LenrFormal.Composition.intra_group_not_product
+  - LenrFormal.Composition.selectGroupFactor
+  - LenrFormal.Composition.unique_confidence_winner
+  - LenrFormal.Composition.tied_maximum_withholds
+  - LenrFormal.Composition.ineligible_is_skipped
   python_code_symbols:
   - path: LENR_SIM_APP_v2/backend/app/physics_engine/theory_pipeline.py
     symbol: THEORY_COMPOSITION_GROUPS
@@ -53,14 +57,12 @@ model_spec:
     output: f_total
     expression: '1'
   disagreements:
-  - Lean Composition omits confidence, eligibility, and the unresolved-tie rule.
   - EQ-COMP-03 still records the illegal product of two capped engines.
   model_fidelity: core_pilot
   empirical_support: not_a_closure_claim
   source_domain_limits:
   - eligible contributions only; unique group winner or an unresolved tie
   author_equations_vs_simulator_approximations:
-  - Lean Composition omits confidence, eligibility, and the unresolved-tie rule.
   - EQ-COMP-03 still records the illegal product of two capped engines.
   equation_citations:
   - model_assumption_composition

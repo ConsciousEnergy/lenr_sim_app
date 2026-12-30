@@ -37,8 +37,8 @@
 | EQ-LIQUID-PHASE-PD-NC-01 | Pd liquid-phase materials helper (no invented rate; zero watts; solid \(Z^*\) model assumption; liquid \(Z^*\) GAP refuse) ⇏ `lenr_proved` / any of Q1–Q5 | `LiquidPhaseHonesty` | **PROVED** (non-closure / honesty; does **not** close any `EQ-OPEN-*`) |
 | EQ-LIQUID-PHASE-NI-NC-01 | Ni liquid-phase materials helper (no invented rate; zero watts; solid \(Z^*\) model assumption; never blends Pd) ⇏ `lenr_proved` / any of Q1–Q5 | `LiquidPhaseHonesty` | **PROVED** (non-closure / honesty; does **not** close any `EQ-OPEN-*`) |
 | EQ-LIQUID-ZSTAR-NC-01 | Solid host–H total \(Z^*\) labelled model assumption ⇏ wattage / EQ-OPEN discharge; liquid \(Z^*\) GAP refuse | `LiquidPhaseHonesty` | **PROVED** (non-closure / honesty; does **not** close any `EQ-OPEN-*`) |
-| EQ-PHONON-N-01 | \(N=Q/(\hbar\omega)\) for 23.8 MeV / 50 meV | `Phonon` | **PROVED** |
-| EQ-NAIVE-GN-01 | Nat-floor of \((1/2)^n=0\) for \(n\ge 1\) | `Phonon` | **PROVED** |
+| EQ-PHONON-N-01 | \(N=Q/(\hbar\omega)\) at the 10 THz production default; paper 50 meV identity kept separate | `Phonon` | **PROVED** |
+| EQ-NAIVE-GN-01 | \(\log_{10}(g^N)\) at \(g=10^{-4}\) stays far below \(-100\) | `Phonon` | **PROVED** |
 | EQ-RATE-2B-NC-01 | Two-body \(\log_{10}N_{\mathrm{events}}=-40<0\) | `RateBudget` | **PROVED** |
 | EQ-RATE-COND-01 | Occupation/fusion would-close-if product bound | `RateBudget` | **PROVED** |
 | EQ-RATE-REPLACE-01 | Rival rate modes: max, not product | `RateBudget` | **PROVED** |

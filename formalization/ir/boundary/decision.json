@@ -1,0 +1,75 @@
+{
+  "schema": "lenr-equivalence-table-v1",
+  "model": "decision",
+  "family": "decision_oracle",
+  "equation_ids": [
+    "EQ-UQ-PRIOR-01",
+    "EQ-UQ-BF-01"
+  ],
+  "fidelity_classes": [
+    "E2"
+  ],
+  "scale": "priors in percent",
+  "rounding": "exact integer percents; zero prior stays zero",
+  "rows": [
+    {
+      "id": "phonon_cascade_zero_prior",
+      "kind": "zero",
+      "lean_prop": "LenrFormal.Decision.priorPhononCascadePct = 0",
+      "python": {
+        "check": "decision_prior",
+        "hypothesis": "phonon_cascade",
+        "expected": 0.0
+      }
+    },
+    {
+      "id": "five_hypotheses",
+      "kind": "edge",
+      "lean_prop": "LenrFormal.Decision.hypothesisCount = 5",
+      "python": {
+        "check": "decision_hypotheses"
+      }
+    },
+    {
+      "id": "defaults_sum_100",
+      "kind": "interior",
+      "lean_prop": "LenrFormal.Decision.priorNullPct + LenrFormal.Decision.priorTwoBodyPct + LenrFormal.Decision.priorTrapPct + LenrFormal.Decision.priorPhononCascadePct + LenrFormal.Decision.priorThreeBodyPct = 100",
+      "python": {
+        "check": "decision_default_sum",
+        "expected": 1.0
+      }
+    },
+    {
+      "id": "anchored_sum_100",
+      "kind": "interior",
+      "lean_prop": "LenrFormal.Decision.anchoredNullPct + LenrFormal.Decision.anchoredTwoBodyPct + LenrFormal.Decision.anchoredTrapPct + LenrFormal.Decision.anchoredPhononCascadePct + LenrFormal.Decision.anchoredThreeBodyPct = 100",
+      "python": {
+        "check": "decision_anchored_sum",
+        "expected": 1.0
+      }
+    },
+    {
+      "id": "unknown_hypothesis_undefined",
+      "kind": "undefined",
+      "lean_prop": "LenrFormal.Decision.hypothesisCount \u2260 4",
+      "python": {
+        "check": "decision_unknown"
+      }
+    },
+    {
+      "id": "zero_prior_not_dropped",
+      "kind": "negative",
+      "lean_prop": "LenrFormal.Decision.defaultPriorPct LenrFormal.Decision.Hypothesis.phononCascade = 0",
+      "python": {
+        "check": "decision_zero_stays"
+      }
+    }
+  ],
+  "hypotheses": [
+    "chemical_null",
+    "two_body",
+    "trapped_state",
+    "phonon_cascade",
+    "three_body"
+  ]
+}

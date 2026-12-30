@@ -1,5 +1,5 @@
 id: EQ-NAIVE-GN-01
-latex: "floor((1/2)^n) = 0 for n >= 1 in Nat"
+latex: "\\log_{10}(g^{N}) = N \\log_{10} g \\ll 0 \\text{ for } g = 10^{-4}"
 symbols:
   g: "naive coupling < 1"
   N: "phonon order"
@@ -13,14 +13,15 @@ citation_keys:
   - hagelstein2025
 lean_target: "LenrFormal.Phonon"
 lean_decls:
-  - "LenrFormal.Phonon.naiveHalfPowFloor"
+  - "LenrFormal.Phonon.naiveGNLog10Milli"
   - "LenrFormal.Phonon.naive_gN_fails_n1"
   - "LenrFormal.Phonon.naive_gN_fails_n40"
+  - "LenrFormal.Phonon.naive_gN_far_below_minus_100"
 notes: "Naive independent multi-phonon pathway is negligible. Alias of EQ-PHONON-NAIVE-01."
 family: phonon_mev_gap
 fidelity_class: E3
 model_spec:
-  equation: floor((1/2)^n) = 0 for n >= 1 in Nat
+  equation: \log_{10}(g^{N}) = N \log_{10} g \ll 0 \text{ for } g = 10^{-4}
   symbols:
     g: naive coupling < 1
     N: phonon order
@@ -42,9 +43,10 @@ model_spec:
   - phonon frequency
   - coupling g
   lean_declaration:
-  - LenrFormal.Phonon.naiveHalfPowFloor
+  - LenrFormal.Phonon.naiveGNLog10Milli
   - LenrFormal.Phonon.naive_gN_fails_n1
   - LenrFormal.Phonon.naive_gN_fails_n40
+  - LenrFormal.Phonon.naive_gN_far_below_minus_100
   python_code_symbols:
   - path: LENR_SIM_APP_v2/backend/app/physics_engine/theories/hagelstein_phonon.py
     symbol: phonon_energy_accounting
@@ -53,16 +55,12 @@ model_spec:
   dimensional_rule:
     output: N_phonon
     expression: Q / hbar_omega
-  disagreements:
-  - Lean phononOrderN hardcodes q * 20 (0.05 eV); Python defaults to 10 THz (~0.041 eV).
-  - Lean naiveHalfPowFloor is a Nat floor artifact; Python uses g^N.
+  disagreements: []
   model_fidelity: core_pilot
   empirical_support: not_a_closure_claim
   source_domain_limits:
   - positive phonon energy; naive independent-phonon product only
-  author_equations_vs_simulator_approximations:
-  - Lean phononOrderN hardcodes q * 20 (0.05 eV); Python defaults to 10 THz (~0.041 eV).
-  - Lean naiveHalfPowFloor is a Nat floor artifact; Python uses g^N.
+  author_equations_vs_simulator_approximations: []
   equation_citations:
   - hagelstein2025
   identifiability_warnings:

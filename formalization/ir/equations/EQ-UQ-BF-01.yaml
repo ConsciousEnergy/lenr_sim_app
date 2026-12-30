@@ -62,14 +62,12 @@ model_spec:
   dimensional_rule:
     output: posterior_weight
     expression: '1'
-  disagreements:
-  - Python has 5 hypotheses; Lean encodes only the 4 nonzero default priors.
+  disagreements: []
   model_fidelity: core_pilot
   empirical_support: not_a_closure_claim
   source_domain_limits:
   - priors on the declared hypothesis set; zero prior stays zero
-  author_equations_vs_simulator_approximations:
-  - Python has 5 hypotheses; Lean encodes only the 4 nonzero default priors.
+  author_equations_vs_simulator_approximations: []
   equation_citations:
   - model_assumption_decision_priors
   identifiability_warnings:

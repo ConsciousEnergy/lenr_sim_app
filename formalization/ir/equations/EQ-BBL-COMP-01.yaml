@@ -55,14 +55,12 @@ model_spec:
     output: f_total
     expression: '1'
   disagreements:
-  - Lean Composition omits confidence, eligibility, and the unresolved-tie rule.
   - EQ-COMP-03 still records the illegal product of two capped engines.
   model_fidelity: core_pilot
   empirical_support: not_a_closure_claim
   source_domain_limits:
   - eligible contributions only; unique group winner or an unresolved tie
   author_equations_vs_simulator_approximations:
-  - Lean Composition omits confidence, eligibility, and the unresolved-tie rule.
   - EQ-COMP-03 still records the illegal product of two capped engines.
   equation_citations:
   - model_assumption_composition

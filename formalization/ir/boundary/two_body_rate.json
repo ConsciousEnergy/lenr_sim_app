@@ -1,0 +1,66 @@
+{
+  "schema": "lenr-equivalence-table-v1",
+  "model": "two_body_rate",
+  "family": "two_body_rate",
+  "equation_ids": [
+    "EQ-RATE-2B-NC-01",
+    "EQ-RATE-CAP-GAP-01",
+    "EQ-RATE-CAP-NC-01",
+    "EQ-RATE-CAP-NC-02",
+    "EQ-RATE-COND-01",
+    "EQ-RATE-REPLACE-01",
+    "EQ-RATE-DAQ-OCC-NC-01",
+    "EQ-RATE-WITNESS-NC-01"
+  ],
+  "fidelity_classes": [
+    "E1",
+    "E3"
+  ],
+  "scale": "family integer identities and honesty predicates",
+  "rounding": "exact for E1; structural predicates for E3",
+  "rows": [
+    {
+      "id": "zero_budget_not_closed",
+      "kind": "zero",
+      "lean_prop": "LenrFormal.RateBudget.log10NEvents < 0",
+      "python": {
+        "check": "rate_budget_negative"
+      }
+    },
+    {
+      "id": "paper_sum_edge",
+      "kind": "edge",
+      "lean_prop": "LenrFormal.RateBudget.log10NEvents = -40",
+      "python": {
+        "check": "rate_budget_value",
+        "expected": -40
+      }
+    },
+    {
+      "id": "negative_budget_undefined_closure",
+      "kind": "undefined",
+      "lean_prop": "\u00ac (0 \u2264 LenrFormal.RateBudget.log10NEvents)",
+      "python": {
+        "check": "eq_open",
+        "equation_id": "EQ-OPEN-RATE-01"
+      }
+    },
+    {
+      "id": "two_body_interior",
+      "kind": "interior",
+      "lean_prop": "LenrFormal.RateBudget.log10NEvents < 0",
+      "python": {
+        "check": "rate_budget_negative"
+      }
+    },
+    {
+      "id": "enhancement_does_not_close_q3",
+      "kind": "negative",
+      "lean_prop": "\u00ac (0 \u2264 (-1 : Int))",
+      "python": {
+        "check": "eq_open",
+        "equation_id": "EQ-OPEN-RATE-01"
+      }
+    }
+  ]
+}

@@ -92,16 +92,12 @@ model_spec:
   dimensional_rule:
     output: N_phonon
     expression: Q / hbar_omega
-  disagreements:
-  - Lean phononOrderN hardcodes q * 20 (0.05 eV); Python defaults to 10 THz (~0.041 eV).
-  - Lean naiveHalfPowFloor is a Nat floor artifact; Python uses g^N.
+  disagreements: []
   model_fidelity: core_pilot
   empirical_support: not_a_closure_claim
   source_domain_limits:
   - positive phonon energy; naive independent-phonon product only
-  author_equations_vs_simulator_approximations:
-  - Lean phononOrderN hardcodes q * 20 (0.05 eV); Python defaults to 10 THz (~0.041 eV).
-  - Lean naiveHalfPowFloor is a Nat floor artifact; Python uses g^N.
+  author_equations_vs_simulator_approximations: []
   equation_citations:
   - hagelstein2025
   - paper_5A_1

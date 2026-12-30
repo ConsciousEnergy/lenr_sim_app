@@ -1,0 +1,62 @@
+{
+  "schema": "lenr-equivalence-table-v1",
+  "model": "weights_scoring",
+  "family": "weights_scoring",
+  "equation_ids": [
+    "EQ-WT-TIER-01",
+    "EQ-WT-SCENARIO-01"
+  ],
+  "fidelity_classes": [
+    "E3"
+  ],
+  "scale": "family integer identities and honesty predicates",
+  "rounding": "exact for E1; structural predicates for E3",
+  "rows": [
+    {
+      "id": "cross_regime_floor",
+      "kind": "zero",
+      "lean_prop": "LenrFormal.WeightHonesty.tierCrossRegimePct = 20",
+      "python": {
+        "check": "tier",
+        "tier": "cross_regime_extrapolation",
+        "expected": 0.2
+      }
+    },
+    {
+      "id": "speculative_below_validated",
+      "kind": "edge",
+      "lean_prop": "LenrFormal.WeightHonesty.tierSpeculativePct < LenrFormal.WeightHonesty.tierValidatedPct",
+      "python": {
+        "check": "tier",
+        "tier": "speculative_exploratory",
+        "expected": 0.3
+      }
+    },
+    {
+      "id": "validated_interior",
+      "kind": "interior",
+      "lean_prop": "LenrFormal.WeightHonesty.tierValidatedPct = 100",
+      "python": {
+        "check": "tier",
+        "tier": "validated_lenr_mechanism",
+        "expected": 1.0
+      }
+    },
+    {
+      "id": "unknown_tier_defaults",
+      "kind": "undefined",
+      "lean_prop": "LenrFormal.WeightHonesty.tierSpeculativePct = 30",
+      "python": {
+        "check": "tier_unknown"
+      }
+    },
+    {
+      "id": "scenario_is_not_posterior",
+      "kind": "negative",
+      "lean_prop": "LenrFormal.WeightHonesty.scenarioTableKind = \"scenario_table_not_posterior\"",
+      "python": {
+        "check": "scenario_kind"
+      }
+    }
+  ]
+}

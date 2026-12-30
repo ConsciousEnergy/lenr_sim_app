@@ -18,8 +18,8 @@ lean_decls:
   - "LenrFormal.Phonon.phonon_order_identity"
   - "LenrFormal.Phonon.one_MeV_phonon_order"
 adopted_value:
-  phononOrderN: 476000000
-notes: "Identity of definitions. Does not close EQ-OPEN-MEV-01."
+  phononOrderN: 575481439
+notes: "Production default is 10 THz, N = 575481439. The paper 50 meV step remains the labelled identity paperFiftyMeVOrderN = 476000000. Does not close EQ-OPEN-MEV-01."
 family: phonon_mev_gap
 fidelity_class: E2
 model_spec:
@@ -58,15 +58,15 @@ model_spec:
     output: N_phonon
     expression: Q / hbar_omega
   disagreements:
-  - Lean phononOrderN hardcodes q * 20 (0.05 eV); Python defaults to 10 THz (~0.041 eV).
-  - Lean naiveHalfPowFloor is a Nat floor artifact; Python uses g^N.
+  - WorkingHypothesisBounds.phononOrderN remains the rounded 575000000 used by the radiation-bound grid.
+  - Python clamps omega away from zero; Lean treats zero phonon energy as undefined.
   model_fidelity: core_pilot
   empirical_support: not_a_closure_claim
   source_domain_limits:
   - positive phonon energy; naive independent-phonon product only
   author_equations_vs_simulator_approximations:
-  - Lean phononOrderN hardcodes q * 20 (0.05 eV); Python defaults to 10 THz (~0.041 eV).
-  - Lean naiveHalfPowFloor is a Nat floor artifact; Python uses g^N.
+  - WorkingHypothesisBounds.phononOrderN remains the rounded 575000000 used by the radiation-bound grid.
+  - Python clamps omega away from zero; Lean treats zero phonon energy as undefined.
   equation_citations:
   - hagelstein2025
   identifiability_warnings:

@@ -1,0 +1,64 @@
+{
+  "schema": "lenr-equivalence-table-v1",
+  "model": "scale_qed",
+  "family": "scale_qed",
+  "equation_ids": [
+    "EQ-SCALE-MHD-DOM-01",
+    "EQ-QED-HE-NEG-01"
+  ],
+  "fidelity_classes": [
+    "E3"
+  ],
+  "scale": "family integer identities and honesty predicates",
+  "rounding": "exact for E1; structural predicates for E3",
+  "rows": [
+    {
+      "id": "he_correction_zero",
+      "kind": "zero",
+      "lean_prop": "LenrFormal.ScaleQED.heCorrectionMilli = 0",
+      "python": {
+        "check": "he_factor",
+        "expected": 1.0
+      }
+    },
+    {
+      "id": "surface_claimed_edge",
+      "kind": "edge",
+      "lean_prop": "(2 : Nat) \u2264 2",
+      "python": {
+        "check": "mhd_continuum",
+        "level": 2,
+        "claimed": true
+      }
+    },
+    {
+      "id": "nuclear_not_continuum",
+      "kind": "undefined",
+      "lean_prop": "\u00ac ((4 : Nat) \u2264 2)",
+      "python": {
+        "check": "mhd_continuum",
+        "level": 4,
+        "claimed": false
+      }
+    },
+    {
+      "id": "he_identity",
+      "kind": "interior",
+      "lean_prop": "LenrFormal.ScaleQED.heFactorMilli = 1000",
+      "python": {
+        "check": "he_factor",
+        "expected": 1.0
+      }
+    },
+    {
+      "id": "nuclear_scale_negative",
+      "kind": "negative",
+      "lean_prop": "\u00ac ((4 : Nat) \u2264 2)",
+      "python": {
+        "check": "mhd_continuum",
+        "level": 4,
+        "claimed": false
+      }
+    }
+  ]
+}

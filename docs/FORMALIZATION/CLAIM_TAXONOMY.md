@@ -104,7 +104,7 @@ Overloaded paper symbols map to distinct IR / Lean names:
 | EQ-YIELD-SIMULT-NC-01 | Non-simultaneous or efficiency-less He+calorimetry pairing ⇏ `SimultaneousPairedYieldDischarge`; ⇏ Q5 / `lenr_proved` (BDS-400) | §5A.5 | `open_question_details.py`, `discovery_grade_gap.py` | miles1993; mckubre2008 | `AX` | `YieldAccounting.lean` / `OpenQuestionBounds.lean` / `EQ-YIELD-SIMULT-NC-01.yaml` (does **not** close Q5; ≠ EFF / ≠ Miles EMP) |
 | EQ-TSC-01 | Takahashi trapped-state / TSC rate | §5A.3 | `takahashi_tsc.py`, trapped_state mode | takahashi2016 | `SPEC` | separate mode |
 | EQ-BASE-2B-01 | `two_body` remains default baseline; never silently replaced | RR-006 | rate engine | governance | `AX` | contract |
-| EQ-NAIVE-GN-01 | Nat-floor of independent \(g^N\) is 0 for \(n\ge 1\) (naive multi-phonon fails) | §2.8.1 | `hagelstein_phonon.py`, `open_questions.py` | analysis | `THM` | `Phonon.lean` |
+| EQ-NAIVE-GN-01 | Independent \(g^N\) at \(g=10^{-4}\) is negligible in \(\log_{10}\) space (naive multi-phonon fails) | §2.8.1 | `hagelstein_phonon.py`, `open_questions.py` | analysis | `THM` | `Phonon.lean` |
 | EQ-RATE-2B-NC-01 | Two-body \(\log_{10}N_{\mathrm{events}}=-40<0\) under \(f\le 10^5\) | §5A.3 | rate engine / decision oracle | paper bookkeeping | `THM` | `RateBudget.lean` |
 | EQ-RATE-COND-01 | If \(n_{\mathrm{occ}}\ge n_0\land f_{\mathrm{nuc}}\ge f_0\) then product \(\ge n_0 f_0\) | §5A.3 | decision oracle | would-close-if | `THM` | `RateBudget.lean` |
 | EQ-RATE-CAP-NC-01 | D–D `trapped_state` at FCC tetrahedral spacing (or wider), every engine cap saturated: \(\log_{10}N\le-15<0\) | §5A.3 | rate engine / `fgr_model.py` | scenario / cap bound | `THM` | `RateBudget.lean` (DISPROVEN under caps; does **not** close Q3) |
