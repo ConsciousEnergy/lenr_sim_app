@@ -13,11 +13,11 @@ from pathlib import Path
 
 try:
     import yaml
-except ImportError:
-    print("ERROR: PyYAML required", file=sys.stderr)
-    sys.exit(2)
+except ImportError:  # pragma: no cover - backend 3.11 CI has no PyYAML
+    yaml = None
 
 from gen_equivalence_boundary import stale_errors as generated_stale_errors
+from ir_yaml import load_ir_yaml
 
 ROOT = Path(__file__).resolve().parents[2]
 IR_DIR = ROOT / "formalization" / "ir" / "equations"
@@ -25,11 +25,17 @@ BOUNDARY = ROOT / "formalization" / "ir" / "boundary"
 REQUIRED_KINDS = {"zero", "edge", "undefined", "negative"}
 
 
+def _load(path: Path) -> dict:
+    text = path.read_text(encoding="utf-8")
+    if yaml is not None:
+        return yaml.safe_load(text)
+    return load_ir_yaml(text)
+
+
 def load_ir() -> list[dict]:
     rows = []
     for path in sorted(IR_DIR.glob("*.yaml")):
-        data = yaml.safe_load(path.read_text(encoding="utf-8"))
-        rows.append(data)
+        rows.append(_load(path))
     return rows
 
 

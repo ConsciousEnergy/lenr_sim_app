@@ -6,6 +6,7 @@ from __future__ import annotations
 
 import json
 import math
+import sys
 from pathlib import Path
 
 import pytest
@@ -296,16 +297,25 @@ def test_python_matches_shared_table(model: str, row: dict) -> None:
     _run_python(row["python"])
 
 
+def _load_ir(path: Path) -> dict:
+    scripts = ROOT / "formalization" / "scripts"
+    if str(scripts) not in sys.path:
+        sys.path.insert(0, str(scripts))
+    from ir_yaml import load_ir_yaml
+
+    data = load_ir_yaml(path.read_text(encoding="utf-8"))
+    assert isinstance(data, dict)
+    return data
+
+
 def test_every_e1_e3_row_is_covered() -> None:
     covered = set()
     for path in BOUNDARY.glob("*.json"):
         covered.update(json.loads(path.read_text(encoding="utf-8")).get("equation_ids") or [])
     ir_dir = ROOT / "formalization" / "ir" / "equations"
     missing = []
-    import yaml
-
     for path in ir_dir.glob("*.yaml"):
-        data = yaml.safe_load(path.read_text(encoding="utf-8"))
+        data = _load_ir(path)
         if data.get("fidelity_class") in {"E1", "E2", "E3"} and data["id"] not in covered:
             missing.append(data["id"])
     assert missing == []

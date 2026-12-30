@@ -8,6 +8,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 ### Changed
+- Equivalence-table coverage loads equation IR without PyYAML, so the Python
+  3.11 backend test job runs the same E1–E3 coverage assertion as 3.12.
+  Markers stay **0.4.4-beta**. `lenr_proved` stays false; `EQ-OPEN-*` stay OPEN.
+
 - Model-spec checks load equation IR without PyYAML, so the Python 3.11
   backend test job runs the same symbol and checker assertions as 3.12.
   Markers stay **0.4.4-beta**. `lenr_proved` stays false; `EQ-OPEN-*` stay OPEN.
