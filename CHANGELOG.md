@@ -7,6 +7,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Fixed
+- Theory-paper tritium and neutron branching arithmetic in §5.2.2. At the
+  document's \(2.63\times 10^{11}\) events/s per watt and a stated \(1\,\mathrm{W}\)
+  reference, \(10^5\)–\(10^7\) tritium atoms/hr is about \(10^{-10}\)–\(10^{-8}\),
+  and \(<10^3\) neutrons/s is about \(3.8\times 10^{-9}\). The text now matches
+  PRED-04 (\(263\) atoms/s/W at a \(10^{-9}\) branch) and PRED-03 (\(2.63\) γ/s/W
+  at a \(10^{-11}\) branch). Markers stay **0.4.4-beta**. `lenr_proved` stays
+  false; `EQ-OPEN-*` stay OPEN.
+
 ### Added
 - Laboratory experiment coverage matrix with repaired testable predictions,
   structured falsifiers, provisional margin-of-error assessments, and a
