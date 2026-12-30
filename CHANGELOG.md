@@ -8,6 +8,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 ### Added
+- Laboratory experiment coverage matrix with repaired testable predictions,
+  structured falsifiers, provisional margin-of-error assessments, and a
+  read-only `/lab-experiments` view. Thresholds stay `recommended_provisional`.
+  Scenario-only ranges withhold the numeric threshold. Markers stay
+  **0.4.4-beta**. `lenr_proved` stays false; `EQ-OPEN-*` stay OPEN.
+
 - Computational comparison table across the existing simulation engines.
   Dependent engines are grouped, disagreements and open tests stay visible,
   and a solver-switch withhold is not scored or ranked as a usable

@@ -183,7 +183,8 @@ def test_open_questions_remain_open() -> None:
     assert "czerski2024a" in by_id["EQ-OPEN-RATE-01"]["citation_keys"]
     assert "kasagi2026" in by_id["EQ-OPEN-YIELD-01"]["citation_keys"]
     assert "hylenr2026" in by_id["EQ-OPEN-RAD-01"]["citation_keys"]
-    assert "PRED-02" in by_id["EQ-OPEN-RATE-01"]["testable_prediction_ids"]
+    assert "PRED-05" in by_id["EQ-OPEN-RATE-01"]["testable_prediction_ids"]
+    assert "PRED-02" not in by_id["EQ-OPEN-RATE-01"]["testable_prediction_ids"]
 
 
 def test_testable_predictions_cover_seven_falsifiers() -> None:

@@ -106,7 +106,9 @@ def test_placeholder_keeps_module_falsifiers_and_does_not_deny_them() -> None:
         enabled_theories=["nae_model"],
     ).to_dict()["per_theory"]
     conditions = rows[0]["falsification_conditions"]
-    assert len(conditions) > 1 and conditions[-1] == GENERIC_NO_TESTABLE_PREDICTION
+    assert conditions
+    assert GENERIC_NO_TESTABLE_PREDICTION not in conditions
+    assert any("NAE" in text or "viable NAE" in text for text in conditions)
     assert "shared-registry" in GENERIC_NO_TESTABLE_PREDICTION
     assert "No independently testable prediction" not in GENERIC_NO_TESTABLE_PREDICTION
 

@@ -96,6 +96,12 @@ def testable_predictions() -> Dict[str, Any]:
 
 
 @lru_cache(maxsize=8)
+def experiment_coverage() -> Dict[str, Any]:
+    """Laboratory experiment coverage matrix (Phase 5). Read-only."""
+    return load_dataset("experiment_coverage.v1.json")
+
+
+@lru_cache(maxsize=8)
 def literature_iccf27() -> Dict[str, Any]:
     return load_dataset("literature_iccf27.v1.json")
 
