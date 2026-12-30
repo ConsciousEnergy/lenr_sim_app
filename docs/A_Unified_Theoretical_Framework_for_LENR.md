@@ -963,8 +963,20 @@ The Miles heat-helium correlation—\( (2.6 \pm 0.6) \times 10^{11} \) ⁴He ato
 
 **Tritium and neutron accounting:**
 
-- **Tritium:** Reported yields of \( 10^5 \)–\( 10^7 \) atoms/hr, *if taken at face value*, imply a branching ratio of \( \lesssim 10^{-9} \) relative to a putative ⁴He channel. That is a contested corpus pattern—not proof that D+D → T+p is suppressed by a lattice-phonon pathway.
-- **Neutrons:** Reported neutron fluxes are typically \( < 10^3 \)/s, corresponding to a branching ratio of \( \lesssim 10^{-11} \) under the same conditional framing. Companion-software detector upper limits and PRED-08/09/10 falsifiers are bookkeeping (`detector_ul_not_proof`); they do **not** define a LENR signature and do **not** close `EQ-OPEN-RAD-01` / `EQ-OPEN-RATE-01`. Radiation-suppression hypotheses remain OPEN (§5A.2 / §6.1).
+The 23.8 MeV heat–helium account above uses \( 2.63 \times 10^{11} \) events/s per watt. Branching ratios below are evaluated at a stated reference power of \( 1\,\mathrm{W} \), so the putative ⁴He rate in the denominator is \( 2.63 \times 10^{11}\,\mathrm{s}^{-1} \). On that same identity, PRED-04 is a \( 10^{-9} \) tritium branch, equal to \( 2.63 \times 10^{11} \times 10^{-9} = 263 \) atoms/s per watt (\( 263 \times 3600 = 9.47 \times 10^{5} \) atoms/hr), and PRED-03 is a \( 10^{-11} \) gamma branch, equal to \( 2.63 \times 10^{11} \times 10^{-11} = 2.63 \) γ/s per watt. Those derived rates are model arithmetic, not laboratory measurements, and they do not close `EQ-OPEN-RAD-01`.
+
+- **Tritium:** Reported yields of \( 10^5 \)–\( 10^7 \) atoms/hr, *if taken at face value*, convert as \( 10^5/3600 \approx 27.8 \) atoms/s and \( 10^7/3600 \approx 2.78 \times 10^{3} \) atoms/s. At the \( 1\,\mathrm{W} \) reference,
+\[
+\frac{10^{5}/3600}{2.63 \times 10^{11}} \approx 1.06 \times 10^{-10},
+\qquad
+\frac{10^{7}/3600}{2.63 \times 10^{11}} \approx 1.06 \times 10^{-8}.
+\]
+The implied branch is therefore about \( 10^{-10} \)–\( 10^{-8} \) relative to a putative ⁴He channel. The reported range brackets the PRED-04 \( 10^{-9} \) rate of about \( 9.5 \times 10^{5} \) atoms/hr at \( 1\,\mathrm{W} \). That is a contested corpus pattern—not proof that D+D → T+p is suppressed by a lattice-phonon pathway.
+- **Neutrons:** Reported neutron fluxes are typically \( < 10^3 \)/s. At the same \( 1\,\mathrm{W} \) reference,
+\[
+\frac{10^{3}}{2.63 \times 10^{11}} \approx 3.8 \times 10^{-9}.
+\]
+A \( 10^{-11} \) branch of this \( 1\,\mathrm{W} \) account is \( 2.63 \) events/s, which is the PRED-03 gamma-branch rate, not the conversion of a \( < 10^3 \)/s neutron flux. Companion-software detector upper limits and PRED-08/09/10 falsifiers are bookkeeping (`detector_ul_not_proof`); they do **not** define a LENR signature and do **not** close `EQ-OPEN-RAD-01` / `EQ-OPEN-RATE-01`. Radiation-suppression hypotheses remain OPEN (§5A.2 / §6.1).
 
 ### **5.3 Implications for LENR**
 
