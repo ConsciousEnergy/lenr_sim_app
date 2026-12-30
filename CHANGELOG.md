@@ -7,6 +7,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+- Computational comparison table across the existing simulation engines.
+  Dependent engines are grouped, disagreements and open tests stay visible,
+  and a solver-switch withhold is not scored or ranked as a usable
+  comparison. `GET /api/physics/computational-comparison` serves the table.
+  Markers stay **0.4.4-beta**. `lenr_proved` stays false; `EQ-OPEN-*` stay OPEN.
+
 ### Changed
 - CI runs dataset, contract, and Lean-Python agreement checks whenever an
   affected path changes. A skipped agreement job is not evidence that those
