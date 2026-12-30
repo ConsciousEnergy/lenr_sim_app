@@ -1,6 +1,7 @@
 # Formal Proof Status — Unified LENR Theory
 
-**Updated:** 2026-12-09  
+**Updated:** 2026-12-30  
+**Current status (2026-12-30):** companion markers stay **`0.4.4-beta`**. The v0.4.4 closeout recorded shared E1–E3 equivalence tables and Lean/Python repairs as consistency checks only. `lenr_proved` stays **false**. All five `EQ-OPEN-*` obligations remain **OPEN**. Custom axiom count stays **two**.  
 **Epistemic scope:** Lean certifies *mathematical consistency* of tagged claims under stated definitions and axioms. It does **not** prove that LENR occurs in nature, that contested experiments are correct, or that §5A open challenges are solved. `lenr_proved` stays **false**; no `EQ-OPEN-*` closures in this pass.
 
 **RealShim / typed proxies (F01/F02 + Review 02 residual):** custom axiom count is **two** (`expZ_strict_mono`, `expZ_zero`) — not one. `expZ : Int → Int` cannot represent a positive probability at negative arguments (`expZ_negative_argument_not_positive`). Gamow `penetration` returns `TypedProxies.OrderingProxy` (non-probability / non-log-domain); **no** coercion into `TypedProxies.Probability`. Per-theorem axiom rows in `AxiomManifest.lean`; CI-generated `#print axioms` for every public theorem in `formalization/lean/axiom_manifest.json` (custom / `sorryAx` / `native_decide` flagged separately; 0 `sorryAx`, 0 `native_decide`). Full mathlib migration is **not** armed; optional `atten`/`pAny` sketch parked under `formalization/lean_mathlib/`. See [AXIOM_INVENTORY.md](AXIOM_INVENTORY.md).

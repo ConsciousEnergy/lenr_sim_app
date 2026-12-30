@@ -30,6 +30,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   Markers stay **0.4.4-beta**. `lenr_proved` stays false; `EQ-OPEN-*` stay OPEN.
 
 ### Changed
+- Status-only docs sync for the v0.4.4-beta closeout. Formalization, traceability,
+  equation-verification, maturity-ledger, and proof-matrix status lines now
+  record markers **0.4.4-beta**, `lenr_proved` false, and five `EQ-OPEN-*` rows
+  still OPEN. The root, v0.3.9-beta, and `app/served_docs/` copies of
+  `EQ_OPEN_CLOSURE_RUNWAY.md` match. Each issue in the framework issue ledger
+  has a current status line. The frontend formalization summary states that
+  equivalence-table and Lean/Python repairs are consistency checks only.
+  Markers stay **0.4.4-beta**. `lenr_proved` stays false; `EQ-OPEN-*` stay OPEN.
+
 - CI runs dataset, contract, and Lean-Python agreement checks whenever an
   affected path changes. A skipped agreement job is not evidence that those
   checks passed. Remaining xfails stay visible. Markers stay **0.4.4-beta**.

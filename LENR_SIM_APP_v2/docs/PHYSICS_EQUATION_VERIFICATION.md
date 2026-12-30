@@ -1,8 +1,8 @@
 # Physics Equation Verification
 
-**Version:** 0.3.6-beta  
-**Last Updated:** August 2026  
-**Status:** Verified against CODATA 2018 and standard physics references
+**Version:** 0.4.4-beta  
+**Last Updated:** 2026-12-30  
+**Status:** Verified against CODATA 2018 and standard physics references. Companion markers stay `0.4.4-beta`. Equation checks are consistency checks. `lenr_proved` stays false. All five `EQ-OPEN-*` obligations remain OPEN. The v0.4.4 closeout did not raise a claim tier.
 
 ---
 

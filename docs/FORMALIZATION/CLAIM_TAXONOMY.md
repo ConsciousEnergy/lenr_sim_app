@@ -1,6 +1,7 @@
 # Claim Taxonomy — Unified LENR Theory Formalization
 
 **Status:** Living ledger (Phase 0 of formalization).  
+**Current status (2026-12-30):** companion markers stay **`0.4.4-beta`**. The five `EQ-OPEN-*` rows remain tagged **OPEN**. `lenr_proved` stays false. The v0.4.4 closeout did not raise a claim tier and did not close an obligation.  
 **Authority:** [A_Unified_Theoretical_Framework_for_LENR.md](../A_Unified_Theoretical_Framework_for_LENR.md), [TRACEABILITY_MATRIX.md](../REVIEW_2026/TRACEABILITY_MATRIX.md), [LENR_CONSISTENCY_RESOLUTIONS.md](../LENR_CONSISTENCY_RESOLUTIONS.md).  
 **Epistemic rule:** Lean theorems (`THM`) certify *mathematical consistency from stated defs/axioms*. They do **not** certify that LENR occurs in nature.
 

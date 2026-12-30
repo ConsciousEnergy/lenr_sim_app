@@ -978,7 +978,10 @@ export const FORMALIZATION_STATUS = Object.freeze({
     'bar at 5σ; EQ-HEAT-SIG-NC-01 proves DiscoveryGradeAnalytics never closes any of Q1–Q5 ' +
     '(MEV/RAD/RATE/EC/YIELD) under open witnesses, and high arithmetic S_heat alone never ' +
     'closes Q5. EQ-BBL-NR-01 / EQ-BBL-RP-DOM-01 are honesty / domain locks — not nature proofs. ' +
-    'EQ-RATE-CAP-GAP-01 marks SPEC-input gaps, not channel evidence.',
+    'EQ-RATE-CAP-GAP-01 marks SPEC-input gaps, not channel evidence. ' +
+    'On 2026-12-30 the companion train is 0.4.4-beta. Shared E1–E3 equivalence ' +
+    'tables and Lean/Python repairs are consistency checks only. They do not ' +
+    'prove LENR, do not close any EQ-OPEN-* obligation, and do not raise a claim tier.',
   items: Object.freeze([
     {
       id: 'EQ-BBL-LIM-01',

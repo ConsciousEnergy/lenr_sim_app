@@ -380,6 +380,9 @@ describe('unifiedTheoryScienceEvidence honesty', () => {
       /CalorimetrySignificance\.lean/,
     );
     expect(FORMALIZATION_STATUS.summary).toMatch(/EQ-HEAT-SIG/i);
+    expect(FORMALIZATION_STATUS.summary).toMatch(/0\.4\.4-beta/);
+    expect(FORMALIZATION_STATUS.summary).toMatch(/EQ-OPEN/);
+    expect(FORMALIZATION_STATUS.summary).toMatch(/claim tier/i);
     const ids = FORMALIZATION_STATUS.items.map((item) => item.id);
     expect(ids).toEqual(
       expect.arrayContaining([
