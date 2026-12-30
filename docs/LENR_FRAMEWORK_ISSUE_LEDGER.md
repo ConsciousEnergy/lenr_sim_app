@@ -2,7 +2,8 @@
 
 **Source:** [A_Unified_Theoretical_Framework_for_LENR.md](A_Unified_Theoretical_Framework_for_LENR.md)  
 **Audit date:** 2025-02-15  
-**Status:** Atomic issues for Tier A (hard blockers) and Tier B (speculative / needs-derivation)
+**Status:** Atomic issues for Tier A (hard blockers) and Tier B (speculative / needs-derivation)  
+**Current status sync:** 2026-12-30. Companion markers stay `0.4.4-beta`. `lenr_proved` stays false. All five `EQ-OPEN-*` obligations remain OPEN. Status lines below record the current paper text; they do not close an obligation or raise a claim tier.
 
 ---
 
@@ -20,6 +21,7 @@
 | **Falsify/validate** | Recompute Casimir force for stated A,d; compare with simulation geometry. |
 | **Simulation impact** | Casimir-induced pressure in nanogaps must use consistent F/A. |
 | **Status (2026 rigor review)** | **RESOLVED** — paper reconciled to -1.3 mN (RR-003); independently verified via WolframAlpha (1.3 mN for A=1 µm², d=1 nm). |
+| **Status (2026-12-30)** | **Current text matches the earlier resolution** — canonical §2.5 still computes \(F \approx -1.3 \times 10^{-3}\,\mathrm{N}\) for \(A=1\,\mu\mathrm{m}^2\), \(d=1\,\mathrm{nm}\). That is an ideal-plate identity, not a measured confinement pressure. |
 
 ---
 
@@ -37,6 +39,7 @@
 | **Falsify/validate** | Monte Carlo propagation with f_enhancement ∈ [10³, 10⁵] vs [10⁵, 10⁸]; compare to experimental bounds. |
 | **Simulation impact** | Simulation must use one consistent f_enhancement prior/range. |
 | **Status (2026 rigor review)** | **RESOLVED** — abstract adopts 10³–10⁵ (RR-001); reaction-rate UQ uses a 1e3–1e5 enhancement prior (reaction_rate_uq.py). |
+| **Status (2026-12-30)** | **Current text matches the earlier resolution** — the adopted tunneling-enhancement band remains \(10^3\)–\(10^5\). The band is a scenario policy, not a measured reaction rate. |
 
 ---
 
@@ -53,6 +56,7 @@
 | **Required assumption** | Either: (a) split regimes (halo vs interface) and label which applies where, or (b) adopt one model and remove the other. |
 | **Falsify/validate** | Compare neutron-yield predictions using P_overlap=5×10⁻³ vs 10⁻¹¹; test against neutron-count data. |
 | **Simulation impact** | Single P_overlap (or regime-dependent) must be used in reaction-rate formula. |
+| **Status (2026-12-30)** | **Paper now labels the two regimes** — §2.2 uses \(P_{\mathrm{1s}} \approx 1.125\times 10^{-15}\) at the stated inputs and a separately specified contact-density band \(10^{-10}\)–\(10^{-12}\). The ensemble product is labelled an overlap count, not a rate. Neither band is a measured nuclear rate. |
 
 ---
 
@@ -70,6 +74,7 @@
 | **Falsify/validate** | Recompute with e²/(4πϵ₀) in SI; check dimension of E. |
 | **Simulation impact** | Screening enhancement must use dimensionally correct expression. |
 | **Status (2026 rigor review)** | **RESOLVED** — single scalar replaced by cited material-dependent range with adiabatic Ue floor (RR-007); see `unified_lenr_model/screening_data.py`. |
+| **Status (2026-12-30)** | **Current text matches the earlier resolution** — screening uses the cited material-dependent range and the adiabatic \(U_e\) floor. Domain and accuracy licenses remain model assumptions. `EQ-OPEN-RATE-01` stays OPEN. |
 
 ---
 
@@ -86,6 +91,7 @@
 | **Required assumption** | Do not rely on vacuum polarization for barrier modification; remove or qualify the claim. |
 | **Falsify/validate** | Compute (E/E_cr)² for any claimed E; ensure it is not overstated. |
 | **Simulation impact** | No need to include ε_eff QED correction in field solvers. |
+| **Status (2026-12-30)** | **OPEN as a paper-qualification gap** — §2.3.1 still states the vacuum-polarization formula at \(E \sim 10^8\,\mathrm{V/m}\) and does not quantify that \((E/E_{\mathrm{cr}})^2\) makes the correction about \(10^{-22}\). The ledger re-derivation is not yet written into that paragraph. |
 
 ---
 
@@ -102,6 +108,7 @@
 | **Required assumption** | Treat electric term as minor unless E >> 10⁸ V/m (e.g. 10⁹ V/m → ~4 MPa). |
 | **Falsify/validate** | Compare ε₀E²/2 vs typical P_bubble, P_∞ in simulation. |
 | **Simulation impact** | Include only if E is in high-enhancement regime; document as secondary. |
+| **Status (2026-12-30)** | **Paper now qualifies the electric term** — §3.2 notes \(\epsilon_0 E^2/2 \approx 4.4\times 10^4\,\mathrm{Pa}\) at \(10^8\,\mathrm{V/m}\) is negligible compared with GPa collapse pressures. That is a model qualification, not a measured collapse pressure. |
 
 ---
 
@@ -118,6 +125,7 @@
 | **Required assumption** | Either: (a) drop p+e⁻→n as primary neutron source, or (b) specify an alternative path (e.g. Widom–Larsen surface plasmon) with explicit energy source. |
 | **Falsify/validate** | Check neutron production pathways; require energy budget for any weak-process route. |
 | **Simulation impact** | Do not use σ=σ₀×P_overlap for p+e⁻→n without energy-source model. |
+| **Status (2026-12-30)** | **OPEN** — the Q4 conclusion keeps `EQ-OPEN-EC-01` OPEN. The 0.782 MeV threshold remains. Lean form-DISPROVEN under the assumed 10–100 eV/atom cap does not close the obligation. |
 
 ---
 
@@ -134,6 +142,7 @@
 | **Required assumption** | Specify reaction path (e.g. lattice-coupled ⁴He formation, Widom–Larsen, or branching from standard D+D) and how momentum/energy are conserved without observable γ. |
 | **Falsify/validate** | Predict gamma upper bound; compare to experiments. |
 | **Simulation impact** | Model must specify branching and energy partition; gamma yield as output. |
+| **Status (2026-12-30)** | **OPEN** — the Q2 conclusion keeps `EQ-OPEN-RAD-01` OPEN. Harmonic DOS and the named Franck–Condon class do not reach the suppression target. That is model-class non-closure, not a proof that suppression is impossible. |
 
 ---
 
@@ -150,6 +159,7 @@
 | **Required assumption** | Either: (a) adopt coherent/squeezed-state model that circumvents simple product, or (b) treat phonon coupling as sub-MeV enhancer only, not full MeV supplier. |
 | **Falsify/validate** | Compute P_multi-phonon with stated N; compare to required rate. |
 | **Simulation impact** | Phonon coupling should not assume classical N-phonon independence; use explicit coherence model if kept. |
+| **Status (2026-12-30)** | **OPEN for MeV supply** — the Q1 conclusion rules out naive \(g^N\) under the stated bounds. The derived remainder stays 23.8 MeV. `EQ-OPEN-MEV-01` stays OPEN. Phonon coupling is not a demonstrated MeV supplier. |
 
 ---
 
@@ -165,6 +175,7 @@
 | **Required assumption** | State explicitly: (a) He-4 is tracer not main heat channel, or (b) retention/detection factor, or (c) different Q-value. |
 | **Falsify/validate** | Plot He-4 vs excess heat; require consistent slope with assumed Q and efficiency. |
 | **Simulation impact** | Output He/reaction and heat/reaction; compare to observed He/W·hr. |
+| **Status (2026-12-30)** | **OPEN** — the paper states reported \(^4\mathrm{He}\) yields of \(10^{11}\)–\(10^{13}\) atoms/W·hr are 100–10,000 below the theoretical yield if all heat is D+D→\(^4\mathrm{He}\). `EQ-OPEN-YIELD-01` stays OPEN. |
 
 ---
 
@@ -182,6 +193,7 @@
 | **Falsify/validate** | Independent SciPy fixture MATH-03; compare to effective T_c in tight-binding or mean-field model for D in Pd. |
 | **Simulation impact** | If BEC used, implement lattice-modulated density of states; never infer nuclear rates from ideal T_c alone. |
 | **Status (2026-12-08 F03)** | **Arithmetic corrected** to ≈ 3.70 K; ideal-gas comparator label densified; no condensate claim. |
+| **Status (2026-12-30)** | **Current text matches the earlier arithmetic correction** — the ideal-gas comparator remains \(T_c \approx 3.70\,\mathrm{K}\). No condensate claim. |
 
 ---
 
@@ -198,6 +210,7 @@
 | **Required assumption** | Define ΔE clearly (superconducting gap, LENR activation energy, or other). |
 | **Falsify/validate** | Vary ΔE, v_F; check sensitivity of rate to ξ. |
 | **Simulation impact** | Use ξ as maximum coherent-cluster diameter in rate model. |
+| **Status (2026-12-30)** | **Paper now separates the two scales** — §2.5.1 gives \(\xi_e \approx 6.6\,\mathrm{nm}\) and \(\xi_D \approx 7.2\,\mathrm{pm}\). Both are model scales, not measured cluster sizes. |
 
 ---
 
@@ -214,6 +227,7 @@
 | **Required assumption** | Resolve dimensions: ensure g has units appropriate for Hamiltonian (energy or energy/length). |
 | **Falsify/validate** | Write full Γ_transfer expression with explicit units. |
 | **Simulation impact** | Use dimensionally consistent g in phonon-coupling module. |
+| **Status (2026-12-30)** | **Paper now states energy units** — §2.8.1 says \(g_{\mathrm{ph-nuc}}\) has units of energy and gives an illustrative \(0.397\)–\(3.97\,\mathrm{eV}\) at the stated inputs. The earlier eV/Å label is not the current unit statement. The coupling remains a model assumption, not a nuclear matrix element. |
 
 ---
 
@@ -229,6 +243,7 @@
 | **Required assumption** | Document regime (bubble size, drive, surface proximity) where 10⁵ K is predicted; cite or derive. |
 | **Falsify/validate** | Compare to MD or hydro simulations of collapse T. |
 | **Simulation impact** | T_max as function of R, P_drive, γ; use conservative range if uncertain. |
+| **Status (2026-12-30)** | **Paper now qualifies the temperature** — §3.2 says \(10^5\,\mathrm{K}\) applies to extreme regimes and that single-bubble sonoluminescence typically reaches about \(10^4\,\mathrm{K}\). The electrolysis regime is still to be specified when the estimate is applied. |
 
 ---
 
@@ -245,6 +260,7 @@
 | **Required assumption** | Use distinct symbols in equations (e.g. E_kin, E_field; σ_nuc, σ_surf; R_rate, R_bubble). |
 | **Falsify/validate** | Audit all equations for symbol consistency. |
 | **Simulation impact** | Enforce unique names in implementation. |
+| **Status (2026-12-30)** | **Formal names now disambiguate the overloaded symbols** — the taxonomy and the paper symbol map distinguish `E_eigen` / `E_field` / `E_kin`, `n_prin` / `n_dens`, and `R_rate` / `R_bubble` / `R_overlap_count`. Those names do not by themselves prove every draft surface uses a unique symbol. |
 
 ---
 
@@ -260,6 +276,7 @@
 | **Required assumption** | Combine with f_enhancement and density/volume; ensure product can reach observable rates. |
 | **Falsify/validate** | Full rate calculation R = n²⟨σv⟩×f_enhancement; compare to 1 reaction/s or similar. |
 | **Simulation impact** | Implement Gamow factor and thermal average; multiply by f_enhancement. |
+| **Status (2026-12-30)** | **Still an illustrative rate budget** — the paper keeps \(P_{\mathrm{bare}} \sim 10^{-85}\) and the \(10^3\)–\(10^5\) band. The product remains about \(10^{-80}\). The two-body bookkeeping conclusion keeps `EQ-OPEN-RATE-01` OPEN. |
 
 ---
 
@@ -275,6 +292,7 @@
 | **Required assumption** | Use 10–100 eV/atom as cap for mechanism outputs; require alternative for MeV-scale needs. |
 | **Falsify/validate** | Compare local energy density from Poisson–Schrödinger to 100 eV/atom. |
 | **Simulation impact** | Flag any mechanism output > 100 eV/atom as speculative. |
+| **Status (2026-12-30)** | **Cap remains an assumed bound** — 10–100 eV/atom is still the stated condensed-matter budget. Under that AX cap, Lean bounds the per-atom electron-capture form. `EQ-OPEN-EC-01` stays OPEN. |
 
 ---
 
@@ -290,6 +308,7 @@
 | **Required assumption** | Resolve IL-001 first; then recompute P = F/A for actual F, A. |
 | **Falsify/validate** | Use consistent F from IL-001. |
 | **Simulation impact** | Pressure in nanogap model uses F/A from Casimir module. |
+| **Status (2026-12-30)** | **Arithmetic now follows the corrected force; pressure is not measured** — with \(F \approx 1.3\,\mathrm{mN}\) and \(A=1\,\mu\mathrm{m}^2\), \(P=F/A \approx 1.3\,\mathrm{GPa}\). Canonical §2.5 states the corrected force and does not restate the older 0.1–1 GPa sentence. That pressure is ideal-plate geometry arithmetic, not a measured nanogap pressure. |
 
 ---
 

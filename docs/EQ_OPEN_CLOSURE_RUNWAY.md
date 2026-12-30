@@ -1,11 +1,13 @@
 # EQ-OPEN closure / falsification runway (Phase F draft)
 
+**Current status (2026-12-30):** companion markers are `0.4.4-beta`. The v0.4.4 closeout did not discharge any `EQ-OPEN-*` row. `lenr_proved` stays `false`. All five obligations remain **OPEN**.
+
 **Status:** draft science note only — **does not** discharge any `EQ-OPEN-*`  
 **Train:** v0.3.9-beta academic companion (docs)  
 **Hard line:** every row below stays **OPEN**; ledger twin `lenr_proved` stays **`false`**  
 **North star:** prove or disprove the Unified Theory / electro-nuclear collapse account against applied experimental data under UMLENR governance — never by aspiration or simulation-only Lean identities.
 
-This note drafts **what would later count** as affirmative discharge or negative discharge (falsification) for each open obligation. Closing a row requires a **separate** academic-review PR series with IR/Lean predicate updates, linked governed evidence, ledger + proof-matrix edits, and explicit human sign-off. See Lean `OpenQuestionBounds` / IR YAML (`EQ-OPEN-AFFIRM-01`): would-close-if lemmas and constructive/Decidable Eligible underwrites are bookkeeping, not nature proof — legacy numeric halves alone are **not** Eligible; `Eligible` records caller-asserted flags shaped like IR `still_missing` (not verified IR evidence), and even Eligible keeps `affirmativeUnderwriteLenrProved` / `lenr_proved` false.
+This note drafts **what would later count** as affirmative discharge or negative discharge (falsification) for each open obligation. Closing a row requires a **separate** academic-review PR series with IR/Lean predicate updates, linked governed evidence, ledger + proof-matrix edits, and explicit human sign-off. See Lean `OpenQuestionBounds` / IR YAML (`EQ-OPEN-AFFIRM-01`): would-close-if lemmas and constructive/Decidable Eligible underwrites are bookkeeping, not nature proof — legacy numeric halves alone are **not** Eligible; `Eligible` records caller-asserted flags shaped like IR `still_missing` (**≠ lab evidence**), and Eligible provenance / content-hash / typed-units remain **unbound** on AFFIRM. FORM-IMPORT evidence path (`ImportSource` + signed digest/unit/calibration gate) authenticates artifact assertion/provenance only (**≠** physical correctness; Synthetic excluded from empirical likelihood by construction) and does **not** bind Eligible or discharge `EQ-OPEN-*`. Even Eligible keeps `affirmativeUnderwriteLenrProved` / `lenr_proved` false.
 
 | Pointer | Artifact |
 |---------|----------|
@@ -29,7 +31,7 @@ This note drafts **what would later count** as affirmative discharge or negative
 
 ## Closure / falsification criteria (draft; status OPEN)
 
-Predicates align with Equation IR + Lean `OpenQuestionBounds` / `OpenObligations`. Units and Nat-scaled bookkeeping follow existing IR rows; lab evidence must map into those predicates with provenance, not free narrative.
+Predicates align with Equation IR + Lean `OpenQuestionBounds` / `OpenObligations`. Units and Nat-scaled bookkeeping follow existing IR rows; lab evidence must map into those predicates with provenance, content-hash, and typed units — not free narrative, and not by setting Eligible Bool flags alone.
 
 ### EQ-OPEN-MEV-01 (Q1 — MeV energy-partition channel)
 
@@ -300,6 +302,27 @@ Reviewer surfaces that **point at** this runway without changing status:
 | `discovery_grade_gap.py` / `sigma_distance.py` | Cite-gated σ_Q / pairing gap + quantitative shortfall bookkeeping (analytics only) |
 
 Cross-links never discharge an obligation. Prefer ≥5σ cite-gated heat MoE where YIELD heat claims underwrite closure (`EQ-OPEN-YIELD-01`); RAD/RATE/EC paths stay orthogonal to the calorimetry ≥5σ bar.
+
+## Joint observation MVP (Review 02 F05/F09/F10/F15 + R2-11; synthetic only)
+
+Unparks a **synthetic** shared event ledger before real measurement ingestion.
+Code: `backend/app/physics_engine/joint_observation_ledger.py` +
+`datasets/joint_observation_mvp.v1.json`. Tests:
+`tests/test_physics/test_joint_observation_mvp.py`.
+
+| Contract | Rule |
+|----------|------|
+| Shared latent event | Heat / He / radiation observations link via `event_id` |
+| Instrument nulls | `not_measured` / `missing` / `censored_below_lod` / `invalid` → typed null (**≠** 0) |
+| Exact vs empirical | Algebraic `identity_consistent` ≠ `empirically_equivalent(δ, [L,U])` |
+| H0 / H1 / H2 | Conventional null; named constrained candidate; unexplained discrepancy |
+| R2-11 wording | Hypothesized heat–helium accounting channel; one expected event ≠ detectability |
+| RAD (F10) | Detector null / lattice OR eligibility alone ≠ mechanism identification |
+
+**Does not count as closure:** synthetic fixture presence; exact residual=0;
+missing coerced to 0; RAD OR eligibility alone; scenario ranking labelled as a
+posterior. **Status:** all `EQ-OPEN-*` stay **OPEN**; `lenr_proved` **false**.
+Full joint inference / calibrated likelihood / real DAQ remain deferred.
 
 ## Out of scope for this note
 
