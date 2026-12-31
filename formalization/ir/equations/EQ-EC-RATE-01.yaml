@@ -26,3 +26,55 @@ adopted_value:
   boltzmannExponentFloor: 30000
   thermalExponentRoom: 30076923
 notes: "Room-temperature Boltzmann exponent floor matching taxonomy ~3e4 (Python SI at 300 K is ~3e7; floor remains valid). Proves thermal free EC is suppressed under stated numbers. Does not discharge EQ-OPEN-EC-01 or set lenr_proved."
+family: weak_ec
+fidelity_class: E2
+model_spec:
+  equation: \exp(-\Delta E / k_B T) \sim e^{-3\times 10^{4}}\ \Rightarrow\ \Gamma_{\mathrm{EC,thermal}}\approx
+    0
+  symbols:
+    Delta_E: 0.782 MeV EC threshold
+    k_B_T: thermal energy (~0.026 eV at room temperature)
+    Gamma_EC_thermal: thermal free-electron capture rate scale
+  si_units: dimensionless Boltzmann exponent (Nat)
+  valid_domain: electron energy at or above the kinematic threshold for capture bookkeeping
+  inputs:
+  - name: E_e
+    unit: eV
+    provenance_class: Simulated
+  - name: threshold
+    unit: eV
+    provenance_class: LiteratureSummary
+  outputs:
+  - name: sigma_ec
+    unit: m^2
+  assumptions:
+  - Fermi-theory envelopes are not condensed-matter EC proof.
+  free_or_fitted_parameters:
+  - G_F
+  lean_declaration:
+  - LenrFormal.WeakInteraction.kT_room_meV
+  - LenrFormal.WeakInteraction.thermalExponentRoom
+  - LenrFormal.WeakInteraction.boltzmannExponentFloor
+  - LenrFormal.WeakInteraction.thermal_exponent_room_from_inputs
+  - LenrFormal.WeakInteraction.thermal_boltzmann_exponent_meets_floor
+  - LenrFormal.WeakInteraction.thermal_ec_rate_negligible
+  - LenrFormal.WeakInteraction.lenr_proved_false
+  python_code_symbols:
+  - path: LENR_SIM_APP_v2/backend/app/physics/weak_interaction.py
+    symbol: calculate_weak_interaction_cross_section
+  dimensional_rule:
+    output: sigma_ec
+    expression: m^2
+  disagreements:
+  - EQ-WL-MASS-01 remains taxonomy only.
+  model_fidelity: core_pilot
+  empirical_support: not_a_closure_claim
+  source_domain_limits:
+  - electron energy at or above the kinematic threshold for capture bookkeeping
+  author_equations_vs_simulator_approximations:
+  - EQ-WL-MASS-01 remains taxonomy only.
+  equation_citations:
+  - paper_2_4
+  - paper_5A_4
+  identifiability_warnings:
+  - G_F

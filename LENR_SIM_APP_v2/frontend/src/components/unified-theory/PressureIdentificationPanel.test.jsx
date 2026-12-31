@@ -19,6 +19,12 @@ const FIELDS = {
     reference_source: 'IAPWS-IF97 region 4 (pure H2O); NIST steam tables agree',
   },
   phase: { classification: 'unknown' },
+  fluid_properties_used: {
+    fluid_density_kg_m3: 998,
+    dynamic_viscosity_pa_s: 0.001,
+    surface_tension_n_m: 0.072,
+    gas_type: 'deuterium',
+  },
 };
 
 describe('PressureIdentificationPanel', () => {
@@ -85,6 +91,11 @@ describe('PressureIdentificationPanel', () => {
       /not modelled \(solvent_isotope_not_modelled:d2o\)/i,
     );
     expect(screen.getByTestId('pressure-fields-phase')).toHaveTextContent('unknown');
+    expect(screen.getByTestId('pressure-fields-fluid-density')).toHaveTextContent('998 kg/m³');
+    expect(screen.getByTestId('pressure-fields-fluid-viscosity')).toHaveTextContent('0.001 Pa·s');
+    expect(screen.getByTestId('pressure-fields-fluid-tension')).toHaveTextContent('0.072 N/m');
+    expect(screen.getByTestId('pressure-fields-gas-fill')).toHaveTextContent('deuterium');
+    expect(screen.getByTestId('pressure-fields-fluid-table')).toHaveTextContent(/Vapor-pressure reference/);
     expect(screen.getByTestId('pressure-fields-fluid-table')).toHaveTextContent(/IAPWS-IF97/);
     expect(screen.getByTestId('pressure-fields-fluid-temperature')).toHaveTextContent('300 K');
     expect(screen.getByTestId('solvent-tag-not-isotope')).toHaveTextContent(

@@ -27,3 +27,52 @@ code_symbols:
     path: LENR_SIM_APP_v2/backend/app/physics/weak_interaction.py
     symbol: THRESHOLD_ELECTRON_MEV
 notes: "CODATA mass-defect threshold lock matching Python THRESHOLD_ELECTRON_MEV. Does not supply a condensed-matter path and does not discharge EQ-OPEN-EC-01."
+family: weak_ec
+fidelity_class: E2
+model_spec:
+  equation: \Delta E = (m_n - m_p - m_e)c^2 \approx 0.782\,\mathrm{MeV}
+  symbols:
+    Delta_E: electron-capture / inverse-beta threshold energy
+    m_n: neutron mass
+    m_p: proton mass
+    m_e: electron mass
+  si_units: eV (integer); 0.782 MeV = 782000 eV
+  valid_domain: electron energy at or above the kinematic threshold for capture bookkeeping
+  inputs:
+  - name: E_e
+    unit: eV
+    provenance_class: Simulated
+  - name: threshold
+    unit: eV
+    provenance_class: LiteratureSummary
+  outputs:
+  - name: sigma_ec
+    unit: m^2
+  assumptions:
+  - Fermi-theory envelopes are not condensed-matter EC proof.
+  free_or_fitted_parameters:
+  - G_F
+  lean_declaration:
+  - LenrFormal.WeakInteraction.threshold_eV
+  - LenrFormal.WeakInteraction.threshold_keV
+  - LenrFormal.WeakInteraction.threshold_is_782000_eV
+  - LenrFormal.WeakInteraction.threshold_eV_from_keV
+  python_code_symbols:
+  - path: LENR_SIM_APP_v2/backend/app/physics/weak_interaction.py
+    symbol: THRESHOLD_ELECTRON_MEV
+  dimensional_rule:
+    output: sigma_ec
+    expression: m^2
+  disagreements:
+  - EQ-WL-MASS-01 remains taxonomy only.
+  model_fidelity: core_pilot
+  empirical_support: not_a_closure_claim
+  source_domain_limits:
+  - electron energy at or above the kinematic threshold for capture bookkeeping
+  author_equations_vs_simulator_approximations:
+  - EQ-WL-MASS-01 remains taxonomy only.
+  equation_citations:
+  - widomlarsen2006
+  - paper_2_4
+  identifiability_warnings:
+  - G_F

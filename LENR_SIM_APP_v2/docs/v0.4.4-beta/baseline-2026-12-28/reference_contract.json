@@ -1,0 +1,95 @@
+{
+  "schema": "lenr-v044-reference-contract-v1",
+  "frozen_at": "2026-12-28",
+  "source_rev": "3327559b1cc649e4947070a766923bc1c0cebfe2",
+  "lenr_proved": false,
+  "eq_open_status": "all_five_OPEN",
+  "note": "Target contract for the v0.4.4-beta finalization. Additive to v0.4.4-beta-science-gate-1 and lenr-run-export-v1. Model output only; never a laboratory measurement.",
+  "run_record": {
+    "requested": "Inputs as the caller supplied them.",
+    "used": "Inputs the engine consumed, with each clamp or default named.",
+    "uncertainty_scope": "interval_contract scope of any attached band, or none.",
+    "execution_id": "Unique per execution. Distinct from the input-hash run_id.",
+    "parent_execution_id": "Execution this one recomputes or derives from, or null.",
+    "backend_revision": "git_sha from runtime_provenance_block.",
+    "dataset_version": "dataset_manifest_hash from runtime_provenance_block.",
+    "solver": "Solver actually used.",
+    "active_volume_m3": "Active volume used for event bookkeeping, or null.",
+    "exposure": {"elapsed_s": "Simulated duration.", "duty_fraction": "On-state fraction.", "rate_includes_duty": "True when the rate is already cycle-averaged."},
+    "seed": "Seed actually used by any stochastic step, or null.",
+    "provenance": "ImportSource and source references for the inputs."
+  },
+  "quantity_results": {
+    "response_key": "quantity_results",
+    "layout": {"schema": "quantity-results-v1", "semantics_revision": "v044-finalization-1", "execution_id": "string", "quantities": "map of quantity name to typed result", "scenarios": "list"},
+    "schema": "quantity-results-v1",
+    "semantics_revision": "v044-finalization-1",
+    "fields": ["value", "log10_value", "unit", "status", "model_id", "branch_id", "domain", "source", "input_ref", "eligible_for_comparison"],
+    "statuses": {
+      "finite": "Representable nonzero value.",
+      "exact_zero": "Supported calculation whose result is exactly zero.",
+      "underflow": "Positive value below double range; value is null and log10_value is finite.",
+      "missing_input": "A required input is absent.",
+      "unsupported_channel": "No supported channel for this host, isotope, or model.",
+      "out_of_domain": "Inputs lie outside the model's declared domain.",
+      "numerical_failure": "The calculation failed or produced a nonfinite result.",
+      "unavailable": "No eligible calculation exists."
+    },
+    "available_statuses": ["finite", "exact_zero", "underflow"],
+    "quantities": {
+      "reaction_rate": {"unit": "m^-3 s^-1", "legacy_key": "observables.reaction_rate", "primary_source": "reaction_rate_engine.bare_reference"},
+      "nuclear_heat": {"unit": "W", "legacy_key": "observables.excess_heat_watts", "primary_source": "event_ledger"},
+      "helium4_rate": {"unit": "s^-1", "legacy_key": "observables.helium4_rate", "primary_source": "event_ledger"},
+      "neutron_rate": {"unit": "s^-1", "legacy_key": "observables.neutron_rate", "primary_source": "event_ledger"}
+    },
+    "scenarios": "List of labelled non-primary results, each with scenario_id, kind, value, unit, model_id, and source.",
+    "scenario_kinds": ["legacy_shift", "enhanced_rate", "seed_scale", "default_input", "null_control", "response_curve", "deposition_scenario", "model_estimate"],
+    "legacy_compatibility": "An unavailable legacy observables key is omitted only after every consumer tolerates omission."
+  },
+  "event_ledger": {
+    "event_rate": "R * V * d",
+    "deposited_power": "R * V * d * E",
+    "rules": ["Apply duty once.", "A branch-specific rate already includes its branch.", "Emitted, collected, and registered counts stay separate.", "No eligible channel is unavailable, not zero."]
+  },
+  "planned_interfaces": {
+    "pair_factor": {"attribute": "ReactionSpec.pair_factor_m_minus_6", "args": ["n1_m3", "n2_m3"], "unit": "m^-6"},
+    "swartz_nanor": {"input": "conditions.electrode_area_cm2", "outputs": ["observables.input_power_W", "observables.input_power_density_W_cm2", "observables.cop"], "note": "Unavailable COP is null or absent."},
+    "run_identity": {"live_row": "row.run_id", "summary": "bayesian_summary.run_id"},
+    "oracle_lineage": {"key": "observations.observation_lineage", "shape": {"excess_power_W": {"import_source": "Simulated", "source_id": "string"}, "he4_atoms_per_s": {"import_source": "Simulated", "source_id": "string", "derived_from": "excess_power_W"}}},
+    "saturation_diagnostic": {"key": "success_odds_margins.enhancement_residual.is_diagnostic_only", "value": true},
+    "group_selection": {"tie_key": "applied_groups[].is_tie", "rule": "A tie is reported and the outcome does not depend on candidate order."},
+    "positive_deviation": {"module": "app.physics_engine.threshold_assessment", "function": "positive_deviation", "args": ["z", "threshold"], "rule": "z >= threshold"},
+    "solver_switch": {"module": "app.physics_engine.solver_switch_stability", "function": "assess_solver_switch", "args": ["sampled_mach", "refined_mach"], "returns": ["branch_stable", "unqualified_comparison_allowed", "sampled_mach", "refined_mach"]},
+    "equivalence": {"module": "app.physics_engine.joint_observation_ledger", "function": "equivalence_verdict", "args": ["interval_lo", "interval_hi", "delta"], "verdicts": ["equivalent", "unresolved", "outside_margin", "invalid"]},
+    "threshold_assessment": {
+      "module": "app.physics_engine.threshold_assessment",
+      "functions": {
+        "residual_margin": {"args": ["u_obs", "u_pred", "covariance", "k"], "returns": ["state", "variance", "u_r", "margin"], "invalid": "state invalid and margin null"},
+        "bound_contradiction": {"args": ["model_lower_bound", "model_upper_bound", "observed"], "returns": ["contradiction", "reason"]},
+        "poisson_upper_limit": {"args": ["observed_counts", "background", "confidence", "efficiency", "live_s"], "returns": ["upper_detected_mean", "upper_emission_rate_per_s"]}
+      }
+    },
+    "benchmark_template": {"record_kind_key": "record_kind", "record_kind": "template", "note": "Top-level envelope key; results carries no observables and claim_tiers_present is empty."},
+    "csv_export": {"columns": ["fusion_rate", "fusion_rate_status", "fusion_rate_unit", "fusion_rate_model_id", "execution_id"]}
+  },
+  "model_choices": {
+    "overlap_radius_m": 5e-15,
+    "overlap_comparator": "P = gammainc(3, 2 r0 / a)",
+    "equivalence_tables": "formalization/ir/boundary/<model>.json for composition, phonon, branching, yield, and decision; decision lists hypotheses",
+    "uncalibrated_scalings": {
+      "iwamura_transmutation": "conc_factor * 1e6",
+      "swartz_nanor": "1 + oop_response * 100",
+      "hagelstein_phonon": "BRANCHING_TO_ENHANCEMENT and N_phonons cap",
+      "non_equilibrium_thermo": "COP reported as enhancement"
+    }
+  },
+  "reference_cases": {
+    "pd_d": {"material": {"host_material": "palladium", "reactant": "deuterium"}, "lattice": {"loading_ratio": 0.9}},
+    "ni_h_unsupported": {"material": {"host_material": "nickel", "reactant": "hydrogen"}, "lattice": {"loading_ratio": 0.9}, "use_theory_pipeline": true},
+    "copper": {"material": {"host_material": "copper", "reactant": "hydrogen"}, "lattice": {"loading_ratio": 0.9}},
+    "zero_loading": {"material": {"host_material": "palladium", "reactant": "deuterium"}, "lattice": {"loading_ratio": 0.0}},
+    "missing_detector_efficiency": {"material": {"host_material": "palladium", "reactant": "deuterium"}, "lattice": {"loading_ratio": 0.9}, "gamma_cps_ul": 0.001, "he4_atoms_per_s": 1e11, "gamma_efficiency": null},
+    "forced_solver_failure": {"material": {"host_material": "palladium", "reactant": "deuterium"}, "lattice": {"loading_ratio": 0.9}, "fault": "rate_engine_exception"}
+  },
+  "common_request": {"environmental": {"temperature": 300.0, "pressure": 101325.0}, "time_steps": 10, "total_time": 1.0, "active_volume_m3": 1e-6, "duty_fraction": 1.0}
+}

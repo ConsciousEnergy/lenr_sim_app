@@ -15,3 +15,50 @@ lean_decls:
 adopted_value:
   Q_MeV: 23.8
 notes: "Standard mass-defect identity used by Miles conversion."
+family: heat_helium_yield
+fidelity_class: E2
+model_spec:
+  equation: Q(D+D->4He) ≈ 23.8 MeV
+  symbols:
+    Q: reaction Q-value
+  si_units: MeV
+  valid_domain: duty in [0, 1]; deposited energy <= released energy for 0 <= eta <= 1
+  inputs:
+  - name: P_W
+    unit: W
+    provenance_class: Simulated
+  - name: Q_J
+    unit: J
+    provenance_class: LiteratureSummary
+  outputs:
+  - name: Ndot_He
+    unit: s^-1
+  assumptions:
+  - Miles conversion is an identity at 23.8 MeV, not integrated-yield closure.
+  - Cycles, Hz, seconds, and event counts stay separate units.
+  free_or_fitted_parameters:
+  - duty cycle
+  - channel Q
+  lean_declaration:
+  - LenrFormal.Miles.q_adopted_keV
+  python_code_symbols:
+  - path: LENR_SIM_APP_v2/backend/app/physics_engine/constants.py
+    symbol: PHYSICAL_CONSTANTS
+  dimensional_rule:
+    output: Ndot_He
+    expression: P_W / Q_J
+  disagreements:
+  - Independent conversion 2627e8 rounds to the 2.63e11 governance value (2627/10 = 262 remainder 7).
+  - consistency_calculator.py and bubble_simulated_duration.py are unmapped.
+  model_fidelity: core_pilot
+  empirical_support: not_a_closure_claim
+  source_domain_limits:
+  - duty in [0, 1]; deposited energy <= released energy for 0 <= eta <= 1
+  author_equations_vs_simulator_approximations:
+  - Independent conversion 2627e8 rounds to the 2.63e11 governance value (2627/10 = 262 remainder 7).
+  - consistency_calculator.py and bubble_simulated_duration.py are unmapped.
+  equation_citations:
+  - nuclear_mass_tables
+  identifiability_warnings:
+  - duty cycle
+  - channel Q

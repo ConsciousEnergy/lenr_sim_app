@@ -17,3 +17,47 @@ lean_decls:
   - "LenrFormal.WorkingHypothesisBounds.fcDerivedRatio"
   - "LenrFormal.WorkingHypothesisBounds.fcGammaBranchingMilli"
 notes: "Composition of EQ-WH-PART-01 remainder, EQ-WH-FC-01 gamma-branching / ratio bounds, and EQ-RATE-2B-NC-01: the three open predicates stay undischarged. Not a nature theorem."
+family: working_hypothesis
+fidelity_class: E1
+model_spec:
+  equation: \mathrm{WH\text{-}ENP\text{-}01\ v2\ bounds}\nvdash Q_1\land Q_2\land Q_3\ \mathrm{closed}
+  symbols:
+    WH_ENP_01_v2: coupled working hypothesis with FC / partition / Dicke-count / engine-cap bounds
+  si_units: dimensionless
+  valid_domain: working-hypothesis bookkeeping; does not close EQ-OPEN rows
+  inputs:
+  - name: S
+    unit: '1'
+    provenance_class: Simulated
+  outputs:
+  - name: P_N
+    unit: '1'
+  assumptions:
+  - Working-hypothesis bounds are honesty locks.
+  free_or_fitted_parameters:
+  - Huang-Rhys S
+  - Dicke volume
+  lean_declaration:
+  - LenrFormal.WorkingHypothesisBounds.wh_v2_does_not_discharge_open_obligations
+  - LenrFormal.WorkingHypothesisBounds.fcDerivedRatio
+  - LenrFormal.WorkingHypothesisBounds.fcGammaBranchingMilli
+  python_code_symbols:
+  - path: LENR_SIM_APP_v2/backend/app/physics_engine/many_body/wh_bounds.py
+    symbol: franck_condon_tail
+  - path: LENR_SIM_APP_v2/backend/app/physics_engine/working_hypothesis.py
+    symbol: compute_working_hypothesis
+  dimensional_rule:
+    output: P_N
+    expression: '1'
+  disagreements: []
+  model_fidelity: core_pilot
+  empirical_support: not_a_closure_claim
+  source_domain_limits:
+  - working-hypothesis bookkeeping; does not close EQ-OPEN rows
+  author_equations_vs_simulator_approximations: []
+  equation_citations:
+  - hagelstein2025
+  - takahashi2016
+  identifiability_warnings:
+  - Huang-Rhys S
+  - Dicke volume

@@ -18,3 +18,48 @@ lean_decls:
   - "LenrFormal.WorkingHypothesis.derived_ratio_below_target"
   - "LenrFormal.WorkingHypothesis.derived_ratio_does_not_close_q2"
 notes: "Harmonic phonon DOS vanishes at 23.8 MeV. Derived bound fails the 10^11 target. Assumed branching stays scenario input."
+family: working_hypothesis
+fidelity_class: E1
+model_spec:
+  equation: (\Gamma_{\mathrm{ph}}/\Gamma_{\gamma})_{\mathrm{harmonic}}=0<10^{11}
+  symbols:
+    Gamma_ph: lattice/phonon width
+    Gamma_gamma: E1 photon width
+  si_units: dimensionless
+  valid_domain: working-hypothesis bookkeeping; does not close EQ-OPEN rows
+  inputs:
+  - name: S
+    unit: '1'
+    provenance_class: Simulated
+  outputs:
+  - name: P_N
+    unit: '1'
+  assumptions:
+  - Working-hypothesis bounds are honesty locks.
+  free_or_fitted_parameters:
+  - Huang-Rhys S
+  - Dicke volume
+  lean_declaration:
+  - LenrFormal.WorkingHypothesis.derivedRatio
+  - LenrFormal.WorkingHypothesis.derived_ratio_below_target
+  - LenrFormal.WorkingHypothesis.derived_ratio_does_not_close_q2
+  python_code_symbols:
+  - path: LENR_SIM_APP_v2/backend/app/physics_engine/working_hypothesis.py
+    symbol: compute_working_hypothesis
+  - path: LENR_SIM_APP_v2/backend/app/physics_engine/open_questions.py
+    symbol: build_open_questions
+  dimensional_rule:
+    output: P_N
+    expression: '1'
+  disagreements: []
+  model_fidelity: core_pilot
+  empirical_support: not_a_closure_claim
+  source_domain_limits:
+  - working-hypothesis bookkeeping; does not close EQ-OPEN rows
+  author_equations_vs_simulator_approximations: []
+  equation_citations:
+  - hagelstein2025
+  - paper_5A_2
+  identifiability_warnings:
+  - Huang-Rhys S
+  - Dicke volume

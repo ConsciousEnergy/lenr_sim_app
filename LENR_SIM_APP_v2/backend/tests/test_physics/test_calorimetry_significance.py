@@ -295,7 +295,7 @@ def test_deninno_instrument_precision_exploratory_only() -> None:
 
 
 def test_kasagi_nicu_same_results_envelope_pairing_can_discover() -> None:
-    """NiCu results carry q_ex_w + sigma_Q_W together → pairing verified."""
+    """NiCu pairing is the explicit catalog pairing record, pending D4."""
     nicu = next(
         row
         for row in iccf27_literature_records()
@@ -315,7 +315,7 @@ def test_kasagi_nicu_same_results_envelope_pairing_can_discover() -> None:
 
 
 def test_kasagi_ni_control_same_results_envelope_pairing_can_discover() -> None:
-    """Ni control shares Kasagi radiant MoE; results envelope verifies Q↔σ pairing.
+    """Ni control shares the Kasagi study and the explicit pairing record.
 
     Analytics discovery_grade_eligible may clear; honesty locks stay false/OPEN.
     """

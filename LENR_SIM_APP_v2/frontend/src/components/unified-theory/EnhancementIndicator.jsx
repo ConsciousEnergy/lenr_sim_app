@@ -23,6 +23,8 @@ import {
 import {
   deriveTopMechanismChips,
   formatScreeningLicenseBrief,
+  screeningOmissionLabel,
+  screeningOmissionReason,
 } from '../../utils/appliedScreeningDisplay';
 import { formatReactionIdentity, reactionIdentityFromRun } from '../../utils/reactionIdentity';
 
@@ -37,10 +39,9 @@ export default function EnhancementIndicator({ simulationData, parameters }) {
     const statusKey = deriveEnhancementStatusKey(peakEnhancement, screeningLicensed);
     const color = enhancementStatusColor(statusKey);
 
-    const breakdown = simulationData.peak_conditions?.enhancement_breakdown || {};
-    const exploratoryPeak = breakdown.total ?? peakEnhancement;
     const mechanisms = deriveTopMechanismChips(simulationData);
     const licenseBrief = formatScreeningLicenseBrief(simulationData);
+    const omissionLabel = screeningOmissionLabel(screeningOmissionReason(simulationData));
 
     return {
       ...scale,
@@ -48,8 +49,7 @@ export default function EnhancementIndicator({ simulationData, parameters }) {
       statusKey,
       color,
       mechanisms,
-      screeningLicensed,
-      exploratoryPeak,
+      omissionLabel,
       licenseBrief,
       material: parameters?.hostMaterial || 'palladium',
       reactant: parameters?.reactant || 'deuterium',
@@ -129,17 +129,18 @@ export default function EnhancementIndicator({ simulationData, parameters }) {
           </Typography>
         </Tooltip>
       </Box>
-      {!enhancementMetrics.screeningLicensed && (
+      {enhancementMetrics.omissionLabel && (
         <Box sx={{ mt: 1, display: 'flex', gap: 1, flexWrap: 'wrap', alignItems: 'center' }}>
           <Chip
             size="small"
             color="warning"
-            label="Screening approximation unavailable"
-          />
-          <Chip
-            size="small"
-            variant="outlined"
-            label={`Exploratory sensitivity (total): ${Number(enhancementMetrics.exploratoryPeak).toExponential(2)}×`}
+            label={enhancementMetrics.omissionLabel}
+            data-testid="screening-omission-chip"
+            sx={{
+              maxWidth: '100%',
+              height: 'auto',
+              '& .MuiChip-label': { whiteSpace: 'normal', py: 0.25 },
+            }}
           />
         </Box>
       )}

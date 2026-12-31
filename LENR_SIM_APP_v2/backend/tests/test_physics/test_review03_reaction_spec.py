@@ -115,6 +115,18 @@ def test_pair_density_uses_kronecker_delta() -> None:
     ],
 )
 def test_loaded_isotope_alone_selects_channel(host: str, reactant, reaction_id: str) -> None:
+    if host == "unobtainium":
+        with pytest.raises(ValueError):
+            MaterialProperties.from_name(host)
+        identity = build_reaction_identity(
+            host_material=host,
+            reactant=reactant.name,
+            loaded_number_density_m3=1e27,
+        )
+        assert identity.spec.reaction_id == reaction_id
+        assert identity.as_dict()["channel_selected_by"] == "loaded_isotope"
+        assert identity.host_material == host
+        return
     identity = resolve_reaction_identity(_config(host, reactant))
     assert identity.spec.reaction_id == reaction_id
     assert identity.as_dict()["channel_selected_by"] == "loaded_isotope"

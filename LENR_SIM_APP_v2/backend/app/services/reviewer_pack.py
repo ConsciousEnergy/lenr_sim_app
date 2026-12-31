@@ -217,13 +217,37 @@ def _experiment_fields(row: Dict[str, Any]) -> Dict[str, Any]:
         row.get("parameters") if isinstance(row.get("parameters"), dict) else {},
         row.get("results") if isinstance(row.get("results"), dict) else {},
     )
-    moe_columns = literature_moe_columns_from_record(
-        {
-            **row,
-            "parameters": parameters,
-            "results": results,
-        }
-    )
+    overlay = row.get("literature_overlay")
+    if not isinstance(overlay, dict):
+        overlay = results.get("literature_overlay") if isinstance(results.get("literature_overlay"), dict) else None
+    if isinstance(overlay, dict):
+        results["literature_overlay"] = dict(overlay)
+        if overlay.get("pairing_record") is not None:
+            parameters.setdefault("pairing_record", overlay.get("pairing_record"))
+            results.setdefault("pairing_record", overlay.get("pairing_record"))
+        # Overlay calorimetry stays beside the simulation prediction.
+        moe_source = {**row, "parameters": parameters, "results": results}
+        for key in (
+            "sigma_Q_W",
+            "moe_provenance",
+            "moe_citation_keys",
+            "moe_notes",
+            "moe_sigma_q_pairing_verified",
+            "s_heat",
+            "pairing_record",
+        ):
+            if overlay.get(key) is not None and moe_source.get(key) is None:
+                moe_source[key] = overlay.get(key)
+        row = {**row, **{k: moe_source[k] for k in moe_source if k not in {"parameters", "results"}}}
+    moe_record = {
+        **row,
+        "parameters": parameters,
+        "results": results,
+    }
+    if isinstance(overlay, dict) and overlay.get("excess_heat_watts") is not None:
+        # Score literature Q against sigma without rewriting the simulation watt.
+        moe_record["excess_heat_watts"] = overlay.get("excess_heat_watts")
+    moe_columns = literature_moe_columns_from_record(moe_record)
     results = merge_bayesian_into_results(results, moe_columns)
     # Pack imports are model outputs — never discovery of LENR.
     results["lenr_proved"] = False
@@ -257,8 +281,12 @@ def _experiment_fields(row: Dict[str, Any]) -> Dict[str, Any]:
         "source": row.get("source"),
         "source_url": row.get("source_url"),
         "material": row.get("material") or "palladium",
-        "temperature_k": float(row.get("temperature_k") or 300.0),
-        "pressure_bar": float(row.get("pressure_bar") or 1.0),
+        "temperature_k": (
+            None if row.get("temperature_k") is None else float(row.get("temperature_k"))
+        ),
+        "pressure_bar": (
+            None if row.get("pressure_bar") is None else float(row.get("pressure_bar"))
+        ),
         "loading_ratio": row.get("loading_ratio"),
         "defect_density": row.get("defect_density"),
         "driving_frequency_khz": row.get("driving_frequency_khz"),
@@ -305,17 +333,27 @@ def _experiment_fields(row: Dict[str, Any]) -> Dict[str, Any]:
 def _theory_run_fields(row: Dict[str, Any]) -> Dict[str, Any]:
     fields: Dict[str, Any] = {
         "session_id": row.get("session_id"),
-        "temperature_k": float(row.get("temperature_k") or 300.0),
+        "temperature_k": (
+            None if row.get("temperature_k") is None else float(row.get("temperature_k"))
+        ),
         "loading_ratio": float(row.get("loading_ratio") or 0.9),
-        "pressure_pa": float(row.get("pressure_pa") or 101325.0),
+        "pressure_pa": (
+            None if row.get("pressure_pa") is None else float(row.get("pressure_pa"))
+        ),
         "electron_density": float(row.get("electron_density") or 6.8e28),
         "conditions": row.get("conditions") if isinstance(row.get("conditions"), dict) else {},
         "enabled_theories": row.get("enabled_theories") if isinstance(row.get("enabled_theories"), list) else [],
         "theory_scores": row.get("theory_scores") if isinstance(row.get("theory_scores"), dict) else {},
-        "combined_enhancement": float(row.get("combined_enhancement") or 1.0),
-        "total_energy_watts": float(row.get("total_energy_watts") or 0.0),
+        "combined_enhancement": (
+            None if row.get("combined_enhancement") is None else float(row.get("combined_enhancement"))
+        ),
+        "total_energy_watts": (
+            None if row.get("total_energy_watts") is None else float(row.get("total_energy_watts"))
+        ),
         "top_theory_id": row.get("top_theory_id"),
-        "top_theory_score": float(row.get("top_theory_score") or 0.0),
+        "top_theory_score": (
+            None if row.get("top_theory_score") is None else float(row.get("top_theory_score"))
+        ),
         "validation_summary": row.get("validation_summary") if isinstance(row.get("validation_summary"), dict) else {},
     }
     created_at = _parse_dt(row.get("created_at"))

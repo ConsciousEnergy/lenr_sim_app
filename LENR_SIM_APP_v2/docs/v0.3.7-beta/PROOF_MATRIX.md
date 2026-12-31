@@ -3,6 +3,8 @@
 Crosswalk of claim status across **natural language**, **Markdown**, **JSON** /
 **YAML**, **LaTeX**, and **Lean**. Nothing here closes an `EQ-OPEN-*` obligation.
 
+**Current status (2026-12-30):** companion markers stay **`0.4.4-beta`**. `lenr_proved` stays false. All five `EQ-OPEN-*` rows stay **OPEN**. The v0.4.4 closeout did not raise a claim tier and did not change a proof-status cell in this matrix. Historical sections that name the 0.4.3 train stay as the record of those PRs.
+
 | Layer | Artifact |
 |-------|----------|
 | NL + Markdown narrative | [PHYSICS_MATURITY_LEDGER.md](./PHYSICS_MATURITY_LEDGER.md) |

@@ -250,9 +250,9 @@ class StellarScalingMHDTheory:
             is_applicable=applicable,
             confidence=float(confidence),
             references=[
-                "Parkin & Pudritz (2004) astro-ph/0410075",
-                "Shercliff J.A. (1953) Proc. Camb. Phil. Soc. 49, 136",
-                "Pouquet A. et al. (1976) J. Fluid Mech. 77, 321",
+                "Parkin & Pudritz (2004) astro-ph/0410075 — parkin2004",
+                "Shercliff J.A. (1953) Proc. Camb. Phil. Soc. 49, 136 — shercliff1953",
+                "Pouquet A. et al. (1976) J. Fluid Mech. 77, 321 — pouquet1976",
             ],
             evidence_class="cross_regime_extrapolation",
             reproducibility_tier="exploratory",
@@ -284,8 +284,8 @@ class StellarScalingMHDTheory:
             description=self.description,
             configurable_parameters=self.configurable_parameters,
             references=[
-                "Parkin & Pudritz (2004) astro-ph/0410075",
-                "Shercliff J.A. (1953) Proc. Camb. Phil. Soc. 49, 136",
+                "Parkin & Pudritz (2004) astro-ph/0410075 — parkin2004",
+                "Shercliff J.A. (1953) Proc. Camb. Phil. Soc. 49, 136 — shercliff1953",
             ],
             category="context_line",
         )

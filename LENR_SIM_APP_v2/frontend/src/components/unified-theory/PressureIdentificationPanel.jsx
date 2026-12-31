@@ -137,7 +137,39 @@ export default function PressureIdentificationPanel({ simulationData }) {
               testId="pressure-fields-vapor"
             />
             <FieldLine
-              label="Fluid-property table"
+              label="ODE fluid density"
+              value={
+                fields.fluid_properties_used?.fluid_density_kg_m3 == null
+                  ? 'unspecified'
+                  : `${fields.fluid_properties_used.fluid_density_kg_m3} kg/m³`
+              }
+              testId="pressure-fields-fluid-density"
+            />
+            <FieldLine
+              label="ODE dynamic viscosity"
+              value={
+                fields.fluid_properties_used?.dynamic_viscosity_pa_s == null
+                  ? 'unspecified'
+                  : `${fields.fluid_properties_used.dynamic_viscosity_pa_s} Pa·s`
+              }
+              testId="pressure-fields-fluid-viscosity"
+            />
+            <FieldLine
+              label="ODE surface tension"
+              value={
+                fields.fluid_properties_used?.surface_tension_n_m == null
+                  ? 'unspecified'
+                  : `${fields.fluid_properties_used.surface_tension_n_m} N/m`
+              }
+              testId="pressure-fields-fluid-tension"
+            />
+            <FieldLine
+              label="ODE gas fill"
+              value={fields.fluid_properties_used?.gas_type || 'unspecified'}
+              testId="pressure-fields-gas-fill"
+            />
+            <FieldLine
+              label="Vapor-pressure reference"
               value={fields.vapor?.reference_source || 'unspecified'}
               testId="pressure-fields-fluid-table"
             />

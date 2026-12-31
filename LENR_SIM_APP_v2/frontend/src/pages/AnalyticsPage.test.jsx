@@ -70,6 +70,7 @@ jest.mock('../services/analyticsApi', () => ({
           temperature_k: 300,
           pressure_bar: 1.01,
           excess_heat_watts: 0,
+          fusion_rate: null,
           created_at: '2026-08-24T00:00:00Z',
           source: 'simulation_campaign',
           sourceClass: 'Campaign',
@@ -119,6 +120,7 @@ jest.mock('../services/analyticsApi', () => ({
           temperature_k: 300,
           pressure_bar: 1.0,
           excess_heat_watts: 0,
+          fusion_rate: 0,
           created_at: '2026-08-24T00:00:00Z',
           source: 'Published Research',
           is_baseline: true,
@@ -140,6 +142,14 @@ jest.mock('../services/analyticsApi', () => ({
           log10EnhancementRaw: 18.4,
           energy_output_kev: null,
           excessHeatWatts: 0.012,
+          fusion_rate: null,
+          results: {
+            quantity_results: {
+              quantities: {
+                reaction_rate: { status: 'underflow', value: null, log10_value: -235.82 },
+              },
+            },
+          },
           created_at: '2026-08-24T00:00:00Z',
           source: 'auto_persist',
           sourceClass: 'Auto',
@@ -192,8 +202,9 @@ jest.mock('../services/analyticsApi', () => ({
           ci_method: 'percentile_2.5_97.5',
           claim_tier: 'validated_lenr_mechanism',
         },
+        hagelstein_phonon: { n: 2, mean_final_score: 0.33, ci_lo: 0.30, ci_hi: 0.35 },
       },
-      ranked_theory_ids: ['electron_screening'],
+      ranked_theory_ids: ['electron_screening', 'hagelstein_phonon'],
     }),
     parameterSweep: jest.fn().mockResolvedValue({
       sweep_param: 'loading_ratio',
@@ -442,6 +453,8 @@ describe('AnalyticsPage honest metrics', () => {
     expect(screen.getByTestId('association-history-caption')).toHaveTextContent(/not a laboratory/);
     expect(screen.getByTestId('association-history-caption')).toHaveTextContent(/governance ceiling/);
     expect(screen.getByTestId('association-history-caption')).toHaveTextContent(/Power \(W\)/);
+    expect(screen.getByTestId('association-history-caption')).toHaveTextContent(/excluded from that mean/);
+    expect(screen.getByTestId('association-history-caption')).toHaveTextContent(/older stored runs/);
     expect(screen.getByText('62%')).toBeInTheDocument();
     expect(screen.getByText('miles heat helium')).toBeInTheDocument();
     expect(screen.getAllByText('miles-1993').length).toBeGreaterThanOrEqual(1);
@@ -456,6 +469,10 @@ describe('AnalyticsPage honest metrics', () => {
     const powerCells = screen.getAllByTestId('history-power-watts');
     expect(powerCells.some((cell) => cell.textContent === '0.012')).toBe(true);
     expect(powerCells.some((cell) => cell.textContent === '—')).toBe(true);
+    const fusionCells = screen.getAllByTestId('history-fusion-rate');
+    expect(fusionCells.some((cell) => cell.textContent === 'unavailable')).toBe(true);
+    expect(fusionCells.some((cell) => cell.textContent === '0')).toBe(true);
+    expect(fusionCells.some((cell) => /underflow/.test(cell.textContent || ''))).toBe(true);
 
     const checkboxes = screen.getAllByRole('checkbox');
     await userEvent.click(checkboxes[1]);
@@ -482,11 +499,15 @@ describe('AnalyticsPage honest metrics', () => {
       'five_factor_gm_x_claim_tier'
     );
     expect(screen.getByTestId('sensitivity-note-chip')).toHaveTextContent(
-      /persisted sensitivity = 0.5 unless live/i
+      /persisted sensitivity: not computed/i
     );
     expect(screen.getByTestId('overlay-n-chip')).toHaveTextContent('N=2');
     expect(screen.getByTestId('score-n-electron_screening')).toHaveTextContent('N=2');
-    expect(screen.getByTestId('score-ci-electron_screening')).toHaveTextContent('CI 40–44%');
+    expect(screen.getByTestId('score-ci-electron_screening')).toHaveTextContent('Spread 40–44%');
+    expect(screen.getByTestId('score-sens-electron_screening')).toHaveTextContent('Sens: not computed');
+    expect(screen.getByTestId('score-association-hagelstein_phonon')).toHaveTextContent('not scored');
+    expect(screen.queryByTestId('score-ci-hagelstein_phonon')).toBeNull();
+    expect(screen.getByTestId('association-rank-row-hagelstein_phonon')).not.toHaveTextContent('30–35%');
     expect(screen.getByTestId('ranking-advanced-reviewer')).toBeInTheDocument();
     await userEvent.click(
       screen.getByText(/Advanced: parameter sweep & validation/i),

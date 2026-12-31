@@ -1,5 +1,5 @@
 id: EQ-NAIVE-GN-01
-latex: "floor((1/2)^n) = 0 for n >= 1 in Nat"
+latex: "\\log_{10}(g^{N}) = N \\log_{10} g \\ll 0 \\text{ for } g = 10^{-4}"
 symbols:
   g: "naive coupling < 1"
   N: "phonon order"
@@ -13,7 +13,56 @@ citation_keys:
   - hagelstein2025
 lean_target: "LenrFormal.Phonon"
 lean_decls:
-  - "LenrFormal.Phonon.naiveHalfPowFloor"
+  - "LenrFormal.Phonon.naiveGNLog10Milli"
   - "LenrFormal.Phonon.naive_gN_fails_n1"
   - "LenrFormal.Phonon.naive_gN_fails_n40"
+  - "LenrFormal.Phonon.naive_gN_far_below_minus_100"
 notes: "Naive independent multi-phonon pathway is negligible. Alias of EQ-PHONON-NAIVE-01."
+family: phonon_mev_gap
+fidelity_class: E3
+model_spec:
+  equation: \log_{10}(g^{N}) = N \log_{10} g \ll 0 \text{ for } g = 10^{-4}
+  symbols:
+    g: naive coupling < 1
+    N: phonon order
+  si_units: dimensionless
+  valid_domain: positive phonon energy; naive independent-phonon product only
+  inputs:
+  - name: Q
+    unit: eV
+    provenance_class: LiteratureSummary
+  - name: hbar_omega
+    unit: eV
+    provenance_class: Simulated
+  outputs:
+  - name: N_phonon
+    unit: '1'
+  assumptions:
+  - N = Q / (hbar omega) is kinematics, not a discharge of EQ-OPEN-MEV-01.
+  free_or_fitted_parameters:
+  - phonon frequency
+  - coupling g
+  lean_declaration:
+  - LenrFormal.Phonon.naiveGNLog10Milli
+  - LenrFormal.Phonon.naive_gN_fails_n1
+  - LenrFormal.Phonon.naive_gN_fails_n40
+  - LenrFormal.Phonon.naive_gN_far_below_minus_100
+  python_code_symbols:
+  - path: LENR_SIM_APP_v2/backend/app/physics_engine/theories/hagelstein_phonon.py
+    symbol: phonon_energy_accounting
+  - path: LENR_SIM_APP_v2/backend/app/physics_engine/open_questions.py
+    symbol: _phonon_order
+  dimensional_rule:
+    output: N_phonon
+    expression: Q / hbar_omega
+  disagreements: []
+  model_fidelity: core_pilot
+  empirical_support: not_a_closure_claim
+  source_domain_limits:
+  - positive phonon energy; naive independent-phonon product only
+  author_equations_vs_simulator_approximations: []
+  equation_citations:
+  - hagelstein2025
+  identifiability_warnings:
+  - phonon frequency
+  - coupling g

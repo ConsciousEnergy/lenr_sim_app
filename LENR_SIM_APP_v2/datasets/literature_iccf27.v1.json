@@ -12,7 +12,9 @@
       "arxiv": "2509.13847",
       "claim_tag": "EMP",
       "reactant": "hydrogen",
-      "open_question_ids": ["EQ-OPEN-YIELD-01"],
+      "open_question_ids": [
+        "EQ-OPEN-YIELD-01"
+      ],
       "created_at_offset_days": 115,
       "name": "Kasagi NiCu radiant calorimetry (2026)",
       "description": "Radiation calorimetry of NiCu multilayer films during H2 desorption. Model-free spectral integral; Q_ex ≈ 1.1 W; sustained ≥215 h.",
@@ -41,9 +43,214 @@
       "sigma_Q_W": 0.08,
       "sigma_Q_systematic_W": null,
       "moe_provenance": "literature_reported",
-      "moe_citation_keys": ["kasagi2026"],
+      "moe_citation_keys": [
+        "kasagi2026"
+      ],
       "moe_notes": "Kasagi et al. report typical uncertainty in Q_ex ~0.08 W (1σ) for radiant spectral calorimetry (JCMNS 41 / arXiv:2509.13847). EMP only; does not close EQ-OPEN-YIELD-01 or prove LENR.",
-      "results": {"q_ex_w": 1.1, "spectrum_peak_eV": 0.2, "gray_body": false, "sigma_Q_W": 0.08}
+      "results": {
+        "q_ex_w": 1.1,
+        "spectrum_peak_eV": 0.2,
+        "gray_body": false,
+        "sigma_Q_W": 0.08,
+        "pairing_record": {
+          "run_or_condition_id": "kasagi-nicu-radiant-fig5-summary",
+          "study_id": "10.70923/001c.163335",
+          "q_field": "results.q_ex_w",
+          "sigma_field": "results.sigma_Q_W",
+          "note": "Historical analytics pairing retained pending D4. Typical 0.08 W is not a point-specific episode uncertainty. duration_seconds 774000 is the 215 h Fig. 6 series, not a separate Fig. 5 duration."
+        }
+      },
+      "moe_sigma_q_pairing_verified": true,
+      "pairing_record": {
+        "run_or_condition_id": "kasagi-nicu-radiant-fig5-summary",
+        "study_id": "10.70923/001c.163335",
+        "q_field": "results.q_ex_w",
+        "sigma_field": "results.sigma_Q_W",
+        "note": "Historical analytics pairing retained pending D4. Typical 0.08 W is not a point-specific episode uncertainty. duration_seconds 774000 is the 215 h Fig. 6 series, not a separate Fig. 5 duration."
+      },
+      "study_id": "10.70923/001c.163335",
+      "import_source": "LiteratureSummary",
+      "field_provenance": {
+        "created_at_offset_days": {
+          "import_source": "Synthetic",
+          "unit": "d",
+          "citation_key": "kasagi2026",
+          "locator": "catalog seed; not a cited measurement",
+          "uncertainty": null,
+          "uncertainty_status": "not_reported",
+          "usable_for": [],
+          "source_verified": false
+        },
+        "temperature_k": {
+          "import_source": "LiteratureSummary",
+          "unit": "K",
+          "citation_key": "kasagi2026",
+          "locator": "catalog row; locator not recovered in this slice",
+          "uncertainty": null,
+          "uncertainty_status": "not_reported",
+          "usable_for": [
+            "scenario_input"
+          ],
+          "source_verified": false
+        },
+        "pressure_bar": {
+          "import_source": "LiteratureSummary",
+          "unit": "bar",
+          "citation_key": "kasagi2026",
+          "locator": "catalog row; locator not recovered in this slice",
+          "uncertainty": null,
+          "uncertainty_status": "not_reported",
+          "usable_for": [
+            "scenario_input"
+          ],
+          "source_verified": false
+        },
+        "loading_ratio": {
+          "import_source": "LiteratureSummary",
+          "unit": "D/M or H/M",
+          "citation_key": "kasagi2026",
+          "locator": "catalog row; locator not recovered in this slice",
+          "uncertainty": null,
+          "uncertainty_status": "not_reported",
+          "usable_for": [
+            "scenario_input"
+          ],
+          "source_verified": false
+        },
+        "parameters.h2_absorb_pressure_pa": {
+          "import_source": "LiteratureSummary",
+          "unit": "1",
+          "citation_key": "kasagi2026",
+          "locator": "catalog row; locator not recovered in this slice",
+          "uncertainty": null,
+          "uncertainty_status": "not_reported",
+          "usable_for": [
+            "scenario_input"
+          ],
+          "source_verified": false
+        },
+        "parameters.excess_heat_watts_reported": {
+          "import_source": "LiteratureSummary",
+          "unit": "1",
+          "citation_key": "kasagi2026",
+          "locator": "catalog row; locator not recovered in this slice",
+          "uncertainty": null,
+          "uncertainty_status": "not_reported",
+          "usable_for": [
+            "scenario_input"
+          ],
+          "source_verified": false
+        },
+        "parameters.duration_hours": {
+          "import_source": "LiteratureSummary",
+          "unit": "1",
+          "citation_key": "kasagi2026",
+          "locator": "catalog row; locator not recovered in this slice",
+          "uncertainty": null,
+          "uncertainty_status": "not_reported",
+          "usable_for": [
+            "scenario_input"
+          ],
+          "source_verified": false
+        },
+        "enhancement_factor": {
+          "import_source": "Synthetic",
+          "unit": "1",
+          "citation_key": "kasagi2026",
+          "locator": "catalog seed; not a cited measurement",
+          "uncertainty": null,
+          "uncertainty_status": "not_reported",
+          "usable_for": [],
+          "source_verified": false
+        },
+        "energy_output_kev": {
+          "import_source": "Synthetic",
+          "unit": "keV",
+          "citation_key": "kasagi2026",
+          "locator": "catalog seed; not a cited measurement",
+          "uncertainty": null,
+          "uncertainty_status": "not_reported",
+          "usable_for": [],
+          "source_verified": false
+        },
+        "excess_heat_watts": {
+          "import_source": "LiteratureSummary",
+          "unit": "W",
+          "citation_key": "kasagi2026",
+          "locator": "Kasagi, Itoh, Shibasaki, Iwamura, JCMNS 41 (2026) 62-72",
+          "uncertainty": null,
+          "uncertainty_status": "not_reported",
+          "usable_for": [
+            "comparison_target"
+          ],
+          "source_verified": false
+        },
+        "duration_seconds": {
+          "import_source": "LiteratureSummary",
+          "unit": "s",
+          "citation_key": "kasagi2026",
+          "locator": "catalog row; locator not recovered in this slice",
+          "uncertainty": null,
+          "uncertainty_status": "not_reported",
+          "usable_for": [
+            "scenario_input"
+          ],
+          "source_verified": false
+        },
+        "sigma_Q_W": {
+          "import_source": "LiteratureSummary",
+          "unit": "W",
+          "citation_key": "kasagi2026",
+          "locator": "Kasagi, Itoh, Shibasaki, Iwamura, JCMNS 41 (2026) 62-72",
+          "uncertainty": null,
+          "uncertainty_status": "reported",
+          "usable_for": [
+            "comparison_target"
+          ],
+          "source_verified": false
+        },
+        "results.q_ex_w": {
+          "import_source": "LiteratureSummary",
+          "unit": "1",
+          "citation_key": "kasagi2026",
+          "locator": "Kasagi, Itoh, Shibasaki, Iwamura, JCMNS 41 (2026) 62-72",
+          "uncertainty": null,
+          "uncertainty_status": "not_reported",
+          "usable_for": [
+            "comparison_target"
+          ],
+          "source_verified": false
+        },
+        "results.spectrum_peak_eV": {
+          "import_source": "LiteratureSummary",
+          "unit": "1",
+          "citation_key": "kasagi2026",
+          "locator": "catalog row; locator not recovered in this slice",
+          "uncertainty": null,
+          "uncertainty_status": "not_reported",
+          "usable_for": [
+            "comparison_target"
+          ],
+          "source_verified": false
+        },
+        "results.sigma_Q_W": {
+          "import_source": "LiteratureSummary",
+          "unit": "W",
+          "citation_key": "kasagi2026",
+          "locator": "Kasagi, Itoh, Shibasaki, Iwamura, JCMNS 41 (2026) 62-72",
+          "uncertainty": null,
+          "uncertainty_status": "reported",
+          "usable_for": [
+            "comparison_target"
+          ],
+          "source_verified": false
+        }
+      },
+      "engine_representability": {
+        "loading_ratio_representable": true,
+        "temperature_representable": true,
+        "notes": []
+      }
     },
     {
       "literature_id": "kasagi-ni-radiant-2026",
@@ -51,7 +258,9 @@
       "doi": "10.70923/001c.163335",
       "claim_tag": "EMP",
       "reactant": "hydrogen",
-      "open_question_ids": ["EQ-OPEN-YIELD-01"],
+      "open_question_ids": [
+        "EQ-OPEN-YIELD-01"
+      ],
       "created_at_offset_days": 115,
       "name": "Kasagi pure Ni radiant control (2026)",
       "description": "Same BREMS protocol on the Ni substrate without Cu/Ni bilayers; slightly smaller excess than NiCu.",
@@ -64,7 +273,10 @@
       "temperature_k": 1100.0,
       "pressure_bar": 0.003,
       "loading_ratio": 0.35,
-      "parameters": {"radiant_calorimetry": true, "excess_heat_watts_reported": 0.9},
+      "parameters": {
+        "radiant_calorimetry": true,
+        "excess_heat_watts_reported": 0.9
+      },
       "enhancement_factor": 8.0,
       "energy_output_kev": 30.0,
       "excess_heat_watts": 0.9,
@@ -72,9 +284,178 @@
       "sigma_Q_W": 0.08,
       "sigma_Q_systematic_W": null,
       "moe_provenance": "literature_reported",
-      "moe_citation_keys": ["kasagi2026"],
+      "moe_citation_keys": [
+        "kasagi2026"
+      ],
       "moe_notes": "Same ~0.08 W (1σ) Q_ex uncertainty as NiCu radiant protocol (JCMNS 41 / arXiv:2509.13847 Fig. 5 discussion). results.q_ex_w + results.sigma_Q_W form a verified same-envelope Q↔σ_Q pair for analytics (control substrate; slightly smaller excess than NiCu). EMP only — analytics discovery_grade_eligible does not set lenr_proved or close EQ-OPEN-YIELD-01.",
-      "results": {"q_ex_w": 0.9, "sigma_Q_W": 0.08, "control_substrate": true, "gray_body": false}
+      "results": {
+        "q_ex_w": 0.9,
+        "sigma_Q_W": 0.08,
+        "control_substrate": true,
+        "gray_body": false,
+        "pairing_record": {
+          "run_or_condition_id": "kasagi-ni-radiant-fig5-summary",
+          "study_id": "10.70923/001c.163335",
+          "q_field": "results.q_ex_w",
+          "sigma_field": "results.sigma_Q_W",
+          "note": "Historical analytics pairing retained pending D4. 0.9 W remains a catalog estimate paired with typical 0.08 W."
+        }
+      },
+      "moe_sigma_q_pairing_verified": true,
+      "pairing_record": {
+        "run_or_condition_id": "kasagi-ni-radiant-fig5-summary",
+        "study_id": "10.70923/001c.163335",
+        "q_field": "results.q_ex_w",
+        "sigma_field": "results.sigma_Q_W",
+        "note": "Historical analytics pairing retained pending D4. 0.9 W remains a catalog estimate paired with typical 0.08 W."
+      },
+      "study_id": "10.70923/001c.163335",
+      "import_source": "LiteratureSummary",
+      "field_provenance": {
+        "created_at_offset_days": {
+          "import_source": "Synthetic",
+          "unit": "d",
+          "citation_key": "kasagi2026",
+          "locator": "catalog seed; not a cited measurement",
+          "uncertainty": null,
+          "uncertainty_status": "not_reported",
+          "usable_for": [],
+          "source_verified": false
+        },
+        "temperature_k": {
+          "import_source": "LiteratureSummary",
+          "unit": "K",
+          "citation_key": "kasagi2026",
+          "locator": "catalog row; locator not recovered in this slice",
+          "uncertainty": null,
+          "uncertainty_status": "not_reported",
+          "usable_for": [
+            "scenario_input"
+          ],
+          "source_verified": false
+        },
+        "pressure_bar": {
+          "import_source": "LiteratureSummary",
+          "unit": "bar",
+          "citation_key": "kasagi2026",
+          "locator": "catalog row; locator not recovered in this slice",
+          "uncertainty": null,
+          "uncertainty_status": "not_reported",
+          "usable_for": [
+            "scenario_input"
+          ],
+          "source_verified": false
+        },
+        "loading_ratio": {
+          "import_source": "LiteratureSummary",
+          "unit": "D/M or H/M",
+          "citation_key": "kasagi2026",
+          "locator": "catalog row; locator not recovered in this slice",
+          "uncertainty": null,
+          "uncertainty_status": "not_reported",
+          "usable_for": [
+            "scenario_input"
+          ],
+          "source_verified": false
+        },
+        "parameters.excess_heat_watts_reported": {
+          "import_source": "LiteratureSummary",
+          "unit": "1",
+          "citation_key": "kasagi2026",
+          "locator": "catalog row; locator not recovered in this slice",
+          "uncertainty": null,
+          "uncertainty_status": "not_reported",
+          "usable_for": [
+            "scenario_input"
+          ],
+          "source_verified": false
+        },
+        "enhancement_factor": {
+          "import_source": "Synthetic",
+          "unit": "1",
+          "citation_key": "kasagi2026",
+          "locator": "catalog seed; not a cited measurement",
+          "uncertainty": null,
+          "uncertainty_status": "not_reported",
+          "usable_for": [],
+          "source_verified": false
+        },
+        "energy_output_kev": {
+          "import_source": "Synthetic",
+          "unit": "keV",
+          "citation_key": "kasagi2026",
+          "locator": "catalog seed; not a cited measurement",
+          "uncertainty": null,
+          "uncertainty_status": "not_reported",
+          "usable_for": [],
+          "source_verified": false
+        },
+        "excess_heat_watts": {
+          "import_source": "LiteratureSummary",
+          "unit": "W",
+          "citation_key": "kasagi2026",
+          "locator": "Kasagi et al., JCMNS 41 (2026) 62-72",
+          "uncertainty": null,
+          "uncertainty_status": "not_reported",
+          "usable_for": [
+            "comparison_target"
+          ],
+          "source_verified": false
+        },
+        "duration_seconds": {
+          "import_source": "LiteratureSummary",
+          "unit": "s",
+          "citation_key": "kasagi2026",
+          "locator": "catalog row; locator not recovered in this slice",
+          "uncertainty": null,
+          "uncertainty_status": "not_reported",
+          "usable_for": [
+            "scenario_input"
+          ],
+          "source_verified": false
+        },
+        "sigma_Q_W": {
+          "import_source": "LiteratureSummary",
+          "unit": "W",
+          "citation_key": "kasagi2026",
+          "locator": "Kasagi et al., JCMNS 41 (2026) 62-72",
+          "uncertainty": null,
+          "uncertainty_status": "reported",
+          "usable_for": [
+            "comparison_target"
+          ],
+          "source_verified": false
+        },
+        "results.q_ex_w": {
+          "import_source": "LiteratureSummary",
+          "unit": "1",
+          "citation_key": "kasagi2026",
+          "locator": "Kasagi et al., JCMNS 41 (2026) 62-72",
+          "uncertainty": null,
+          "uncertainty_status": "not_reported",
+          "usable_for": [
+            "comparison_target"
+          ],
+          "source_verified": false
+        },
+        "results.sigma_Q_W": {
+          "import_source": "LiteratureSummary",
+          "unit": "W",
+          "citation_key": "kasagi2026",
+          "locator": "Kasagi et al., JCMNS 41 (2026) 62-72",
+          "uncertainty": null,
+          "uncertainty_status": "reported",
+          "usable_for": [
+            "comparison_target"
+          ],
+          "source_verified": false
+        }
+      },
+      "engine_representability": {
+        "loading_ratio_representable": true,
+        "temperature_representable": true,
+        "notes": []
+      }
     },
     {
       "literature_id": "czerski-thermal-spike-zr-2024",
@@ -83,7 +464,9 @@
       "arxiv": "2409.02112",
       "claim_tag": "EMP",
       "reactant": "deuterium",
-      "open_question_ids": ["EQ-OPEN-RATE-01"],
+      "open_question_ids": [
+        "EQ-OPEN-RATE-01"
+      ],
       "created_at_offset_days": 735,
       "name": "Czerski thermal DD fusion in ZrD2 ion tracks",
       "description": "UHV accelerator 2H(d,p)3H on ZrD2; yield plateau below 2.5 keV attributed to thermal fusion in ion tracks.",
@@ -94,21 +477,160 @@
       "source_url": "https://arxiv.org/abs/2409.02112",
       "material": "zirconium",
       "temperature_k": 300.0,
-      "pressure_bar": 1e-9,
+      "pressure_bar": 1e-09,
       "loading_ratio": 1.8,
-      "parameters": {"beam_energy_kev": 2.0, "molecular_beam_species": "D1", "target": "ZrD2"},
+      "parameters": {
+        "beam_energy_kev": 2.0,
+        "molecular_beam_species": "D1",
+        "target": "ZrD2"
+      },
       "enhancement_factor": 50.0,
       "energy_output_kev": 3.0,
       "excess_heat_watts": 0.0,
       "duration_seconds": 3600,
-      "results": {"yield_plateau": true, "thermal_proton_component": true}
+      "results": {
+        "yield_plateau": true,
+        "thermal_proton_component": true
+      },
+      "source_range_check": {
+        "catalog_loading_ratio": 1.8,
+        "source_check": "arXiv:2409.02112 reports a stoichiometric D/M ratio of 2 for zirconium and titanium targets, not 1.8. The catalog value was not rewritten.",
+        "engine": "Unified loading_ratio accepts 1.8 (maximum 2.0)."
+      },
+      "study_id": "czerski-thermal-spike-zr-2024",
+      "import_source": "LiteratureSummary",
+      "field_provenance": {
+        "created_at_offset_days": {
+          "import_source": "Synthetic",
+          "unit": "d",
+          "citation_key": "czerski2024a",
+          "locator": "catalog seed; not a cited measurement",
+          "uncertainty": null,
+          "uncertainty_status": "not_reported",
+          "usable_for": [],
+          "source_verified": false
+        },
+        "temperature_k": {
+          "import_source": "LiteratureSummary",
+          "unit": "K",
+          "citation_key": "czerski2024a",
+          "locator": "catalog row; locator not recovered in this slice",
+          "uncertainty": null,
+          "uncertainty_status": "not_reported",
+          "usable_for": [
+            "scenario_input"
+          ],
+          "source_verified": false
+        },
+        "pressure_bar": {
+          "import_source": "LiteratureSummary",
+          "unit": "bar",
+          "citation_key": "czerski2024a",
+          "locator": "catalog row; locator not recovered in this slice",
+          "uncertainty": null,
+          "uncertainty_status": "not_reported",
+          "usable_for": [
+            "scenario_input"
+          ],
+          "source_verified": false
+        },
+        "loading_ratio": {
+          "import_source": "LiteratureSummary",
+          "unit": "D/M or H/M",
+          "citation_key": "czerski2024a",
+          "locator": "catalog 1.8; arXiv:2409.02112 reports D/M = 2; value not rewritten",
+          "uncertainty": null,
+          "uncertainty_status": "not_reported",
+          "usable_for": [
+            "scenario_input"
+          ],
+          "source_verified": false
+        },
+        "parameters.beam_energy_kev": {
+          "import_source": "LiteratureSummary",
+          "unit": "1",
+          "citation_key": "czerski2024a",
+          "locator": "catalog row; locator not recovered in this slice",
+          "uncertainty": null,
+          "uncertainty_status": "not_reported",
+          "usable_for": [
+            "scenario_input"
+          ],
+          "source_verified": false
+        },
+        "enhancement_factor": {
+          "import_source": "Synthetic",
+          "unit": "1",
+          "citation_key": "czerski2024a",
+          "locator": "catalog seed; not a cited measurement",
+          "uncertainty": null,
+          "uncertainty_status": "not_reported",
+          "usable_for": [],
+          "source_verified": false
+        },
+        "energy_output_kev": {
+          "import_source": "Synthetic",
+          "unit": "keV",
+          "citation_key": "czerski2024a",
+          "locator": "catalog seed; not a cited measurement",
+          "uncertainty": null,
+          "uncertainty_status": "not_reported",
+          "usable_for": [],
+          "source_verified": false
+        },
+        "excess_heat_watts": {
+          "import_source": "LiteratureSummary",
+          "unit": "W",
+          "citation_key": "czerski2024a",
+          "locator": "Czerski et al., arXiv:2409.02112",
+          "uncertainty": null,
+          "uncertainty_status": "not_reported",
+          "usable_for": [
+            "comparison_target"
+          ],
+          "source_verified": false
+        },
+        "duration_seconds": {
+          "import_source": "LiteratureSummary",
+          "unit": "s",
+          "citation_key": "czerski2024a",
+          "locator": "catalog row; locator not recovered in this slice",
+          "uncertainty": null,
+          "uncertainty_status": "not_reported",
+          "usable_for": [
+            "scenario_input"
+          ],
+          "source_verified": false
+        },
+        "source_range_check.catalog_loading_ratio": {
+          "import_source": "LiteratureSummary",
+          "unit": "1",
+          "citation_key": "czerski2024a",
+          "locator": "catalog row; locator not recovered in this slice",
+          "uncertainty": null,
+          "uncertainty_status": "not_reported",
+          "usable_for": [
+            "scenario_input"
+          ],
+          "source_verified": false
+        }
+      },
+      "engine_representability": {
+        "loading_ratio_representable": true,
+        "temperature_representable": true,
+        "notes": [
+          "unified loading_ratio allows up to 2.0; some legacy routes cap at 1.0"
+        ]
+      }
     },
     {
       "literature_id": "czerski-thermal-spike-tipd-2026",
       "citation_key": "czerski2026",
       "claim_tag": "contested",
       "reactant": "deuterium",
-      "open_question_ids": ["EQ-OPEN-RATE-01"],
+      "open_question_ids": [
+        "EQ-OPEN-RATE-01"
+      ],
       "created_at_offset_days": 120,
       "name": "Czerski Ti/Pd thermal-spike extension (ICCF-27 / Zakopane 2026)",
       "description": "Talk-only until proceedings DOI. Molecular D3+ vs D2+ plateau factor ~1.5.",
@@ -118,20 +640,137 @@
       "source": "ICCF-27 / Zakopane 2026 program",
       "material": "palladium",
       "temperature_k": 300.0,
-      "pressure_bar": 1e-9,
+      "pressure_bar": 1e-09,
       "loading_ratio": 0.9,
-      "parameters": {"beam_energy_kev": 5.0, "molecular_beam_species": "D3"},
+      "parameters": {
+        "beam_energy_kev": 5.0,
+        "molecular_beam_species": "D3"
+      },
       "enhancement_factor": 20.0,
       "energy_output_kev": 3.0,
       "excess_heat_watts": 0.0,
-      "duration_seconds": 3600
+      "duration_seconds": 3600,
+      "study_id": "czerski-thermal-spike-tipd-2026",
+      "import_source": "LiteratureSummary",
+      "field_provenance": {
+        "created_at_offset_days": {
+          "import_source": "Synthetic",
+          "unit": "d",
+          "citation_key": "czerski2026",
+          "locator": "catalog seed; not a cited measurement",
+          "uncertainty": null,
+          "uncertainty_status": "not_reported",
+          "usable_for": [],
+          "source_verified": false
+        },
+        "temperature_k": {
+          "import_source": "LiteratureSummary",
+          "unit": "K",
+          "citation_key": "czerski2026",
+          "locator": "catalog row; locator not recovered in this slice",
+          "uncertainty": null,
+          "uncertainty_status": "not_reported",
+          "usable_for": [
+            "scenario_input"
+          ],
+          "source_verified": false
+        },
+        "pressure_bar": {
+          "import_source": "LiteratureSummary",
+          "unit": "bar",
+          "citation_key": "czerski2026",
+          "locator": "catalog row; locator not recovered in this slice",
+          "uncertainty": null,
+          "uncertainty_status": "not_reported",
+          "usable_for": [
+            "scenario_input"
+          ],
+          "source_verified": false
+        },
+        "loading_ratio": {
+          "import_source": "LiteratureSummary",
+          "unit": "D/M or H/M",
+          "citation_key": "czerski2026",
+          "locator": "catalog row; locator not recovered in this slice",
+          "uncertainty": null,
+          "uncertainty_status": "not_reported",
+          "usable_for": [
+            "scenario_input"
+          ],
+          "source_verified": false
+        },
+        "parameters.beam_energy_kev": {
+          "import_source": "LiteratureSummary",
+          "unit": "1",
+          "citation_key": "czerski2026",
+          "locator": "catalog row; locator not recovered in this slice",
+          "uncertainty": null,
+          "uncertainty_status": "not_reported",
+          "usable_for": [
+            "scenario_input"
+          ],
+          "source_verified": false
+        },
+        "enhancement_factor": {
+          "import_source": "Synthetic",
+          "unit": "1",
+          "citation_key": "czerski2026",
+          "locator": "catalog seed; not a cited measurement",
+          "uncertainty": null,
+          "uncertainty_status": "not_reported",
+          "usable_for": [],
+          "source_verified": false
+        },
+        "energy_output_kev": {
+          "import_source": "Synthetic",
+          "unit": "keV",
+          "citation_key": "czerski2026",
+          "locator": "catalog seed; not a cited measurement",
+          "uncertainty": null,
+          "uncertainty_status": "not_reported",
+          "usable_for": [],
+          "source_verified": false
+        },
+        "excess_heat_watts": {
+          "import_source": "LiteratureSummary",
+          "unit": "W",
+          "citation_key": "czerski2026",
+          "locator": "ICCF-27 / Zakopane 2026 program",
+          "uncertainty": null,
+          "uncertainty_status": "not_reported",
+          "usable_for": [
+            "comparison_target"
+          ],
+          "source_verified": false
+        },
+        "duration_seconds": {
+          "import_source": "LiteratureSummary",
+          "unit": "s",
+          "citation_key": "czerski2026",
+          "locator": "catalog row; locator not recovered in this slice",
+          "uncertainty": null,
+          "uncertainty_status": "not_reported",
+          "usable_for": [
+            "scenario_input"
+          ],
+          "source_verified": false
+        }
+      },
+      "engine_representability": {
+        "loading_ratio_representable": true,
+        "temperature_representable": true,
+        "notes": []
+      }
     },
     {
       "literature_id": "hylenr-tamu-phase1-2026",
       "citation_key": "hylenr2026",
       "claim_tag": "contested",
       "reactant": "hydrogen",
-      "open_question_ids": ["EQ-OPEN-RAD-01", "EQ-OPEN-YIELD-01"],
+      "open_question_ids": [
+        "EQ-OPEN-RAD-01",
+        "EQ-OPEN-YIELD-01"
+      ],
       "created_at_offset_days": 14,
       "name": "Hylenr–Texas A&M Phase 1 LCF (BRT-NiUCS-2)",
       "description": "Phase 1 thermal, RGA, and SEM/EDX signatures; null gamma/neutrons. Not a commercial proof. Phase 2 calorimetry/SIMS planned.",
@@ -143,19 +782,139 @@
       "temperature_k": 500.0,
       "pressure_bar": 1.0,
       "loading_ratio": 0.6,
-      "parameters": {"reactor": "BRT-NiUCS-2", "null_gamma": true, "null_neutrons": true},
+      "parameters": {
+        "reactor": "BRT-NiUCS-2",
+        "null_gamma": true,
+        "null_neutrons": true
+      },
       "enhancement_factor": 5.0,
       "energy_output_kev": 10.0,
       "excess_heat_watts": 0.0,
       "duration_seconds": 86400,
-      "results": {"gamma": "null", "phase": 1}
+      "results": {
+        "gamma": "null",
+        "phase": 1
+      },
+      "study_id": "hylenr-tamu-phase1-2026",
+      "import_source": "LiteratureSummary",
+      "field_provenance": {
+        "created_at_offset_days": {
+          "import_source": "Synthetic",
+          "unit": "d",
+          "citation_key": "hylenr2026",
+          "locator": "catalog seed; not a cited measurement",
+          "uncertainty": null,
+          "uncertainty_status": "not_reported",
+          "usable_for": [],
+          "source_verified": false
+        },
+        "temperature_k": {
+          "import_source": "LiteratureSummary",
+          "unit": "K",
+          "citation_key": "hylenr2026",
+          "locator": "catalog row; locator not recovered in this slice",
+          "uncertainty": null,
+          "uncertainty_status": "not_reported",
+          "usable_for": [
+            "scenario_input"
+          ],
+          "source_verified": false
+        },
+        "pressure_bar": {
+          "import_source": "LiteratureSummary",
+          "unit": "bar",
+          "citation_key": "hylenr2026",
+          "locator": "catalog row; locator not recovered in this slice",
+          "uncertainty": null,
+          "uncertainty_status": "not_reported",
+          "usable_for": [
+            "scenario_input"
+          ],
+          "source_verified": false
+        },
+        "loading_ratio": {
+          "import_source": "LiteratureSummary",
+          "unit": "D/M or H/M",
+          "citation_key": "hylenr2026",
+          "locator": "catalog row; locator not recovered in this slice",
+          "uncertainty": null,
+          "uncertainty_status": "not_reported",
+          "usable_for": [
+            "scenario_input"
+          ],
+          "source_verified": false
+        },
+        "enhancement_factor": {
+          "import_source": "Synthetic",
+          "unit": "1",
+          "citation_key": "hylenr2026",
+          "locator": "catalog seed; not a cited measurement",
+          "uncertainty": null,
+          "uncertainty_status": "not_reported",
+          "usable_for": [],
+          "source_verified": false
+        },
+        "energy_output_kev": {
+          "import_source": "Synthetic",
+          "unit": "keV",
+          "citation_key": "hylenr2026",
+          "locator": "catalog seed; not a cited measurement",
+          "uncertainty": null,
+          "uncertainty_status": "not_reported",
+          "usable_for": [],
+          "source_verified": false
+        },
+        "excess_heat_watts": {
+          "import_source": "LiteratureSummary",
+          "unit": "W",
+          "citation_key": "hylenr2026",
+          "locator": "ICCF-27 presentation; 22 Sep 2026 press",
+          "uncertainty": null,
+          "uncertainty_status": "not_reported",
+          "usable_for": [
+            "comparison_target"
+          ],
+          "source_verified": false
+        },
+        "duration_seconds": {
+          "import_source": "LiteratureSummary",
+          "unit": "s",
+          "citation_key": "hylenr2026",
+          "locator": "catalog row; locator not recovered in this slice",
+          "uncertainty": null,
+          "uncertainty_status": "not_reported",
+          "usable_for": [
+            "scenario_input"
+          ],
+          "source_verified": false
+        },
+        "results.phase": {
+          "import_source": "LiteratureSummary",
+          "unit": "1",
+          "citation_key": "hylenr2026",
+          "locator": "catalog row; locator not recovered in this slice",
+          "uncertainty": null,
+          "uncertainty_status": "not_reported",
+          "usable_for": [
+            "comparison_target"
+          ],
+          "source_verified": false
+        }
+      },
+      "engine_representability": {
+        "loading_ratio_representable": true,
+        "temperature_representable": true,
+        "notes": []
+      }
     },
     {
       "literature_id": "valat-heat-bursts-pd-2026",
       "citation_key": "valat2026",
       "claim_tag": "contested",
       "reactant": "deuterium",
-      "open_question_ids": ["EQ-OPEN-YIELD-01"],
+      "open_question_ids": [
+        "EQ-OPEN-YIELD-01"
+      ],
       "created_at_offset_days": 32,
       "name": "Valat heat bursts Pd/D2O electrolysis (ICCF-27)",
       "description": "Talk-only heat-burst reports during Pd electrolysis in heavy water. Awaiting proceedings.",
@@ -167,11 +926,112 @@
       "temperature_k": 320.0,
       "pressure_bar": 1.0,
       "loading_ratio": 0.92,
-      "parameters": {"electrolyte": "LiOD/D2O"},
+      "parameters": {
+        "electrolyte": "LiOD/D2O"
+      },
       "enhancement_factor": 10.0,
       "energy_output_kev": 20.0,
       "excess_heat_watts": 0.0,
-      "duration_seconds": 36000
+      "duration_seconds": 36000,
+      "study_id": "valat-heat-bursts-pd-2026",
+      "import_source": "LiteratureSummary",
+      "field_provenance": {
+        "created_at_offset_days": {
+          "import_source": "Synthetic",
+          "unit": "d",
+          "citation_key": "valat2026",
+          "locator": "catalog seed; not a cited measurement",
+          "uncertainty": null,
+          "uncertainty_status": "not_reported",
+          "usable_for": [],
+          "source_verified": false
+        },
+        "temperature_k": {
+          "import_source": "LiteratureSummary",
+          "unit": "K",
+          "citation_key": "valat2026",
+          "locator": "catalog row; locator not recovered in this slice",
+          "uncertainty": null,
+          "uncertainty_status": "not_reported",
+          "usable_for": [
+            "scenario_input"
+          ],
+          "source_verified": false
+        },
+        "pressure_bar": {
+          "import_source": "LiteratureSummary",
+          "unit": "bar",
+          "citation_key": "valat2026",
+          "locator": "catalog row; locator not recovered in this slice",
+          "uncertainty": null,
+          "uncertainty_status": "not_reported",
+          "usable_for": [
+            "scenario_input"
+          ],
+          "source_verified": false
+        },
+        "loading_ratio": {
+          "import_source": "LiteratureSummary",
+          "unit": "D/M or H/M",
+          "citation_key": "valat2026",
+          "locator": "catalog row; locator not recovered in this slice",
+          "uncertainty": null,
+          "uncertainty_status": "not_reported",
+          "usable_for": [
+            "scenario_input"
+          ],
+          "source_verified": false
+        },
+        "enhancement_factor": {
+          "import_source": "Synthetic",
+          "unit": "1",
+          "citation_key": "valat2026",
+          "locator": "catalog seed; not a cited measurement",
+          "uncertainty": null,
+          "uncertainty_status": "not_reported",
+          "usable_for": [],
+          "source_verified": false
+        },
+        "energy_output_kev": {
+          "import_source": "Synthetic",
+          "unit": "keV",
+          "citation_key": "valat2026",
+          "locator": "catalog seed; not a cited measurement",
+          "uncertainty": null,
+          "uncertainty_status": "not_reported",
+          "usable_for": [],
+          "source_verified": false
+        },
+        "excess_heat_watts": {
+          "import_source": "LiteratureSummary",
+          "unit": "W",
+          "citation_key": "valat2026",
+          "locator": "ICCF-27 Session 5",
+          "uncertainty": null,
+          "uncertainty_status": "not_reported",
+          "usable_for": [
+            "comparison_target"
+          ],
+          "source_verified": false
+        },
+        "duration_seconds": {
+          "import_source": "LiteratureSummary",
+          "unit": "s",
+          "citation_key": "valat2026",
+          "locator": "catalog row; locator not recovered in this slice",
+          "uncertainty": null,
+          "uncertainty_status": "not_reported",
+          "usable_for": [
+            "scenario_input"
+          ],
+          "source_verified": false
+        }
+      },
+      "engine_representability": {
+        "loading_ratio_representable": true,
+        "temperature_representable": true,
+        "notes": []
+      }
     }
   ]
 }

@@ -29,6 +29,7 @@ from .core_constants import (
     SCREENING_POTENTIALS, MATERIALS, MaterialProperties,
     reduced_mass, sommerfeld_parameter, thermal_energy
 )
+from .legacy_route_isolation import licensed_collision_screening
 
 
 class EnhancementMechanism(Enum):
@@ -126,6 +127,29 @@ class LENREnhancementCalculator:
             except Exception as e:
                 warnings.append(f"{mechanism.value}: {str(e)}")
                 individual_factors[mechanism.value] = 1.0
+
+        material_data = MATERIALS.get(conditions.material)
+        screening_ev = (
+            material_data.screening_potential
+            if material_data
+            else SCREENING_POTENTIALS.get(conditions.material, 400)
+        )
+        screening_report = licensed_collision_screening(
+            screening_ev=float(screening_ev or 0.0),
+            energy_kev=energy_kev,
+            z1=z1,
+            z2=z2,
+            reduced_mass_amu=1.007,
+        )
+        if (
+            EnhancementMechanism.ELECTRON_SCREENING in mechanisms
+            and not screening_report["accuracy_licensed"]
+            and screening_report["screening_potential_ev"] > 0
+        ):
+            warnings.append(
+                "Electron screening omitted: Assenbaum accuracy license "
+                "EQ-ASSEN-ACC-01 failed at this collision energy."
+            )
         
         # Find dominant mechanism (handle empty case)
         if individual_factors:
@@ -167,28 +191,20 @@ class LENREnhancementCalculator:
         if energy_kev <= 0:
             return 1.0
         
-        # Get screening potential for material
         material_data = MATERIALS.get(conditions.material)
         if material_data:
             screening_ev = material_data.screening_potential
         else:
             screening_ev = SCREENING_POTENTIALS.get(conditions.material, 400)
-        
-        # Convert to keV
-        screening_kev = screening_ev / 1000.0
-        
-        # Calculate reduced mass
-        mu = reduced_mass(M_DEUTERON, M_DEUTERON)
-        
-        # Sommerfeld parameter
-        eta = sommerfeld_parameter(z1, z2, energy_kev, mu)
-        
-        # Enhancement factor - clip exponent to prevent overflow (max safe exp arg ~700)
-        exponent = np.pi * eta * screening_kev / energy_kev
-        exponent = np.clip(exponent, -700, 700)
-        enhancement = np.exp(exponent)
-        
-        return min(enhancement, 1e15)  # Cap at reasonable value
+
+        screening = licensed_collision_screening(
+            screening_ev=float(screening_ev or 0.0),
+            energy_kev=energy_kev,
+            z1=z1,
+            z2=z2,
+            reduced_mass_amu=1.007,
+        )
+        return float(screening["applied_factor"])
     
     def _calc_phonon_assisted(
         self,
@@ -519,10 +535,13 @@ def calculate_lenr_reaction_rate(
     # Uses Gamow factor approximation
     from .wkb_tunneling import calculate_dd_tunneling
     
+    # Bare tunneling: screening is applied once through the licensed
+    # enhancement product, not again inside the WKB helper.
     tunneling_result = calculate_dd_tunneling(
         energy_kev=kT_kev,
         temperature_k=temperature_k,
-        material=material
+        material=material,
+        screening_energy_ev=0.0,
     )
     
     # Calculate enhancement if requested

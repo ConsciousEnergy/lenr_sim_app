@@ -190,8 +190,8 @@ class HydrotonTheory:
             is_applicable=True,
             confidence=confidence,
             references=[
-                "Storms E. (2007) The Science of Low Energy Nuclear Reaction, World Scientific",
-                "Storms E. (2014) The Explanation of LENR, Infinite Energy Press",
+                "Storms E. (2007) The Science of Low Energy Nuclear Reaction, World Scientific — storms2007",
+                "Storms E. (2014) The Explanation of LENR, Infinite Energy Press — storms2014",
             ],
         )
 
@@ -202,8 +202,8 @@ class HydrotonTheory:
             description=self.description,
             configurable_parameters=self.configurable_parameters,
             references=[
-                "Storms E. (2007) The Science of Low Energy Nuclear Reaction",
-                "Storms E. (2014) The Explanation of LENR",
+                "Storms E. (2007) The Science of Low Energy Nuclear Reaction — storms2007",
+                "Storms E. (2014) The Explanation of LENR — storms2014",
             ],
             category="primary",
         )

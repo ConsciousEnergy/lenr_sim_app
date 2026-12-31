@@ -106,6 +106,12 @@ export default function HoldoutStatusBoardPanel() {
             label={`rows: ${board.n_rows}`}
             data-testid="holdout-status-board-n-rows"
           />
+          <Chip
+            size="small"
+            variant="outlined"
+            label={`holdout studies: ${board.n_holdout_studies ?? HOLDOUT_STATUS_BOARD_FREEZE.n_holdout_studies}`}
+            data-testid="holdout-status-board-n-studies"
+          />
         </Stack>
       </Alert>
 

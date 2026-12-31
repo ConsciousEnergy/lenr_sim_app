@@ -49,6 +49,7 @@ export function restoreCommittedRunFromArtifact(raw) {
     simulationData: artifact.response,
     physicalClockSelection: artifact.physical_clock_selection,
     routeMode: artifact.route_mode,
+    backendGitSha: artifact.model_revision?.backend_git_sha,
   });
   snapshot.model_revision = artifact.model_revision || null;
   snapshot.saved_at = artifact.saved_at || null;

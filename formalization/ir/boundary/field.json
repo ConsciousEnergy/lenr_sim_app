@@ -1,0 +1,74 @@
+{
+  "schema": "lenr-equivalence-table-v1",
+  "model": "field",
+  "family": "casimir_rydberg_field",
+  "equation_ids": [
+    "EQ-FIELD-01",
+    "EQ-CAS-01",
+    "EQ-CAS-02",
+    "EQ-RYD-01"
+  ],
+  "fidelity_classes": [
+    "E1",
+    "E3"
+  ],
+  "scale": "field in V/m; Casimir force in \u00b5N; Rydberg energy in meV",
+  "rounding": "exact integer identities",
+  "rows": [
+    {
+      "id": "zero_gap_not_used",
+      "kind": "undefined",
+      "lean_prop": "LenrFormal.Field.d_nm \u2260 0",
+      "python": {
+        "check": "field_gap_positive"
+      }
+    },
+    {
+      "id": "double_layer_1e8",
+      "kind": "interior",
+      "lean_prop": "LenrFormal.Field.doubleLayerField_V_m = 100000000",
+      "python": {
+        "check": "field_constant",
+        "expected": 100000000.0
+      }
+    },
+    {
+      "id": "identity_example",
+      "kind": "edge",
+      "lean_prop": "(LenrFormal.Field.deltaV_tenths * 10 ^ 8) / LenrFormal.Field.d_nm = LenrFormal.Field.E_field_example",
+      "python": {
+        "check": "field_identity",
+        "delta_v": 0.1,
+        "d_m": 1e-09,
+        "expected": 100000000.0
+      }
+    },
+    {
+      "id": "casimir_midband",
+      "kind": "zero",
+      "lean_prop": "LenrFormal.Casimir.force_uN LenrFormal.Constants.casimirForce_uN = 1300",
+      "python": {
+        "check": "casimir_force",
+        "expected_n": -0.0013
+      }
+    },
+    {
+      "id": "rydberg_n10",
+      "kind": "interior",
+      "lean_prop": "LenrFormal.Rydberg.absLevel_meV 10 = 136",
+      "python": {
+        "check": "rydberg",
+        "n": 10,
+        "expected_mev": -136
+      }
+    },
+    {
+      "id": "field_is_not_paper_only",
+      "kind": "negative",
+      "lean_prop": "LenrFormal.Field.doubleLayerField_V_m = LenrFormal.Field.E_field_example",
+      "python": {
+        "check": "field_bound_to_code"
+      }
+    }
+  ]
+}

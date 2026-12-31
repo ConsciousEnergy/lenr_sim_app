@@ -13,3 +13,51 @@ lean_target: "LenrFormal.WhenHow"
 lean_decls:
   - "LenrFormal.WhenHow.MechanismPath"
 notes: "Oracle B mechanism-path enum; posteriors are odds not nature theorems."
+family: heat_helium_yield
+fidelity_class: E2
+model_spec:
+  equation: \text{mechanism path} \in \{\mathrm{TSC}, \mathrm{phonon}, \mathrm{three\text{-}body}\}
+  symbols: {}
+  si_units: enum
+  valid_domain: duty in [0, 1]; deposited energy <= released energy for 0 <= eta <= 1
+  inputs:
+  - name: P_W
+    unit: W
+    provenance_class: Simulated
+  - name: Q_J
+    unit: J
+    provenance_class: LiteratureSummary
+  outputs:
+  - name: Ndot_He
+    unit: s^-1
+  assumptions:
+  - Miles conversion is an identity at 23.8 MeV, not integrated-yield closure.
+  - Cycles, Hz, seconds, and event counts stay separate units.
+  free_or_fitted_parameters:
+  - duty cycle
+  - channel Q
+  lean_declaration:
+  - LenrFormal.WhenHow.MechanismPath
+  python_code_symbols:
+  - path: LENR_SIM_APP_v2/backend/app/physics_engine/decision_oracle.py
+    symbol: evaluate_determination
+  - path: LENR_SIM_APP_v2/backend/app/physics_engine/open_questions.py
+    symbol: build_open_questions
+  dimensional_rule:
+    output: Ndot_He
+    expression: P_W / Q_J
+  disagreements:
+  - Independent conversion 2627e8 rounds to the 2.63e11 governance value (2627/10 = 262 remainder 7).
+  - consistency_calculator.py and bubble_simulated_duration.py are unmapped.
+  model_fidelity: core_pilot
+  empirical_support: not_a_closure_claim
+  source_domain_limits:
+  - duty in [0, 1]; deposited energy <= released energy for 0 <= eta <= 1
+  author_equations_vs_simulator_approximations:
+  - Independent conversion 2627e8 rounds to the 2.63e11 governance value (2627/10 = 262 remainder 7).
+  - consistency_calculator.py and bubble_simulated_duration.py are unmapped.
+  equation_citations:
+  - model_assumption_RR006
+  identifiability_warnings:
+  - duty cycle
+  - channel Q

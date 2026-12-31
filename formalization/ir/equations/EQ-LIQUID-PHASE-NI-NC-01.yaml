@@ -28,3 +28,56 @@ lean_decls:
   - "LenrFormal.LiquidPhaseHonesty.liquid_phase_hosts_do_not_blend"
   - "LenrFormal.LiquidPhaseHonesty.liquid_phase_ni_does_not_discharge_eq_open"
 notes: "AX honesty: liquid_phase_ni is a materials helper (never blends Pd/Constantan); no invented nuclear rate; energy_output_watts=0; solid Z*≈1 is a Lodder-class model assumption (not a Verbruggen-style Hall measurement); liquid Z*/Wf GAP refuse. Helper applicability ⇏ discovery MoE, ⇏ lenr_proved, ⇏ any EQ-OPEN-* discharge. Instantiates EQ-LIQUID-PHASE-NC-01 for Ni."
+family: open_obligations_stubs
+fidelity_class: E1
+model_spec:
+  equation: \mathrm{liquid\_phase\_ni}\land\neg\mathrm{inventedRate}\land E_{\mathrm{mW}}=0\land\neg\mathrm{discoveryMoe}\land
+    Z^{*\mathrm{solid}}_{\mathrm{model}}\land\mathrm{liquid}Z^{*}\mathrm{REFUSE}\nRightarrow\mathrm{lenrProved}\lor\mathrm{EQ\text{-}OPEN}\,\mathrm{discharge};\quad
+    Z^{*\mathrm{solid}}_{\mathrm{model}}\nRightarrow\mathrm{wattage};\quad \mathrm{id}\neq\mathrm{liquid\_phase\_pd}
+  symbols:
+    liquid_phase_ni: Ni-host liquid-phase / heating-mode materials helper
+    inventedRate: hasInventedRateLaw (must stay false)
+    discoveryMoe: discovery-grade MoE underwrite flag
+    Z_star_solid_model: solid Ni–H total Z* ≈ 1 Lodder-class model assumption (not Verbruggen Hall)
+    liquid_Z_star_refuse: GAP refuse for liquid H/D Z*
+    lenrProved: global nature-proof token (stays false)
+  si_units: dimensionless (honesty / non-closure)
+  valid_domain: honesty and non-closure; EQ-OPEN rows stay OPEN
+  inputs:
+  - name: flag
+    unit: '1'
+    provenance_class: Simulated
+  outputs:
+  - name: open_flag
+    unit: '1'
+  assumptions:
+  - Stub modules invent no wattage and do not flip lenr_proved.
+  free_or_fitted_parameters: []
+  lean_declaration:
+  - LenrFormal.LiquidPhaseHonesty.liquidPhaseNiHelper
+  - LenrFormal.LiquidPhaseHonesty.liquid_phase_ni_has_no_invented_rate
+  - LenrFormal.LiquidPhaseHonesty.liquid_phase_ni_zero_watts
+  - LenrFormal.LiquidPhaseHonesty.liquid_phase_ni_not_discovery_moe
+  - LenrFormal.LiquidPhaseHonesty.liquid_phase_ni_solid_zstar_is_model_assumption
+  - LenrFormal.LiquidPhaseHonesty.liquid_phase_ni_solid_zstar_not_wattage
+  - LenrFormal.LiquidPhaseHonesty.liquid_phase_hosts_do_not_blend
+  - LenrFormal.LiquidPhaseHonesty.liquid_phase_ni_does_not_discharge_eq_open
+  python_code_symbols:
+  - path: LENR_SIM_APP_v2/backend/app/physics_engine/theories/liquid_phase_ni.py
+    symbol: LiquidPhaseNiTheory
+  - path: LENR_SIM_APP_v2/backend/app/physics_engine/liquid_phase_governance.py
+    symbol: is_forbidden_theory_id
+  dimensional_rule:
+    output: open_flag
+    expression: '1'
+  disagreements: []
+  model_fidelity: core_pilot
+  empirical_support: not_a_closure_claim
+  source_domain_limits:
+  - honesty and non-closure; EQ-OPEN rows stay OPEN
+  author_equations_vs_simulator_approximations: []
+  equation_citations:
+  - michaelson1977
+  - fox1933
+  - adr_liquid_phase_pd_ni
+  identifiability_warnings: []

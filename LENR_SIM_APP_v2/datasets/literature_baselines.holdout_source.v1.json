@@ -1,0 +1,228 @@
+{
+  "schema": "lenr-holdout-source-snapshot-v1",
+  "id": "literature_baselines.holdout_source.v1",
+  "source_dataset": "literature_baselines.v1.json",
+  "frozen_at": "2026-12-12",
+  "pinned_from_rev": "1ec5306374d342ffe672d66f1ac4b1c7ab78c8b0",
+  "note": "Frozen holdout scoring inputs. Provenance edits to the live literature_baselines file must not change these residual fields, experiment_type, or drive-regime parameters. New rows go to a separate prospective set. Detector-only records are never converted to calorimetry.",
+  "records": [
+    {
+      "literature_id": "fleischmann-pons-1989",
+      "experiment_type": "lenr",
+      "excess_heat_watts": 10.0,
+      "parameters": {
+        "electrolyte": "LiOD in D2O",
+        "cathode_diameter_cm": 0.4,
+        "current_density_mA_cm2": 512
+      },
+      "results": {
+        "excess_heat_w_cm3": 25,
+        "observed_neutrons": false,
+        "observed_tritium": true
+      }
+    },
+    {
+      "literature_id": "fleischmann-pons-mit-1989",
+      "experiment_type": "lenr",
+      "excess_heat_watts": 2.0
+    },
+    {
+      "literature_id": "mckubre-sri-p13-p14-1992",
+      "experiment_type": "lenr",
+      "excess_heat_watts": 15.0,
+      "sigma_Q_instrument_floor_W": 0.01,
+      "sigma_Q_relative_fraction": 0.001,
+      "moe_provenance": "literature_reported_instrument_floor",
+      "parameters": {
+        "electrode_type": "wire",
+        "electrolyte": "LiOD/D2O",
+        "batch": "P13/P14"
+      },
+      "results": {
+        "excess_heat_reproducibility": 0.7,
+        "loading_threshold": 0.9
+      }
+    },
+    {
+      "literature_id": "mckubre-high-loading-1998",
+      "experiment_type": "lenr",
+      "excess_heat_watts": 25.0,
+      "sigma_Q_instrument_floor_W": 0.01,
+      "sigma_Q_relative_fraction": 0.001,
+      "moe_provenance": "literature_reported_instrument_floor"
+    },
+    {
+      "literature_id": "spawar-cr39-2007",
+      "experiment_type": "lenr",
+      "parameters": {
+        "method": "co-deposition",
+        "detector": "CR-39",
+        "electrolyte": "PdCl2 in D2O"
+      },
+      "results": {
+        "track_density_per_cm2": 5000,
+        "triple_tracks_observed": true
+      }
+    },
+    {
+      "literature_id": "pyyhtia-cr39-cavitation-2026",
+      "experiment_type": "detector_honesty",
+      "parameters": {
+        "method": "electrolysis_HER_plus_HIFU_control",
+        "detector": "CR-39",
+        "primary_mechanism": "nanobubble_cavitation",
+        "honesty_class": "detector_confounder"
+      },
+      "results": {
+        "pit_diameter_modes_um": [
+          5.5,
+          10.5
+        ],
+        "hifu_pit_diameter_um": 6.0,
+        "alpha_calibration_um": 26.56,
+        "residual_depth_um_lt": 2.0,
+        "pits_without_pd_or_d2o": true,
+        "fenton_null": true,
+        "icp_ms_no_transmutation": true,
+        "nuclear_interpretation_supported": false,
+        "controversial": false
+      }
+    },
+    {
+      "literature_id": "spawar-dpf-2009",
+      "experiment_type": "lenr"
+    },
+    {
+      "literature_id": "iwamura-cs-pr-2002",
+      "experiment_type": "lenr",
+      "parameters": {
+        "method": "D2 gas permeation",
+        "substrate": "Pd-CaO-Pd multilayer",
+        "target_element": "Cs"
+      },
+      "results": {
+        "transmutation_observed": true,
+        "product_element": "Pr",
+        "mass_shift": 8
+      }
+    },
+    {
+      "literature_id": "iwamura-sr-mo-2006",
+      "experiment_type": "lenr",
+      "results": {
+        "transmutation_observed": true,
+        "product_element": "Mo"
+      }
+    },
+    {
+      "literature_id": "brillouin-ni-h-2012",
+      "experiment_type": "lenr",
+      "excess_heat_watts": 8.0,
+      "parameters": {
+        "gas": "H2",
+        "stimulation": "Q-pulse"
+      }
+    },
+    {
+      "literature_id": "clean-planet-ni-cu-2018",
+      "experiment_type": "lenr",
+      "excess_heat_watts": 50.0,
+      "parameters": {
+        "nanoparticle_size_nm": 10,
+        "support": "Cu"
+      }
+    },
+    {
+      "literature_id": "taleyarkhan-sonofusion-2002",
+      "experiment_type": "bubble_fusion",
+      "parameters": {
+        "medium": "deuterated acetone",
+        "acoustic_pressure_bar": 15
+      },
+      "results": {
+        "neutron_rate_per_s": 4e-05,
+        "controversial": true
+      }
+    },
+    {
+      "literature_id": "chubb-lattice-tunneling-2004",
+      "experiment_type": "quantum_tunneling",
+      "results": {
+        "tunneling_enhancement": 10000000000.0,
+        "coherence_factor": 0.8
+      }
+    },
+    {
+      "literature_id": "hagelstein-phonon-2010",
+      "experiment_type": "quantum_tunneling",
+      "parameters": {
+        "phonon_coupling": "optical"
+      }
+    },
+    {
+      "literature_id": "berlinguette-arpa-e-2019",
+      "experiment_type": "lenr",
+      "excess_heat_watts": 0.0,
+      "results": {
+        "excess_heat_detected": false,
+        "high_loading_achieved": true,
+        "note": "No excess heat beyond calorimetry precision"
+      }
+    },
+    {
+      "literature_id": "safire-plasma-2020",
+      "experiment_type": "lenr",
+      "excess_heat_watts": 100.0,
+      "parameters": {
+        "plasma_type": "H",
+        "discharge_voltage_v": 600
+      }
+    },
+    {
+      "literature_id": "deninno-tid-1995",
+      "experiment_type": "lenr",
+      "excess_heat_watts": 5.0,
+      "sigma_Q_W": 0.02,
+      "sigma_Q_systematic_W": null,
+      "moe_provenance": "literature_reported_instrument_precision"
+    },
+    {
+      "literature_id": "miles-1993",
+      "experiment_type": "lenr",
+      "excess_heat_watts": 1.0,
+      "sigma_Q_W": 0.02,
+      "sigma_Q_systematic_W": null,
+      "moe_provenance": "literature_reported_instrument_precision",
+      "parameters": {
+        "q_value_mev": 23.8,
+        "miles_rate_per_watt": 263000000000.0,
+        "miles_band_mev_per_he": "24±4",
+        "literature_peak_excess_power_W": 0.52
+      },
+      "results": {
+        "observable": "heat_helium_correlation",
+        "note": "1 W is the Miles module definition scale, not a single-run calorimetry integral",
+        "literature_peak_excess_power_W": 0.52
+      }
+    },
+    {
+      "literature_id": "parkhomov-cd-wrapped-snm14-contested",
+      "experiment_type": "lenr",
+      "excess_heat_watts": 0.0,
+      "parameters": {
+        "detector": "SNM-14",
+        "cd_foil": true,
+        "disclaimer": "contested; Cd-wrap is calibration / interpretation, not proof of neutrons",
+        "soft_x_present": true,
+        "hard_gamma_absent": true,
+        "not_eq_open_discharge": true
+      },
+      "results": {
+        "observable": "cd_ratio_and_multi_messenger",
+        "cd_background_drop_factor_approx": 10,
+        "controversial": true,
+        "note": "Contested detector-interpretation row only; do not treat as neutron proof or EC closure"
+      }
+    }
+  ]
+}

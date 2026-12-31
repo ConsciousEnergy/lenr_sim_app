@@ -19,22 +19,29 @@ import {
 import ScienceIcon from '@mui/icons-material/Science';
 import {
   CLOSURE_SURFACE_LINKS,
-  CORPUS_MOE_COVERAGE,
   EQ_OPEN_RUNWAY,
   OPEN_EQ_IDS,
 } from '../config/unifiedTheoryScienceEvidence';
+import useLiteratureCorpusMoeCoverage from '../hooks/useLiteratureCorpusMoeCoverage';
 import { track } from '../analytics/events';
 import NextLabChecklist from '../components/science/NextLabChecklist';
 import DischargeWalkthrough from '../components/science/DischargeWalkthrough';
 import PositiveResultsOperatorPath from '../components/science/PositiveResultsOperatorPath';
+import ExperimentCoverageMatrix from '../components/science/ExperimentCoverageMatrix';
 
 export default function LaboratoryExperimentsPage() {
+  const { coverage: corpusCoverage, source: coverageSource } = useLiteratureCorpusMoeCoverage();
   useEffect(() => {
     track.docsViewed({ slug: 'lab-experiments', source: 'laboratory-experiments-hub' });
   }, []);
 
   return (
-    <Container maxWidth="lg" sx={{ mt: 3, mb: 4 }} data-testid="lab-experiments-page">
+    <Container
+      maxWidth="lg"
+      sx={{ mt: 3, mb: 4 }}
+      data-testid="lab-experiments-page"
+      data-coverage-source={coverageSource}
+    >
       <Paper elevation={2} sx={{ p: { xs: 2, md: 3 }, mb: 3 }}>
         <Stack direction="row" spacing={1} alignItems="center" sx={{ mb: 1 }}>
           <ScienceIcon color="primary" />
@@ -113,8 +120,8 @@ export default function LaboratoryExperimentsPage() {
         <Alert severity="info" sx={{ mb: 2 }} data-testid="lab-experiments-corpus-hub">
           <AlertTitle>Literature pairing</AlertTitle>
           <Typography variant="body2" data-testid="lab-experiments-corpus-lead">
-            {CORPUS_MOE_COVERAGE.with_moe_pairing_verified ?? 2} of{' '}
-            {CORPUS_MOE_COVERAGE.n_records ?? 26} calorimetry records currently pair a
+            {corpusCoverage.with_moe_pairing_verified ?? 2} of{' '}
+            {corpusCoverage.n_records ?? 26} calorimetry records currently pair a
             published heat measurement with a cited uncertainty that can support a
             discovery-grade comparison. Those two records are Kasagi NiCu and the
             Kasagi nickel control. Miles, Celani, and De Ninno remain exploratory. This app
@@ -132,8 +139,8 @@ export default function LaboratoryExperimentsPage() {
           >
             <Typography variant="body2" data-testid="lab-experiments-corpus-count">
               {`Pairing count: ${
-                CORPUS_MOE_COVERAGE.with_moe_pairing_verified ?? 2
-              }/${CORPUS_MOE_COVERAGE.n_records ?? 26}`}
+                corpusCoverage.with_moe_pairing_verified ?? 2
+              }/${corpusCoverage.n_records ?? 26}`}
             </Typography>
             <Typography variant="body2" data-testid="lab-experiments-corpus-status">
               {`Status: ${EQ_OPEN_RUNWAY.status}`}
@@ -152,8 +159,8 @@ export default function LaboratoryExperimentsPage() {
             <Typography variant="body2" color="text.secondary" sx={{ mt: 1 }}>
               Cite-gated discovery stays Kasagi{' '}
               <code>
-                {CORPUS_MOE_COVERAGE.with_moe_pairing_verified ?? 2}/
-                {CORPUS_MOE_COVERAGE.n_records ?? 26}
+                {corpusCoverage.with_moe_pairing_verified ?? 2}/
+                {corpusCoverage.n_records ?? 26}
               </code>
               . Miles / Celani / De Ninno stay exploratory. Iwamura / Mizuno / Arata / Celani
               discovery σ stay refused. Runway status: <code>{EQ_OPEN_RUNWAY.status}</code>.
@@ -220,6 +227,10 @@ export default function LaboratoryExperimentsPage() {
           </MuiLink>
         </Stack>
       </Paper>
+
+      <Box id="coverage" sx={{ scrollMarginTop: 96, mb: 3 }}>
+        <ExperimentCoverageMatrix />
+      </Box>
 
       <Box id="next-lab" sx={{ scrollMarginTop: 96, mb: 3 }}>
         <NextLabChecklist testIdPrefix="lab-hub-next-lab" />

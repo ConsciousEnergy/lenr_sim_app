@@ -21,3 +21,51 @@ lean_decls:
   - "LenrFormal.OpenObligations.q4ElectronCaptureSourceClosed"
   - "LenrFormal.OpenObligations.energy_deficit_implies_q4_not_closed"
 notes: "This obligation remains OPEN. Companion bookkeeping: EQ-OPEN-EC-DEFICIT-01 (meV deficit), EQ-OPEN-EC-BOUND-01 (CM energy-budget deficit family: BOUNDED / form-DISPROVEN for per-atom 10-100 eV/atom and 0.1-1 eV double-layer reservoirs under AX caps), and WeakInteraction EQ-EC-THRESH/GF/SIGMA/RATE-01 (Fermi G_F / σ / Boltzmann bounds vs weak_interaction.py). Affirmative would-close-if densification lives in companion EQ-OPEN-AFFIRM-01 (Q4AffirmativeUnderwrite / q4WouldCloseIf: E≥threshold AND independent measurement AND mass-renorm domain gates; energy-alone is not Eligible). EQ-EC-ENERGY-NC-01 (BDS-397) densifies that UI cosmetics / unlicensed mass-renorm domain claims never inhabit MeasuredEcEnergyDischarge (distinct from EQ-EC-UI-NC-01). None of those discharge Q4. Widom–Larsen mass renormalization stays SPEC. lenr_proved stays false."
+family: weak_ec
+fidelity_class: E3
+model_spec:
+  equation: Q_4\text{ closed} \iff E_{\mathrm{available}} \ge E_{\mathrm{EC\ threshold}}
+  symbols:
+    E_available: supplied condensed-matter electron energy
+    E_EC_threshold: electron-capture threshold energy
+  si_units: integer-scaled energy
+  valid_domain: electron energy at or above the kinematic threshold for capture bookkeeping
+  inputs:
+  - name: E_e
+    unit: eV
+    provenance_class: Simulated
+  - name: threshold
+    unit: eV
+    provenance_class: LiteratureSummary
+  outputs:
+  - name: sigma_ec
+    unit: m^2
+  assumptions:
+  - Fermi-theory envelopes are not condensed-matter EC proof.
+  free_or_fitted_parameters:
+  - G_F
+  lean_declaration:
+  - LenrFormal.OpenObligations.q4ElectronCaptureSourceClosed
+  - LenrFormal.OpenObligations.energy_deficit_implies_q4_not_closed
+  python_code_symbols:
+  - path: LENR_SIM_APP_v2/backend/app/physics_engine/open_question_details.py
+    symbol: build_electron_capture_question
+  - path: LENR_SIM_APP_v2/backend/app/physics_engine/open_questions.py
+    symbol: build_open_questions
+  dimensional_rule:
+    output: sigma_ec
+    expression: m^2
+  disagreements:
+  - EQ-WL-MASS-01 remains taxonomy only.
+  model_fidelity: core_pilot
+  empirical_support: not_a_closure_claim
+  source_domain_limits:
+  - electron energy at or above the kinematic threshold for capture bookkeeping
+  author_equations_vs_simulator_approximations:
+  - EQ-WL-MASS-01 remains taxonomy only.
+  equation_citations:
+  - widomlarsen2006
+  - tennfors2013
+  - paper_5A_4
+  identifiability_warnings:
+  - G_F

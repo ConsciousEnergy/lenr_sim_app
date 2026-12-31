@@ -22,7 +22,8 @@ import {
 } from '@mui/material';
 import { CLAIM_TIERS } from '../../utils/theoryGovernance';
 import { fetchSHeatLadder } from './fetchSHeatLadder';
-import { S_HEAT_LADDER_FREEZE } from './sHeatLadderFreeze';
+import { S_HEAT_LADDER_FREEZE, sHeatLadderFromCoverage } from './sHeatLadderFreeze';
+import useLiteratureCorpusMoeCoverage from '../../hooks/useLiteratureCorpusMoeCoverage';
 
 function ClaimTierChip({ tier, testId }) {
   if (!tier) return null;
@@ -174,8 +175,18 @@ function RegimeTable({ title, rows, threshold, displayMax, testId, emptyHint }) 
 }
 
 export default function SHeatLadderPanel() {
-  const [ladder, setLadder] = useState(S_HEAT_LADDER_FREEZE);
+  const { coverage } = useLiteratureCorpusMoeCoverage();
+  const [ladder, setLadder] = useState(() => sHeatLadderFromCoverage());
   const [source, setSource] = useState('spa_freeze');
+
+  useEffect(() => {
+    setLadder((current) => ({
+      ...sHeatLadderFromCoverage(coverage),
+      ...current,
+      n_records: coverage.n_records ?? current.n_records,
+      n_null_sigma: (coverage.n_records ?? current.n_records) - 5,
+    }));
+  }, [coverage]);
 
   useEffect(() => {
     const controller = new AbortController();

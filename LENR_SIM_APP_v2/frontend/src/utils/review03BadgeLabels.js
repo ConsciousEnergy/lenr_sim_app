@@ -116,14 +116,12 @@ export function deriveEnhancementIndicatorMetrics(peakEnhancement, scenarioRefer
 }
 
 /**
- * Status for the enhancement header chip — never label total enhancement as "screening enhanced"
- * when the Assenbaum accuracy license is absent.
+ * Status for the enhancement header chip: the scenario-reference band only.
+ * Screening omission is reported once, separately, by EnhancementIndicator,
+ * so the header keeps the scenario-reference status on every run.
  */
 export function deriveEnhancementStatusKey(peakEnhancement, screeningLicensed) {
   const peak = Number(peakEnhancement) || 1;
-  if (!screeningLicensed && peak >= ENHANCEMENT_THRESHOLDS.screening) {
-    return 'screening-unavailable';
-  }
   if (peak >= ENHANCEMENT_THRESHOLDS.observable) {
     return 'at-scenario-reference';
   }
@@ -144,8 +142,6 @@ export function formatEnhancementStatusLabel(statusKey) {
       return 'Below scenario reference band';
     case 'licensed-screening-band':
       return 'Licensed screening band (model)';
-    case 'screening-unavailable':
-      return 'Screening approximation unavailable';
     default:
       return 'Below model screening band';
   }
@@ -159,8 +155,6 @@ export function enhancementStatusColor(statusKey) {
       return 'warning';
     case 'licensed-screening-band':
       return 'info';
-    case 'screening-unavailable':
-      return 'warning';
     default:
       return 'error';
   }

@@ -19,7 +19,11 @@ from functools import lru_cache
 from typing import Any, Dict, Iterable, List, Mapping, Sequence, Set
 
 from app.campaign.avenue_catalog import OPEN_IDS
-from app.data.dataset_io import literature_records, load_dataset
+from app.data.dataset_io import (
+    literature_baselines_holdout_source,
+    literature_records,
+    load_dataset,
+)
 from app.data.driven_beam_benchmark import is_external_drive_regime, sha256_hex
 from app.physics_engine.calorimetry_significance import (
     combine_sigma_q_w,
@@ -85,10 +89,39 @@ def exclusion_rule_for(
     return None
 
 
+SNAPSHOT_NAME = "literature_baselines.holdout_source.v1.json"
+SNAPSHOT_SCHEMA = "lenr-holdout-source-snapshot-v1"
+
+
 def _source_records(manifest: Mapping[str, Any]) -> Dict[str, Dict[str, Any]]:
+    """Frozen holdout scoring inputs. Live literature rows must still match by id."""
     if manifest.get("source_dataset") != "literature_baselines.v1.json":
         raise ValueError("holdout split only supports literature_baselines.v1.json")
-    return {str(row["literature_id"]): dict(row) for row in literature_records()}
+    snapshot = literature_baselines_holdout_source()
+    if snapshot.get("schema") != SNAPSHOT_SCHEMA:
+        raise ValueError(f"{SNAPSHOT_NAME} must use schema {SNAPSHOT_SCHEMA}")
+    expected = str(manifest.get("source_snapshot_sha256") or "")
+    if expected:
+        from app.data.dataset_io import datasets_root
+
+        digest = hashlib.sha256((datasets_root() / SNAPSHOT_NAME).read_bytes()).hexdigest()
+        if digest != expected:
+            raise ValueError(
+                f"{SNAPSHOT_NAME} sha256 mismatch: file={expected!r} computed={digest!r}"
+            )
+    records = snapshot.get("records") or []
+    if not isinstance(records, list):
+        raise ValueError(f"{SNAPSHOT_NAME} records must be a list")
+    frozen = {str(row["literature_id"]): dict(row) for row in records}
+    live_ids = {str(row["literature_id"]) for row in literature_records()}
+    if live_ids != set(frozen):
+        missing = sorted(set(frozen) - live_ids)
+        extra = sorted(live_ids - set(frozen))
+        raise ValueError(
+            f"live literature_baselines ids must match the frozen holdout snapshot: "
+            f"missing={missing} extra={extra}"
+        )
+    return frozen
 
 
 @lru_cache(maxsize=4)
@@ -252,6 +285,8 @@ def holdout_null_residual_report(fit_ids: Sequence[str] = ()) -> Dict[str, Any]:
     else:
         verdict = "consistent_with_null_on_holdout"
 
+    assignments = frozen_assignments()
+    holdout_labs = sorted({str(assignments[lid]["lab_id"]) for lid in holdout})
     return {
         "schema": SCHEMA,
         "null_model_id": manifest["null_model"]["id"],
@@ -260,6 +295,9 @@ def holdout_null_residual_report(fit_ids: Sequence[str] = ()) -> Dict[str, Any]:
         "fit_ids": sorted(set(fit_ids)),
         "residuals": residuals,
         "n_computable": len(computed),
+        "n_holdout_rows": len(holdout),
+        "n_holdout_studies": len(holdout_labs),
+        "holdout_study_ids": holdout_labs,
         "min_computable_holdout_rows": min_rows,
         "abs_z_threshold": threshold,
         "null_departure_ids": departures,
@@ -279,6 +317,8 @@ __all__ = [
     "DATASET_NAME",
     "FitValidationLeakError",
     "SCHEMA",
+    "SNAPSHOT_NAME",
+    "SNAPSHOT_SCHEMA",
     "assert_fit_rows_allowed",
     "assert_no_fit_validation_reuse",
     "assignment_payload",

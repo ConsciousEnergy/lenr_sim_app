@@ -181,12 +181,12 @@ class MatsumotoENCTheory:
             is_applicable=True,
             confidence=confidence,
             references=[
-                "Matsumoto T. (1995) Fusion Technology 27, 235",
-                "Matsumoto T. (1992) Fusion Technology 22, 164",
-                "Matsumoto T. (2000) J. New Energy 5(1), 23",
+                "Matsumoto T. (1995) Fusion Technology 27, 235 — matsumoto1995",
+                "Matsumoto T. (1992) Fusion Technology 22, 164 — matsumoto1992",
+                "Matsumoto T. (2000) J. New Energy 5(1), 23 — matsumoto2000",
             ],
             primary_sources=[
-                "Matsumoto T. collected Nattoh / ENR / ENC papers (1989–1999)",
+                "Matsumoto T. collected Nattoh / ENR / ENC papers (1989–1999) — matsumoto1999",
             ],
             theory_model_version="matsumoto_enc_p0_pheno_v1",
             author_equations_vs_simulator_approximations={
@@ -224,12 +224,12 @@ class MatsumotoENCTheory:
             description=self.description,
             configurable_parameters=self.configurable_parameters,
             references=[
-                "Matsumoto T. (1995) Fusion Technology 27, 235",
-                "Matsumoto T. (1992) Fusion Technology 22, 164",
+                "Matsumoto T. (1995) Fusion Technology 27, 235 — matsumoto1995",
+                "Matsumoto T. (1992) Fusion Technology 22, 164 — matsumoto1992",
             ],
             category="triggering",
             primary_sources=[
-                "Matsumoto T. collected Nattoh / ENR / ENC papers (1989–1999)",
+                "Matsumoto T. collected Nattoh / ENR / ENC papers (1989–1999) — matsumoto1999",
             ],
             theory_model_version="matsumoto_enc_p0_pheno_v1",
             model_fidelity="phenomenological",

@@ -8,6 +8,8 @@
   ],
   "frozen_at": "2026-12-12",
   "source_dataset": "literature_baselines.v1.json",
+  "source_snapshot": "literature_baselines.holdout_source.v1.json",
+  "source_snapshot_sha256": "bd52dbd0d93e1dc1ba6e54093ce7c6c31ae687dabd73f7b6ab7db1534fe0bab7",
   "split_unit": "lab",
   "disclaimer": "Review 03 M12 frozen train/holdout split by experiment and lab. Fitting may use train rows only; holdout rows and their labs are never reused to validate a fit that touched them. Holdout null residuals are a model check against the chemical/thermal null, not experimental proof. lenr_proved false; EQ-OPEN-* stay OPEN; no claim_tier change.",
   "lenr_proved": false,
