@@ -42,6 +42,8 @@ const UNLICENSED_PD_RUN = {
         physical_enhancement: null,
         physical_status: 'omitted_not_licensed',
         presentation_ceiling: 1e5,
+        screening_potential_ev: 800,
+        thermal_energy_ev: 0.049144,
       },
     },
   },
@@ -57,9 +59,10 @@ describe('review03BadgeLabels', () => {
     expect(metrics.linearBarValue).not.toBeCloseTo((Math.log10(40.3) / 5) * 100, 1);
   });
 
-  test('screening status does not claim enhanced when unlicensed', () => {
-    expect(deriveEnhancementStatusKey(40.3, false)).toBe('screening-unavailable');
+  test('header status keeps the scenario-reference band when screening is unlicensed', () => {
+    expect(deriveEnhancementStatusKey(40.3, false)).toBe('sub-threshold');
     expect(deriveEnhancementStatusKey(40.3, true)).toBe('licensed-screening-band');
+    expect(deriveEnhancementStatusKey(2, false)).toBe('sub-threshold');
   });
 
   test('uncertainty band shows not run without collapse UQ', () => {
@@ -114,10 +117,23 @@ describe('review03BadgeLabels', () => {
     expect(deriveTopMechanismChips(licensed)[0].label).toBe('screening: 1.2e+1');
   });
 
-  test('license brief names Ue/E, the 0.1 ceiling, and omitted_not_licensed', () => {
+  test('license brief states U_e, E, the ratio, the 0.1 ceiling, and that omission is not absence', () => {
     expect(formatScreeningLicenseBrief(UNLICENSED_PD_RUN)).toBe(
-      'Ue/E 1.63e+4 vs license 0.1; physical screening omitted_not_licensed (applied 1.0).',
+      'Screening potential 800 eV is far larger than the 0.049 eV collision energy '
+      + '(ratio 16,281; this formula is used only up to 0.1). '
+      + 'Screening is left out of this result (applied factor 1.0). '
+      + 'That does not show screening is absent in a real material.',
     );
+  });
+
+  test('license brief is absent when screening is licensed', () => {
+    expect(formatScreeningLicenseBrief({
+      collapse_results: {
+        mechanism_provenance: {
+          screening: { accuracy_licensed: true, approximation_license: 'licensed' },
+        },
+      },
+    })).toBeNull();
   });
 
   test('rate quantiles count only when they carry the point model ID (Review 03 P0-01)', () => {

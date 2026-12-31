@@ -1,0 +1,155 @@
+{
+  "schema": "lenr-app-dataset-v1",
+  "id": "literature_prospective.v1",
+  "disclaimer": "Prospective literature set. Rows here are not in the frozen holdout split, not in the 26-row curated corpus, and not calorimetry conversions of detector-only records. Values do not raise claim_tier or close EQ-OPEN-*.",
+  "records": [
+    {
+      "literature_id": "huang-water-cavitation-2024",
+      "citation_key": "huang2024",
+      "doi": "10.1038/s41598-023-50824-8",
+      "study_id": "10.1038/s41598-023-50824-8",
+      "claim_tag": "contested",
+      "import_source": "LiteratureSummary",
+      "source": "Huang et al., Scientific Reports 14, 214 (2024)",
+      "source_url": "https://doi.org/10.1038/s41598-023-50824-8",
+      "experiment_type": "cavitation",
+      "material": "water",
+      "excess_heat_watts": null,
+      "results": {
+        "copx_max_vcs": 4.26,
+        "copx_max_dhx": 2.55,
+        "editor_note_conclusions_under_criticism": true,
+        "miles_he4_claim": false
+      },
+      "notes": "Contested EMP. Not D+D to 4He. COP values are literature-reported and not discovery-grade calorimetry. Editor note 5 January 2024. EQ-OPEN-* stay OPEN.",
+      "field_provenance": {
+        "results.copx_max_vcs": {
+          "import_source": "LiteratureSummary",
+          "unit": "1",
+          "citation_key": "huang2024",
+          "locator": "Huang 2024: maximum COPx obtained in VCS was 4.26",
+          "uncertainty": null,
+          "uncertainty_status": "not_reported",
+          "usable_for": [
+            "comparison_target"
+          ],
+          "source_verified": true
+        },
+        "results.copx_max_dhx": {
+          "import_source": "LiteratureSummary",
+          "unit": "1",
+          "citation_key": "huang2024",
+          "locator": "Huang 2024: maximum COPx obtained in DHX was 2.55",
+          "uncertainty": null,
+          "uncertainty_status": "not_reported",
+          "usable_for": [
+            "comparison_target"
+          ],
+          "source_verified": true
+        }
+      }
+    },
+    {
+      "literature_id": "fomitchev-ti-d-cavitation-2024",
+      "citation_key": "fomitchevzamilov2024",
+      "doi": "10.1038/s41598-024-62055-6",
+      "study_id": "10.1038/s41598-024-62055-6",
+      "claim_tag": "EMP",
+      "import_source": "LiteratureSummary",
+      "source": "Fomitchev-Zamilov, Scientific Reports 14, 11517 (2024)",
+      "source_url": "https://doi.org/10.1038/s41598-024-62055-6",
+      "experiment_type": "detector",
+      "material": "titanium",
+      "excess_heat_watts": null,
+      "results": {
+        "peak_neutron_cpm_gt": 6500,
+        "spallation_ruled_out": false
+      },
+      "notes": "Detector-only neutron report. Author: spallation not ruled out. Not converted to calorimetry. Not Huang 2024.",
+      "field_provenance": {
+        "results.peak_neutron_cpm_gt": {
+          "import_source": "LiteratureSummary",
+          "unit": "1/min",
+          "citation_key": "fomitchevzamilov2024",
+          "locator": "Abstract: peak neutron count rate in excess of 6500 CPM",
+          "uncertainty": null,
+          "uncertainty_status": "not_reported",
+          "usable_for": [
+            "comparison_target"
+          ],
+          "source_verified": true
+        }
+      }
+    },
+    {
+      "literature_id": "guffey-dual-laser-2016",
+      "citation_key": "guffey2016",
+      "doi": "10.70923/001c.72403",
+      "study_id": "10.70923/001c.72403",
+      "claim_tag": "null",
+      "import_source": "Measured",
+      "source": "Guffey, Tang, King, JCMNS 20 (2016) 1-28",
+      "source_url": "https://doi.org/10.70923/001c.72403",
+      "experiment_type": "lenr",
+      "material": "palladium",
+      "excess_heat_watts": 0.0061,
+      "sigma_Q_W": 0.0216,
+      "results": {
+        "n_trials": 231,
+        "n_cathode_runs": 9,
+        "excess_heat_detected": false
+      },
+      "notes": "Non-replication of Letts dual-laser excess heat. Average 6.1 +/- 21.6 mW. Not discovery-grade. Does not close EQ-OPEN-MEV-01.",
+      "field_provenance": {
+        "excess_heat_watts": {
+          "import_source": "Measured",
+          "unit": "W",
+          "citation_key": "guffey2016",
+          "locator": "Abstract: average excess heat rate 6.1 +/- 21.6 mW",
+          "uncertainty": 0.0216,
+          "uncertainty_status": "reported",
+          "usable_for": [
+            "comparison_target"
+          ],
+          "source_verified": true
+        },
+        "sigma_Q_W": {
+          "import_source": "Measured",
+          "unit": "W",
+          "citation_key": "guffey2016",
+          "locator": "Abstract: +/- 21.6 mW standard deviation of excess heat",
+          "uncertainty": null,
+          "uncertainty_status": "reported",
+          "usable_for": [
+            "comparison_target"
+          ],
+          "source_verified": true
+        },
+        "results.n_trials": {
+          "import_source": "Measured",
+          "unit": "1",
+          "citation_key": "guffey2016",
+          "locator": "Abstract: 231 laser triggered trials",
+          "uncertainty": null,
+          "uncertainty_status": "not_reported",
+          "usable_for": [
+            "comparison_target"
+          ],
+          "source_verified": true
+        },
+        "results.n_cathode_runs": {
+          "import_source": "Measured",
+          "unit": "1",
+          "citation_key": "guffey2016",
+          "locator": "Abstract: 9 cathode runs",
+          "uncertainty": null,
+          "uncertainty_status": "not_reported",
+          "usable_for": [
+            "comparison_target"
+          ],
+          "source_verified": true
+        }
+      }
+    }
+  ]
+}

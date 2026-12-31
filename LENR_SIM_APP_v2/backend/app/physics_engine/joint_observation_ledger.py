@@ -134,6 +134,29 @@ def empirically_equivalent(
         return False
     return (-float(delta) <= lo) and (hi <= float(delta))
 
+def equivalence_verdict(
+    *,
+    interval_lo: float,
+    interval_hi: float,
+    delta: float,
+) -> str:
+    """Four-way equivalence verdict beside the boolean helper (T08).
+
+    Equivalent only when the whole interval lies inside ±δ. Outside when it
+    lies wholly outside. Unresolved when it straddles an edge. Invalid for a
+    reversed interval or a non-positive margin.
+    """
+    lo = float(interval_lo)
+    hi = float(interval_hi)
+    margin = float(delta)
+    if margin <= 0.0 or lo > hi:
+        return "invalid"
+    if (-margin <= lo) and (hi <= margin):
+        return "equivalent"
+    if hi < -margin or lo > margin:
+        return "outside_margin"
+    return "unresolved"
+
 def observation_numeric_value(observation: Mapping[str, Any]) -> Optional[float]:
     """Return a numeric instrument value only for measured-like statuses.
 

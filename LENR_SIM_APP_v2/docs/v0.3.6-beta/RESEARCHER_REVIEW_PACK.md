@@ -90,7 +90,7 @@ Versioned JSON under `LENR_SIM_APP_v2/datasets/` (Python modules are loaders):
 - `screening_priors.v1.json` — material \(U_e\) ranges
 - `parkhomov_curated.v1.json` — curated subset; full ~519k SQLite is not shipped
 - `open_question_register.v1.json` — Q1–Q5 still `OPEN`
-- `testable_predictions.v1.json` — PRED-01…07 with falsifiers
+- `testable_predictions.v1.json` — PRED-01…10 with falsifiers
 
 ## Lean
 

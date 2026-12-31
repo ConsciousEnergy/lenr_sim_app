@@ -74,7 +74,7 @@ def discovery_grade_gap_bookkeeping(
     sigma = summary.get("sigma_q_w")
     provenance = summary.get("moe_provenance")
     citations = list(summary.get("moe_citation_keys") or [])
-    pairing_ok = bool(summary.get("moe_sigma_q_pairing_verified"))
+    pairing_ok = summary.get("moe_sigma_q_pairing_verified") is True
     seed = bool(summary.get("q_is_seed_scale"))
     s_heat_value = summary.get("s_heat")
     provenance_ok = bool(summary.get("moe_provenance_ok", True))
@@ -373,7 +373,7 @@ def discovery_grade_envelopes_from_moe_fields(
         sigma_q_systematic_w=sigma_q_systematic_w,
         moe_provenance=moe_provenance,
         moe_citation_keys=moe_citation_keys or [],
-        moe_sigma_q_pairing_verified=bool(moe_sigma_q_pairing_verified),
+        moe_sigma_q_pairing_verified=moe_sigma_q_pairing_verified is True,
         q_source=q_source,
         q_is_seed_scale=bool(q_is_seed_scale),
         literature_id=literature_id,

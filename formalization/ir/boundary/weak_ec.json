@@ -1,0 +1,69 @@
+{
+  "schema": "lenr-equivalence-table-v1",
+  "model": "weak_ec",
+  "family": "weak_ec",
+  "equation_ids": [
+    "EQ-EC-GF-01",
+    "EQ-EC-RATE-01",
+    "EQ-EC-SIGMA-01",
+    "EQ-EC-THRESH-01",
+    "EQ-OPEN-EC-BOUND-01",
+    "EQ-OPEN-EC-DEFICIT-01",
+    "EQ-EC-ENERGY-NC-01",
+    "EQ-EC-UI-NC-01",
+    "EQ-OPEN-EC-01"
+  ],
+  "fidelity_classes": [
+    "E2",
+    "E3"
+  ],
+  "scale": "family integer identities and honesty predicates",
+  "rounding": "exact for E1; structural predicates for E3",
+  "rows": [
+    {
+      "id": "gf_anchor",
+      "kind": "interior",
+      "lean_prop": "LenrFormal.WeakInteraction.gF_x1e8 = 1166",
+      "python": {
+        "check": "weak_gf",
+        "expected": 1.166e-05
+      }
+    },
+    {
+      "id": "threshold_782kev",
+      "kind": "edge",
+      "lean_prop": "LenrFormal.WeakInteraction.threshold_eV = 782000",
+      "python": {
+        "check": "weak_threshold",
+        "expected_mev": 0.782
+      }
+    },
+    {
+      "id": "zero_energy_below_threshold",
+      "kind": "zero",
+      "lean_prop": "\u00ac (LenrFormal.WeakInteraction.threshold_eV \u2264 0)",
+      "python": {
+        "check": "eq_open",
+        "equation_id": "EQ-OPEN-EC-01"
+      }
+    },
+    {
+      "id": "ec_still_open",
+      "kind": "undefined",
+      "lean_prop": "\u00ac ((782000 : Nat) \u2264 0)",
+      "python": {
+        "check": "eq_open",
+        "equation_id": "EQ-OPEN-EC-01"
+      }
+    },
+    {
+      "id": "ui_gap_does_not_close",
+      "kind": "negative",
+      "lean_prop": "LenrFormal.WeakInteraction.threshold_keV = 782",
+      "python": {
+        "check": "eq_open",
+        "equation_id": "EQ-OPEN-EC-01"
+      }
+    }
+  ]
+}

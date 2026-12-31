@@ -9,11 +9,23 @@
 
 import api, { ApiError } from './api';
 
+const createSessionSuffix = () => {
+  if (typeof crypto !== 'undefined' && typeof crypto.randomUUID === 'function') {
+    return crypto.randomUUID().replace(/-/g, '');
+  }
+  if (typeof crypto !== 'undefined' && typeof crypto.getRandomValues === 'function') {
+    const bytes = new Uint8Array(16);
+    crypto.getRandomValues(bytes);
+    return Array.from(bytes, (byte) => byte.toString(16).padStart(2, '0')).join('');
+  }
+  throw new Error('Web Crypto API is required to create a session id');
+};
+
 // Session ID for tracking user experiments
 const getSessionId = () => {
   let sessionId = localStorage.getItem('lenr_session_id');
   if (!sessionId) {
-    sessionId = `session_${Date.now()}_${Math.random().toString(36).substr(2, 9)}`;
+    sessionId = `session_${Date.now()}_${createSessionSuffix()}`;
     localStorage.setItem('lenr_session_id', sessionId);
   }
   return sessionId;
@@ -748,8 +760,10 @@ function getLocalExperiments(options = {}) {
     type: exp.type || exp.experiment_type || 'Unknown',
     status: exp.status || 'completed',
     material: exp.material || 'Unknown',
-    temperature_k: exp.temperature || exp.temperature_k || 300,
-    enhancement_factor: exp.enhancementFactor || exp.enhancement_factor,
+    temperature_k: exp.temperature ?? exp.temperature_k ?? null,
+    pressure_bar: exp.pressure ?? exp.pressure_bar ?? null,
+    fusion_rate: exp.fusion_rate ?? exp.fusionRate ?? null,
+    enhancement_factor: exp.enhancementFactor ?? exp.enhancement_factor,
     energy_output_kev: exp.energyOutput || exp.energy_output_kev,
     created_at: exp.timestamp || exp.created_at,
     is_baseline: exp.is_baseline || false,
@@ -781,20 +795,34 @@ function exportLocalCSV() {
     return new Blob(['No data to export'], { type: 'text/csv' });
   }
   
-  const headers = ['id', 'name', 'type', 'status', 'material', 'temperature_k', 
-                   'enhancement_factor', 'energy_output_kev', 'created_at'];
-  
-  const rows = experiments.map(exp => [
-    exp.id,
-    `"${exp.name || ''}"`,
-    exp.type || exp.experiment_type || '',
-    exp.status || '',
-    exp.material || '',
-    exp.temperature || exp.temperature_k || '',
-    exp.enhancementFactor || exp.enhancement_factor || '',
-    exp.energyOutput || exp.energy_output_kev || '',
-    exp.timestamp || exp.created_at || '',
-  ].join(','));
+  const cell = (value) => (value == null || value === '' ? '' : String(value));
+  const headers = [
+    'id', 'name', 'type', 'status', 'material', 'temperature_k', 'pressure_bar',
+    'enhancement_factor', 'energy_output_kev', 'fusion_rate', 'fusion_rate_status',
+    'fusion_rate_unit', 'fusion_rate_model_id', 'execution_id', 'created_at',
+  ];
+
+  const rows = experiments.map((exp) => {
+    const typed = exp.results?.quantity_results?.quantities?.reaction_rate || {};
+    const fusionValue = typed.value !== undefined ? typed.value : (exp.fusion_rate ?? exp.fusionRate);
+    return [
+      exp.id,
+      `"${exp.name || ''}"`,
+      exp.type || exp.experiment_type || '',
+      exp.status || '',
+      exp.material || '',
+      cell(exp.temperature ?? exp.temperature_k),
+      cell(exp.pressure ?? exp.pressure_bar),
+      cell(exp.enhancementFactor ?? exp.enhancement_factor),
+      cell(exp.energyOutput ?? exp.energy_output_kev),
+      cell(fusionValue),
+      typed.status || exp.fusion_rate_status || '',
+      typed.unit || '',
+      typed.model_id || '',
+      exp.results?.quantity_results?.execution_id || '',
+      exp.timestamp || exp.created_at || '',
+    ].join(',');
+  });
   
   const csv = [headers.join(','), ...rows].join('\n');
   return new Blob([csv], { type: 'text/csv' });

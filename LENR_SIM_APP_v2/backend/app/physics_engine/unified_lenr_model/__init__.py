@@ -45,8 +45,9 @@ def create_simulation(system_type: str = "pd_d", **kwargs) -> UnifiedLENRModel:
         config.host_material = MaterialProperties.palladium()
         config.reactant = ReactantProperties.deuterium()
     else:
-        config.host_material = MaterialProperties.generic(system_type)
-        config.reactant = ReactantProperties.deuterium()
+        raise ValueError(
+            f"Unknown system_type {system_type!r}; unsupported hosts are not palladium."
+        )
     for key, value in kwargs.items():
         if hasattr(config, key):
             setattr(config, key, value)

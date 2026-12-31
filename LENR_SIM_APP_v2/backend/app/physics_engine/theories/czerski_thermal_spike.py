@@ -27,7 +27,14 @@ from typing import Any, Dict, Optional
 
 from scipy import constants as const
 
-from app.physics_engine.constants import MAX_ENHANCEMENT_FACTOR
+from app.physics_engine.gamow_log import (
+    display_enhancement_from_log10,
+    linear_gamow_probability,
+    log10_gamow_probability,
+    log10_gamow_ratio,
+    log10_product,
+    stamp_observables,
+)
 from app.physics_engine.theory_protocol import TheoryContribution, TheoryMetadata
 from app.physics_engine.unified_lenr_model.screening_data import (
     get_screening_potential,
@@ -144,14 +151,17 @@ class CzerskiThermalSpikeTheory:
             energy_j = 1.5 * KB * max(temp_k, 1.0) + u_e * E_CHARGE
             mu = MD / 2.0
             eta = ALPHA * math.sqrt(mu * C * C / (2.0 * max(energy_j, 1e-30)))
-            return min(2.0 * math.pi * eta, 500.0)
+            return 2.0 * math.pi * eta
 
         exp_bulk = _gamow_exponent(t_bulk)
         exp_track = _gamow_exponent(t_track)
-        p_bulk = math.exp(-exp_bulk)
-        p_track = math.exp(-exp_track)
-        ratio = p_track / max(p_bulk, 1e-300)
-        enhancement = min(max(1.0, ratio * mol_factor), MAX_ENHANCEMENT_FACTOR)
+        p_bulk, status_bulk = linear_gamow_probability(exp_bulk)
+        p_track, status_track = linear_gamow_probability(exp_track)
+        log10_ratio = log10_gamow_ratio(exp_track, exp_bulk)
+        extra = log10_product(mol_factor)
+        log10_raw = None if log10_ratio is None or extra is None else log10_ratio + extra
+        cap = display_enhancement_from_log10(log10_raw)
+        enhancement = cap["enhancement_factor"]
 
         confidence = 0.15 if analog else min(0.45, 0.20 + 0.05 * min(beam_kev, 5.0))
         host_label = host.replace("_", " ")
@@ -162,7 +172,7 @@ class CzerskiThermalSpikeTheory:
             enhancement_factor=enhancement,
             reaction_rate_modifier=enhancement,
             energy_output_watts=0.0,
-            observables={
+            observables=stamp_observables({
                 "T_track_K": float(t_track),
                 "T_bulk_K": float(t_bulk),
                 "beam_energy_kev": float(beam_kev),
@@ -170,11 +180,19 @@ class CzerskiThermalSpikeTheory:
                 "U_e_eV": float(u_e),
                 "mol_factor": float(mol_factor),
                 "phonon_energy_eV": float(PHONON_ENERGY_EV),
+                "gamow_exponent_bulk": float(exp_bulk),
+                "gamow_exponent_track": float(exp_track),
+                "P_tunnel_bulk": p_bulk,
+                "P_tunnel_track": p_track,
+                "log10_P_tunnel_bulk": log10_gamow_probability(exp_bulk),
+                "log10_P_tunnel_track": log10_gamow_probability(exp_track),
+                "P_tunnel_bulk_status": status_bulk,
+                "P_tunnel_track_status": status_track,
                 "product_He4": 1.0,
                 "product_neutrons": 0.0,
                 "product_gamma": 0.0,
                 "product_tritium": 1.0,
-            },
+            }, cap),
             parameters_used={
                 "temperature": t_bulk,
                 "beam_energy_kev": beam_kev,

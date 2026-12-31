@@ -12,6 +12,8 @@ from typing import Any, Dict, List, Optional, Tuple
 from sqlalchemy import and_, or_
 
 from app.models.database_models import Experiment
+from app.physics_engine.pairing_record import is_explicit_pairing_verified
+from app.physics_engine.theory_group_selection import UNCALIBRATED_SCALING_IDS
 from app.services.enhancement_history import enhancement_is_saturated
 from app.services.simulation_persistence import (
     SHARED_SOURCES,
@@ -86,6 +88,10 @@ def association_from_scores(
     for theory_id, record in scores.items():
         if not isinstance(record, dict) or not theory_id:
             continue
+        if str(theory_id) in UNCALIBRATED_SCALING_IDS:
+            continue
+        if record.get("scoring_status") == "uncalibrated_not_scored":
+            continue
         values.append((str(theory_id), _record_association_score(record)))
     if not values:
         return None, None
@@ -128,10 +134,21 @@ def enrich_experiment_dict(payload: Dict[str, Any]) -> Dict[str, Any]:
             float(log10_raw) if isinstance(log10_raw, (int, float)) else None
         )
     if "excessHeatWatts" not in row:
-        watts = row.get("excess_heat_watts")
-        if watts is None:
-            watts = results.get("total_energy_watts")
-        row["excessHeatWatts"] = watts
+        row["excessHeatWatts"] = row.get("excess_heat_watts")
+    if "excessHeatSource" not in row:
+        typed = ((results.get("quantity_results") or {}).get("quantities") or {}).get(
+            "nuclear_heat"
+        ) or {}
+        if typed:
+            row["excessHeatSource"] = "quantity_results.nuclear_heat"
+            row["excessHeatKind"] = "canonical_nuclear"
+            row["excessHeatStatus"] = typed.get("status")
+        elif row.get("excess_heat_watts") is not None:
+            row["excessHeatSource"] = "stored_excess_heat_watts"
+            row["excessHeatKind"] = results.get("excess_heat_kind") or "unspecified"
+        else:
+            row["excessHeatSource"] = None
+            row["excessHeatKind"] = None
 
     # HIP-04 additive success-odds margins (non-saturating discrimination).
     transparency = results.get("analytics_transparency") or {}
@@ -188,18 +205,21 @@ def _attach_discovery_grade_envelopes_to_row(row: Dict[str, Any]) -> None:
         elif results.get(key) is not None:
             q_probe[key] = results[key]
 
-    # When σ still matches the summary envelope, restore missing measured-Q
-    # slots (e.g. results.q_ex_w) so baselines round-trip. If σ was updated
-    # independently, skip summary Q entirely — resolve live fields only.
-    row_sigma = row.get("sigma_Q_W")
-    summary_sigma = summary.get("sigma_q_w")
-    sigma_matches_summary = True
-    try:
-        if row_sigma is not None and summary_sigma is not None:
-            sigma_matches_summary = abs(float(row_sigma) - float(summary_sigma)) <= 1e-12
-    except (TypeError, ValueError):
-        sigma_matches_summary = False
-    if sigma_matches_summary:
+    # Restore summary Q only when the live row and the summary name the same
+    # run. Matching σ_Q is not run identity (E02).
+    live_run = (
+        row.get("run_id")
+        or row.get("id")
+        or results.get("run_id")
+        or parameters.get("run_id")
+    )
+    summary_run = summary.get("run_id")
+    same_run = (
+        live_run is not None
+        and summary_run is not None
+        and str(live_run) == str(summary_run)
+    )
+    if same_run:
         summary_q = summary.get("excess_power_w")
         summary_q_source = summary.get("q_source")
         if summary_q is not None and summary_q_source == "results.q_ex_w":
@@ -225,7 +245,7 @@ def _attach_discovery_grade_envelopes_to_row(row: Dict[str, Any]) -> None:
         moe_citation_keys=row.get("moe_citation_keys")
         if isinstance(row.get("moe_citation_keys"), list)
         else None,
-        moe_sigma_q_pairing_verified=row.get("moe_sigma_q_pairing_verified"),
+        moe_sigma_q_pairing_verified=is_explicit_pairing_verified(row),
         q_source=q_source,
         q_is_seed_scale=bool(q_is_seed),
         discovery_grade_eligible=row.get("discovery_grade_eligible"),
@@ -234,6 +254,11 @@ def _attach_discovery_grade_envelopes_to_row(row: Dict[str, Any]) -> None:
     )
     # Preserve prior summary metadata; significance + gap envelopes win.
     attached = {**summary, **attached, "lenr_proved": False}
+    if same_run or summary_run is None:
+        if live_run is not None:
+            attached["run_id"] = str(live_run)
+    elif summary_run is not None:
+        attached["run_id"] = summary_run
     gap = attached["discovery_grade_gap"]
     closure = attached["honest_closure"]
 

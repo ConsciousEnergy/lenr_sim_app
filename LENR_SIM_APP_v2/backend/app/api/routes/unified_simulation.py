@@ -112,9 +112,22 @@ def _hip04_transparency_fields(
     enhancement_total = float(getattr(result, "total_enhancement", 0.0) or 0.0)
     log10_raw = None
     is_saturated = None
-    if enhancement_total > 0:
-        log10_raw = math.log10(enhancement_total)
+    if pipeline is not None:
+        raw_log = getattr(pipeline, "log10_combined_enhancement_raw", None)
+        if isinstance(raw_log, (int, float)) and math.isfinite(float(raw_log)):
+            log10_raw = float(raw_log)
+            is_saturated = bool(getattr(pipeline, "combined_is_saturated", False))
+        elif enhancement_total >= MAX_ENHANCEMENT_FACTOR * (1.0 - 1e-9):
+            # Display ceiling hides the uncapped product; residual stays unavailable.
+            is_saturated = True
+            log10_raw = None
+        elif enhancement_total > 0:
+            log10_raw = math.log10(enhancement_total)
+            is_saturated = False
+    elif enhancement_total > 0:
         is_saturated = enhancement_total >= MAX_ENHANCEMENT_FACTOR * (1.0 - 1e-9)
+        if not is_saturated:
+            log10_raw = math.log10(enhancement_total)
 
     margins = build_success_odds_margins(
         reaction_rate=float(getattr(result, "reaction_rate", 0.0) or 0.0),
@@ -126,11 +139,23 @@ def _hip04_transparency_fields(
         enhancement_is_saturated=is_saturated,
         literature_id=getattr(request, "literature_id", None),
         confidence=float(getattr(result, "confidence", 0.0) or 0.0),
+        host_material=getattr(getattr(request, "material", None), "host_material", None),
+        reactant=getattr(getattr(request, "material", None), "reactant", None),
     )
     return {
         "miles_heat_scale": miles_scale,
         "success_odds_margins": margins,
     }
+
+
+def _canonical_nuclear_watts(quantity_results: Dict[str, Any]) -> Optional[float]:
+    heat = ((quantity_results or {}).get("quantities") or {}).get("nuclear_heat") or {}
+    if heat.get("status") not in {"finite", "exact_zero"}:
+        return None
+    value = heat.get("value")
+    if value is None:
+        return None
+    return float(value)
 
 
 def _literature_heat_comparison_stamp(
@@ -157,8 +182,7 @@ def _literature_heat_comparison_stamp(
             (bridge.get("excess_heat") or {}).get("heating_mode")
         )
     watts = simulated_watts
-    if watts is None and result is not None and hasattr(result, "excess_heat_watts"):
-        watts = float(getattr(result, "excess_heat_watts", 0.0) or 0.0)
+    # Canonical nuclear heat only. Pipeline and legacy scenario watts are not stamped.
     if bridged is None and coupled:
         bridged = bool(coupled.get("bridged"))
     material = getattr(request, "material", None)
@@ -177,17 +201,11 @@ def _literature_heat_comparison_stamp(
 
 def _bubble_lattice_literature_heat_stamp(request: Any) -> Dict[str, Any]:
     """Stamp literature comparison on the Unified bubble-lattice route."""
-    theory = getattr(request, "theory_result", None) or {}
-    watts = None
-    if isinstance(theory, dict) and theory.get("total_energy_watts") is not None:
-        try:
-            watts = float(theory["total_energy_watts"])
-        except (TypeError, ValueError):
-            watts = None
+    # Bubble-lattice has no event-ledger heat. Pipeline watts stay unstamped.
     return _literature_heat_comparison_stamp(
         request=request,
-        simulated_watts=watts,
-        bridged=False if watts is None else None,
+        simulated_watts=None,
+        bridged=False,
     )
 
 
@@ -299,8 +317,8 @@ class MaterialConfig(BaseModel):
     host_material: str = Field(
         default="palladium",
         description="Host material: palladium, nickel, titanium, lithium, "
-        "graphite, silicon_carbide, zirconium, constantan, or custom "
-        "(generic fallback)",
+        "graphite, silicon_carbide, zirconium, or constantan. "
+        "Unknown hosts are withheld; they are not palladium.",
     )
     reactant: str = Field(default="deuterium", description="Reactant: deuterium, hydrogen")
 
@@ -309,6 +327,13 @@ class EnvironmentalConfig(BaseModel):
     """Environmental conditions"""
     temperature: float = Field(default=300.0, ge=1, le=2000, description="Temperature in Kelvin")
     pressure: float = Field(default=101325.0, ge=1, description="Pressure in Pascal")
+    pressure_quantity: Optional[str] = Field(
+        default=None,
+        description=(
+            "Quantity the pressure field represents. Acoustic drive amplitude is "
+            "not a gas partial pressure. Omitted means unspecified_ambient."
+        ),
+    )
     electric_field: float = Field(default=1e6, ge=0, description="Electric field in V/m")
 
 
@@ -435,6 +460,13 @@ class SimulationRequest(BaseModel):
     gamma_cps_ul: Optional[float] = Field(default=None, ge=0)
     gamma_efficiency: Optional[float] = Field(default=None, ge=0, le=1)
     p_4_occupation: Optional[float] = Field(default=None, ge=0, le=1)
+    observation_lineage: Optional[Dict[str, Any]] = Field(
+        default=None,
+        description=(
+            "Per-observable lineage for Oracle B (import_source, source_id, "
+            "optional derived_from). Additive; omitted lineage cannot anchor occurrence."
+        ),
+    )
     duty_fraction: Optional[float] = Field(
         default=None, ge=0, le=1,
         description="Fraction of total_time with active stimulation (when block).",
@@ -506,6 +538,13 @@ class SimulationRequest(BaseModel):
     open_question_ids: Optional[List[str]] = Field(
         default=None,
         description="Optional EQ-OPEN-* ids this cell is meant to stress. Additive.",
+    )
+    parent_execution_id: Optional[str] = Field(
+        default=None,
+        description=(
+            "Execution this export recomputes or derives from. Distinct from "
+            "bubble_lattice_run_id, which is an input hash. Additive."
+        ),
     )
 
 
@@ -601,6 +640,15 @@ class SimulationResponse(BaseModel):
             "log10 rate and value status behind observables.reaction_rate."
         ),
     )
+    quantity_results: Dict[str, Any] = Field(
+        default_factory=dict,
+        description=(
+            "Additive typed results (quantity-results-v1, semantics "
+            "v044-finalization-1). Primary reaction_rate is the bare two-body "
+            "reference. Unavailable, exact zero, and underflow stay distinct. "
+            "Legacy observables keys are unchanged."
+        ),
+    )
 
 
 class MechanismResponse(BaseModel):
@@ -678,6 +726,18 @@ def _compute_unified_simulation(request: SimulationRequest):
     """
     try:
         require_predictive_electrolyte(resolve_request_electrolyte(request))
+        from app.physics_engine.unsupported_host import (
+            maybe_withhold_simulate,
+            withheld_simulate_fields,
+        )
+        withheld, support = maybe_withhold_simulate(request)
+        if withheld:
+            fields = withheld_simulate_fields(request, support)
+            response = SimulationResponse(
+                contract_version=CONTRACT_VERSION,
+                **fields,
+            )
+            return response, None
         # Import here to avoid circular imports
         from app.physics_engine.unified_lenr_model import (
             UnifiedLENRModel, SimulationConfig, MaterialProperties, ReactantProperties
@@ -698,6 +758,9 @@ def _compute_unified_simulation(request: SimulationRequest):
         # Set environmental conditions
         config.temperature = request.environmental.temperature
         config.pressure = request.environmental.pressure
+        config.pressure_quantity = (
+            request.environmental.pressure_quantity or "unspecified_ambient"
+        )
         config.electric_field = request.environmental.electric_field
         
         # Set lattice properties
@@ -810,20 +873,69 @@ def _compute_unified_simulation(request: SimulationRequest):
             result=result,
             model=model,
         )
+        from app.physics_engine.quantity_results import build_quantity_results
+
+        observables = {
+            "excess_heat_watts": float(result.excess_heat_watts),
+            "tunneling_probability": float(result.tunneling_probability),
+            "reaction_rate": float(result.reaction_rate),
+            "helium4_rate": float(result.helium4_rate),
+            "neutron_rate": float(result.neutron_rate),
+        }
+        observables_provenance = {"reaction_rate": dict(result.reaction_rate_model)}
+        reaction_spec = _reaction_spec_block(
+            simulate_identity, request.material.reactant
+        )
+        try:
+            pipeline = getattr(model, "last_pipeline_result", None)
+            quantity_results = build_quantity_results(
+                rate_block=reaction_rate_engine_block,
+                observables=observables,
+                observables_provenance=observables_provenance,
+                reaction_spec=reaction_spec,
+                host_material=request.material.host_material,
+                reactant=request.material.reactant,
+                temperature_k=float(config.temperature),
+                loading_ratio=float(request.lattice.loading_ratio),
+                engine_failed=not bool(reaction_rate_engine_block.get("bare_reference")),
+                active_volume_m3=request.active_volume_m3,
+                duty_fraction=request.duty_fraction,
+                pipeline_contributions=getattr(pipeline, "contributions", None),
+            )
+        except Exception as exc:  # pragma: no cover - additive block must not 500
+            logger.warning("Typed quantity_results block skipped: %s", exc)
+            quantity_results = build_quantity_results(
+                rate_block={},
+                observables=observables,
+                observables_provenance=observables_provenance,
+                reaction_spec=reaction_spec,
+                host_material=request.material.host_material,
+                reactant=request.material.reactant,
+                temperature_k=float(config.temperature),
+                loading_ratio=float(request.lattice.loading_ratio),
+                engine_failed=True,
+                active_volume_m3=request.active_volume_m3,
+                duty_fraction=request.duty_fraction,
+            )
+        observables_provenance = {
+            **observables_provenance,
+            "excess_heat_watts": {
+                "legacy_value_is_scenario": True,
+                "canonical_source": "quantity_results.quantities.nuclear_heat",
+                "canonical_status": (
+                    (quantity_results.get("quantities") or {}).get("nuclear_heat") or {}
+                ).get("status"),
+            },
+            "time_series_kind": "schematic",
+        }
         response = SimulationResponse(
             success=True,
             enhancement={
                 "total": float(result.total_enhancement),
                 "breakdown": enhancement_breakdown
             },
-            observables={
-                "excess_heat_watts": float(result.excess_heat_watts),
-                "tunneling_probability": float(result.tunneling_probability),
-                "reaction_rate": float(result.reaction_rate),
-                "helium4_rate": float(result.helium4_rate),
-                "neutron_rate": float(result.neutron_rate)
-            },
-            observables_provenance={"reaction_rate": dict(result.reaction_rate_model)},
+            observables=observables,
+            observables_provenance=observables_provenance,
             thresholds=thresholds,
             time_series={
                 "time": [float(x) for x in result.time_points],
@@ -869,6 +981,7 @@ def _compute_unified_simulation(request: SimulationRequest):
                 "literature_heat_comparison": _literature_heat_comparison_stamp(
                     request=request,
                     result=result,
+                    simulated_watts=_canonical_nuclear_watts(quantity_results),
                 ),
             },
             analytics_transparency={
@@ -887,6 +1000,7 @@ def _compute_unified_simulation(request: SimulationRequest):
                 "literature_heat_comparison": _literature_heat_comparison_stamp(
                     request=request,
                     result=result,
+                    simulated_watts=_canonical_nuclear_watts(quantity_results),
                 ),
                 **hip04_fields,
             },
@@ -897,11 +1011,15 @@ def _compute_unified_simulation(request: SimulationRequest):
             transmutation_validation=transmutation_validation,
             reaction_rate_engine=reaction_rate_engine_block,
             open_questions=open_questions,
-            reaction_spec=_reaction_spec_block(
-                simulate_identity, request.material.reactant
-            ),
+            reaction_spec=reaction_spec,
             reaction_identity_records=reaction_identity_records,
+            quantity_results=quantity_results,
         )
+        response.quantity_results = {
+            **quantity_results,
+            "eligible_for_ranking": True,
+            "host_support": support,
+        }
         return response, model
 
     except HTTPException:
@@ -1272,6 +1390,18 @@ def build_bubble_rate_engine_block(
         return {}
 
 
+def _seed_actually_used(request: SimulationRequest, results: Dict[str, Any]) -> Optional[int]:
+    """Return the UQ seed the engine used, including the documented 12345 fallback."""
+    engine = results.get("reaction_rate_engine") or {}
+    for key in ("uncertainty", "exploratory_uncertainty"):
+        block = engine.get(key) or {}
+        if isinstance(block, dict) and block.get("seed") is not None:
+            return int(block["seed"])
+    if request.include_uncertainty:
+        return 12345 if request.random_seed is None else int(request.random_seed)
+    return request.random_seed
+
+
 @router.post("/export")
 async def export_unified_run(request: SimulationRequest, http_request: Request) -> Dict[str, Any]:
     """Run a simulation and return a reproducible ``lenr-run-export-v1`` envelope.
@@ -1288,13 +1418,34 @@ async def export_unified_run(request: SimulationRequest, http_request: Request) 
     except AttributeError:
         env_value = str(getattr(settings, "ENVIRONMENT", "development"))
 
+    results = response.model_dump()
+    from app.services.runtime_manifest import runtime_provenance_block
+
+    runtime = runtime_provenance_block()
+    used_seed = _seed_actually_used(request, results)
+    quantity_block = results.get("quantity_results") or {}
+    execution_id = quantity_block.get("execution_id")
+    input_hash = results.get("run_id") or results.get("bubble_lattice_run_id")
     return build_run_export(
         simulation_parameters=request.model_dump(),
-        results=response.model_dump(),
+        results=results,
         environment=env_value,
         system_preset=f"{request.material.host_material}_{request.material.reactant}",
-        seed=request.random_seed,
+        seed=used_seed,
         model_version=settings.APP_VERSION,
+        execution_id=execution_id,
+        parent_execution_id=request.parent_execution_id,
+        extra_provenance={
+            **runtime,
+            "backend_revision": runtime.get("git_sha"),
+            "dataset_version": runtime.get("dataset_manifest_hash"),
+            "execution_id": execution_id,
+            "parent_execution_id": request.parent_execution_id,
+            "seed_requested": request.random_seed,
+            "seed_used": used_seed,
+            "input_hash_run_id": input_hash,
+            "input_hash_is_recomputation_identity": False,
+        },
     )
 
 
@@ -1319,6 +1470,13 @@ async def get_mechanisms(
         config = SimulationConfig()
         
         # Set material
+        from app.physics_engine.unified_lenr_model.host_support import host_is_supported
+
+        if not host_is_supported(host_material):
+            raise HTTPException(
+                status_code=400,
+                detail="Unsupported host; mechanism summary is withheld.",
+            )
         hm = host_material.lower()
         config.host_material = MaterialProperties.from_name(hm)
         
@@ -1353,7 +1511,9 @@ async def get_mechanisms(
             total_enhancement=float(summary["total_enhancement"]),
             thresholds=thresholds
         )
-        
+
+    except HTTPException:
+        raise
     except Exception as e:
         raise _client_safe_error("Get mechanisms error", e)
 
@@ -1367,6 +1527,18 @@ async def compare_systems(request: CompareRequest):
     """
     try:
         from app.physics_engine.unified_lenr_model import create_simulation
+
+        known_systems = {"pd_d", "ni_h", "ti_d", "pd_h", "ni_d", "li_h", "zro2_pd"}
+        unknown = [
+            name
+            for name in (request.system1, request.system2)
+            if str(name) not in known_systems
+        ]
+        if unknown:
+            raise HTTPException(
+                status_code=400,
+                detail=f"Unknown system type: {', '.join(unknown)}",
+            )
 
         def _compare() -> CompareResponse:
             model1 = create_simulation(
@@ -1396,9 +1568,11 @@ async def compare_systems(request: CompareRequest):
                 / max(result2.total_enhancement, 1e-10),
                 "heat_ratio": result1.excess_heat_watts
                 / max(result2.excess_heat_watts, 1e-10),
-                "recommended_system": request.system1
-                if result1.total_enhancement > result2.total_enhancement
-                else request.system2,
+                "recommended_system": None,
+                "recommendation_note": (
+                    "No system is recommended. Legacy enhancement and scenario "
+                    "heat are not a ranking of canonical nuclear rates."
+                ),
             }
             return CompareResponse(
                 system1=format_result(result1, request.system1),
@@ -1658,6 +1832,13 @@ class BubbleLatticeRequest(BaseModel):
     gamma_cps_ul: Optional[float] = Field(default=None, ge=0)
     gamma_efficiency: Optional[float] = Field(default=None, ge=0, le=1)
     p_4_occupation: Optional[float] = Field(default=None, ge=0, le=1)
+    observation_lineage: Optional[Dict[str, Any]] = Field(
+        default=None,
+        description=(
+            "Per-observable lineage for Oracle B (import_source, source_id, "
+            "optional derived_from). Additive; omitted lineage cannot anchor occurrence."
+        ),
+    )
     duty_fraction: Optional[float] = Field(default=None, ge=0, le=1)
     active_volume_m3: Optional[float] = Field(
         default=None,
@@ -1931,7 +2112,7 @@ async def run_bubble_lattice_simulation(request: BubbleLatticeRequest):
       Supports room temperature through high-temperature Ni-H / Rossi-type experiments.
     
     ### Material Configuration (material)
-    - **host_material** (str): "palladium", "nickel", "titanium", "lithium", or custom (generic fallback)
+    - **host_material** (str): supported host key; unknown hosts are withheld and are not palladium
     - **reactant** (str): "deuterium", "hydrogen", or "proton"
     
     ### Lattice Configuration (lattice)
@@ -2050,12 +2231,18 @@ def _compute_bubble_lattice_simulation(request: BubbleLatticeRequest) -> BubbleL
                 detail="Surface roughness must be non-negative"
             )
         
-        # Accept any host material (palladium, nickel, titanium, lithium use specific props; others use generic fallback)
         hm = request.material.host_material.strip().lower()
         if not hm:
             raise HTTPException(
                 status_code=400,
                 detail="Host material is required"
+            )
+        from app.physics_engine.unified_lenr_model.host_support import host_is_supported
+
+        if not host_is_supported(hm):
+            raise HTTPException(
+                status_code=400,
+                detail="Unsupported host; bubble-lattice rate is withheld and palladium is not substituted.",
             )
         
         if request.material.reactant not in ['deuterium', 'hydrogen', 'proton']:
@@ -2088,6 +2275,38 @@ def _compute_bubble_lattice_simulation(request: BubbleLatticeRequest) -> BubbleL
             bubble_dynamics_mode=dynamics_mode,
             sound_speed=request.bubble.sound_speed_m_s,
         )
+        phase_solvent = require_predictive_electrolyte(
+            resolve_request_electrolyte(request)
+        ).solvent_type
+        phase_fields = build_pressure_fields(
+            PressureFieldsInput(
+                ambient_temperature_k=float(request.bubble.ambient_temperature_k),
+                acoustic_amplitude_pa=float(bubble_params.driving_pressure),
+                solver_static_pressure_pa=float(bubble_params.ambient_pressure),
+                initial_gas_pressure_pa=float(
+                    bubble_params.ambient_pressure
+                    + 2.0 * bubble_params.surface_tension / bubble_params.initial_radius
+                ),
+                solvent_type=str(phase_solvent or "unknown"),
+                declared_static_pressure_pa=(
+                    None
+                    if request.bubble.static_pressure_bar is None
+                    else float(request.bubble.static_pressure_bar) * 1e5
+                ),
+                temperature_scope=(request.bubble.temperature_scope or "").strip().lower() or None,
+            )
+        )
+        from app.physics_engine.pressure_fields import phase_support_verdict
+
+        phase_verdict = phase_support_verdict(phase_fields.get("phase"))
+        if phase_verdict["solvent_below_saturation"]:
+            raise HTTPException(
+                status_code=400,
+                detail=(
+                    "Declared solvent would boil below saturation; "
+                    "bubble-lattice rate is withheld. Host phase is unmodelled."
+                ),
+            )
         from app.physics_engine.bubble_simulated_duration import simulated_duration_s
 
         drive_frequency_hz = float(bubble_params.frequency)
@@ -2098,7 +2317,7 @@ def _compute_bubble_lattice_simulation(request: BubbleLatticeRequest) -> BubbleL
                 detail="Drive cycles and frequency must give a positive simulated duration",
             )
         
-        # Create lattice parameters (use for_material for Li/custom; unknown → Pd fallback).
+        # Create lattice parameters from the supported host table.
         # bulk_modulus must be copied through: Casimir strain is P/K, and Li's K is
         # ~16x softer than Pd — dropping it silently forced every host onto Pd.
         base = LatticeParameters.for_material(request.material.host_material)
@@ -2133,6 +2352,20 @@ def _compute_bubble_lattice_simulation(request: BubbleLatticeRequest) -> BubbleL
         collapse_result = model.simulate_collapse(num_cycles=request.num_cycles)
         bounds_solver_used = dynamics_mode
         km_auto_selected = False
+        # Keep the Rayleigh-Plesset run so sampled and resolved RP Mach survive a switch.
+        rp_model = model
+        rp_collapse_result = collapse_result
+        if dynamics_mode != "rayleigh_plesset":
+            rp_params = BubbleParameters(
+                initial_radius=bubble_params.initial_radius,
+                driving_pressure=bubble_params.driving_pressure,
+                frequency=bubble_params.frequency,
+                ambient_temperature=bubble_params.ambient_temperature,
+                bubble_dynamics_mode="rayleigh_plesset",
+                sound_speed=bubble_params.sound_speed,
+            )
+            rp_model = BubbleLatticeInteraction(rp_params, lattice_params)
+            rp_collapse_result = rp_model.simulate_collapse(num_cycles=request.num_cycles)
         if (
             dynamics_mode == "rayleigh_plesset"
             and float(collapse_result.bubble_dynamics.get("peak_mach", 0.0)) >= _KM_AUTO_MACH_THRESHOLD
@@ -2588,6 +2821,44 @@ def _compute_bubble_lattice_simulation(request: BubbleLatticeRequest) -> BubbleL
         except Exception:
             logger.exception("Resolved collapse readout failed; continuing without it")
 
+        solver_switch_stability: Dict[str, Any] = {}
+        try:
+            from app.physics_engine.collapse_extrema_readout import attach_rp_switch_mach
+            from app.physics_engine.solver_switch_stability import (
+                record_run_solver_switch,
+                withhold_unqualified_comparison,
+            )
+
+            reused_refined = None
+            if bounds_solver_used == "rayleigh_plesset":
+                reused_refined = (
+                    (collapse_extrema_readout.get("resolved") or {}).get("peak_mach") or {}
+                ).get("value")
+            solver_switch_stability = sanitize_dict(
+                record_run_solver_switch(
+                    rp_model=rp_model,
+                    rp_collapse_result=rp_collapse_result,
+                    num_cycles=request.num_cycles,
+                    solver_used=bounds_solver_used,
+                    km_auto_selected=km_auto_selected,
+                    requested_mode=dynamics_mode,
+                    refined_mach=reused_refined,
+                ),
+                0.0,
+            )
+            if collapse_extrema_readout:
+                collapse_extrema_readout = attach_rp_switch_mach(
+                    collapse_extrema_readout,
+                    sampled_mach=solver_switch_stability.get("sampled_mach"),
+                    refined_mach=solver_switch_stability.get("refined_mach"),
+                )
+            if dynamics_comparison:
+                dynamics_comparison = withhold_unqualified_comparison(
+                    dynamics_comparison, solver_switch_stability
+                )
+        except Exception:
+            logger.exception("Solver-switch stability record failed; continuing without it")
+
         drive_period_s = 1.0 / bubble_params.frequency
         time_basis = {
             "simulated_duration_s": sanitize_float(run_duration_s, 0.0),
@@ -2722,6 +2993,8 @@ def _compute_bubble_lattice_simulation(request: BubbleLatticeRequest) -> BubbleL
                 # grid; resolved integrator extrema sit beside them with their
                 # own times. Peak T/P/field/enhancement still follow production.
                 "collapse_extrema_readout": collapse_extrema_readout,
+                # Additive interim D7 record. Production switch is unchanged.
+                "solver_switch_stability": solver_switch_stability,
                 "waveform_decision": sanitize_dict(
                     _waveform_decision_block(
                         timeline,
@@ -2774,6 +3047,10 @@ def _compute_bubble_lattice_simulation(request: BubbleLatticeRequest) -> BubbleL
                             else float(request.bubble.static_pressure_bar) * 1e5
                         ),
                         temperature_scope=(request.bubble.temperature_scope or "").strip().lower() or None,
+                        fluid_density_kg_m3=float(bubble_params.fluid_density),
+                        dynamic_viscosity_pa_s=float(bubble_params.dynamic_viscosity),
+                        surface_tension_n_m=float(bubble_params.surface_tension),
+                        gas_type=str(bubble_params.gas_type),
                     )
                 ),
                 0.0,
@@ -2931,7 +3208,13 @@ async def bubble_lattice_websocket(websocket: WebSocket):
             ambient_temperature=params["bubble"]["ambient_temperature_k"]
         )
         
-        base = LatticeParameters.for_material(params["material"]["host_material"])
+        from app.physics_engine.unified_lenr_model.host_support import host_is_supported
+
+        stream_host = params["material"]["host_material"]
+        if not host_is_supported(stream_host):
+            await websocket.close(code=1008, reason="Unsupported host")
+            return
+        base = LatticeParameters.for_material(stream_host)
         stream_reaction = reaction_identity_for_request(
             host_material=params["material"]["host_material"],
             reactant=params["material"].get("reactant", "deuterium"),

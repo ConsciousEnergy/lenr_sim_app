@@ -28,3 +28,54 @@ lean_decls:
   - "LenrFormal.TheoryStubHonesty.holmlid_stub_is_honest"
   - "LenrFormal.TheoryStubHonesty.holmlid_udh_not_kim_bec"
 notes: "AX honesty: holmlid_udh P0 is a phenomenological ultra-dense H(0)/D(0) state module (TOF / laser regime flags only; no invented nuclear rate). Distinct from kim_bec (Kim BECNF) — Lean holmlid_udh_not_kim_bec. Exploratory internuclear_pm / TOF placeholders never drive wattage. Stub applicability ⇏ discovery MoE, ⇏ lenr_proved, ⇏ any EQ-OPEN-* discharge. Instantiates EQ-THEORY-STUB-NC-01 for Holmlid."
+family: open_obligations_stubs
+fidelity_class: E1
+model_spec:
+  equation: \mathrm{holmlid\_udh}\land\neg\mathrm{inventedRate}\land E_{\mathrm{mW}}=0\land\neg\mathrm{discoveryMoe}\land\mathrm{claimedMassDefect}=0\nRightarrow\mathrm{lenrProved}\lor\mathrm{EQ\text{-}OPEN}\,\mathrm{discharge};\quad
+    \mathrm{internuclear\_pm}_{\mathrm{free}}\nRightarrow\mathrm{wattage};\quad \mathrm{holmlid\_udh}\neq\mathrm{kim\_bec}
+  symbols:
+    holmlid_udh: Holmlid ultra-dense H(0)/D(0) P0 phenomenological state module
+    inventedRate: hasInventedRateLaw (must stay false)
+    discoveryMoe: discovery-grade MoE underwrite flag
+    internuclear_pm_free: exploratory free simulator parameter (not a rate/wattage driver)
+    kim_bec: Kim BECNF module (distinct; must not be conflated)
+    lenrProved: global nature-proof token (stays false)
+  si_units: dimensionless (honesty / non-closure)
+  valid_domain: honesty and non-closure; EQ-OPEN rows stay OPEN
+  inputs:
+  - name: flag
+    unit: '1'
+    provenance_class: Simulated
+  outputs:
+  - name: open_flag
+    unit: '1'
+  assumptions:
+  - Stub modules invent no wattage and do not flip lenr_proved.
+  free_or_fitted_parameters: []
+  lean_declaration:
+  - LenrFormal.TheoryStubHonesty.holmlidUdhStub
+  - LenrFormal.TheoryStubHonesty.holmlid_stub_has_no_invented_rate
+  - LenrFormal.TheoryStubHonesty.holmlid_stub_zero_watts
+  - LenrFormal.TheoryStubHonesty.holmlid_stub_not_discovery_moe
+  - LenrFormal.TheoryStubHonesty.holmlid_stub_no_mev_label
+  - LenrFormal.TheoryStubHonesty.holmlid_free_param_not_wattage_driver
+  - LenrFormal.TheoryStubHonesty.holmlid_udh_free_param_not_wattage
+  - LenrFormal.TheoryStubHonesty.holmlid_udh_stub_does_not_discharge_eq_open
+  - LenrFormal.TheoryStubHonesty.holmlid_stub_is_honest
+  - LenrFormal.TheoryStubHonesty.holmlid_udh_not_kim_bec
+  python_code_symbols:
+  - path: LENR_SIM_APP_v2/backend/app/physics_engine/theories/holmlid_udh.py
+    symbol: HolmlidUDHTheory
+  dimensional_rule:
+    output: open_flag
+    expression: '1'
+  disagreements: []
+  model_fidelity: core_pilot
+  empirical_support: not_a_closure_claim
+  source_domain_limits:
+  - honesty and non-closure; EQ-OPEN rows stay OPEN
+  author_equations_vs_simulator_approximations: []
+  equation_citations:
+  - holmlid2013
+  - holmlid2015
+  identifiability_warnings: []

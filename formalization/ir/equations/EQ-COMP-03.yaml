@@ -18,3 +18,51 @@ lean_decls:
 adopted_value:
   illegal_product_at_cap: 10000000000
 notes: "Illegal product of two already-capped engine totals."
+family: composition
+fidelity_class: E3
+model_spec:
+  equation: combined_enhancement * peak_enhancement is not a physical observable; at cap = 1e10
+  symbols:
+    MAX_ENHANCEMENT_FACTOR: 1e5
+  si_units: dimensionless
+  valid_domain: eligible contributions only; unique group winner or an unresolved tie
+  inputs:
+  - name: f_i
+    unit: '1'
+    provenance_class: Simulated
+  - name: c_i
+    unit: '1'
+    provenance_class: Simulated
+  outputs:
+  - name: f_total
+    unit: '1'
+  assumptions:
+  - 'Eligibility: applicable, not a D17 uncalibrated scaling, not omitted, finite non-negative factor.'
+  - Confidence is the rubric weighted_score. Selection uses max(confidence, 1e-6).
+  - A tied maximum withholds the group multiplier and lists every tied theory.
+  - Pipeline and bubble-lattice totals are separate engines and must not be multiplied.
+  free_or_fitted_parameters:
+  - MAX_ENHANCEMENT_FACTOR = 1e5
+  lean_declaration:
+  - LenrFormal.Composition.illegal_engine_product_at_cap
+  - LenrFormal.Composition.illegal_product_exceeds_single_cap
+  python_code_symbols:
+  - path: LENR_SIM_APP_v2/backend/app/physics_engine/theory_pipeline.py
+    symbol: THEORY_COMPOSITION_GROUPS
+  - path: LENR_SIM_APP_v2/backend/app/physics_engine/open_questions.py
+    symbol: build_open_questions
+  dimensional_rule:
+    output: f_total
+    expression: '1'
+  disagreements:
+  - EQ-COMP-03 still records the illegal product of two capped engines.
+  model_fidelity: core_pilot
+  empirical_support: not_a_closure_claim
+  source_domain_limits:
+  - eligible contributions only; unique group winner or an unresolved tie
+  author_equations_vs_simulator_approximations:
+  - EQ-COMP-03 still records the illegal product of two capped engines.
+  equation_citations:
+  - model_assumption_composition
+  identifiability_warnings:
+  - MAX_ENHANCEMENT_FACTOR = 1e5

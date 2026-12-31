@@ -47,11 +47,11 @@ const QuantumTunnelingPage = () => {
     total: null
   });
   
-  // Calculate enhancement factors when probability changes
+  // Visualization ratios only. The client-side √(T/300) temperature factor is
+  // not a physical enhancement and is not shown.
   useEffect(() => {
     if (probability === null) return;
-    
-    // Calculate enhancement factors
+
     let baselineProbability;
     try {
       baselineProbability = tunnelingUtils.calculateGamowFactor(
@@ -63,30 +63,23 @@ const QuantumTunnelingPage = () => {
     } catch (e) {
       baselineProbability = 0;
     }
-    
-    // Rough estimate of electron screening enhancement
+
     const screeningEnhancement = tunnelingParams.electronScreeningFactor || 1.0;
-    
-    // Rough estimate of temperature enhancement
-    const temperatureEnhancement = Math.sqrt(Math.max(tunnelingParams.temperature, 1) / 300);
-    
-    // Calculate total enhancement with safety check
-    let totalEnhancement = 1.0;
+
+    let visualizationRatio = 1.0;
     if (baselineProbability && baselineProbability > 0 && !isNaN(baselineProbability)) {
-      totalEnhancement = probability / baselineProbability;
-      if (!isFinite(totalEnhancement) || isNaN(totalEnhancement)) {
-        totalEnhancement = 1.0;
+      visualizationRatio = probability / baselineProbability;
+      if (!isFinite(visualizationRatio) || isNaN(visualizationRatio)) {
+        visualizationRatio = 1.0;
       }
     }
-    
-    // Store the enhancement calculations
+
     setEnhancements({
       baseline: baselineProbability || 0,
       electronScreening: screeningEnhancement,
-      temperature: temperatureEnhancement,
-      total: totalEnhancement
+      temperature: null,
+      total: visualizationRatio
     });
-    
   }, [probability, tunnelingParams]);
   
   // Handle parameter changes
@@ -132,6 +125,11 @@ const QuantumTunnelingPage = () => {
           Interactive visualization of quantum tunneling effects in LENR systems
         </Typography>
         <EngineMaturityBadge engineId="ENG-WKB-01" sx={{ mt: 1 }} />
+        <Alert severity="info" sx={{ mt: 2 }} data-testid="quantum-legacy-isolation-banner">
+          Legacy WKB visualization. Displayed screening follows the Assenbaum
+          accuracy license (EQ-ASSEN-ACC-01). These numbers are excluded from
+          canonical saves, ranking, and evidence.
+        </Alert>
         <Divider sx={{ my: 2 }} />
       </Box>
       
@@ -156,29 +154,22 @@ const QuantumTunnelingPage = () => {
                 </Typography>
                 <Divider sx={{ my: 1 }} />
                 <Typography variant="body2" sx={{ mt: 1 }}>
-                  Enhancement Factors:
+                  Visualization factors (legacy, not evidence):
                 </Typography>
                 
                 <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 1, mt: 1 }}>
                   <Chip 
-                    label={`Electron Screening: ${tunnelingParams.electronScreeningFactor.toFixed(1)}x`} 
+                    label={`Screening slider ${tunnelingParams.electronScreeningFactor.toFixed(1)}x`} 
                     color="primary" 
                     size="small" 
                     variant="outlined"
                   />
-                  {enhancements.temperature && (
-                    <Chip 
-                      label={`Temperature: ${enhancements.temperature.toFixed(2)}x`} 
-                      color="secondary" 
-                      size="small" 
-                      variant="outlined"
-                    />
-                  )}
                   {enhancements.total && (
                     <Chip 
-                      label={`Total: ${enhancements.total.toExponential(2)}x`} 
-                      color="success" 
+                      label={`Viz ratio ${enhancements.total.toExponential(2)}x`}
+                      color="default" 
                       size="small"
+                      data-testid="quantum-visualization-ratio"
                     />
                   )}
                 </Box>

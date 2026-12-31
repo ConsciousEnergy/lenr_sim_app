@@ -13,6 +13,8 @@ from typing import TYPE_CHECKING, Any, Dict, Optional, Tuple
 from .reaction_spec import (
     CHANNEL_POPULATION_UNKNOWN,
     CHANNEL_SUPPORTED,
+    PAIR_FACTOR_FORMULA,
+    PAIR_FACTOR_UNIT,
     RATE_COMPUTED,
     REACTION_SPEC_SCHEMA,
     ReactionSpec,
@@ -32,7 +34,7 @@ POPULATION_UNKNOWN = "unknown"
 LOADED_DENSITY_SOURCE = (
     "occupied_interstitial_density_m3 = loading_ratio x active_fraction x host_site_density_m3"
 )
-PAIR_DENSITY_FORMULA = "n1*n2/(1+delta12)"
+PAIR_DENSITY_FORMULA = PAIR_FACTOR_FORMULA
 
 @dataclass(frozen=True)
 class Population:
@@ -65,11 +67,16 @@ class ReactionIdentity:
     densities: Optional[HostDensities] = None
 
     @property
-    def pair_density_m3(self) -> Optional[float]:
-        return self.spec.pair_density_m3(
+    def pair_factor_m_minus_6(self) -> Optional[float]:
+        return self.spec.pair_factor_m_minus_6(
             self.projectile_population.number_density_m3,
             self.target_population.number_density_m3,
         )
+
+    @property
+    def pair_density_m3(self) -> Optional[float]:
+        """Deprecated alias of :attr:`pair_factor_m_minus_6` (unit m⁻⁶)."""
+        return self.pair_factor_m_minus_6
 
     @property
     def rate_status(self) -> str:
@@ -84,7 +91,7 @@ class ReactionIdentity:
         return self.rate_status == RATE_COMPUTED
 
     def as_dict(self) -> Dict[str, Any]:
-        pair_density = self.pair_density_m3
+        pair_factor = self.pair_factor_m_minus_6
         return {
             "schema": REACTION_SPEC_SCHEMA,
             "host_material": self.host_material,
@@ -98,8 +105,12 @@ class ReactionIdentity:
                 "projectile": self.projectile_population.as_dict(),
                 "target": self.target_population.as_dict(),
             },
-            "pair_density_m3": None if pair_density is None else float(pair_density),
+            "pair_factor_m_minus_6": None if pair_factor is None else float(pair_factor),
+            "pair_factor_unit": PAIR_FACTOR_UNIT,
+            "pair_factor_formula": PAIR_FACTOR_FORMULA,
+            "pair_density_m3": None if pair_factor is None else float(pair_factor),
             "pair_density_formula": PAIR_DENSITY_FORMULA,
+            "pair_density_unit": PAIR_FACTOR_UNIT,
             "secondary_channels": [spec.as_dict() for spec in self.secondary_channels],
             "densities": None if self.densities is None else self.densities.as_dict(),
         }

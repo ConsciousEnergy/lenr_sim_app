@@ -52,8 +52,32 @@ def literature_baselines() -> Dict[str, Any]:
 
 
 @lru_cache(maxsize=8)
+def literature_baselines_holdout_source() -> Dict[str, Any]:
+    """Frozen scoring inputs for the holdout split (pinned before provenance edits)."""
+    return load_dataset("literature_baselines.holdout_source.v1.json")
+
+
+@lru_cache(maxsize=8)
 def screening_priors() -> Dict[str, Any]:
     return load_dataset("screening_priors.v1.json")
+
+
+@lru_cache(maxsize=8)
+def literature_acquisition() -> Dict[str, Any]:
+    """Fixed acquisition queue outcomes: acquired, unavailable, or rejected."""
+    return load_dataset("literature_acquisition.v1.json")
+
+
+@lru_cache(maxsize=8)
+def literature_prospective() -> Dict[str, Any]:
+    """Prospective literature rows. Not part of the frozen holdout or the 26-row corpus."""
+    return load_dataset("literature_prospective.v1.json")
+
+
+@lru_cache(maxsize=8)
+def screening_measured() -> Dict[str, Any]:
+    """Measured accelerator Ue observations. Does not replace engine screening priors."""
+    return load_dataset("screening_measured.v1.json")
 
 
 @lru_cache(maxsize=8)
@@ -69,6 +93,12 @@ def open_question_register() -> Dict[str, Any]:
 @lru_cache(maxsize=8)
 def testable_predictions() -> Dict[str, Any]:
     return load_dataset("testable_predictions.v1.json")
+
+
+@lru_cache(maxsize=8)
+def experiment_coverage() -> Dict[str, Any]:
+    """Laboratory experiment coverage matrix (Phase 5). Read-only."""
+    return load_dataset("experiment_coverage.v1.json")
 
 
 @lru_cache(maxsize=8)
@@ -127,6 +157,13 @@ def curated_literature_corpus_records() -> List[Dict[str, Any]]:
         + list(iccf27_literature_records())
         + list(exploratory_moe_literature_records())
     )
+
+
+def prospective_literature_records() -> List[Dict[str, Any]]:
+    records = literature_prospective().get("records") or []
+    if not isinstance(records, list):
+        raise ValueError("literature_prospective.v1.json records must be a list")
+    return records
 
 
 def literature_records() -> List[Dict[str, Any]]:

@@ -69,12 +69,14 @@ describe('runIdentity', () => {
       simulationData: mockRun(),
       physicalClockSelection: { anchor: 'fitted_minimum', sampleIndex: 0 },
       routeMode: 'api',
+      backendGitSha: 'abc1234',
     });
     const artifact = buildSaveThisRunArtifact(committed);
     expect(artifact.schema).toBe(RUN_SNAPSHOT_SCHEMA);
     expect(artifact.run_id).toBe('test-run-uuid');
     expect(artifact.simulated_duration_s).toBe(1e-4);
     expect(artifact.request).toEqual({ num_cycles: 2 });
+    expect(committed.model_revision.backend_git_sha).toBe('abc1234');
   });
 
   test('inputsChangedSinceCommit detects frequency edits', () => {

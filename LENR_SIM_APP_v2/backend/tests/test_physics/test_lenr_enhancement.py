@@ -93,11 +93,12 @@ class TestLENREnhancementCalculator:
     def test_electron_screening_dominant_at_low_energy(self, calculator, default_conditions):
         """Test electron screening dominates at low energy."""
         result = calculator.calculate_total_enhancement(
-            energy_kev=0.001,  # Very low energy
+            energy_kev=0.001,  # Very low energy: outside the Assenbaum license
             conditions=default_conditions
         )
-        # At very low energy, electron screening should dominate
-        assert result.individual_factors['electron_screening'] > 1.0
+        # Unlicensed low-energy screening is omitted, not applied as a huge factor.
+        assert result.individual_factors['electron_screening'] == 1.0
+        assert any('license' in warning.lower() or 'omitted' in warning.lower() for warning in result.warnings)
     
     def test_selective_mechanisms(self, calculator, default_conditions):
         """Test selecting specific mechanisms."""
@@ -129,16 +130,17 @@ class TestElectronScreeningMechanism:
         conditions = LENRConditions(material='palladium')
         
         result_high = calculator.calculate_total_enhancement(
-            energy_kev=1.0,
+            energy_kev=20.0,
             conditions=conditions,
             mechanisms=[EnhancementMechanism.ELECTRON_SCREENING]
         )
         result_low = calculator.calculate_total_enhancement(
-            energy_kev=0.01,
+            energy_kev=10.0,
             conditions=conditions,
             mechanisms=[EnhancementMechanism.ELECTRON_SCREENING]
         )
-        
+
+        assert result_high.individual_factors['electron_screening'] > 1.0
         assert result_low.individual_factors['electron_screening'] > \
                result_high.individual_factors['electron_screening']
 
@@ -269,7 +271,7 @@ class TestConvenienceFunctions:
 
         pd = MATERIALS['palladium']
         expected_n_h = pd.density / (pd.atomic_mass * AMU) / 1e6 * 0.9
-        assert n_h == pytest.approx(expected_n_h, rel=1e-12)
+        assert n_h == pytest.approx(expected_n_h, rel=1e-12, abs=0)
 
         # R [cm⁻³ s⁻¹] = 0.5 * n² [cm⁻⁶] * sigma [cm²] * v [cm/s]
         v_cm_s = np.sqrt(
@@ -278,13 +280,13 @@ class TestConvenienceFunctions:
         sigma_cm2 = result['base_tunneling_probability'] * 1e-24
         expected_rate = 0.5 * n_h**2 * sigma_cm2 * v_cm_s
         assert result['reaction_rate_per_cm3_s'] == pytest.approx(
-            expected_rate, rel=1e-9
+            expected_rate, rel=1e-9, abs=0
         )
         assert result['total_reaction_rate_s'] == pytest.approx(
-            2.0 * expected_rate, rel=1e-9
+            2.0 * expected_rate, rel=1e-9, abs=0
         )
         assert result['power_output_w'] == pytest.approx(
-            2.0 * expected_rate * 3.27 * 1.602e-13, rel=1e-9
+            2.0 * expected_rate * 3.27 * 1.602e-13, rel=1e-9, abs=0
         )
 
 

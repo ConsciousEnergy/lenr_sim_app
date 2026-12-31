@@ -24,3 +24,52 @@ adopted_value:
   qDD_He4_keV: 23800
   default_derived_keV: 0
 notes: "Generalises EQ-WH-PART-01 to every coupling-scan row: conservation holds for any derived <= Q and the remainder vanishes only when derived = Q. Scenario rows with n_coh > 0 are model scenarios, not cited values. Does not close EQ-OPEN-MEV-01."
+family: working_hypothesis
+fidelity_class: E1
+model_spec:
+  equation: E_{\mathrm{derived}}+(Q-E_{\mathrm{derived}})=Q\ (E_{\mathrm{derived}}\le Q);\quad Q-E_{\mathrm{derived}}=0\iff
+    E_{\mathrm{derived}}=Q
+  symbols:
+    E_derived: energy allocated to derived channels in a coupling-scan row
+    Q: D+D to 4He Q-value (23.8 MeV = 23800 keV)
+    n_coh_cited_cap: floor(n_D V_dicke) = 0 (EQ-WH-DICKE-N-01); cited row has E_derived = 0
+  si_units: keV
+  valid_domain: working-hypothesis bookkeeping; does not close EQ-OPEN rows
+  inputs:
+  - name: S
+    unit: '1'
+    provenance_class: Simulated
+  outputs:
+  - name: P_N
+    unit: '1'
+  assumptions:
+  - Working-hypothesis bounds are honesty locks.
+  free_or_fitted_parameters:
+  - Huang-Rhys S
+  - Dicke volume
+  lean_declaration:
+  - LenrFormal.WorkingHypothesisBounds.partition_general
+  - LenrFormal.WorkingHypothesisBounds.remainder_zero_iff
+  - LenrFormal.WorkingHypothesisBounds.partial_allocation_leaves_q1_open
+  - LenrFormal.WorkingHypothesisBounds.cited_scan_row_remainder
+  - LenrFormal.WorkingHypothesisBounds.cited_scan_row_conserved
+  python_code_symbols:
+  - path: LENR_SIM_APP_v2/backend/app/physics_engine/many_body/wh_bounds.py
+    symbol: franck_condon_tail
+  - path: LENR_SIM_APP_v2/backend/app/physics_engine/working_hypothesis.py
+    symbol: compute_working_hypothesis
+  dimensional_rule:
+    output: P_N
+    expression: '1'
+  disagreements: []
+  model_fidelity: core_pilot
+  empirical_support: not_a_closure_claim
+  source_domain_limits:
+  - working-hypothesis bookkeeping; does not close EQ-OPEN rows
+  author_equations_vs_simulator_approximations: []
+  equation_citations:
+  - hagelstein2025
+  - conservation
+  identifiability_warnings:
+  - Huang-Rhys S
+  - Dicke volume

@@ -34,13 +34,27 @@ def test_compact_snippet_prefers_bubble_saturation_report() -> None:
     assert "not a physical prediction" in snippet["note"]
 
 
-def test_prefer_heat_watts_copies_pipeline_when_observables_zero() -> None:
+def test_prefer_heat_watts_does_not_copy_pipeline_scenario_watts() -> None:
     class _Pipe:
         total_energy_watts = 0.0042
 
-    assert prefer_heat_watts(0.0, _Pipe()) == 0.0042
+    assert prefer_heat_watts(0.0, _Pipe()) == 0.0
     assert prefer_heat_watts(1.5, _Pipe()) == 1.5
-    assert prefer_heat_watts(0.0, None) is None
+    assert prefer_heat_watts(None, _Pipe()) is None
+    typed = {
+        "quantities": {
+            "nuclear_heat": {"status": "unavailable", "value": None},
+        }
+    }
+    assert prefer_heat_watts(2.14, _Pipe(), typed) is None
+    typed["quantities"]["nuclear_heat"] = {"status": "exact_zero", "value": 0.0}
+    assert prefer_heat_watts(2.14, _Pipe(), typed) == 0.0
+
+
+def test_saturated_display_does_not_invent_raw_log10() -> None:
+    snippet = compact_saturation_snippet(enhancement_factor=MAX_ENHANCEMENT_FACTOR)
+    assert snippet["is_saturated"] is True
+    assert snippet["log10_value_raw"] is None
 
 
 def test_wrap_attached_pipeline_does_not_use_bubble_peak() -> None:

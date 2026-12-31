@@ -1,23 +1,76 @@
 /-!
 Decision — EQ-UQ-PRIOR-01 / EQ-UQ-BF-01 (definitions + algebraic identities).
 
-Skeptical default priors for Oracle B. Not a theorem that LENR occurs.
-No `theorem lenr_occurs`. Algebraic Bayes-factor identities are Int/Nat
-bookkeeping under stated defs — they do not flip EQ-OPEN-* or set
-`lenr_proved`.
+Skeptical default priors for Oracle B. The hypothesis set matches Python
+`HYPOTHESES`: chemical_null, two_body, trapped_state, phonon_cascade,
+three_body. The default phonon_cascade prior is 0 and stays 0 after
+normalization. `ANCHORED_PRIORS` are a separate occurrence-anchored set.
+
+Not a theorem that LENR occurs. No `theorem lenr_occurs`. Algebraic
+Bayes-factor identities are Int/Nat bookkeeping under stated defs — they do
+not flip EQ-OPEN-* or set `lenr_proved`.
 -/
 
 namespace LenrFormal.Decision
 
-/-- Priors in percent: chemical_null 35, two_body 50, trapped 10, three_body 5. -/
+/-- Default priors in percent. phonon_cascade is present with prior 0. -/
 def priorNullPct : Nat := 35
 def priorTwoBodyPct : Nat := 50
 def priorTrapPct : Nat := 10
+def priorPhononCascadePct : Nat := 0
 def priorThreeBodyPct : Nat := 5
 
+/-- Occurrence-anchored priors in percent (Python `ANCHORED_PRIORS`). -/
+def anchoredNullPct : Nat := 5
+def anchoredTwoBodyPct : Nat := 15
+def anchoredTrapPct : Nat := 45
+def anchoredPhononCascadePct : Nat := 25
+def anchoredThreeBodyPct : Nat := 10
+
+inductive Hypothesis where
+  | chemicalNull
+  | twoBody
+  | trappedState
+  | phononCascade
+  | threeBody
+  deriving DecidableEq, Repr
+
+def hypotheses : List Hypothesis :=
+  [.chemicalNull, .twoBody, .trappedState, .phononCascade, .threeBody]
+
+def hypothesisCount : Nat := hypotheses.length
+
+def defaultPriorPct : Hypothesis → Nat
+  | .chemicalNull => priorNullPct
+  | .twoBody => priorTwoBodyPct
+  | .trappedState => priorTrapPct
+  | .phononCascade => priorPhononCascadePct
+  | .threeBody => priorThreeBodyPct
+
+def anchoredPriorPct : Hypothesis → Nat
+  | .chemicalNull => anchoredNullPct
+  | .twoBody => anchoredTwoBodyPct
+  | .trappedState => anchoredTrapPct
+  | .phononCascade => anchoredPhononCascadePct
+  | .threeBody => anchoredThreeBodyPct
+
+theorem hypothesis_count_is_five : hypothesisCount = 5 := rfl
+
 theorem priors_sum_to_100 :
-    priorNullPct + priorTwoBodyPct + priorTrapPct + priorThreeBodyPct = 100 := by
+    priorNullPct + priorTwoBodyPct + priorTrapPct
+      + priorPhononCascadePct + priorThreeBodyPct = 100 := by
   decide
+
+theorem anchored_priors_sum_to_100 :
+    anchoredNullPct + anchoredTwoBodyPct + anchoredTrapPct
+      + anchoredPhononCascadePct + anchoredThreeBodyPct = 100 := by
+  decide
+
+theorem phonon_cascade_default_prior_is_zero :
+    priorPhononCascadePct = 0 := rfl
+
+theorem zero_prior_stays_zero :
+    defaultPriorPct .phononCascade = 0 := rfl
 
 /-- Two-body is the default reference, not a nature theorem. -/
 theorem two_body_is_largest_prior : priorTrapPct < priorTwoBodyPct := by
@@ -109,12 +162,10 @@ theorem approx_bayes_factor_swap
     (logEvidenceI logEvidenceJ : Int) :
     approxBayesFactor expApprox logEvidenceI logEvidenceJ
       = expApprox (-logBayesFactor logEvidenceJ logEvidenceI) := by
-  -- Unfold and reduce via antisymmetry; `-(-(a-b)) = a-b` on Int.
   change
     expApprox (logBayesFactor logEvidenceI logEvidenceJ)
       = expApprox (-logBayesFactor logEvidenceJ logEvidenceI)
   have hanti := log_bayes_factor_antisymm logEvidenceI logEvidenceJ
-  -- hanti: logBayesFactor I J = -logBayesFactor J I
   simp [hanti]
 
 end LenrFormal.Decision

@@ -467,6 +467,8 @@ def merge_workbench_fields(
     control_role: str = "",
 ) -> Dict[str, Any]:
     """Return additive workbench fields; existing non-empty values win."""
+    from app.physics_engine.theory_falsifiers import falsifiers_for
+
     existing = existing or {}
     cat = catalog_entry(theory_id)
     out: Dict[str, Any] = {}
@@ -481,6 +483,9 @@ def merge_workbench_fields(
         cur = existing.get(key)
         if cur:
             out[key] = deepcopy(cur)
+        elif key == "falsifiers":
+            structured = falsifiers_for(theory_id)
+            out[key] = structured or deepcopy(cat.get(key, []))
         else:
             out[key] = deepcopy(cat.get(key, []))
 

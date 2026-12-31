@@ -85,3 +85,32 @@ def test_envelope_includes_experiment_template_stub_and_run_metadata() -> None:
     assert env["conservation_q_audit"]["status"] == "stub"
     assert env["provenance"]["experiment_template_id"] == "pd_d_electrolysis_stub"
     assert "claim_tiers_present" in env["provenance"]
+
+
+def test_conservation_q_audit_uses_reaction_identity_records() -> None:
+    env = build_run_export(
+        simulation_parameters={},
+        results={
+            "reaction_identity_records": {
+                "selected_rate_branch": {
+                    "reaction_id": "D(d,n)He3",
+                    "q_value_mev": 3.269,
+                    "q_source": "endf",
+                    "rate_status": "computed",
+                },
+                "hypothetical_heat_scenario": {
+                    "scenario_id": "dd_he4_23p8",
+                    "q_mev": 23.8,
+                    "recovery_fraction_eta": 1.0,
+                    "eta_min": 0.0,
+                    "eta_max": 1.0,
+                },
+            }
+        },
+    )
+    audit = env["conservation_q_audit"]
+    assert audit["status"] == "from_reaction_identity_records"
+    assert audit["selected_reaction_id"] == "D(d,n)He3"
+    assert audit["selected_q_mev"] == 3.269
+    assert audit["heat_scenario_q_mev"] == 23.8
+    assert audit["lenr_proved"] is False

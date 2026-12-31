@@ -44,6 +44,7 @@ import {
   formatAssociation,
   formatEnergyKev,
   formatEnhancement,
+  formatFusionRate,
   formatPowerWatts,
 } from './analyticsFormatters';
 
@@ -132,10 +133,11 @@ export default function AnalyticsEvidenceTab({
           sx={{ mb: 1 }}
           data-testid="association-history-caption"
         >
-          Model association % is five-factor GM × claim-tier, not a laboratory probability
-          that LENR occurs. Huge enhancement is not contribution probability — values at 1e5
+          Model association % is five-factor GM × claim-tier of scored modules, not a laboratory probability
+          that LENR occurs. Uncalibrated D17 scalings (Iwamura, Swartz, Hagelstein, non-equilibrium thermo)
+          stay inspectable and are excluded from that mean, including older stored runs. Huge enhancement is not contribution probability — values at 1e5
           are the governance ceiling, not a laboratory tunneling measurement. Energy (keV) is
-          literature-seed estimates; Power (W) is pipeline/excess heat. Units are not converted.
+          literature-seed estimates; Power (W) is stored heat and names its source when known. Pipeline scenario watts are not canonical nuclear heat. Units are not converted.
         </Typography>
         <Stack
           direction="row"
@@ -201,6 +203,7 @@ export default function AnalyticsEvidenceTab({
                 <TableCell>Literature id</TableCell>
                 <TableCell data-testid="history-gap-header">≥5σ / closure</TableCell>
                 <TableCell align="right">Energy (keV)</TableCell>
+                <TableCell align="right">Fusion rate</TableCell>
                 <TableCell align="right">Power (W)</TableCell>
                 <TableCell>Date</TableCell>
                 <TableCell>Actions</TableCell>
@@ -228,7 +231,9 @@ export default function AnalyticsEvidenceTab({
                     />
                   </TableCell>
                   <TableCell>{row.material}</TableCell>
-                  <TableCell align="right">{row.temperature?.toFixed(1) || 'N/A'}</TableCell>
+                  <TableCell align="right">
+                    {row.temperature == null ? 'unavailable' : row.temperature.toFixed(1)}
+                  </TableCell>
                   <TableCell align="right">
                     {(() => {
                       const shown = formatEnhancement(
@@ -264,10 +269,25 @@ export default function AnalyticsEvidenceTab({
                   <TableCell align="right" data-testid="history-energy-kev">
                     {formatEnergyKev(row.energyOutput)}
                   </TableCell>
+                  <TableCell align="right" data-testid="history-fusion-rate">
+                    {row.fusionRateLabel || formatFusionRate(row)}
+                  </TableCell>
                   <TableCell align="right">
                     <Box data-testid="history-power-watts">
                       {formatPowerWatts(row.excessHeatWatts)}
                     </Box>
+                    {row.excessHeatSource && (
+                      <Typography
+                        variant="caption"
+                        color="text.secondary"
+                        display="block"
+                        data-testid="history-power-source"
+                      >
+                        {row.excessHeatKind === 'canonical_nuclear'
+                          ? `Canonical nuclear heat (${row.excessHeatStatus || 'status unknown'})`
+                          : `Stored heat source: ${row.excessHeatSource}`}
+                      </Typography>
+                    )}
                     <LiteratureHeatComparison
                       comparison={resolveLiteratureHeatComparison(
                         associationFromHistoryRow(row),

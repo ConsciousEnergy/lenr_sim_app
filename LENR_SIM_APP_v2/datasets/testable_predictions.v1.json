@@ -3,6 +3,7 @@
   "id": "testable_predictions.v1",
   "source": "docs/TESTABLE_PREDICTIONS.md",
   "disclaimer": "Predictions are falsifiers for the framework. They do not prove LENR occurs.",
+  "events_per_s_per_w": 263000000000.0,
   "predictions": [
     {
       "id": "PRED-01",
@@ -10,15 +11,16 @@
       "priority": "HIGH",
       "eq_ids": ["EQ-MILES-EMP-01", "EQ-OPEN-YIELD-01"],
       "virtual_lab_fields": ["occurrence.anchored", "oracle_emp.miles_band_gate"],
-      "observable": "2.63e11 He-4 atoms/s/W",
-      "falsifier": "He-4/heat ratio differs from predicted value by > factor of 10 across independent experiments",
-      "citation_keys": ["miles1993", "mckubre2008", "kasagi2026"]
+      "observable": "24±4 MeV/He with retention caveat; ≈2.63e11 He-4 atoms/s/W at 23.8 MeV",
+      "falsifier": "Simultaneous heat and He-4 give Q outside the adopted 24±4 MeV band after allowing for retention and combined uncertainty, across independent runs",
+      "citation_keys": ["miles1993", "mckubre2008"],
+      "kasagi2026_note": "kasagi2026 is heat-only context; that publication reports no helium assay. Discovery eligibility is unchanged (D4 pending)."
     },
     {
       "id": "PRED-02",
       "title": "Neutron energy spectrum and detector-interpretation gates",
       "priority": "MEDIUM",
-      "eq_ids": ["EQ-OPEN-RAD-01", "EQ-OPEN-RATE-01"],
+      "eq_ids": ["EQ-OPEN-RAD-01"],
       "virtual_lab_fields": [
         "q_radiation.detector_ul_log10",
         "q_radiation.detector_neutron_ul_log10",
@@ -37,19 +39,23 @@
       "priority": "HIGH",
       "eq_ids": ["EQ-OPEN-RAD-01", "EQ-BRANCH-LATTICE-01"],
       "virtual_lab_fields": ["q_radiation.detector_ul_log10", "BRANCHING_INCONSISTENT_WITH_UL"],
-      "observable": "< 1e-8 gamma/s/W at 23.8 MeV",
-      "falsifier": "Detection of 23.8 MeV gammas at rate > 1e-5 gamma/s/W",
-      "citation_keys": ["hylenr2026"]
+      "observable": "≈2.63 gamma/s/W at 23.8 MeV for a 1e-11 branch of the 2.63e11 events/s/W account",
+      "falsifier": "Detection of 23.8 MeV gammas at a rate above the corrected branch threshold after efficiency, background, and exposure are stated",
+      "citation_keys": ["hylenr2026"],
+      "branch_ratio": 1e-11,
+      "derived_rate_per_s_per_w": 2.63
     },
     {
       "id": "PRED-04",
       "title": "Tritium production rate and branching ratio",
       "priority": "MEDIUM",
-      "eq_ids": ["EQ-OPEN-MEV-01"],
-      "virtual_lab_fields": ["q_mev_gap.energy_partition_mev.open_remainder"],
-      "observable": "Tritium branching < 1e-9 relative to He-4",
-      "falsifier": "Tritium branching ratio > 1e-6",
-      "citation_keys": []
+      "eq_ids": ["EQ-OPEN-RAD-01"],
+      "virtual_lab_fields": ["q_radiation.detector_ul_log10"],
+      "observable": "Tritium branching < 1e-9 relative to He-4; ≈263 atoms/s per watt at 1e-9",
+      "falsifier": "Tritium branching ratio > 1e-6, or a measured tritium rate inconsistent with the stated branch after collection efficiency",
+      "citation_keys": [],
+      "branch_ratio": 1e-9,
+      "derived_rate_per_s_per_w": 263.0
     },
     {
       "id": "PRED-05",
@@ -57,8 +63,8 @@
       "priority": "HIGH",
       "eq_ids": ["EQ-WHEN-DUTY-01", "EQ-OPEN-RATE-01"],
       "virtual_lab_fields": ["when.duty_cycle_s", "when.threshold_crossed"],
-      "observable": "Loading > 0.9; defects > 1e10 /cm3; Pd-D 50-90 C",
-      "falsifier": "Excess heat reproducibly at loading < 0.85 and defect densities < 1e8 /cm3",
+      "observable": "Loading > 0.9; defects > 1e16 /m3 (1e10 /cm3); Pd-D 50-90 C",
+      "falsifier": "Excess heat reproducibly at loading < 0.85 and defect densities < 1e14 /m3 (1e8 /cm3)",
       "citation_keys": ["mckubre2008"]
     },
     {
@@ -98,7 +104,7 @@
       "id": "PRED-09",
       "title": "Moderator-null transfer function",
       "priority": "MEDIUM",
-      "eq_ids": ["EQ-OPEN-RAD-01", "EQ-OPEN-RATE-01"],
+      "eq_ids": ["EQ-OPEN-RAD-01"],
       "virtual_lab_fields": [
         "q_radiation.moderator_null_ratio",
         "BRANCHING_INCONSISTENT_WITH_NEUTRON_INTERPRETATION"

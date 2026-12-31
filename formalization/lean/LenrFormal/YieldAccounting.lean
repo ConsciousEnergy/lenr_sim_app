@@ -27,28 +27,75 @@ namespace LenrFormal.YieldAccounting
 open LenrFormal.Constants
 open LenrFormal.WhenHow
 
-/-- Expected integrated He-4 yield ÷ 10⁹ atoms (duty in hundredths, time in s). -/
-def expectedHeYield_div_1e9 (powerW totalTime dutyHundredths : Nat) : Nat :=
-  milesRate_div_1e9 * powerW * dutyCycleYield totalTime dutyHundredths
+/-- Per-channel Q in keV from `consistency_channels.py`. The neutron branch
+    is never assigned the 23.85 MeV heat account. -/
+inductive YieldChannel where
+  | ddHe4Account
+  | ddNHe3
+  | ddPT
+  | ddGammaHe4
+  | tsc4d
+  deriving DecidableEq, Repr
+
+def channelQ_keV : YieldChannel → Nat
+  | .ddHe4Account => 23850
+  | .ddNHe3 => 3269
+  | .ddPT => 4033
+  | .ddGammaHe4 => 23847
+  | .tsc4d => 47600
+
+theorem neutron_q_is_not_heat_account :
+    channelQ_keV .ddNHe3 ≠ channelQ_keV .ddHe4Account := by
+  decide
+
+/-- Deposited energy is at most released energy when 0 ≤ η ≤ 1.
+    η above 100 hundredths is undefined. -/
+def depositedEnergy (etaHundredths released : Nat) : Option Nat :=
+  if etaHundredths ≤ 100 then some (etaHundredths * released / 100) else none
+
+theorem deposited_le_released
+    (etaHundredths released : Nat)
+    (h : etaHundredths ≤ 100) :
+    depositedEnergy etaHundredths released = some (etaHundredths * released / 100) := by
+  simp [depositedEnergy, h]
+
+theorem deposited_full_eta (released : Nat) :
+    depositedEnergy 100 released = some released := by
+  simp [depositedEnergy, Nat.mul_div_cancel released (by decide : 0 < 100)]
+
+theorem deposited_undefined_above_one :
+    depositedEnergy 101 10 = none := rfl
+
+/-- Expected integrated He-4 yield ÷ 10⁹ atoms (duty in hundredths, time in s).
+    Duty outside [0, 1] is undefined. -/
+def expectedHeYield_div_1e9 (powerW totalTime dutyHundredths : Nat) : Option Nat :=
+  match dutyCycleYield totalTime dutyHundredths with
+  | none => none
+  | some active => some (milesRate_div_1e9 * powerW * active)
 
 theorem full_duty_active_time (totalTime : Nat) :
-    dutyCycleYield totalTime 100 = totalTime :=
-  Nat.mul_div_cancel totalTime (by decide)
+    dutyCycleYield totalTime 100 = some totalTime :=
+  full_duty_is_total totalTime
 
 theorem zero_duty_active_time (totalTime : Nat) :
-    dutyCycleYield totalTime 0 = 0 := by
-  simp [dutyCycleYield]
+    dutyCycleYield totalTime 0 = some 0 :=
+  zero_duty_is_zero totalTime
 
 theorem expected_yield_full_duty (powerW totalTime : Nat) :
-    expectedHeYield_div_1e9 powerW totalTime 100 = 263 * powerW * totalTime := by
+    expectedHeYield_div_1e9 powerW totalTime 100 = some (263 * powerW * totalTime) := by
   unfold expectedHeYield_div_1e9
   rw [full_duty_active_time]
-  rfl
+  simp [milesRate_div_1e9]
 
 theorem expected_yield_zero_duty (powerW totalTime : Nat) :
-    expectedHeYield_div_1e9 powerW totalTime 0 = 0 := by
+    expectedHeYield_div_1e9 powerW totalTime 0 = some 0 := by
   unfold expectedHeYield_div_1e9
-  rw [zero_duty_active_time, Nat.mul_zero]
+  rw [zero_duty_active_time]
+  simp
+
+theorem expected_yield_undefined_duty (powerW totalTime : Nat) :
+    expectedHeYield_div_1e9 powerW totalTime 150 = none := by
+  simp [expectedHeYield_div_1e9, dutyCycleYield]
 
 /-! ### EQ-YIELD-EFF-NC-01 — retention/collection efficiency ⇏ Q5
 

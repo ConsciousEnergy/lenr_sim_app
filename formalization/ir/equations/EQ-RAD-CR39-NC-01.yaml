@@ -28,3 +28,58 @@ lean_decls:
   - "LenrFormal.RadiationBounds.gamma_suppression_proof_does_not_flip_lenr"
   - "LenrFormal.RadiationBounds.cr39_confounder_does_not_discharge_q2"
 notes: "AX honesty (BDS-394): CR-39 / track-etch confounder evidence (pyyhtia2026 electrolytic cavitation pits; SPAWAR-class pit=nuclear claims; shallow polymer pits) never supplies cite-gated calibrated gamma BR UL proof and never discharges EQ-OPEN-RAD-01 or flips lenr_proved. Complements EQ-RAD-DET-01 detector-flag DEFs and EQ-WH-FC-02 class bounds. Distinct from EQ-RAD-EFF-NC-01 (bare UL efficiency provenance)."
+family: radiation_branching
+fidelity_class: E2
+model_spec:
+  equation: \mathrm{cr39Pit}\in K \Rightarrow \neg\,\mathrm{GammaSuppressionProof}(K);\quad \mathrm{GammaSuppressionProof}(K)
+    \iff K\neq\emptyset\wedge\forall k\in K,\ k=\mathrm{calibratedGammaBrUl}
+  symbols:
+    K: provenance kinds of track-etch / CR-39 detector evidence on a RAD row
+    cr39Pit: electrolytic HER nanobubble cavitation CR-39 pit (pyyhtia2026 confounder)
+    spaWarClassPitEqualsNuclear: SPAWAR / Mosier-Boss-class pit=nuclear claim
+    shallowPolymerPit: shallow polymer pit morphology vs deep alpha tracks
+    calibratedGammaBrUl: cite-gated calibrated gamma BR <= efficiency-corrected UL under stated geometry
+  si_units: dimensionless (provenance tag)
+  valid_domain: non-negative counts; zero He is undefined, not a zero branching ratio
+  inputs:
+  - name: n_gamma
+    unit: '1'
+    provenance_class: Simulated
+  - name: n_he
+    unit: '1'
+    provenance_class: Simulated
+  outputs:
+  - name: lattice_ratio
+    unit: '1'
+  assumptions:
+  - Detector upper limits are not gamma-suppression proof.
+  free_or_fitted_parameters:
+  - detector efficiency
+  lean_declaration:
+  - LenrFormal.RadiationBounds.TrackEtchEvidenceKind
+  - LenrFormal.RadiationBounds.GammaSuppressionProof
+  - LenrFormal.RadiationBounds.cr39ConfounderCitationKey
+  - LenrFormal.RadiationBounds.cr39_pit_does_not_entail_gamma_suppression_proof
+  - LenrFormal.RadiationBounds.spa_war_pit_claim_does_not_entail_gamma_suppression_proof
+  - LenrFormal.RadiationBounds.shallow_polymer_pit_does_not_entail_gamma_suppression_proof
+  - LenrFormal.RadiationBounds.cr39_confounder_alone_keeps_rad_open
+  - LenrFormal.RadiationBounds.cr39_with_spa_war_claim_keeps_rad_open
+  - LenrFormal.RadiationBounds.gamma_suppression_proof_does_not_flip_lenr
+  - LenrFormal.RadiationBounds.cr39_confounder_does_not_discharge_q2
+  python_code_symbols:
+  - path: LENR_SIM_APP_v2/backend/app/physics_engine/many_body/branching_model.py
+    symbol: compute_branching_partition
+  dimensional_rule:
+    output: lattice_ratio
+    expression: n_gamma / n_he
+  disagreements: []
+  model_fidelity: core_pilot
+  empirical_support: not_a_closure_claim
+  source_domain_limits:
+  - non-negative counts; zero He is undefined, not a zero branching ratio
+  author_equations_vs_simulator_approximations: []
+  equation_citations:
+  - pyyhtia2026
+  - paper_5A_2
+  identifiability_warnings:
+  - detector efficiency

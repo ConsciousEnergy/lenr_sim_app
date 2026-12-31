@@ -41,8 +41,8 @@ class ExperimentCreate(BaseModel):
     
     # Parameters
     material: str = Field(default="palladium")
-    temperature_k: float = Field(default=300.0, ge=0)
-    pressure_bar: float = Field(default=1.0, ge=0)
+    temperature_k: Optional[float] = Field(default=None, ge=0)
+    pressure_bar: Optional[float] = Field(default=None, ge=0)
     loading_ratio: Optional[float] = Field(default=None, ge=0, le=1)
     defect_density: Optional[float] = Field(default=None, ge=0)
     driving_frequency_khz: Optional[float] = Field(default=None, ge=0)

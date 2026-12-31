@@ -112,18 +112,33 @@ def resolve_model_extrema(
     }
 
 
+def attach_rp_switch_mach(
+    readout: Dict[str, Any],
+    *,
+    sampled_mach: Any,
+    refined_mach: Any,
+) -> Dict[str, Any]:
+    """Keep both Rayleigh-Plesset Mach estimates after a solver switch."""
+    attached = dict(readout)
+    attached["rp_sampled_mach"] = sampled_mach
+    attached["rp_resolved_mach"] = refined_mach
+    return attached
+
+
 def build_collapse_extrema_readout(
     model: BubbleLatticeInteraction,
     collapse_result: Any,
     *,
     num_cycles: int,
+    rp_sampled_mach: Any = None,
+    rp_resolved_mach: Any = None,
 ) -> Dict[str, Any]:
     """Side-by-side production and resolved extrema. Production values stay put."""
     production = _production_block(collapse_result)
     resolved = resolve_model_extrema(model, num_cycles=num_cycles)
     mode = str((collapse_result.bubble_dynamics or {}).get("mode", "rayleigh_plesset")).lower()
     production["validity"] = _validity_at_peak_mach(mode, production["peak_mach"]["value"])
-    return {
+    readout = {
         "schema": READOUT_SCHEMA,
         "product_uses": "production_output_grid",
         "peak_conditions_follow": "production",
@@ -143,11 +158,23 @@ def build_collapse_extrema_readout(
             "EQ-OPEN-* stay OPEN."
         ),
     }
+    if rp_sampled_mach is None and mode == "rayleigh_plesset":
+        rp_sampled_mach = production["peak_mach"]["value"]
+    if rp_resolved_mach is None and mode == "rayleigh_plesset":
+        rp_resolved_mach = resolved["peak_mach"]["value"]
+    if rp_sampled_mach is not None or rp_resolved_mach is not None:
+        readout = attach_rp_switch_mach(
+            readout,
+            sampled_mach=rp_sampled_mach,
+            refined_mach=rp_resolved_mach,
+        )
+    return readout
 
 
 __all__ = [
     "READOUT_SCHEMA",
     "PEAK_CONDITIONS_FOLLOW",
+    "attach_rp_switch_mach",
     "build_collapse_extrema_readout",
     "resolve_model_extrema",
     "validity_at_peak_mach",

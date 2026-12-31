@@ -77,7 +77,7 @@ export const ENGINE_MATURITY = {
     label: 'beta',
     shortTitle: 'WKB / Gamow tunneling',
     description:
-      'Established WKB/Gamow reference numerics on VPS; screening enhancements remain domain-limited. Research preview.',
+      'Established WKB/Gamow reference numerics. The /quantum-tunneling route is legacy: Assenbaum screening is applied only inside the EQ-ASSEN-ACC-01 license, and results stay excluded from canonical saves, ranking, and evidence.',
   },
   'ENG-THEORY-PIPELINE-01': {
     id: 'ENG-THEORY-PIPELINE-01',

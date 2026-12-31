@@ -70,4 +70,23 @@ describe('buildUnifiedExportPayload', () => {
     expect(preview.assigned_defaults.ambient_pressure_pa).toBe(101325.0);
     expect(preview.request.bubble).toBeUndefined();
   });
+
+  test('passes supplied event-basis volume and duty for the heat ledger', () => {
+    const omitted = buildUnifiedExportPayload(baseParams);
+    expect(omitted.active_volume_m3).toBeUndefined();
+    expect(omitted.duty_fraction).toBeUndefined();
+    const supplied = buildUnifiedExportPayload(baseParams, {
+      activeVolumeM3: '1e-6',
+      dutyFraction: '0.5',
+    });
+    expect(supplied.active_volume_m3).toBe(1e-6);
+    expect(supplied.duty_fraction).toBe(0.5);
+  });
+
+  test('records a parent execution id without using an input hash', () => {
+    const payload = buildUnifiedExportPayload(baseParams, {
+      parentExecutionId: 'exec-parent-1',
+    });
+    expect(payload.parent_execution_id).toBe('exec-parent-1');
+  });
 });
