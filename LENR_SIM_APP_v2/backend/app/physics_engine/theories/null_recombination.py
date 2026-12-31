@@ -86,10 +86,10 @@ class NullRecombinationTheory:
             evidence_class="established",
             reproducibility_tier="established",
             references=[
-                "Standard chemical recombination enthalpy (control baseline)",
+                "Standard chemical recombination enthalpy (control baseline) — model assumption",
             ],
             primary_sources=[
-                "Conventional chemistry / calorimetry control — not a LENR author theory",
+                "Conventional chemistry / calorimetry control — not a LENR author theory — model assumption",
             ],
             theory_model_version="null_recombination_v1",
             author_equations_vs_simulator_approximations={
@@ -120,9 +120,9 @@ class NullRecombinationTheory:
             theory_name=self.theory_name,
             description=self.description,
             configurable_parameters=self.configurable_parameters,
-            references=["Chemical recombination / calorimetry control"],
+            references=["Chemical recombination / calorimetry control — model assumption"],
             category="null_control",
-            primary_sources=["Conventional chemistry control"],
+            primary_sources=["Conventional chemistry control — model assumption"],
             theory_model_version="null_recombination_v1",
             model_fidelity="established_control",
             empirical_support="established",

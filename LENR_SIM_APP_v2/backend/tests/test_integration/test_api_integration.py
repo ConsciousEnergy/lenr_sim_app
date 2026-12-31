@@ -74,8 +74,10 @@ class TestQuantumTunnelingAPI:
         assert response.status_code == 200
         data = response.json()
         
-        # Screened should have higher probability
-        assert data["electron_screening_enhancement"] > 1.0
+        # Default 0.1 keV Pd screening is outside EQ-ASSEN-ACC-01, so the
+        # displayed Assenbaum factor is omitted (identity).
+        assert data["electron_screening_enhancement"] == 1.0
+        assert data["accuracy_licensed"] is False
     
     def test_quantum_tunneling_materials(self):
         """Test quantum tunneling with different materials."""

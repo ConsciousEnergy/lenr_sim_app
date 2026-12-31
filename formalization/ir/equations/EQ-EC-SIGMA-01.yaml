@@ -22,3 +22,52 @@ adopted_value:
   sigma1MeV_negLog10Ceiling: 47
   eNu_1MeV_eV: 1000000
 notes: "Paper envelope σ ≲ 10^{-47} m^2 near 1 MeV; Python Fermi evaluation is ~10^{-48} m^2 (stricter). Lean proves E^2 monotonicity and locks the envelope integer. Does not close EQ-OPEN-EC-01."
+family: weak_ec
+fidelity_class: E2
+model_spec:
+  equation: \sigma \sim \frac{G_F^2 E_\nu^2}{\pi}\,(\hbar c)^2 \lesssim 10^{-47}\,\mathrm{m}^2\ (E_\nu\sim
+    1\,\mathrm{MeV})
+  symbols:
+    sigma: weak inverse-beta cross-section
+    E_nu: neutrino / equivalent energy
+    G_F: Fermi constant
+  si_units: m^2; Lean locks −log10 envelope 47
+  valid_domain: electron energy at or above the kinematic threshold for capture bookkeeping
+  inputs:
+  - name: E_e
+    unit: eV
+    provenance_class: Simulated
+  - name: threshold
+    unit: eV
+    provenance_class: LiteratureSummary
+  outputs:
+  - name: sigma_ec
+    unit: m^2
+  assumptions:
+  - Fermi-theory envelopes are not condensed-matter EC proof.
+  free_or_fitted_parameters:
+  - G_F
+  lean_declaration:
+  - LenrFormal.WeakInteraction.eNu_1MeV_eV
+  - LenrFormal.WeakInteraction.sigma1MeV_negLog10Ceiling
+  - LenrFormal.WeakInteraction.sigma_envelope_is_1e_minus_47
+  - LenrFormal.WeakInteraction.sigma_monotone_in_energy_sq
+  - LenrFormal.WeakInteraction.sigma_at_1MeV_energy_sq
+  python_code_symbols:
+  - path: LENR_SIM_APP_v2/backend/app/physics/weak_interaction.py
+    symbol: calculate_weak_interaction_cross_section
+  dimensional_rule:
+    output: sigma_ec
+    expression: m^2
+  disagreements:
+  - EQ-WL-MASS-01 remains taxonomy only.
+  model_fidelity: core_pilot
+  empirical_support: not_a_closure_claim
+  source_domain_limits:
+  - electron energy at or above the kinematic threshold for capture bookkeeping
+  author_equations_vs_simulator_approximations:
+  - EQ-WL-MASS-01 remains taxonomy only.
+  equation_citations:
+  - paper_2_4
+  identifiability_warnings:
+  - G_F

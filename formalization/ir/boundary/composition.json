@@ -1,0 +1,117 @@
+{
+  "schema": "lenr-equivalence-table-v1",
+  "model": "composition",
+  "family": "composition",
+  "equation_ids": [
+    "EQ-COMP-01",
+    "EQ-COMP-02",
+    "EQ-COMP-03",
+    "EQ-BBL-COMP-01",
+    "EQ-PRED-01",
+    "EQ-PRED-02",
+    "EQ-TUN-BAND-01"
+  ],
+  "fidelity_classes": [
+    "E3"
+  ],
+  "scale": "confidence in millionths; enhancement as integer factor",
+  "rounding": "selection score is exact integer product; cap is min with 100000",
+  "rows": [
+    {
+      "id": "zero_confidence_uses_floor",
+      "kind": "zero",
+      "lean_prop": "LenrFormal.Composition.selectionScore { factor := 10, confidenceMicro := 0, eligible := true } = 10",
+      "python": {
+        "check": "composition_score",
+        "factor": 10,
+        "confidence": 0.0,
+        "expected": 1e-05
+      }
+    },
+    {
+      "id": "unique_confidence_winner",
+      "kind": "interior",
+      "lean_prop": "LenrFormal.Composition.selectGroupFactor [{ factor := 10, confidenceMicro := 500000, eligible := true }, { factor := 8, confidenceMicro := 900000, eligible := true }] = some 8",
+      "python": {
+        "check": "composition_select",
+        "candidates": [
+          {
+            "theory_id": "a",
+            "factor": 10,
+            "confidence": 0.5
+          },
+          {
+            "theory_id": "b",
+            "factor": 8,
+            "confidence": 0.9
+          }
+        ],
+        "expected_selected": "b"
+      }
+    },
+    {
+      "id": "tied_maximum_withholds",
+      "kind": "edge",
+      "lean_prop": "LenrFormal.Composition.selectGroupFactor [{ factor := 4, confidenceMicro := 500000, eligible := true }, { factor := 5, confidenceMicro := 400000, eligible := true }] = none",
+      "python": {
+        "check": "composition_select",
+        "candidates": [
+          {
+            "theory_id": "a",
+            "factor": 4,
+            "confidence": 0.5
+          },
+          {
+            "theory_id": "b",
+            "factor": 5,
+            "confidence": 0.4
+          }
+        ],
+        "expected_tie": true
+      }
+    },
+    {
+      "id": "empty_group_undefined",
+      "kind": "undefined",
+      "lean_prop": "LenrFormal.Composition.selectGroupFactor [] = none",
+      "python": {
+        "check": "composition_select",
+        "candidates": [],
+        "expected_selected": null
+      }
+    },
+    {
+      "id": "ineligible_skipped",
+      "kind": "negative",
+      "lean_prop": "LenrFormal.Composition.selectGroupFactor [{ factor := 100, confidenceMicro := 1000000, eligible := false }, { factor := 3, confidenceMicro := 1000000, eligible := true }] = some 3",
+      "python": {
+        "check": "composition_select",
+        "candidates": [
+          {
+            "theory_id": "skip",
+            "factor": 100,
+            "confidence": 1.0,
+            "eligible": false
+          },
+          {
+            "theory_id": "keep",
+            "factor": 3,
+            "confidence": 1.0
+          }
+        ],
+        "expected_selected": "keep"
+      }
+    },
+    {
+      "id": "independent_cap",
+      "kind": "mutation",
+      "note": "Independently derived: a 200000 winner is displayed at the 1e5 cap.",
+      "lean_prop": "LenrFormal.Composition.composeSelected [[{ factor := 200000, confidenceMicro := 1000000, eligible := true }]] = LenrFormal.Constants.maxEnhancementFactor",
+      "python": {
+        "check": "composition_cap",
+        "factor": 200000,
+        "expected": 100000
+      }
+    }
+  ]
+}

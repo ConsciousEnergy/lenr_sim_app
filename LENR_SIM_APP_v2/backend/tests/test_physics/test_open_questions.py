@@ -92,16 +92,65 @@ def test_trapped_state_without_lab_is_prior_sensitive() -> None:
     assert hyps == set(HYPOTHESES)
 
 
-def test_occurrence_anchored_shifts_priors() -> None:
-    obs = {"excess_power_W": 1.0, "he4_atoms_per_s": 2.63e11}
+def _independent_miles_obs() -> dict:
+    return {
+        "excess_power_W": 1.0,
+        "he4_atoms_per_s": 2.63e11,
+        "observation_lineage": {
+            "excess_power_W": {"import_source": "Laboratory", "source_id": "calorimeter-a",
+                               "calibration_id": "cal-1"},
+            "he4_atoms_per_s": {"import_source": "Laboratory", "source_id": "he4-mass-spec-b",
+                                "calibration_id": "cal-1"},
+        },
+        "prior_frozen_before_data": True,
+    }
+
+
+def test_occurrence_anchored_needs_independent_lineage() -> None:
+    # Heat and He without lineage stay a scenario input (v0.4.4 E04).
+    bare = {"excess_power_W": 1.0, "he4_atoms_per_s": 2.63e11}
+    assert not occurrence_anchored(bare)
+    det_bare = evaluate_determination(rate_mode="two_body", observations=bare)
+    assert det_bare["oracle_b"]["occurrence_anchored"] is False
+    assert det_bare["oracle_emp"]["evaluated"] is False
+    assert det_bare["status"] != "OCCURRENCE_ANCHORED_EMP"
+
+    obs = _independent_miles_obs()
     assert occurrence_anchored(obs)
-    det = evaluate_determination(
-        rate_mode="two_body",
-        observations=obs,
-    )
-    assert det["oracle_b"]["priors_source"] == "occurrence_anchored"
-    assert det["oracle_b"]["priors"]["chemical_null"] < ANCHORED_PRIORS["chemical_null"] + 0.01
+    det = evaluate_determination(rate_mode="two_body", observations=obs)
+    assert det["oracle_b"]["occurrence_anchored"] is True
     assert det["status"] == "OCCURRENCE_ANCHORED_EMP"
+    # The scenario score keeps the default priors; the anchored set is separate.
+    assert det["oracle_b"]["priors_source"] == "default_skeptical"
+    assert det["oracle_b"]["score_kind"] == "exploratory_scenario"
+    update = det["empirical_update"]
+    assert update["evaluated"] is True
+    assert update["priors_frozen"]["chemical_null"] == pytest.approx(ANCHORED_PRIORS["chemical_null"])
+
+
+def test_empirical_update_needs_shared_calibration_and_frozen_prior() -> None:
+    obs = _independent_miles_obs()
+    obs["prior_frozen_before_data"] = False
+    det = evaluate_determination(rate_mode="two_body", observations=obs)
+    assert det["oracle_b"]["occurrence_anchored"] is True
+    assert det["empirical_update"]["evaluated"] is False
+    assert det["empirical_update"]["requirements"]["prior_frozen_before_data"] is False
+
+
+def test_default_priors_keep_phonon_cascade_at_zero() -> None:
+    det = evaluate_determination(rate_mode="two_body")
+    posterior = {row["id"]: row["posterior"] for row in det["oracle_b"]["hypotheses"]}
+    assert posterior["phonon_cascade"] == 0.0
+    assert sum(posterior.values()) == pytest.approx(1.0)
+
+
+def test_negative_heat_residual_keeps_signed_snr() -> None:
+    det = evaluate_determination(
+        rate_mode="trapped_state",
+        observations={"excess_power_W": -1.0, "sigma_Q_W": 0.1},
+    )
+    assert det["oracle_b"]["heat_snr_signed"] == pytest.approx(-10.0)
+    assert det["status"] != "FALSIFIED_UNDER_H0"
 
 
 def test_threshold_crossed_with_synthetic_calorimetry() -> None:

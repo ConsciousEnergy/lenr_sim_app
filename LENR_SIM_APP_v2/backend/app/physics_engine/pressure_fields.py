@@ -76,6 +76,10 @@ class PressureFieldsInput:
     electrolyte_molarity_mol_l: float = 0.0
     declared_static_pressure_pa: Optional[float] = None
     temperature_scope: Optional[str] = None
+    fluid_density_kg_m3: Optional[float] = None
+    dynamic_viscosity_pa_s: Optional[float] = None
+    surface_tension_n_m: Optional[float] = None
+    gas_type: Optional[str] = None
 
 
 def _vapor_block(inp: PressureFieldsInput) -> Dict[str, Any]:
@@ -160,5 +164,25 @@ def build_pressure_fields(inp: PressureFieldsInput) -> Dict[str, Any]:
             "declared_scope": inp.temperature_scope,
         },
         "phase": _phase_block(inp, vapor),
+        "fluid_properties_used": {
+            "fluid_density_kg_m3": inp.fluid_density_kg_m3,
+            "dynamic_viscosity_pa_s": inp.dynamic_viscosity_pa_s,
+            "surface_tension_n_m": inp.surface_tension_n_m,
+            "gas_type": inp.gas_type,
+            "source": "BubbleParameters values consumed by the collapse ODE",
+        },
+        "host_phase": "unmodelled",
         "notes": notes,
+    }
+
+
+def phase_support_verdict(phase_block: Optional[Dict[str, Any]]) -> Dict[str, Any]:
+    """Reuse the solvent phase verdict. Host phase stays unmodelled."""
+    block = dict(phase_block or {})
+    classification = str(block.get("classification") or PHASE_UNKNOWN)
+    return {
+        "classification": classification,
+        "host_phase": "unmodelled",
+        "solvent_below_saturation": classification == "liquid_would_boil_below_saturation",
+        "reasons": list(block.get("reasons") or []),
     }

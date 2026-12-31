@@ -50,8 +50,10 @@ theorem remainder_implies_q1_open :
     ¬ q1MeVEnergyGapClosed openRemainderKeV :=
   positive_remainder_implies_q1_not_closed remainder_positive
 
-/-- Naive independent g^N does not close Q1 at paper N. -/
-theorem naive_gN_does_not_close : naiveHalfPowFloor 1 = 0 := naive_gN_fails_n1
+/-- Naive independent g^N does not close Q1 at the production phonon order. -/
+theorem naive_gN_does_not_close :
+    naiveGNLog10Milli defaultLog10gMilli phononOrderN < -100000 :=
+  naive_gN_far_below_minus_100
 
 /-- Two on-shell alphas remove a primary γ kinematically, not the remainder. -/
 theorem tsc_kinematics_do_not_zero_remainder :

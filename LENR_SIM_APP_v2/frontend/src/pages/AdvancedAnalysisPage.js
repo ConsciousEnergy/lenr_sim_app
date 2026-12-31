@@ -24,6 +24,10 @@ import LiteratureHeatComparison, {
   resolveLiteratureHeatComparison,
 } from '../components/physics/LiteratureHeatComparison';
 import TheoryFidelityHonestySummary from '../components/physics/TheoryFidelityHonestySummary';
+import {
+  formatScreeningLicenseBrief,
+  screeningDisplayStatus,
+} from '../utils/appliedScreeningDisplay';
 
 function TabPanel(props) {
   const { children, value, index, ...other } = props;
@@ -70,9 +74,20 @@ const AdvancedAnalysisPage = () => {
   // The backend emits `screening` and `phonon`; this page previously read
   // `electron_screening` and `phonon_coupling`, so the lite cards never rendered.
   // Both spellings are accepted so older cached payloads still work.
-  const liteScreening = useMemo(() => (
-    enhancementBreakdown?.screening ?? enhancementBreakdown?.electron_screening ?? null
-  ), [enhancementBreakdown]);
+  // Screening shows the factor that entered the product (1.0 when omitted),
+  // never the display-capped enhancement_breakdown.screening value.
+  const screeningStatus = useMemo(
+    () => screeningDisplayStatus(simulationResult),
+    [simulationResult],
+  );
+  const screeningBrief = useMemo(
+    () => formatScreeningLicenseBrief(simulationResult),
+    [simulationResult],
+  );
+  const liteScreening = useMemo(() => {
+    if (screeningStatus.hasRecord) return screeningStatus.applied;
+    return enhancementBreakdown?.screening ?? enhancementBreakdown?.electron_screening ?? null;
+  }, [enhancementBreakdown, screeningStatus]);
 
   const litePhonon = useMemo(() => (
     enhancementBreakdown?.phonon ?? enhancementBreakdown?.phonon_coupling ?? null
@@ -200,8 +215,26 @@ const AdvancedAnalysisPage = () => {
           </Typography>
           <Typography variant="body1" component="div">
             Enhancement Factor: {formatNumber(val)}
-            {renderSaturationChip(factorKey)}
+            {factorKey === 'screening' && screeningStatus.omitted ? (
+              <Chip
+                label="OMITTED"
+                size="small"
+                color="warning"
+                sx={{ ml: 1 }}
+                data-testid="advanced-screening-omitted-chip"
+              />
+            ) : renderSaturationChip(factorKey)}
           </Typography>
+          {factorKey === 'screening' && screeningBrief && (
+            <Typography
+              variant="body2"
+              color="text.secondary"
+              sx={{ mt: 1 }}
+              data-testid="advanced-screening-omission-brief"
+            >
+              {screeningBrief}
+            </Typography>
+          )}
           <Typography variant="body2" color="text.secondary" sx={{ mt: 1 }}>
             Extracted from the bubble-lattice simulation peak conditions.
           </Typography>

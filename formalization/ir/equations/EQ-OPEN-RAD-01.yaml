@@ -20,3 +20,41 @@ lean_decls:
   - "LenrFormal.OpenObligations.q2RadiationSuppressionClosed"
   - "LenrFormal.OpenObligations.gamma_above_bound_implies_q2_not_closed"
 notes: "This obligation remains open. The 10^11 lattice branching target is bookkeeping in OpenQuestionBounds/Branching, not a measured ratio. Affirmative would-close-if densification lives in companion EQ-OPEN-AFFIRM-01 (Q2AffirmativeUnderwrite: lattice ratio under cited absorption OR BR_γ≤UL with efficiency/geometry/coincidence; legacy q2WouldCloseIf alone is not Eligible). RadiationBounds (EQ-WH-FC-02 class bound, EQ-RAD-DET-01 detector-flag DEFs, EQ-RAD-CR39-NC-01 CR-39/track-etch confounder NC, EQ-RAD-COINC-NC-01 bare UL without coincidence provenance NC, alias harmonic_dos_non_closure) is BOUNDED / class-DISPROVEN for harmonic and displaced-oscillator FC classes only; CR-39 pits are detector confounders (pyyhtia2026), not gamma-suppression proof; bare UL without efficiency/geometry/time-coincidence never underwrites GammaBrDischarge (distinct from EQ-RAD-EFF-NC-01); it does not discharge Q2."
+family: open_obligations_stubs
+fidelity_class: E1
+model_spec:
+  equation: Q_2\text{ closed} \iff \mathrm{BR}_{\gamma} \le \mathrm{BR}_{\gamma,\mathrm{upper}}
+  symbols:
+    BR_gamma: gamma branching fraction in integer-scaled bookkeeping
+    BR_gamma_upper: supplied detector-derived upper bound
+  si_units: dimensionless
+  valid_domain: honesty and non-closure; EQ-OPEN rows stay OPEN
+  inputs:
+  - name: flag
+    unit: '1'
+    provenance_class: Simulated
+  outputs:
+  - name: open_flag
+    unit: '1'
+  assumptions:
+  - Stub modules invent no wattage and do not flip lenr_proved.
+  free_or_fitted_parameters: []
+  lean_declaration:
+  - LenrFormal.OpenObligations.q2RadiationSuppressionClosed
+  - LenrFormal.OpenObligations.gamma_above_bound_implies_q2_not_closed
+  python_code_symbols:
+  - path: LENR_SIM_APP_v2/backend/app/physics_engine/open_questions.py
+    symbol: build_open_questions
+  dimensional_rule:
+    output: open_flag
+    expression: '1'
+  disagreements: []
+  model_fidelity: core_pilot
+  empirical_support: not_a_closure_claim
+  source_domain_limits:
+  - honesty and non-closure; EQ-OPEN rows stay OPEN
+  author_equations_vs_simulator_approximations: []
+  equation_citations:
+  - miles1993
+  - paper_5A_2
+  identifiability_warnings: []

@@ -39,3 +39,78 @@ lean_decls:
   - "LenrFormal.CollapseBounds.reported_temperature_does_not_entail_discovery_heat_moe"
   - "LenrFormal.CollapseBounds.reported_pressure_and_compression_keep_heat_moe_open"
 notes: "AX honesty tag: collapse UQ envelopes, hydro enhancement scenarios, campaign model-output cells, and planned DAQ sample-v1 sketches (planned_not_attested) never supply cite-gated discovery-grade heat MoE (HeatDiscoveryProof alias of DiscoveryGradeHeatMoE). BDS-384 binds schema id lenr-ara-daq-sample-v1 → HeatMoEKind.daqPlannedSketch with planned_not_attested / ≠ EQ-OPEN discharge Bools and mixed UQ bags still NC. Reported clamped T/P/CR do not underwrite discovery heat. Even HeatDiscoveryProof does not close EQ-OPEN-YIELD-01 or set lenr_proved. UQ percentile bookkeeping does not close Q5. Complements EQ-BBL-NR-01 (rate) and EQ-HEAT-SIG-NC-01 (calorimetry / LabAskProxies / DAQ Bool plane)."
+family: collapse_dynamics
+fidelity_class: E3
+model_spec:
+  equation: \mathrm{collapseUQ}\in K \Rightarrow \neg\,\mathrm{DiscoveryGradeHeatMoE}(K);\quad \mathrm{DiscoveryGradeHeatMoE}(K)
+    \iff K\neq\emptyset\wedge\forall k\in K,\ k=\mathrm{literatureReportedVerifiedPairing}
+  symbols:
+    K: provenance kinds of MoE factors on a heat-significance row
+    collapseUQ: collapse / cavitation UQ envelope (model percentiles)
+    hydroEnhancementScenario: contested hydro / cavitation scenario heat
+    campaignModelOutput: reviewer-pack campaign cell (model output)
+    daqPlannedSketch: planned lenr-ara-daq-sample-v1 sketch / planned_not_attested ingest (BDS-375)
+    daqSampleV1SchemaId: lenr-ara-daq-sample-v1 export/ingest schema id (BDS-384)
+    daqSampleV1HeatMoEKind: canonical HeatMoEKind for sample-v1 (= daqPlannedSketch)
+    literatureReportedVerifiedPairing: cite-gated literature_reported σ_Q with verified Q↔σ pairing
+  si_units: dimensionless (provenance tag)
+  valid_domain: declared collapse validity bands; ODE itself stays E4
+  inputs:
+  - name: T_peak
+    unit: K
+    provenance_class: Simulated
+  - name: P_peak
+    unit: Pa
+    provenance_class: Simulated
+  outputs:
+  - name: bound_ok
+    unit: '1'
+  assumptions:
+  - Mapped rows are bounds, not a proof of the Rayleigh-Plesset trajectory.
+  free_or_fitted_parameters:
+  - collapse temperature and pressure caps
+  lean_declaration:
+  - LenrFormal.CollapseBounds.HeatMoEKind
+  - LenrFormal.CollapseBounds.DiscoveryGradeHeatMoE
+  - LenrFormal.CollapseBounds.collapse_uq_does_not_entail_discovery_heat_moe
+  - LenrFormal.CollapseBounds.hydro_enhancement_does_not_entail_discovery_heat_moe
+  - LenrFormal.CollapseBounds.campaign_model_output_does_not_entail_discovery_heat_moe
+  - LenrFormal.CollapseBounds.daq_planned_sketch_does_not_entail_discovery_heat_moe
+  - LenrFormal.CollapseBounds.daq_planned_sketch_alone_keeps_heat_moe_open
+  - LenrFormal.CollapseBounds.daqSampleV1SchemaId
+  - LenrFormal.CollapseBounds.daqSampleV1HeatMoEKind
+  - LenrFormal.CollapseBounds.daq_sample_v1_schema_maps_to_planned_sketch_kind
+  - LenrFormal.CollapseBounds.daq_sample_v1_bound_to_heat_moe_keeps_open
+  - LenrFormal.CollapseBounds.daq_sample_v1_schema_alone_keeps_heat_moe_open
+  - LenrFormal.CollapseBounds.daq_planned_sketch_with_collapse_uq_keeps_heat_moe_open
+  - LenrFormal.CollapseBounds.daq_sample_v1_bound_does_not_close_q5
+  - LenrFormal.CollapseBounds.uq_percentiles_do_not_close_q5
+  - LenrFormal.CollapseBounds.empty_moe_bag_not_discovery
+  - LenrFormal.CollapseBounds.reported_temperature_does_not_entail_discovery_heat_moe
+  - LenrFormal.CollapseBounds.reported_pressure_and_compression_keep_heat_moe_open
+  python_code_symbols:
+  - path: LENR_SIM_APP_v2/backend/app/physics_engine/collapse_uq.py
+    symbol: propagate_collapse_uncertainty
+  - path: LENR_SIM_APP_v2/backend/app/physics_engine/calorimetry_significance.py
+    symbol: s_heat
+  - path: LENR_SIM_APP_v2/backend/app/physics_engine/sigma_distance.py
+    symbol: quantitative_distance_to_discovery
+  dimensional_rule:
+    output: bound_ok
+    expression: '1'
+  disagreements:
+  - collapse_extrema_readout.py, rp_km_comparison.py, waveform_decision.py, kgrp_phase_lock.py, and interval_contract.py
+    are unmapped.
+  - EQ-RP-01 and EQ-KGRP-01 remain outside the core Lean pilot.
+  model_fidelity: core_pilot
+  empirical_support: not_a_closure_claim
+  source_domain_limits:
+  - declared collapse validity bands; ODE itself stays E4
+  author_equations_vs_simulator_approximations:
+  - collapse_extrema_readout.py, rp_km_comparison.py, waveform_decision.py, kgrp_phase_lock.py, and interval_contract.py
+    are unmapped.
+  - EQ-RP-01 and EQ-KGRP-01 remain outside the core Lean pilot.
+  equation_citations:
+  - model_assumption_collapse_uq
+  identifiability_warnings:
+  - collapse temperature and pressure caps

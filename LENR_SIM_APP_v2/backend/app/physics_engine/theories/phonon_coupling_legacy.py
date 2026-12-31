@@ -122,8 +122,8 @@ class PhononCouplingLegacyTheory:
                 is_applicable=True,
                 confidence=confidence,
                 references=[
-                    "Hagelstein P.L. (2010) J. Cond. Mat. Nucl. Phys. 3, 41",
-                    "Preparata G. (1991) QED Coherence in Matter, World Scientific",
+                    "Hagelstein P.L. (2010) J. Cond. Mat. Nucl. Phys. 3, 41 — hagelstein2010a",
+                    "Preparata G. (1991) QED Coherence in Matter, World Scientific — preparata1991",
                 ],
             )
 
@@ -138,8 +138,8 @@ class PhononCouplingLegacyTheory:
             description=self.description,
             configurable_parameters=self.configurable_parameters,
             references=[
-                "Hagelstein P.L. (2010) J. Cond. Mat. Nucl. Phys. 3, 41",
-                "Preparata G. (1991) QED Coherence in Matter, World Scientific",
+                "Hagelstein P.L. (2010) J. Cond. Mat. Nucl. Phys. 3, 41 — hagelstein2010a",
+                "Preparata G. (1991) QED Coherence in Matter, World Scientific — preparata1991",
             ],
             category="mechanism",
         )

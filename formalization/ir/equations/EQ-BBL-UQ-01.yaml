@@ -23,3 +23,59 @@ lean_decls:
   - "LenrFormal.CollapseBounds.polytropicIndexTolerancePct"
   - "LenrFormal.CollapseBounds.uqSampledDimensionCount"
 notes: "Sobol UQ reporting keys, sampled-dimension count, and tolerance percents as definitions. Predictive intervals are model outputs, not lab posteriors. Does not close EQ-OPEN-*."
+family: collapse_dynamics
+fidelity_class: E3
+model_spec:
+  equation: \mathrm{percentiles}=\{5,25,50,75,95\};\; \delta_{\mathrm{CR}}=0.20;\; \delta_{\gamma}=0.05
+  symbols:
+    percentiles: Reported collapse UQ percentile levels (p05..p95)
+    compression_ratio_tolerance: Fractional CR tolerance (model assumption)
+    polytropic_index_tolerance: Fractional polytropic-index tolerance (model assumption)
+  si_units: percent / fraction
+  valid_domain: declared collapse validity bands; ODE itself stays E4
+  inputs:
+  - name: T_peak
+    unit: K
+    provenance_class: Simulated
+  - name: P_peak
+    unit: Pa
+    provenance_class: Simulated
+  outputs:
+  - name: bound_ok
+    unit: '1'
+  assumptions:
+  - Mapped rows are bounds, not a proof of the Rayleigh-Plesset trajectory.
+  free_or_fitted_parameters:
+  - collapse temperature and pressure caps
+  lean_declaration:
+  - LenrFormal.CollapseBounds.uqPercentileP05
+  - LenrFormal.CollapseBounds.uqPercentileP25
+  - LenrFormal.CollapseBounds.uqPercentileP50
+  - LenrFormal.CollapseBounds.uqPercentileP75
+  - LenrFormal.CollapseBounds.uqPercentileP95
+  - LenrFormal.CollapseBounds.uqPercentiles
+  - LenrFormal.CollapseBounds.compressionRatioTolerancePct
+  - LenrFormal.CollapseBounds.polytropicIndexTolerancePct
+  - LenrFormal.CollapseBounds.uqSampledDimensionCount
+  python_code_symbols:
+  - path: LENR_SIM_APP_v2/backend/app/physics_engine/collapse_uq.py
+    symbol: propagate_collapse_uncertainty
+  dimensional_rule:
+    output: bound_ok
+    expression: '1'
+  disagreements:
+  - collapse_extrema_readout.py, rp_km_comparison.py, waveform_decision.py, kgrp_phase_lock.py, and interval_contract.py
+    are unmapped.
+  - EQ-RP-01 and EQ-KGRP-01 remain outside the core Lean pilot.
+  model_fidelity: core_pilot
+  empirical_support: not_a_closure_claim
+  source_domain_limits:
+  - declared collapse validity bands; ODE itself stays E4
+  author_equations_vs_simulator_approximations:
+  - collapse_extrema_readout.py, rp_km_comparison.py, waveform_decision.py, kgrp_phase_lock.py, and interval_contract.py
+    are unmapped.
+  - EQ-RP-01 and EQ-KGRP-01 remain outside the core Lean pilot.
+  equation_citations:
+  - model_assumption_collapse_uq
+  identifiability_warnings:
+  - collapse temperature and pressure caps

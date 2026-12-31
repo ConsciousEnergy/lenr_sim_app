@@ -69,6 +69,50 @@ def _collect_claim_tiers(*sources: Any) -> List[str]:
     return tiers
 
 
+def _stub_conservation_q_audit() -> Dict[str, Any]:
+    return {
+        "status": "stub",
+        "note": (
+            "v0.3.8 additive stub: conservation / Q-value audit summary placeholder. "
+            "Does not close EQ-OPEN-*."
+        ),
+    }
+
+
+def conservation_q_audit_from_results(results: Optional[Dict[str, Any]]) -> Dict[str, Any]:
+    """Prefer an explicit audit, then reaction identity records, then the stub."""
+    if not isinstance(results, dict):
+        return _stub_conservation_q_audit()
+    if isinstance(results.get("conservation_audit"), dict):
+        return results["conservation_audit"]
+    if isinstance(results.get("q_audit"), dict):
+        return results["q_audit"]
+    records = results.get("reaction_identity_records")
+    if not isinstance(records, dict) or not records:
+        return _stub_conservation_q_audit()
+    selected = records.get("selected_rate_branch") or {}
+    heat = records.get("hypothetical_heat_scenario") or {}
+    if not selected and not heat:
+        return _stub_conservation_q_audit()
+    return {
+        "status": "from_reaction_identity_records",
+        "selected_reaction_id": selected.get("reaction_id"),
+        "selected_q_mev": selected.get("q_value_mev"),
+        "selected_q_source": selected.get("q_source"),
+        "rate_status": selected.get("rate_status"),
+        "heat_scenario_id": heat.get("scenario_id"),
+        "heat_scenario_q_mev": heat.get("q_mev"),
+        "recovery_fraction_eta": heat.get("recovery_fraction_eta"),
+        "eta_min": heat.get("eta_min"),
+        "eta_max": heat.get("eta_max"),
+        "lenr_proved": False,
+        "note": (
+            "Filled from reaction identity records. Table-candidate Q is not "
+            "substituted. Does not close EQ-OPEN-*."
+        ),
+    }
+
+
 def build_run_export(
     *,
     simulation_parameters: Dict[str, Any],
@@ -80,6 +124,9 @@ def build_run_export(
     extra_provenance: Optional[Dict[str, Any]] = None,
     extra_citations: Optional[Iterable[str]] = None,
     experiment_template_id: Optional[str] = None,
+    record_kind: Optional[str] = None,
+    execution_id: Optional[str] = None,
+    parent_execution_id: Optional[str] = None,
 ) -> Dict[str, Any]:
     """Build a ``lenr-run-export-v1`` envelope (RORO).
 
@@ -125,18 +172,16 @@ def build_run_export(
                     if isinstance(row, dict) and row.get("theory_id")
                 ]
 
-    conservation_q_audit: Dict[str, Any] = {
-        "status": "stub",
-        "note": (
-            "v0.3.8 additive stub: conservation / Q-value audit summary placeholder. "
-            "Does not close EQ-OPEN-*."
-        ),
-    }
-    if isinstance(results, dict):
-        if isinstance(results.get("conservation_audit"), dict):
-            conservation_q_audit = results["conservation_audit"]
-        elif isinstance(results.get("q_audit"), dict):
-            conservation_q_audit = results["q_audit"]
+    conservation_q_audit = conservation_q_audit_from_results(
+        results if isinstance(results, dict) else None
+    )
+
+    quantity_block = (
+        results.get("quantity_results") if isinstance(results, dict) else None
+    )
+    resolved_execution_id = execution_id
+    if not resolved_execution_id and isinstance(quantity_block, dict):
+        resolved_execution_id = quantity_block.get("execution_id")
 
     provenance: Dict[str, Any] = {
         "model_version": model_version,
@@ -148,6 +193,8 @@ def build_run_export(
         "solver_seeds": {"random_seed": seed},
         "claim_tiers_present": claim_tiers,
         "conservation_q_audit": conservation_q_audit,
+        "execution_id": resolved_execution_id,
+        "parent_execution_id": parent_execution_id,
     }
     oq = results.get("open_questions") if isinstance(results, dict) else None
     if isinstance(oq, dict):
@@ -157,7 +204,7 @@ def build_run_export(
     if extra_provenance:
         provenance.update(extra_provenance)
 
-    return {
+    envelope = {
         "schema_version": SCHEMA_VERSION,
         "exported_at": _iso_now(),
         "environment": environment,
@@ -169,6 +216,8 @@ def build_run_export(
             "seed": seed,
             "deterministic": seed is not None,
             "solver_seeds": {"random_seed": seed},
+            "execution_id": resolved_execution_id,
+            "parent_execution_id": parent_execution_id,
         },
         "claim_tiers_present": claim_tiers,
         "uncertainty": _extract_uncertainty(results),
@@ -176,7 +225,12 @@ def build_run_export(
         "citations": citations,
         "conservation_q_audit": conservation_q_audit,
         "enabled_theories": enabled_theories,
+        "execution_id": resolved_execution_id,
+        "parent_execution_id": parent_execution_id,
     }
+    if record_kind:
+        envelope["record_kind"] = record_kind
+    return envelope
 
 
 def _extract_uncertainty(results: Dict[str, Any]) -> Dict[str, Any]:
@@ -206,4 +260,8 @@ def _extract_uncertainty(results: Dict[str, Any]) -> Dict[str, Any]:
     return {}
 
 
-__all__ = ["build_run_export", "SCHEMA_VERSION"]
+__all__ = [
+    "build_run_export",
+    "conservation_q_audit_from_results",
+    "SCHEMA_VERSION",
+]

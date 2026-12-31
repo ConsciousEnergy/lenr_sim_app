@@ -4,7 +4,7 @@
 import { useState, useEffect, useCallback } from 'react';
 import { analyticsApi } from '../../services/analyticsApi';
 import { normalizeExperimentDiscoveryEnvelopes } from './experimentDiscoveryEnvelopes';
-import { scoresFromOverlay } from './analyticsFormatters';
+import { formatFusionRate, scoresFromOverlay } from './analyticsFormatters';
 
 export function useAnalyticsPageData() {
   const [page, setPage] = useState(0);
@@ -97,12 +97,23 @@ export function useAnalyticsPageData() {
           material: exp.material
             ? exp.material.charAt(0).toUpperCase() + exp.material.slice(1)
             : 'Unknown',
-          temperature: exp.temperature_k || 300,
-          pressure: exp.pressure_bar || 1,
+          temperature: exp.temperature_k ?? exp.temperature ?? null,
+          pressure: exp.pressure_bar ?? exp.pressure ?? null,
           enhancementFactor: exp.enhancement_factor,
-          fusionRate: exp.fusion_rate || 0,
+          fusionRate: exp.fusion_rate ?? null,
+          fusionRateStatus:
+            exp.results?.quantity_results?.quantities?.reaction_rate?.status
+            || exp.fusion_rate_status
+            || (exp.fusion_rate == null ? 'unavailable' : null),
+          fusionRateLog10:
+            exp.results?.quantity_results?.quantities?.reaction_rate?.log10_value
+            ?? null,
+          fusionRateLabel: formatFusionRate(exp),
           energyOutput: exp.energy_output_kev,
           excessHeatWatts: exp.excessHeatWatts ?? exp.excess_heat_watts,
+          excessHeatSource: exp.excessHeatSource || null,
+          excessHeatKind: exp.excessHeatKind || null,
+          excessHeatStatus: exp.excessHeatStatus || null,
           enhancementSaturated: Boolean(exp.enhancementSaturated),
           log10EnhancementRaw: exp.log10EnhancementRaw,
           timestamp: exp.created_at,
@@ -258,29 +269,44 @@ export function useAnalyticsPageData() {
     } catch (error) {
       console.error('CSV export error:', error);
       const headers = [
-        'ID',
-        'Name',
-        'Type',
-        'Status',
-        'Material',
-        'Temperature (K)',
-        'Pressure (bar)',
-        'Enhancement Factor',
-        'Energy Output (keV)',
-        'Timestamp',
+        'id',
+        'name',
+        'type',
+        'status',
+        'material',
+        'temperature_k',
+        'pressure_bar',
+        'enhancement_factor',
+        'energy_output_kev',
+        'fusion_rate',
+        'fusion_rate_status',
+        'fusion_rate_unit',
+        'fusion_rate_model_id',
+        'execution_id',
+        'timestamp',
       ];
-      const rows = simulationHistory.map((s) => [
-        s.id,
-        s.name || '',
-        s.type,
-        s.status,
-        s.material,
-        s.temperature?.toFixed(2) || '',
-        s.pressure?.toFixed(2) || '',
-        s.enhancementFactor?.toFixed(4) || '',
-        s.energyOutput?.toFixed(4) || '',
-        s.timestamp || '',
-      ]);
+      const cell = (value) => (value == null || value === '' ? '' : String(value));
+      const rows = simulationHistory.map((s) => {
+        const typed = s.results?.quantity_results?.quantities?.reaction_rate || {};
+        const fusionValue = typed.value !== undefined ? typed.value : s.fusionRate;
+        return [
+          s.id,
+          s.name || '',
+          s.type,
+          s.status,
+          s.material,
+          cell(s.temperature),
+          cell(s.pressure),
+          cell(s.enhancementFactor),
+          cell(s.energyOutput),
+          cell(fusionValue),
+          typed.status || s.fusionRateStatus || '',
+          typed.unit || '',
+          typed.model_id || '',
+          s.results?.quantity_results?.execution_id || '',
+          s.timestamp || '',
+        ];
+      });
       const csvContent = [headers.join(','), ...rows.map((r) => r.join(','))].join('\n');
       const blob = new Blob([csvContent], { type: 'text/csv' });
       const url = URL.createObjectURL(blob);

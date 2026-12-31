@@ -25,6 +25,7 @@ export const HOLDOUT_STATUS_BOARD_FREEZE = Object.freeze({
   n_rows: 19,
   n_train: 11,
   n_holdout: 5,
+  n_holdout_studies: 4,
   n_excluded: 3,
   n_computable_holdout: 0,
   min_computable_holdout_rows: 3,

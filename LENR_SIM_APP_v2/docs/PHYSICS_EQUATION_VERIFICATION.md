@@ -1,8 +1,8 @@
 # Physics Equation Verification
 
-**Version:** 0.3.6-beta  
-**Last Updated:** August 2026  
-**Status:** Verified against CODATA 2018 and standard physics references
+**Version:** 0.4.4-beta  
+**Last Updated:** 2026-12-30  
+**Status:** Verified against CODATA 2018 and standard physics references. Companion markers stay `0.4.4-beta`. Equation checks are consistency checks. `lenr_proved` stays false. All five `EQ-OPEN-*` obligations remain OPEN. The v0.4.4 closeout did not raise a claim tier.
 
 ---
 
@@ -1080,8 +1080,8 @@ CODATA SI definitions (`scipy.constants`) and paper §5A.3 bookkeeping.
 N = 23.8e6 eV / 0.05 eV = 4.76e8
 ```
 **Status:** VERIFIED (arithmetic)
-**Code:** `phononOrderN = 476000000` (`formalization/lean/LenrFormal/Phonon.lean`); Python `_phonon_order` uses 10 THz (N ~ 5.8e8)
-**Independent:** 23.8 MeV / 50 meV = 4.76e8. Paper §2.8.1 1 MeV / 50 meV = 2e7.
+**Code:** `phononOrderN = 575481439` at the 10 THz production default (`formalization/lean/LenrFormal/Phonon.lean`); `paperFiftyMeVOrderN = 476000000` remains the 50 meV identity. Python `_phonon_order` uses 10 THz.
+**Independent:** 23.8 MeV / 50 meV = 4.76e8. Paper §2.8.1 1 MeV / 50 meV = 2e7. Production 10 THz order is about 5.75e8.
 
 ### 12.2 Two-body event count (EQ-RATE-2B-NC-01)
 ```

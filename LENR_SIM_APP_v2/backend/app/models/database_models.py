@@ -119,9 +119,9 @@ class Experiment(Base):
         index=True
     )
     
-    # Physical conditions
-    temperature_k: Mapped[float] = mapped_column(Float, default=300.0)
-    pressure_bar: Mapped[float] = mapped_column(Float, default=1.0)
+    # Physical conditions. Missing values stay null; do not invent 300 K / 1 bar.
+    temperature_k: Mapped[Optional[float]] = mapped_column(Float, nullable=True)
+    pressure_bar: Mapped[Optional[float]] = mapped_column(Float, nullable=True)
     
     # LENR-specific parameters
     loading_ratio: Mapped[Optional[float]] = mapped_column(Float, nullable=True)
@@ -464,9 +464,9 @@ class TheoryRun(Base):
     )
 
     # Physical conditions used
-    temperature_k: Mapped[float] = mapped_column(Float, default=300.0)
+    temperature_k: Mapped[Optional[float]] = mapped_column(Float, nullable=True)
     loading_ratio: Mapped[float] = mapped_column(Float, default=0.9)
-    pressure_pa: Mapped[float] = mapped_column(Float, default=101325.0)
+    pressure_pa: Mapped[Optional[float]] = mapped_column(Float, nullable=True)
     electron_density: Mapped[float] = mapped_column(Float, default=6.8e28)
 
     # Full conditions JSON (includes any extra parameters)
@@ -479,10 +479,10 @@ class TheoryRun(Base):
     theory_scores: Mapped[Optional[dict]] = mapped_column(JSON, nullable=True)
 
     # Combined / summary results
-    combined_enhancement: Mapped[float] = mapped_column(Float, default=1.0)
-    total_energy_watts: Mapped[float] = mapped_column(Float, default=0.0)
+    combined_enhancement: Mapped[Optional[float]] = mapped_column(Float, nullable=True)
+    total_energy_watts: Mapped[Optional[float]] = mapped_column(Float, nullable=True)
     top_theory_id: Mapped[Optional[str]] = mapped_column(String(100), nullable=True)
-    top_theory_score: Mapped[float] = mapped_column(Float, default=0.0)
+    top_theory_score: Mapped[Optional[float]] = mapped_column(Float, nullable=True)
 
     # Validation report summary
     validation_summary: Mapped[Optional[dict]] = mapped_column(JSON, nullable=True)

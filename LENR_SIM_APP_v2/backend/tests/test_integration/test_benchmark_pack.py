@@ -64,6 +64,9 @@ def test_build_zip_locks_honesty_and_export_schema() -> None:
             zf.read(f"{DEFAULT_PACK_ID}/json/lenr-run-export-v1_default.json")
         )
         assert export_env["schema_version"] == "lenr-run-export-v1"
+        assert export_env["record_kind"] == "template"
+        assert not (export_env.get("results") or {}).get("observables")
+        assert not export_env.get("claim_tiers_present")
         bao = json.loads(zf.read(f"{DEFAULT_PACK_ID}/json/unavailable_bao_2023.json"))
         assert bao["status"] == "unavailable"
         assert bao["numerics"] is None
@@ -155,3 +158,24 @@ def test_unified_export_envelope_still_locked() -> None:
         assert env["reproducibility"]["seed"] == 5
         assert env["reproducibility"]["deterministic"] is True
         assert isinstance(env["citations"], list)
+        assert "runtime_manifest_schema" in env["provenance"]
+        assert env.get("execution_id")
+        input_hash = env["provenance"].get("input_hash_run_id")
+        if input_hash:
+            assert env["execution_id"] != input_hash
+        parent_resp = client.post(
+            "/api/unified/export",
+            json={**payload, "parent_execution_id": env["execution_id"]},
+        )
+        assert parent_resp.status_code == 200
+        parent_env = parent_resp.json()
+        assert parent_env["parent_execution_id"] == env["execution_id"]
+        assert parent_env["execution_id"] != env["execution_id"]
+        uq_resp = client.post(
+            "/api/unified/export",
+            json={**payload, "random_seed": None},
+        )
+        assert uq_resp.status_code == 200
+        uq_env = uq_resp.json()
+        assert uq_env["reproducibility"]["seed"] == 12345
+        assert uq_env["provenance"]["seed_used"] == 12345

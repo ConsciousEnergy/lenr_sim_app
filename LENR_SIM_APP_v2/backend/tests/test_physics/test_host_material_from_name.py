@@ -16,8 +16,11 @@ def test_graphite_and_sic_are_not_pd_generic() -> None:
     assert sic.atomic_number == 14
     assert sic.debye_temperature > pd.debye_temperature
     assert zr.atomic_number == 40
-    copper = MaterialProperties.from_name("copper")
-    assert copper.lattice_constant == pd.lattice_constant  # unknown still generic
+    try:
+        MaterialProperties.from_name("copper")
+        raise AssertionError("copper must not resolve to a palladium proxy")
+    except ValueError:
+        pass
 
 
 def test_constantan_host_is_first_class_not_ni_or_pd() -> None:

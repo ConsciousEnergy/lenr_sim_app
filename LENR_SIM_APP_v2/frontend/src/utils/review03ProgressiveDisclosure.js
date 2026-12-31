@@ -13,7 +13,7 @@ export const DEFAULT_DETAIL_LEVEL = 'explorer';
 export const TWO_BODY_BELOW_DISPLAY =
   'The selected two-body calculation is below the numerical display range.';
 export const SCREENING_OUTSIDE_RANGE =
-  'The weak-screening approximation is outside its supported range.';
+  'Screening omitted — small-shift approximation outside its domain.';
 export const PAPER_BENCHMARK_FIXED_EXPOSURE =
   'The separate paper benchmark assumes a fixed exposure.';
 export const PAPER_BENCHMARK_SUPPLY_BASIS =
@@ -61,9 +61,11 @@ export function twoBodyBelowDisplayRange(simulationData) {
   if (mode !== 'two_body') return false;
   if (rate.rate_status && rate.rate_status !== 'computed') return false;
   const valueStatus = rate.provenance?.rate_value_status;
-  if (valueStatus === 'underflow' || valueStatus === 'exact_zero') return true;
+  if (valueStatus === 'exact_zero') return false;
+  if (rate.rate_per_m3_s == null || rate.rate_per_m3_s === '') return false;
+  if (valueStatus === 'underflow') return true;
   const numeric = Number(rate.rate_per_m3_s);
-  return Number.isFinite(numeric) && numeric === 0;
+  return Number.isFinite(numeric) && numeric === 0 && valueStatus === 'underflow';
 }
 
 export function screeningOutsideSupportedRange(simulationData) {

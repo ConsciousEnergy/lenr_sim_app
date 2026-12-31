@@ -16,6 +16,19 @@ LATTICE_GAMMA_TARGET = 1e11
 
 # Parallel honesty class for γ and neutron detector upper limits.
 DETECTOR_UL_HONESTY_CLASS = "detector_ul_not_proof"
+
+
+def _positive_efficiency(efficiency: Optional[float]) -> Optional[float]:
+    """Return a usable detector efficiency, or None when no finite limit exists."""
+    if efficiency is None:
+        return None
+    try:
+        value = float(efficiency)
+    except (TypeError, ValueError):
+        return None
+    if not math.isfinite(value) or value <= 0.0:
+        return None
+    return value
 BRANCHING_INCONSISTENT_WITH_NEUTRON_INTERPRETATION = (
     "BRANCHING_INCONSISTENT_WITH_NEUTRON_INTERPRETATION"
 )
@@ -64,7 +77,9 @@ def detector_gamma_ul_log10(
     """log10(BR_gamma upper bound) from detector UL and He yield."""
     if gamma_cps_ul is None or he4_atoms_per_s is None or he4_atoms_per_s <= 0:
         return None
-    eps = max(float(gamma_efficiency or 1.0), 1e-30)
+    eps = _positive_efficiency(gamma_efficiency)
+    if eps is None:
+        return None
     br_gamma_ul = float(gamma_cps_ul) / (eps * float(he4_atoms_per_s))
     if br_gamma_ul <= 0:
         return None
@@ -93,7 +108,9 @@ def detector_neutron_ul_log10(
     """
     if neutron_cps_ul is None or he4_atoms_per_s is None or he4_atoms_per_s <= 0:
         return None
-    eps = max(float(neutron_efficiency or 1.0), 1e-30)
+    eps = _positive_efficiency(neutron_efficiency)
+    if eps is None:
+        return None
     br_n_ul = float(neutron_cps_ul) / (eps * float(he4_atoms_per_s))
     if br_n_ul <= 0:
         return None

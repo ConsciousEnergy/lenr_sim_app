@@ -1,0 +1,68 @@
+{
+  "schema": "lenr-equivalence-table-v1",
+  "model": "gamow_wkb",
+  "family": "gamow_wkb",
+  "equation_ids": [
+    "EQ-GAMOW-01"
+  ],
+  "fidelity_classes": [
+    "E3"
+  ],
+  "scale": "family integer identities and honesty predicates",
+  "rounding": "exact for E1; structural predicates for E3",
+  "rows": [
+    {
+      "id": "eta_zero",
+      "kind": "zero",
+      "lean_generate": false,
+      "lean_prop": "LenrFormal.Gamow.penetrationRank 0 = LenrFormal.RealShim.expZ 0",
+      "python": {
+        "check": "gamow_order",
+        "eta_lo": 1,
+        "eta_hi": 2
+      }
+    },
+    {
+      "id": "larger_eta_smaller_proxy",
+      "kind": "interior",
+      "lean_generate": false,
+      "lean_prop": "LenrFormal.Gamow.penetrationRank 2 < LenrFormal.Gamow.penetrationRank 1",
+      "python": {
+        "check": "gamow_order",
+        "eta_lo": 1,
+        "eta_hi": 2
+      }
+    },
+    {
+      "id": "negative_eta_edge",
+      "kind": "edge",
+      "lean_generate": false,
+      "lean_prop": "LenrFormal.Gamow.penetrationRank 1 < LenrFormal.Gamow.penetrationRank 0",
+      "python": {
+        "check": "gamow_order",
+        "eta_lo": 0,
+        "eta_hi": 1
+      }
+    },
+    {
+      "id": "proxy_is_not_probability",
+      "kind": "undefined",
+      "lean_generate": false,
+      "lean_prop": "\u00ac (0 < (LenrFormal.TypedProxies.OrderingProxy.ofExpZ (-1)).rank)",
+      "python": {
+        "check": "gamow_not_probability"
+      }
+    },
+    {
+      "id": "ordering_not_rate",
+      "kind": "negative",
+      "lean_generate": false,
+      "lean_prop": "LenrFormal.Gamow.penetrationRank 3 < LenrFormal.Gamow.penetrationRank 1",
+      "python": {
+        "check": "gamow_order",
+        "eta_lo": 1,
+        "eta_hi": 3
+      }
+    }
+  ]
+}

@@ -183,9 +183,9 @@ class CasimirConfinementTheory:
             is_applicable=True,
             confidence=confidence,
             references=[
-                "Casimir H.B.G. (1948), Proc. Kon. Ned. Akad. Wet. 51, 793",
-                "Lifshitz E.M. (1956), Sov. Phys. JETP 2, 73",
-                "Klimchitskaya G.L. et al. (2009), Rev. Mod. Phys. 81, 1827",
+                "Casimir H.B.G. (1948), Proc. Kon. Ned. Akad. Wet. 51, 793 — casimir1948",
+                "Lifshitz E.M. (1956), Sov. Phys. JETP 2, 73 — lifshitz1956",
+                "Klimchitskaya G.L. et al. (2009), Rev. Mod. Phys. 81, 1827 — klimchitskaya2009",
             ],
         )
 
@@ -196,9 +196,9 @@ class CasimirConfinementTheory:
             description=self.description,
             configurable_parameters=self.configurable_parameters,
             references=[
-                "Casimir (1948)",
-                "Lifshitz (1956)",
-                "Klimchitskaya et al. (2009)",
+                "Casimir (1948) — casimir1948",
+                "Lifshitz (1956) — lifshitz1956",
+                "Klimchitskaya et al. (2009) — klimchitskaya2009",
             ],
             category="secondary",
         )

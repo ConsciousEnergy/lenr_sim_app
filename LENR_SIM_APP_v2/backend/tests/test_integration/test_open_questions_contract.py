@@ -208,10 +208,18 @@ def test_miles_ingest_does_not_close_two_body() -> None:
         "sigma_Q_W": 0.1,
     }
     data = client.post("/api/unified/simulate", json=payload).json()
-    assert data["open_questions"]["determination"]["status"] == "OCCURRENCE_ANCHORED_EMP"
-    assert data["open_questions"]["occurrence"]["anchored"] is True
-    emp = data["open_questions"]["determination"]["oracle_emp"]
+    determination = data["open_questions"]["determination"]
+    # Request heat and He carry no independent lineage, so they stay a
+    # scenario input: the Miles band is reported but occurrence is not anchored.
+    assert determination["status"] != "OCCURRENCE_ANCHORED_EMP"
+    assert determination["oracle_a"]["two_body_budget_closes"] is False
+    assert data["open_questions"]["occurrence"]["anchored"] is False
+    emp = determination["oracle_emp"]
     assert emp["miles_band_gate"] is True
+    assert emp["evaluated"] is False
+    assert emp["q_mev_kind"] == "single_origin_scenario"
+    assert determination["empirical_update"]["evaluated"] is False
+    assert data["open_questions"]["lenr_proved"] is False
 
 
 def test_occurrence_anchored_has_oracle_b_panel_fields() -> None:

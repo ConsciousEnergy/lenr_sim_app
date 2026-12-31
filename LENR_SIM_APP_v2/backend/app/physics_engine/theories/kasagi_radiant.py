@@ -117,9 +117,15 @@ class KasagiRadiantTheory:
 
         T = float(conditions.get("temperature", 300.0) or 300.0)
         loading = float(conditions.get("loading_ratio", 0.4) or 0.4)
+        from app.physics_engine.unified_lenr_model.host_support import pressure_quantity_kind
+
         p_absorb = conditions.get("h2_absorb_pressure_pa")
-        if p_absorb is None:
+        quantity = conditions.get("pressure_quantity")
+        kind = pressure_quantity_kind(quantity if isinstance(quantity, str) else None)
+        if p_absorb is None and kind != "acoustic":
             p_absorb = conditions.get("pressure", _P_ABSORB_REF_PA)
+        if p_absorb is None:
+            p_absorb = _P_ABSORB_REF_PA
         p_absorb = float(p_absorb or _P_ABSORB_REF_PA)
         stack = conditions.get("multilayer_stack") or config.get("multilayer_stack")
         bilayer_count, has_multilayer = _parse_bilayer_count(
