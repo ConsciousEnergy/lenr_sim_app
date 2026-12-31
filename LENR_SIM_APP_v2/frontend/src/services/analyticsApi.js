@@ -9,11 +9,23 @@
 
 import api, { ApiError } from './api';
 
+const createSessionSuffix = () => {
+  if (typeof crypto !== 'undefined' && typeof crypto.randomUUID === 'function') {
+    return crypto.randomUUID().replace(/-/g, '');
+  }
+  if (typeof crypto !== 'undefined' && typeof crypto.getRandomValues === 'function') {
+    const bytes = new Uint8Array(16);
+    crypto.getRandomValues(bytes);
+    return Array.from(bytes, (byte) => byte.toString(16).padStart(2, '0')).join('');
+  }
+  throw new Error('Web Crypto API is required to create a session id');
+};
+
 // Session ID for tracking user experiments
 const getSessionId = () => {
   let sessionId = localStorage.getItem('lenr_session_id');
   if (!sessionId) {
-    sessionId = `session_${Date.now()}_${Math.random().toString(36).substr(2, 9)}`;
+    sessionId = `session_${Date.now()}_${createSessionSuffix()}`;
     localStorage.setItem('lenr_session_id', sessionId);
   }
   return sessionId;

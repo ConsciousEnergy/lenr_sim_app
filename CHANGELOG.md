@@ -8,6 +8,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 ### Fixed
+- Analytics session IDs now come from the Web Crypto API (`crypto.randomUUID`
+  or `crypto.getRandomValues`). Existing saved `lenr_session_id` values stay
+  unchanged. Markers stay **0.4.4-beta**.
 - Theory-paper tritium and neutron branching arithmetic in §5.2.2. At the
   document's \(2.63\times 10^{11}\) events/s per watt and a stated \(1\,\mathrm{W}\)
   reference, \(10^5\)–\(10^7\) tritium atoms/hr is about \(10^{-10}\)–\(10^{-8}\),
