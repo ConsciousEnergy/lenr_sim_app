@@ -20,19 +20,18 @@ import logging
 import math
 from typing import Any, Dict, List, Optional
 
-import numpy as np
 from scipy import constants as const
 
 from app.physics_engine.theory_protocol import (
     TheoryContribution,
     TheoryMetadata,
 )
-from app.physics_engine.constants import MAX_ENHANCEMENT_FACTOR
-from app.physics.electron_screening import (
-    calculate_screening_potential,
-    classify_screening_regime,
-    calculate_enhancement_factor,
+from app.physics_engine.screening_kernel import (
+    applied_screening_factor,
+    compute_screening_enhancement,
+    screening_omission_annotation,
 )
+from app.physics.electron_screening import classify_screening_regime
 
 logger = logging.getLogger(__name__)
 
@@ -98,65 +97,56 @@ class ElectronScreeningTheory:
         n_e = conditions.get("electron_density", 6.8e28)
         Z1 = config.get("Z1", 1)
         Z2 = config.get("Z2", 1)
+        host, host_source = _host_material(conditions, config)
 
         if not self.is_applicable(conditions):
             return self._neutral("Conditions outside applicability range")
 
-        # Screening potential (physics module)
-        U_unit_ev = calculate_screening_potential(
-            n_e, 5.0, T,
-            model=config.get("screening_model", "thomas_fermi"),
-            material=config.get("material", "palladium"),
+        report = compute_screening_enhancement(
+            temperature_k=T,
+            material=host,
+            z1=int(Z1),
+            z2=int(Z2),
         )
-        U_screen_ev = Z1 * Z2 * U_unit_ev
+        U_screen_ev = float(report["screening_potential_ev"])
+        E_thermal_ev = float(report["thermal_energy_ev"])
         lambda_d = math.sqrt(EPS0 * KB * T / (n_e * E_CHARGE**2))
 
-        # --- Rydberg matter enhancement (integrated from legacy module) ---
-        # High-n Rydberg states create extended electron orbitals that
-        # further reduce the effective Coulomb barrier.
-        rydberg_enh_factor = 1.0
-        try:
-            from app.physics.rydberg_matter import (
-                calculate_rydberg_enhancement,
-                calculate_formation_probability,
-            )
-            n_rydberg = config.get("rydberg_n", 10)
-            rm_density = config.get("rydberg_density", 1e24)
-            rm_prob = calculate_formation_probability(T, 1e7)
-            if rm_prob > 0.01:
-                rm_enh = calculate_rydberg_enhancement(n_rydberg, rm_density, T)
-                # Modulate by formation probability; cap contribution
-                rydberg_enh_factor = 1.0 + min(rm_enh * rm_prob, 1e4) * 0.001
-                U_screen_ev *= rydberg_enh_factor
-        except Exception:
-            logger.debug("Rydberg matter integration unavailable, skipping")
+        # D3: the Rydberg multiplier is a labelled diagnostic. It does not
+        # enter the composed screening factor.
+        rydberg_enh_factor = _rydberg_diagnostic(config, T)
 
-        # Enhancement factor via physics module
-        E_thermal_ev = max(1.5 * KB * T / E_CHARGE, 0.01)
-        enhancement = calculate_enhancement_factor(
-            int(Z1), int(Z2), U_screen_ev, E_thermal_ev / 1000.0, 1.0
-        )
-        enhancement = min(enhancement, MAX_ENHANCEMENT_FACTOR)
+        applied = applied_screening_factor(report)
+        omission = screening_omission_annotation(report)
+        omitted = not omission["entered_product"]
 
         threshold_met = U_screen_ev > 10.0
         confidence = min(1.0, U_screen_ev / 100.0) if threshold_met else U_screen_ev / 100.0
+        if omitted:
+            confidence = 0.0
 
         regime = classify_screening_regime(U_screen_ev, E_thermal_ev)
 
-        # Experimental validation: anomalous screening > 800 eV is outside
-        # measured ranges (Kasagi et al. 2002 report ~300-800 eV for Pd-D)
         validation_flags: list[str] = []
         if U_screen_ev > 800:
             validation_flags.append(
                 f"screening potential {U_screen_ev:.0f} eV exceeds experimental "
                 f"range (max ~800 eV for Pd-D, Kasagi et al.)"
             )
+        if omitted:
+            validation_flags.append(
+                "Assenbaum factor omitted: "
+                f"{report['physical_status']} "
+                f"(U_e/E={report['ue_over_e']}, license ceiling "
+                f"{report['accuracy_max_ue_over_e']}). "
+                "The composed multiplier is 1 and carries this omission reason."
+            )
 
         return TheoryContribution(
             theory_id=self.theory_id,
             theory_name=self.theory_name,
-            enhancement_factor=enhancement,
-            reaction_rate_modifier=enhancement,
+            enhancement_factor=applied,
+            reaction_rate_modifier=applied,
             energy_output_watts=0.0,
             observables={
                 "screening_potential_eV": float(U_screen_ev),
@@ -164,8 +154,15 @@ class ElectronScreeningTheory:
                 "screening_regime": str(regime["regime"]),
                 "salpeter_valid": bool(regime["salpeter_valid"]),
                 "rydberg_enhancement_factor": rydberg_enh_factor,
+                "rydberg_applied": False,
+                "accuracy_licensed": bool(report["accuracy_licensed"]),
+                "physical_status": str(report["physical_status"]),
+                "applied_screening_factor": float(applied),
+                "log10_enhancement_raw": float(report["log10_enhancement_raw"]),
+                "ue_over_e": report["ue_over_e"],
+                "host_material": host,
+                "host_material_source": host_source,
                 "validation_flags": validation_flags,
-                # Screening enhances D+D -> He-4 pathway (dominant LENR channel)
                 "product_He4": 1.0,
                 "product_neutrons": 0.0,
                 "product_gamma": 0.0,
@@ -175,26 +172,29 @@ class ElectronScreeningTheory:
                 "electron_density": n_e,
                 "Z1": Z1,
                 "Z2": Z2,
+                "host_material": host,
             },
             is_applicable=True,
             confidence=confidence,
             references=[
-                "Assenbaum H.J. et al. (1987), Z. Phys. A 327, 461",
-                "Ichimaru S. (1993), Rev. Mod. Phys. 65, 255",
+                "Assenbaum H.J. et al. (1987), Z. Phys. A 327, 461 — Assenbaum1987",
+                "Ichimaru S. (1993), Rev. Mod. Phys. 65, 255 — ichimaru1993",
             ],
             primary_sources=[
-                "Assenbaum H.J. et al. (1987), Z. Phys. A 327, 461",
-                "Ichimaru S. (1993), Rev. Mod. Phys. 65, 255",
+                "Assenbaum H.J. et al. (1987), Z. Phys. A 327, 461 — Assenbaum1987",
+                "Ichimaru S. (1993), Rev. Mod. Phys. 65, 255 — ichimaru1993",
             ],
-            theory_model_version="electron_screening_shared_v1",
+            theory_model_version="electron_screening_kernel_v2",
             author_equations_vs_simulator_approximations={
                 "salpeter_screening": "author_equations_approx",
                 "role": "shared_mechanism_not_named_lenr_author",
             },
             source_domain_limits=[
                 "Shared condensed-matter screening layer; not a named LENR author theory.",
-                "Assenbaum form claimed only when U_e < E_kin (EQ-ASSEN-DOM-01 / Lean Assenbaum); "
-                "outside that domain the capped factor is sensitivity bookkeeping, not a claimed enhancement.",
+                "Physical Assenbaum factor enters composition only when the accuracy license "
+                "0 <= U_e/E <= 0.1 holds (EQ-ASSEN-ACC-01). Otherwise the composed multiplier is 1 "
+                "and the omission reason is recorded.",
+                "The Rydberg multiplier is a diagnostic and is not applied to U_e or the enhancement.",
                 "Anomalous metal U_e above the ~25 eV adiabatic gas-target floor is RR-007 "
                 "cited-range physics, distinct from Assenbaum domain validity.",
                 "Anomalous U_e > ~800 eV flagged outside Kasagi Pd-D range.",
@@ -210,21 +210,19 @@ class ElectronScreeningTheory:
             description=self.description,
             configurable_parameters=self.configurable_parameters,
             references=[
-                "Assenbaum H.J. et al. (1987), Z. Phys. A 327, 461",
-                "Ichimaru S. (1993), Rev. Mod. Phys. 65, 255",
+                "Assenbaum H.J. et al. (1987), Z. Phys. A 327, 461 — Assenbaum1987",
+                "Ichimaru S. (1993), Rev. Mod. Phys. 65, 255 — ichimaru1993",
             ],
             category="primary",
             primary_sources=[
-                "Assenbaum H.J. et al. (1987), Z. Phys. A 327, 461",
-                "Ichimaru S. (1993), Rev. Mod. Phys. 65, 255",
+                "Assenbaum H.J. et al. (1987), Z. Phys. A 327, 461 — Assenbaum1987",
+                "Ichimaru S. (1993), Rev. Mod. Phys. 65, 255 — ichimaru1993",
             ],
-            theory_model_version="electron_screening_shared_v1",
+            theory_model_version="electron_screening_kernel_v2",
             model_fidelity="approximate",
             empirical_support="domain_limited",
             control_role="shared_mechanism",
         )
-
-    # -- Helpers -----------------------------------------------------------
 
     def _neutral(self, reason: str) -> TheoryContribution:
         logger.debug("ElectronScreening not applicable: %s", reason)
@@ -234,3 +232,35 @@ class ElectronScreeningTheory:
             is_applicable=False,
             confidence=0.0,
         )
+
+
+def _host_material(conditions: Dict[str, Any], config: Dict[str, Any]) -> tuple[str, str]:
+    """Host key for the cited screening potential. The run host wins over config."""
+    run_host = conditions.get("host_material")
+    if isinstance(run_host, str) and run_host.strip():
+        return run_host.strip().lower().replace(" ", "_"), "conditions"
+    configured = config.get("material")
+    if isinstance(configured, str) and configured.strip():
+        return configured.strip().lower().replace(" ", "_"), "config"
+    return "palladium", "default_assumed"
+
+
+def _rydberg_diagnostic(config: Dict[str, Any], temperature_k: float) -> float:
+    """Unapplied Rydberg diagnostic. Failures leave the factor at 1."""
+    try:
+        from app.physics.rydberg_matter import (
+            calculate_formation_probability,
+            calculate_rydberg_enhancement,
+        )
+    except Exception:
+        logger.debug("Rydberg matter integration unavailable, skipping")
+        return 1.0
+    probability = calculate_formation_probability(temperature_k, 1e7)
+    if probability <= 0.01:
+        return 1.0
+    enhancement = calculate_rydberg_enhancement(
+        config.get("rydberg_n", 10),
+        config.get("rydberg_density", 1e24),
+        temperature_k,
+    )
+    return 1.0 + min(enhancement * probability, 1e4) * 0.001

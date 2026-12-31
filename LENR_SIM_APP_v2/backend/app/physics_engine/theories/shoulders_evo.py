@@ -16,8 +16,8 @@ from app.physics_engine.theory_protocol import TheoryContribution, TheoryMetadat
 logger = logging.getLogger(__name__)
 
 _PRIMARY = [
-    "Shoulders K. (1991) EVOs / charge clusters (phenomenological reports)",
-    "Shoulders K. & Shoulders S. (1996) observations of charge clusters",
+    "Shoulders K. (1991) EVOs / charge clusters (phenomenological reports) — shoulders1991",
+    "Shoulders K. & Shoulders S. (1996) observations of charge clusters — shoulders1996",
 ]
 
 

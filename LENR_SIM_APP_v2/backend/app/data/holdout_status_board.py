@@ -18,6 +18,7 @@ from app.campaign.avenue_catalog import OPEN_IDS
 from app.data.dataset_io import literature_records
 from app.data.holdout_split import (
     SCHEMA as SPLIT_SCHEMA,
+    _source_records,
     assert_no_fit_validation_reuse,
     frozen_assignments,
     holdout_null_residual_report,
@@ -80,11 +81,18 @@ def holdout_status_board() -> Dict[str, Any]:
     """Return the 19-row train/holdout/excluded + typed residual board."""
     manifest = holdout_split_manifest()
     assignments = frozen_assignments()
-    records = literature_records()
-    if len(records) != 19:
+    live_records = literature_records()
+    if len(live_records) != 19:
         raise ValueError(
-            f"literature_baselines.v1.json must keep 19 rows; got {len(records)}"
+            f"literature_baselines.v1.json must keep 19 rows; got {len(live_records)}"
         )
+    frozen_records = _source_records(manifest)
+    records = []
+    for live in live_records:
+        literature_id = str(live["literature_id"])
+        merged = dict(frozen_records[literature_id])
+        merged["name"] = live.get("name")
+        records.append(merged)
 
     train_ids = partition_ids("train")
     holdout_ids = partition_ids("holdout")
@@ -119,6 +127,8 @@ def holdout_status_board() -> Dict[str, Any]:
         "n_holdout": len(holdout_ids),
         "n_excluded": len(excluded_ids),
         "n_computable_holdout": report["n_computable"],
+        "n_holdout_studies": report["n_holdout_studies"],
+        "holdout_study_ids": report["holdout_study_ids"],
         "min_computable_holdout_rows": report["min_computable_holdout_rows"],
         "verdict": report["verdict"],
         "holdout_ids": holdout_ids,

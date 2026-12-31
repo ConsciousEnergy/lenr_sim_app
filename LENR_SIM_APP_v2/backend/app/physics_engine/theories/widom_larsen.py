@@ -95,19 +95,16 @@ ULM_CHAIN_RATE_TO_ENHANCEMENT = 1e10  # model assumption (free / simulator)
 CAPTURE_ENERGY_MEV_MODEL = 6.0  # model assumption
 
 _PRIMARY_SOURCES = [
-    "Widom A. & Larsen L. (2006) Eur. Phys. J. C 46, 107 "
-    "— widomlarsen2006 — doi:10.1140/epjc/s2006-02479-8",
+    "Widom A. & Larsen L. (2006) Eur. Phys. J. C 46, 107 — widomlarsen2006 — doi:10.1140/epjc/s2006-02479-8",
     "Widom A. & Larsen L. (2007) arXiv:nucl-th/0608059v2 — widomlarsen2007",
 ]
 
 _REFERENCES = [
-    "Widom A. & Larsen L. (2006) Eur. Phys. J. C 46, 107 "
-    "— widomlarsen2006 — doi:10.1140/epjc/s2006-02479-8",
+    "Widom A. & Larsen L. (2006) Eur. Phys. J. C 46, 107 — widomlarsen2006 — doi:10.1140/epjc/s2006-02479-8",
     "Widom A. & Larsen L. (2007) arXiv:nucl-th/0608059v2 — widomlarsen2007",
     "Larsen L. & Widom A. (2008) arXiv:0709.3905 — larsenwidom2008",
     # Contested: principal critique cited per RR-008 / citation policy.
-    "Tennfors E. (2013) Eur. Phys. J. Plus 128, 15 [critique] "
-    "— tennfors2013 — doi:10.1140/epjp/i2013-13015-3",
+    "Tennfors E. (2013) Eur. Phys. J. Plus 128, 15 [critique] — tennfors2013 — doi:10.1140/epjp/i2013-13015-3",
 ]
 
 _FALSIFICATION_CONDITIONS = [

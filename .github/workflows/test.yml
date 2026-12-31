@@ -66,6 +66,7 @@ jobs:
       frontend: ${{ steps.filter.outputs.frontend }}
       formalization: ${{ steps.filter.outputs.formalization }}
       infra: ${{ steps.filter.outputs.infra }}
+      agreement: ${{ steps.filter.outputs.agreement }}
       run_all: ${{ steps.filter.outputs.run_all }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -75,58 +76,24 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          set_all_true() {
-            echo "run_all=true" >> "$GITHUB_OUTPUT"
-            echo "backend=true" >> "$GITHUB_OUTPUT"
-            echo "frontend=true" >> "$GITHUB_OUTPUT"
-            echo "formalization=true" >> "$GITHUB_OUTPUT"
-            echo "infra=true" >> "$GITHUB_OUTPUT"
-          }
+          # Path classification lives in ci_path_filters.py so dataset-only,
+          # formalization-only, and export/contract PRs still run agreement
+          # checks. A skipped agreement job is not evidence.
           if [ "${{ github.event_name }}" != "pull_request" ]; then
-            set_all_true
+            python3 .github/scripts/ci_path_filters.py --run-all --github-output
             exit 0
           fi
           BASE="${{ github.event.pull_request.base.sha }}"
           HEAD="${{ github.event.pull_request.head.sha }}"
           mapfile -t FILES < <(git diff --name-only "$BASE"..."$HEAD")
           if [ "${#FILES[@]}" -eq 0 ]; then
-            set_all_true
+            python3 .github/scripts/ci_path_filters.py --run-all --github-output
             exit 0
           fi
-          backend=false
-          frontend=false
-          formalization=false
-          infra=false
-          for f in "${FILES[@]}"; do
-            case "$f" in
-              LENR_SIM_APP_v2/backend/*|LENR_SIM_APP_v2/backend) backend=true ;;
-            esac
-            case "$f" in
-              LENR_SIM_APP_v2/frontend/*|LENR_SIM_APP_v2/frontend) frontend=true ;;
-            esac
-            case "$f" in
-              formalization/*|docs/FORMALIZATION/*|LENR_SIM_APP_v2/docs/FORMALIZATION/*) formalization=true ;;
-            esac
-            case "$f" in
-              LENR_SIM_APP_v2/infrastructure/*|.github/workflows/*|.github/workflows) infra=true ;;
-            esac
-            # Workflow or lockfile changes must still exercise relevant gates.
-            case "$f" in
-              .github/workflows/test.yml|LENR_SIM_APP_v2/backend/requirements*.txt|LENR_SIM_APP_v2/frontend/package-lock.json)
-                backend=true
-                frontend=true
-                ;;
-            esac
-          done
-          echo "run_all=false" >> "$GITHUB_OUTPUT"
-          echo "backend=${backend}" >> "$GITHUB_OUTPUT"
-          echo "frontend=${frontend}" >> "$GITHUB_OUTPUT"
-          echo "formalization=${formalization}" >> "$GITHUB_OUTPUT"
-          echo "infra=${infra}" >> "$GITHUB_OUTPUT"
+          printf '%s\n' "${FILES[@]}" | python3 .github/scripts/ci_path_filters.py --stdin --github-output
           {
             echo "Changed files (${#FILES[@]}):"
             printf '%s\n' "${FILES[@]}"
-            echo "backend=${backend} frontend=${frontend} formalization=${formalization} infra=${infra}"
           } >> "$GITHUB_STEP_SUMMARY"
 
   test:
@@ -412,6 +379,90 @@ jobs:
         run: |
           ! grep -rnE '(^\s*(·\s*)?|:=\s*|\bby\s+|\bexact\s+)sorry\b' \
             formalization/lean/LenrFormal --include='*.lean'
+
+  agreement:
+    # Dataset, contract, and Lean-Python agreement checks. Runs when ds/,
+    # formalization/, pe/, app data/routes/services/scripts/campaign, UI export
+    # utilities, contract tests, or workflows change. Dataset-only PRs skip the
+    # full backend job; formalization-only PRs skip backend agreement tests;
+    # backend-only PRs skip the formalization job. This job closes those gaps.
+    # A skipped agreement job is not evidence that the checks passed.
+    # Remaining pytest xfails and skips stay visible (-ra); they are open
+    # disagreements or pending decisions, not passes.
+    runs-on: ${{ (github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name != github.repository) && fromJSON('["ubuntu-latest"]') || fromJSON(vars.LENR_CI_RUNS_ON || '["self-hosted","linux","x64","lenr-ci"]') }}
+    needs: [version-consistency, detect-changes]
+    if: needs.detect-changes.outputs.run_all == 'true' || needs.detect-changes.outputs.agreement == 'true'
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Set up Python
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.12"
+          cache: 'pip'
+
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r LENR_SIM_APP_v2/backend/requirements.txt
+          pip install pytest pyyaml numpy scipy
+
+      - name: Ensure DejaVu fonts for matplotlib
+        run: |
+          set -euo pipefail
+          echo "MPLCONFIGDIR=${RUNNER_TEMP}/mpl-config" >> "$GITHUB_ENV"
+          export MPLCONFIGDIR="${RUNNER_TEMP}/mpl-config"
+          mkdir -p "${MPLCONFIGDIR}"
+          python - <<'PY'
+          from pathlib import Path
+          import matplotlib as mpl
+          from matplotlib import font_manager
+          from matplotlib.font_manager import FontProperties, findfont
+
+          cache = Path(mpl.get_cachedir())
+          cache.mkdir(parents=True, exist_ok=True)
+          for stale in cache.glob("fontlist-*.json"):
+              stale.unlink(missing_ok=True)
+
+          ttf_dir = Path(mpl.get_data_path()) / "fonts" / "ttf"
+          bundled = ttf_dir / "DejaVuSans.ttf"
+          assert bundled.is_file(), f"matplotlib missing bundled DejaVu at {bundled}"
+          for ttf in sorted(ttf_dir.glob("DejaVu*.ttf")):
+              font_manager.fontManager.addfont(str(ttf))
+          path = findfont(FontProperties(family="DejaVu Sans"), fallback_to_default=False)
+          print(f"matplotlib DejaVu Sans OK -> {path}")
+          PY
+
+      - name: IR checks
+        run: |
+          python formalization/scripts/check_ir.py
+          python formalization/scripts/diff_code_literals.py
+          python formalization/scripts/check_model_specs.py
+          python formalization/scripts/check_equivalence_tables.py
+
+      - name: Dataset, contract, and Lean-Python agreement tests
+        run: |
+          cd LENR_SIM_APP_v2/backend
+          python -m pytest -o addopts= -ra --tb=short -v \
+            tests/test_formalization/ \
+            tests/test_physics/test_application_datasets.py \
+            tests/test_physics/test_equivalence_tables.py \
+            tests/test_physics/test_run_export.py \
+            tests/test_physics/test_theory_composition_contract.py \
+            tests/test_v044_acceptance/ \
+            tests/test_integration/test_*contract*.py \
+            tests/test_unit/test_ci_path_filters.py
+
+      - name: Record that a skipped agreement gate is not evidence
+        if: always()
+        run: |
+          {
+            echo "Agreement gate executed on this commit."
+            echo "A skipped agreement job is not evidence that dataset, contract, or Lean-Python checks passed."
+            echo "Pytest xfails and skips above are remaining disagreements or pending decisions, not passes."
+          } >> "$GITHUB_STEP_SUMMARY"
 
   compose-config:
     runs-on: ${{ (github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name != github.repository) && fromJSON('["ubuntu-latest"]') || fromJSON(vars.LENR_CI_RUNS_ON || '["self-hosted","linux","x64","lenr-ci"]') }}

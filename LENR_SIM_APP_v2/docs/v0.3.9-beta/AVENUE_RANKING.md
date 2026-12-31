@@ -9,12 +9,20 @@ Rank which **physical-experiment avenues** look most informative next, given:
 
 1. Campaign / reviewer-pack model outputs (`smoke`, `q_campaign_demo`, and any
    future `cavitation_collapse_campaign` pack from Phase A).
-2. Existing **reaction-rate UQ** with optional `experimental_band` posterior
-   weighting ([`reaction_rate_uq.py`](../../backend/app/physics_engine/unified_lenr_model/reaction_rate_uq.py)).
-3. **Collapse UQ** predictive intervals
-   ([`collapse_uq.py`](../../backend/app/physics_engine/collapse_uq.py)).
-4. **Decision-oracle** priors and `next_measurement` order
+2. Existing **reaction-rate UQ** reweighted against a model-scenario band
+   ([`reaction_rate_uq.py`](../../backend/app/physics_engine/unified_lenr_model/reaction_rate_uq.py)).
+   The `experimental_band` argument receives a band built from the pack cell's
+   own model rate (one decade either side) or a labelled default band. It is
+   not a measurement, and the reweighted interval is a scenario interval, not
+   a laboratory posterior. Each `rate_uq` row carries `band_kind`,
+   `band_source`, and `band_is_measurement: false`.
+3. **Collapse UQ** scenario percentile intervals (p05–p95 of the propagated
+   model draws; [`collapse_uq.py`](../../backend/app/physics_engine/collapse_uq.py)).
+4. **Decision-oracle** priors and the fixed `next_measurement` list
    ([`decision_oracle.py`](../../backend/app/physics_engine/decision_oracle.py)).
+   The Miles-band oracle inputs used for hypothesis separation are fixed
+   scenario values with simulated lineage, so `occurrence_anchored` stays
+   `false` on this path.
 
 This is a **decision aid for lab design**, not a posterior over “LENR is true.”
 
@@ -32,6 +40,24 @@ This is a **decision aid for lab design**, not a posterior over “LENR is true.
 Informativeness scores are **not** ≥5σ discovery claims. The `calorimetry_sigma_q` avenue is the primary heat-MoE stress path; clearing BDS-302 analytics gates still does not flip `lenr_proved` or close EQ-OPEN-*. See [`EQ_OPEN_CLOSURE_RUNWAY.md`](./EQ_OPEN_CLOSURE_RUNWAY.md) § “Quantitative distance to ≥5σ” for distance_status vocabulary (`undefined` / `below_bar` / `at_or_above_bar_gates_blocked` / `at_or_above_bar_gates_clear`).
 
 **Next lab / MoE targets (BDS-346 / BDS-348):** served UI `NEXT_LAB_MOE_TARGETS` maps each primary avenue to a concrete `blocked_awaiting_lab` ask (governed heat+He cite-gated MoE; broader calorimetry beyond Kasagi 2/25; efficiency-corrected 23.8 MeV γ UL; measured p₄/collective caps; Tennfors-domain EC path ≥0.782 MeV). BDS-348 densifies each row with `lab_acceptance` / `still_does_not_discharge` / `corpus_gap_now` / planned `daq_observables`. Decision aids only — Lean `discovery_grade_analytics_does_not_close_any_eq_open` and `lab_ask_proxies_do_not_discharge_eq_open` keep all five EQ-OPEN open even under cleared analytics or all five asks notionally met.
+
+## v0.4.4 finalization note (oracle and saturation scoring)
+
+- `decision_oracle.occurrence_anchored` requires heat and ⁴He with independent
+  measured `observation_lineage`. Model heat with ⁴He derived from it, or
+  values without lineage, no longer anchor occurrence.
+- `oracle_b` is the exploratory scenario score under the default or user
+  priors. `ANCHORED_PRIORS` appear only in the separate `empirical_update`
+  block, which stays `evaluated: false` until independent lineage, a shared
+  calibration record, and a prior frozen before viewing the data are recorded.
+- An uncertainty (`sigma_Q_W`) alone is not an observation. The heat SNR keeps
+  its sign.
+- Zero-sum priors are rejected; a zero prior keeps zero posterior weight, so
+  `phonon_cascade` stays at zero on unanchored runs.
+- `success_odds_margins.discrimination_score` no longer reads enhancement, so
+  the 10⁵ display ceiling cannot change it. The enhancement residual is
+  reported with `is_diagnostic_only: true`.
+- The 0.85 loading threshold is scoped to Pd–D.
 
 ## Honesty contract
 
@@ -77,10 +103,10 @@ Informativeness blends (weights fixed in code as Approximate coeffs —
 
 1. Inverse `decision_oracle.next_measurement` rank (Miles heat–He first).
 2. Pack coverage: fraction of cells tagging the avenue’s `EQ-OPEN-*` ids.
-3. Rate-UQ **log-width shrink** when an `experimental_band` is applied
+3. Rate-UQ **log-width shrink** when the model-scenario band is applied
    (cell `fusion_rate` / observables, else a labelled default band).
-4. Oracle log10 hypothesis separation under Miles-band vs null observations.
-5. Collapse-UQ predictive peak-temperature width (cavitation avenue).
+4. Oracle log10 hypothesis separation under Miles-band vs null scenario inputs.
+5. Collapse-UQ scenario peak-temperature interval width (cavitation avenue).
 6. Soft boost when the Phase A cavitation pack is among ranked pack sources
    (Slice C A-C4 — **not** a laboratory ranking proof).
 

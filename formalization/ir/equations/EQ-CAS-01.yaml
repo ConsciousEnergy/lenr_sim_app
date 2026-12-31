@@ -17,3 +17,51 @@ lean_target: LenrFormal.Casimir
 lean_decls:
   - "LenrFormal.Casimir.force_uN"
 notes: "Ideal parallel-plate; Lifshitz correction is a separate code path."
+family: casimir_rydberg_field
+fidelity_class: E3
+model_spec:
+  equation: F_Casimir = - (pi^2 hbar c / 240) * (A / d^4)
+  symbols:
+    F_Casimir: Casimir force (N), attractive
+    A: plate area (m^2)
+    d: separation (m)
+    hbar: reduced Planck constant (J s)
+    c: speed of light (m/s)
+  si_units: N
+  valid_domain: positive plate area A and gap d
+  inputs:
+  - name: A
+    unit: m^2
+    provenance_class: Simulated
+  - name: d
+    unit: m
+    provenance_class: Simulated
+  - name: hbar
+    unit: J*s
+    provenance_class: LiteratureSummary
+  - name: c
+    unit: m/s
+    provenance_class: LiteratureSummary
+  outputs:
+  - name: F_Casimir
+    unit: N
+  assumptions:
+  - Ideal parallel-plate Casimir force; Lifshitz correction is a separate path.
+  free_or_fitted_parameters: []
+  lean_declaration:
+  - LenrFormal.Casimir.force_uN
+  python_code_symbols:
+  - path: LENR_SIM_APP_v2/backend/app/physics_engine/theories/casimir_confinement.py
+    symbol: CasimirConfinementTheory
+  dimensional_rule:
+    output: F_Casimir
+    expression: hbar * c * A / d^4
+  disagreements: []
+  model_fidelity: core_pilot
+  empirical_support: not_a_closure_claim
+  source_domain_limits:
+  - positive plate area A and gap d
+  author_equations_vs_simulator_approximations: []
+  equation_citations:
+  - casimir1948
+  identifiability_warnings: []

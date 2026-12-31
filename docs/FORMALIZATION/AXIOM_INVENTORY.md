@@ -1,12 +1,16 @@
 # Axiom inventory & paper crosswalk (RealShim / F01–F02 + Review 02 typed proxies)
 
-**Date:** 2026-12-09 (America/Los_Angeles)  
+**Date:** 2026-12-09 (America/Los_Angeles); current-status sync 2026-12-30  
 **Scope:** Honesty-safe tip-`dev` Prefer-merge for Review 02 F01 residual  
   (`formal/review02-typed-proxies`). Docs + Lean typed quarantine — **no** full
   RealShim→mathlib migration (optional `atten`/`pAny` sketch parked under
   `formalization/lean_mathlib/`, not core CI).  
 **Hard locks:** `lenr_proved = false`; all `EQ-OPEN-*` remain **OPEN**; RH/theta
-never into discovery scoring; no Path B / marker bump from this package.
+never into discovery scoring; no Path B / marker bump from this package.  
+**Current status (2026-12-30):** companion markers stay **`0.4.4-beta`**. The
+pilot still declares **exactly two** labelled custom axioms. The v0.4.4
+closeout did not add a custom axiom, did not close any `EQ-OPEN-*`, and did not
+set `lenr_proved`.
 
 ## Custom axioms (application-declared)
 

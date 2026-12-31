@@ -85,6 +85,7 @@ OBS_KEYS = (
     "gamma_cps_ul",
     "gamma_efficiency",
     "p_4_occupation",
+    "observation_lineage",
 )
 
 

@@ -123,25 +123,25 @@ class TestTakahashiTSC:
         assert result.observables.get("product_neutrons") == 0.0
 
     @pytest.mark.parametrize("temperature", [300.0, 380.0, 2056.0])
-    def test_gamow_clamp_status_exposed(self, temperature):
-        import math
-
+    def test_gamow_exponents_stay_unclamped(self, temperature):
         r = self.theory.calculate({**STANDARD_CONDITIONS, "temperature": temperature})
         obs = r.observables
-        assert obs["gamow_exponent_clamp_limit"] == 200.0
-        assert obs["gamow_exponent_tsc_clamped"] == 1.0
-        assert obs["gamow_exponent_2body_clamped"] == 1.0
+        assert obs["gamow_exponent_tsc_clamped"] == 0.0
+        assert obs["gamow_exponent_2body_clamped"] == 0.0
         assert 3000.0 < obs["gamow_exponent_tsc_unclamped"] < 16000.0
         assert obs["gamow_exponent_2body_unclamped"] == pytest.approx(
             2.0 * obs["gamow_exponent_tsc_unclamped"]
         )
-        assert obs["P_tunnel_tsc"] == pytest.approx(math.exp(-200.0))
-        assert r.provenance["gamow_exponent_clamped"] is True
+        assert math.isfinite(obs["log10_P_tunnel_tsc"])
+        assert obs["P_tunnel_tsc"] == 0.0
+        assert obs["P_tunnel_tsc_status"] == "underflow"
+        assert r.provenance["gamow_exponent_clamped"] is False
 
-    def test_clamp_status_false_when_exponent_below_limit(self):
+    def test_unclamped_probability_is_finite_when_exponent_is_small(self):
         r = self.theory.calculate({**STANDARD_CONDITIONS, "temperature": 1e9})
         assert r.observables["gamow_exponent_tsc_clamped"] == 0.0
         assert r.observables["gamow_exponent_tsc_unclamped"] < 200.0
+        assert r.observables["P_tunnel_tsc"] > 0.0
 
     def test_honesty_labels_and_citations(self):
         r = self.theory.calculate(STANDARD_CONDITIONS)
@@ -613,6 +613,9 @@ class TestScoringFairness:
         from app.physics_engine.theory_scoring import compute_theory_scores
         scores = compute_theory_scores(FULL_CONDITIONS)
         for tid, s in scores.items():
+            if s.get("scoring_status") == "uncalibrated_not_scored":
+                assert s["final_score"] == 0.0
+                continue
             if s["is_applicable"]:
                 assert s["final_score"] >= 0.10, (
                     f"{tid} scored {s['final_score']:.2%}, expected >= 10%"
@@ -644,6 +647,9 @@ class TestScoringFairness:
         from app.physics_engine.theory_scoring import compute_theory_scores
         scores = compute_theory_scores(FULL_CONDITIONS)
         for tid, s in scores.items():
+            if s.get("scoring_status") == "uncalibrated_not_scored":
+                assert s["final_score"] == 0.0
+                continue
             if s["is_applicable"]:
                 assert s["final_score"] >= 0.05, (
                     f"{tid} scored below geometric mean floor"

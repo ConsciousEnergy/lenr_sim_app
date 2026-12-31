@@ -34,7 +34,14 @@ from typing import Any, Dict, Optional
 from scipy import constants as const
 
 from app.physics_engine.theory_protocol import TheoryContribution, TheoryMetadata
-from app.physics_engine.constants import MAX_ENHANCEMENT_FACTOR
+from app.physics_engine.gamow_log import (
+    display_enhancement_from_log10,
+    linear_gamow_probability,
+    log10_gamow_probability,
+    log10_gamow_ratio,
+    log10_product,
+    stamp_observables,
+)
 
 logger = logging.getLogger(__name__)
 
@@ -135,24 +142,21 @@ class ChubbIonBandTheory:
         eta_standard = ALPHA * math.sqrt(mu * C**2 / (2.0 * 1.5 * KB * T))
         eta_band = ALPHA * math.sqrt(mu * C**2 / (2.0 * max(E_eff, 1e-30)))
 
-        exp_std = min(2.0 * math.pi * eta_standard, 500.0)
-        exp_band = min(2.0 * math.pi * eta_band, 500.0)
-        P_std = math.exp(-exp_std)
-        P_band = math.exp(-exp_band)
+        exp_std = 2.0 * math.pi * eta_standard
+        exp_band = 2.0 * math.pi * eta_band
+        P_std, status_std = linear_gamow_probability(exp_std)
+        P_band, status_band = linear_gamow_probability(exp_band)
+        log10_tunnel = log10_gamow_ratio(exp_band, exp_std)
 
         # Resonant de-excitation factor: the lattice periodicity enables
         # coherent energy transfer to the lattice (like Hagelstein phonons)
         # This is what addresses the "no gamma" miracle
         resonant_factor = L_corr**2  # coherence-enhanced de-excitation
 
-        # Total enhancement
-        if P_std > 0:
-            tunnel_enhancement = P_band / max(P_std, 1e-300)
-        else:
-            tunnel_enhancement = 1.0
-
-        enhancement = max(1.0, tunnel_enhancement * resonant_factor * loading)
-        enhancement = min(enhancement, MAX_ENHANCEMENT_FACTOR)
+        extra = log10_product(resonant_factor, max(loading, 1e-300))
+        log10_raw = None if log10_tunnel is None or extra is None else log10_tunnel + extra
+        cap = display_enhancement_from_log10(log10_raw)
+        enhancement = cap["enhancement_factor"]
 
         # Confidence
         loading_score = min((loading - 0.7) / 0.25, 1.0) if loading > 0.7 else 0.0
@@ -165,20 +169,26 @@ class ChubbIonBandTheory:
             enhancement_factor=enhancement,
             reaction_rate_modifier=enhancement,
             energy_output_watts=0.0,
-            observables={
+            observables=stamp_observables({
                 "band_energy_eV": E_band / E_CHARGE,
                 "delocalisation_length_nm": L_deloc * 1e9,
                 "P_overlap": P_overlap,
                 "eta_standard": eta_standard,
                 "eta_band": eta_band,
+                "gamow_exponent_standard": exp_std,
+                "gamow_exponent_band": exp_band,
                 "P_tunnel_standard": P_std,
                 "P_tunnel_band": P_band,
+                "log10_P_tunnel_standard": log10_gamow_probability(exp_std),
+                "log10_P_tunnel_band": log10_gamow_probability(exp_band),
+                "P_tunnel_standard_status": status_std,
+                "P_tunnel_band_status": status_band,
                 "resonant_factor": resonant_factor,
                 "pair_correlation_length": L_corr,
                 "product_He4": 1.0,
                 "product_neutrons": 0.0,
                 "product_gamma": 0.0,
-            },
+            }, cap),
             parameters_used={
                 "temperature": T,
                 "loading_ratio": loading,
@@ -189,9 +199,9 @@ class ChubbIonBandTheory:
             is_applicable=True,
             confidence=confidence,
             references=[
-                "Chubb T.A. & Chubb S.R. (1990) Fusion Technology 17, 710",
-                "Chubb S.R. & Chubb T.A. (1994) Trans. Am. Nucl. Soc. 71, 302",
-                "Chubb S.R. (2005) Proc. ICCF-11, 646",
+                "Chubb T.A. & Chubb S.R. (1990) Fusion Technology 17, 710 — chubb1990",
+                "Chubb S.R. & Chubb T.A. (1994) Trans. Am. Nucl. Soc. 71, 302 — chubb1994",
+                "Chubb S.R. (2005) Proc. ICCF-11, 646 — chubb2005",
             ],
         )
 
@@ -202,8 +212,8 @@ class ChubbIonBandTheory:
             description=self.description,
             configurable_parameters=self.configurable_parameters,
             references=[
-                "Chubb T.A. & Chubb S.R. (1990) Fusion Technology 17, 710",
-                "Chubb S.R. (2005) Proc. ICCF-11, 646",
+                "Chubb T.A. & Chubb S.R. (1990) Fusion Technology 17, 710 — chubb1990",
+                "Chubb S.R. (2005) Proc. ICCF-11, 646 — chubb2005",
             ],
             category="mechanism",
         )

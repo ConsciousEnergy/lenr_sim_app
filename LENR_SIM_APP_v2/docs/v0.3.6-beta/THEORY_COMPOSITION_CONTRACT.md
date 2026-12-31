@@ -26,12 +26,18 @@ single product was an easy and badly wrong inference.
 [theory_pipeline.py](../../backend/app/physics_engine/theory_pipeline.py) is the
 canonical composition rule for the theory pipeline:
 
-1. Group applicable contributions by `THEORY_COMPOSITION_GROUPS`.
-2. Within a group, keep the single contribution maximising
-   `enhancement_factor * confidence`. Losers are marked `excluded_overlap` and
-   reported in `composition_provenance.excluded_theories`.
-3. Multiply the group winners. Energy is summed rather than multiplied.
-4. Clamp the product to `MAX_ENHANCEMENT_FACTOR` (1e5).
+1. Apply eligibility first: the contribution must be applicable, must not be a
+   D17 uncalibrated scaling, must not have been omitted before selection, and
+   must have a finite non-negative enhancement factor.
+2. Group eligible contributions by `THEORY_COMPOSITION_GROUPS`.
+3. Confidence is the rubric `weighted_score` copied onto `contribution.confidence`.
+   Within a group, keep the unique contribution maximising
+   `enhancement_factor * max(confidence, 1e-6)`. A tied maximum is unresolved:
+   `selected_theory` is empty, every tied theory is listed, and the group
+   multiplier is withheld. Losers of a unique maximum are marked
+   `excluded_overlap` and reported in `composition_provenance.excluded_theories`.
+4. Multiply the selected group factors. Energy is summed rather than multiplied.
+5. Clamp the product to `MAX_ENHANCEMENT_FACTOR` (1e5).
 
 Grouping is what keeps the result defensible. Theories in one group are rival
 explanations of the same physics, so multiplying them would compound alternative

@@ -35,7 +35,14 @@ from typing import Any, Dict, Optional
 from scipy import constants as const
 
 from app.physics_engine.theory_protocol import TheoryContribution, TheoryMetadata
-from app.physics_engine.constants import MAX_ENHANCEMENT_FACTOR
+from app.physics_engine.gamow_log import (
+    display_enhancement_from_log10,
+    linear_gamow_probability,
+    log10_gamow_probability,
+    log10_gamow_ratio,
+    log10_product,
+    stamp_observables,
+)
 
 logger = logging.getLogger(__name__)
 
@@ -195,23 +202,22 @@ class KimBECTheory:
         else:
             eta_bec = eta_standard
 
-        # Tunnelling probabilities
-        exp_std = min(2.0 * math.pi * eta_standard, 500.0)
-        exp_bec = min(2.0 * math.pi * eta_bec, 500.0)
-        P_standard = math.exp(-exp_std)
-        P_bec = math.exp(-exp_bec)
+        # Unclamped Gamow exponents. Linear P underflows; logs and the ratio stay finite.
+        exp_std = 2.0 * math.pi * eta_standard
+        exp_bec = 2.0 * math.pi * eta_bec
+        P_standard, status_std = linear_gamow_probability(exp_std)
+        P_bec, status_bec = linear_gamow_probability(exp_bec)
+        log10_tunnel = log10_gamow_ratio(exp_bec, exp_std)
 
         # N²-enhanced rate (BEC coherence)
         # Rate ∝ N² × P_bec × bec_fraction
         rate_enhancement = N_d**2 * bec_fraction if bec_fraction > 0 else 1.0
-
-        if P_standard > 0:
-            tunnel_enhancement = P_bec / max(P_standard, 1e-300)
-        else:
-            tunnel_enhancement = 1.0
-
-        enhancement = max(1.0, rate_enhancement * tunnel_enhancement)
-        enhancement = min(enhancement, MAX_ENHANCEMENT_FACTOR)
+        log10_raw = None
+        if log10_tunnel is not None:
+            extra = log10_product(rate_enhancement) if rate_enhancement > 0 else None
+            log10_raw = log10_tunnel + (extra or 0.0)
+        cap = display_enhancement_from_log10(log10_raw)
+        enhancement = cap["enhancement_factor"]
 
         # Estimate grain density and power
         grain_volume = (4.0 / 3.0) * math.pi * (d_grain / 2.0)**3
@@ -236,14 +242,20 @@ class KimBECTheory:
             enhancement_factor=enhancement,
             reaction_rate_modifier=enhancement,
             energy_output_watts=0.0,
-            observables={
+            observables=stamp_observables({
                 "T_critical_K": T_critical,
                 "bec_fraction": bec_fraction,
                 "omega_trap_Hz": omega_trap / (2.0 * math.pi),
                 "eta_standard": eta_standard,
                 "eta_bec": eta_bec,
+                "gamow_exponent_standard": exp_std,
+                "gamow_exponent_bec": exp_bec,
                 "P_tunnel_standard": P_standard,
                 "P_tunnel_bec": P_bec,
+                "log10_P_tunnel_standard": log10_gamow_probability(exp_std),
+                "log10_P_tunnel_bec": log10_gamow_probability(exp_bec),
+                "P_tunnel_standard_status": status_std,
+                "P_tunnel_bec_status": status_bec,
                 "N_squared_enhancement": N_d**2,
                 "deuteron_count": N_d,
                 "grain_size_nm": d_grain_nm,
@@ -253,7 +265,7 @@ class KimBECTheory:
                 "product_gamma": 0.0,
                 "bec_model": bec_model,
                 **({"T_c_eff": T_c_eff, "T_eff_deuteron": T_eff_deuteron, "phase_space_density": phase_space_density, "bec_possible": bec_possible} if T_c_eff is not None else {}),
-            },
+            }, cap),
             parameters_used={
                 "temperature": T,
                 "loading_ratio": loading,
@@ -264,13 +276,13 @@ class KimBECTheory:
             is_applicable=True,
             confidence=confidence,
             references=[
-                "Kim Y.E. (2009) Naturwissenschaften 96, 803",
-                "Kim Y.E. (2013) J. Condensed Matter Nucl. Sci. 13, 265",
-                "Kim Y.E. & Ward T.E. (2012) JCMNS 6, 101",
+                "Kim Y.E. (2009) Naturwissenschaften 96, 803 — kim2009",
+                "Kim Y.E. (2013) J. Condensed Matter Nucl. Sci. 13, 265 — kim2013",
+                "Kim Y.E. & Ward T.E. (2012) JCMNS 6, 101 — kim2012",
             ],
             primary_sources=[
-                "Kim Y.E. (2009) Naturwissenschaften 96, 803",
-                "Kim Y.E. (2013) J. Condensed Matter Nucl. Sci. 13, 265",
+                "Kim Y.E. (2009) Naturwissenschaften 96, 803 — kim2009",
+                "Kim Y.E. (2013) J. Condensed Matter Nucl. Sci. 13, 265 — kim2013",
             ],
             theory_model_version="kim_becnf_p0_v1",
             author_equations_vs_simulator_approximations={
@@ -295,13 +307,13 @@ class KimBECTheory:
             description=self.description,
             configurable_parameters=self.configurable_parameters,
             references=[
-                "Kim Y.E. (2009) Naturwissenschaften 96, 803",
-                "Kim Y.E. (2013) J. Condensed Matter Nucl. Sci. 13, 265",
+                "Kim Y.E. (2009) Naturwissenschaften 96, 803 — kim2009",
+                "Kim Y.E. (2013) J. Condensed Matter Nucl. Sci. 13, 265 — kim2013",
             ],
             category="mechanism",
             primary_sources=[
-                "Kim Y.E. (2009) Naturwissenschaften 96, 803",
-                "Kim Y.E. (2013) J. Condensed Matter Nucl. Sci. 13, 265",
+                "Kim Y.E. (2009) Naturwissenschaften 96, 803 — kim2009",
+                "Kim Y.E. (2013) J. Condensed Matter Nucl. Sci. 13, 265 — kim2013",
             ],
             theory_model_version="kim_becnf_p0_v1",
             model_fidelity="approximate",

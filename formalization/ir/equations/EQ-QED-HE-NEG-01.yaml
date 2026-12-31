@@ -16,3 +16,42 @@ lean_decls:
   - "LenrFormal.ScaleQED.heFactorMilli"
   - "LenrFormal.ScaleQED.he_is_identity_milli"
 notes: "Milli-unit identity: factor = 1.000. Cannot close MeV gap."
+family: scale_qed
+fidelity_class: E3
+model_spec:
+  equation: Heisenberg-Euler 1 + (2 alpha / 45 pi)(E/E_cr)^2 approx 1 at 1e14 V/m
+  symbols:
+    E: lab electric field
+    E_cr: Schwinger critical field
+  si_units: dimensionless
+  valid_domain: declared MHD scale domain; QED He-4 remainder stays negative-control
+  inputs:
+  - name: L
+    unit: m
+    provenance_class: Simulated
+  outputs:
+  - name: L_out
+    unit: m
+  assumptions:
+  - Scale bridges are domain checks, not LENR proof.
+  free_or_fitted_parameters: []
+  lean_declaration:
+  - LenrFormal.ScaleQED.heFactorMilli
+  - LenrFormal.ScaleQED.he_is_identity_milli
+  python_code_symbols:
+  - path: LENR_SIM_APP_v2/backend/app/physics_engine/bubble_lattice_interaction.py
+    symbol: BubbleLatticeInteraction
+  - path: LENR_SIM_APP_v2/backend/app/physics_engine/open_questions.py
+    symbol: build_open_questions
+  dimensional_rule:
+    output: L_out
+    expression: L
+  disagreements: []
+  model_fidelity: core_pilot
+  empirical_support: not_a_closure_claim
+  source_domain_limits:
+  - declared MHD scale domain; QED He-4 remainder stays negative-control
+  author_equations_vs_simulator_approximations: []
+  equation_citations:
+  - heisenberg_euler_1936
+  identifiability_warnings: []

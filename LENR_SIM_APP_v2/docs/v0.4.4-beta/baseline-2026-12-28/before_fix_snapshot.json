@@ -1,0 +1,1323 @@
+{
+  "comparison_conditions": {
+    "copper_control": {
+      "legacy": {
+        "bare_reference": {
+          "enhancement": 1.0,
+          "log10_rate_per_m3_s": null,
+          "rate_per_m3_s": null,
+          "rate_status": "unsupported_channel",
+          "rate_value_status": "unsupported",
+          "screening_shift_eV": 0.0
+        },
+        "confidence": 0.5333333333333333,
+        "detector_ul_log10": null,
+        "determination_status": "RATE_BUDGET_DOES_NOT_CLOSE",
+        "discrimination_score": 0.5208352659257078,
+        "engine_rate": {
+          "enhancement": 2.053662102545836,
+          "log10_rate_per_m3_s": null,
+          "rate_per_m3_s": null,
+          "rate_status": "unsupported_channel",
+          "rate_value_status": "unsupported",
+          "screening_shift_eV": 0.0
+        },
+        "enhancement_total": 2.053662102545836,
+        "host_densities": {
+          "active_fraction": 1.0,
+          "bulk_site_density_m3": 6.803626983412892e+28,
+          "crystal_site_density_m3": 6.795339939343777e+28,
+          "crystal_structure": "fcc",
+          "host_site_density_m3": 6.795339939343777e+28,
+          "lattice_expansion_ratio": 1.0,
+          "loading_ratio": 0.9,
+          "mobile_electron_density_m3": 6.8e+28,
+          "occupied_interstitial_density_m3": 6.1158059454093995e+28,
+          "porosity": 0.0,
+          "site_density_cross_check": "consistent",
+          "site_density_cross_check_rel_diff": 0.001218033276856323,
+          "site_density_source": "crystal_structure",
+          "total_electron_density_m3": 3.1870144315522316e+30
+        },
+        "host_material_used": "Copper",
+        "margins_occurrence_anchored": false,
+        "observable_rate_model_id": "rate-model-v1|two_body|p(p,e+nu)d|maxwellian_sigmav|screening=constant_energy_shift|factors=legacy_enhancement_ex_screening|structure=none|units=reactions_per_m3_per_s|dag=flagged",
+        "observables": {
+          "excess_heat_watts": 0.0,
+          "helium4_rate": 0.0,
+          "neutron_rate": 0.0,
+          "reaction_rate": 0.0,
+          "tunneling_probability": 0.0
+        },
+        "occurrence_anchored": false,
+        "rate_status": "unsupported_channel",
+        "reaction_id": "p(p,e+nu)d"
+      },
+      "modules_at_cap": [
+        "electron_screening",
+        "hagelstein_phonon",
+        "iwamura_transmutation",
+        "vysotskii_ccs"
+      ],
+      "pipeline": {
+        "bare_reference": {
+          "enhancement": 1.0,
+          "log10_rate_per_m3_s": null,
+          "rate_per_m3_s": null,
+          "rate_status": "unsupported_channel",
+          "rate_value_status": "unsupported",
+          "screening_shift_eV": 0.0
+        },
+        "confidence": 0.4173913043478261,
+        "detector_ul_log10": null,
+        "determination_status": "RATE_BUDGET_DOES_NOT_CLOSE",
+        "discrimination_score": 0.5312653967432897,
+        "engine_rate": {
+          "enhancement": 100000.0,
+          "log10_rate_per_m3_s": null,
+          "rate_per_m3_s": null,
+          "rate_status": "unsupported_channel",
+          "rate_value_status": "unsupported",
+          "screening_shift_eV": 0.0
+        },
+        "enhancement_total": 100000.0,
+        "host_densities": {
+          "active_fraction": 1.0,
+          "bulk_site_density_m3": 6.803626983412892e+28,
+          "crystal_site_density_m3": 6.795339939343777e+28,
+          "crystal_structure": "fcc",
+          "host_site_density_m3": 6.795339939343777e+28,
+          "lattice_expansion_ratio": 1.0,
+          "loading_ratio": 0.9,
+          "mobile_electron_density_m3": 6.8e+28,
+          "occupied_interstitial_density_m3": 6.1158059454093995e+28,
+          "porosity": 0.0,
+          "site_density_cross_check": "consistent",
+          "site_density_cross_check_rel_diff": 0.001218033276856323,
+          "site_density_source": "crystal_structure",
+          "total_electron_density_m3": 3.1870144315522316e+30
+        },
+        "host_material_used": "Copper",
+        "margins_occurrence_anchored": true,
+        "observable_rate_model_id": "rate-model-v1|two_body|p(p,e+nu)d|maxwellian_sigmav|screening=none|factors=composed_enhancement|structure=none|units=reactions_per_m3_per_s",
+        "observables": {
+          "excess_heat_watts": 2.14,
+          "helium4_rate": 562820000000.0,
+          "neutron_rate": 5.6282,
+          "reaction_rate": 0.0,
+          "tunneling_probability": 0.0
+        },
+        "occurrence_anchored": false,
+        "rate_status": "unsupported_channel",
+        "reaction_id": "p(p,e+nu)d"
+      },
+      "pipeline_watts": {
+        "miles_heat_helium": 1.0,
+        "non_equilibrium_thermo": 1.0,
+        "null_recombination": 0.060000000000000005,
+        "swartz_nanor": 0.08
+      },
+      "requested": {
+        "active_volume_m3": 1e-06,
+        "duty_fraction": 1.0,
+        "environmental": {
+          "pressure": 101325.0,
+          "temperature": 300.0
+        },
+        "lattice": {
+          "loading_ratio": 0.9
+        },
+        "material": {
+          "host_material": "copper",
+          "reactant": "hydrogen"
+        },
+        "time_steps": 10,
+        "total_time": 1.0
+      },
+      "selected_theories": [
+        "casimir_confinement",
+        "chubb_ion_band",
+        "electron_screening",
+        "hagelstein_phonon",
+        "holmlid_udh",
+        "iwamura_transmutation",
+        "miles_heat_helium",
+        "non_equilibrium_thermo",
+        "null_recombination",
+        "schwinger_lattice",
+        "swartz_nanor",
+        "vysotskii_ccs"
+      ]
+    },
+    "ni_h": {
+      "legacy": {
+        "bare_reference": {
+          "enhancement": 1.0,
+          "log10_rate_per_m3_s": null,
+          "rate_per_m3_s": null,
+          "rate_status": "unsupported_channel",
+          "rate_value_status": "unsupported",
+          "screening_shift_eV": 0.0
+        },
+        "confidence": 0.5333333333333333,
+        "detector_ul_log10": null,
+        "determination_status": "RATE_BUDGET_DOES_NOT_CLOSE",
+        "discrimination_score": 0.5228430860315249,
+        "engine_rate": {
+          "enhancement": 2.201133028208083,
+          "log10_rate_per_m3_s": null,
+          "rate_per_m3_s": null,
+          "rate_status": "unsupported_channel",
+          "rate_value_status": "unsupported",
+          "screening_shift_eV": 0.0
+        },
+        "enhancement_total": 2.201133028208083,
+        "host_densities": {
+          "active_fraction": 1.0,
+          "bulk_site_density_m3": 9.140437875290508e+28,
+          "crystal_site_density_m3": 9.171323253193086e+28,
+          "crystal_structure": "fcc",
+          "host_site_density_m3": 9.171323253193086e+28,
+          "lattice_expansion_ratio": 1.0,
+          "loading_ratio": 0.9,
+          "mobile_electron_density_m3": 9.1e+28,
+          "occupied_interstitial_density_m3": 8.254190927873778e+28,
+          "porosity": 0.0,
+          "site_density_cross_check": "consistent",
+          "site_density_cross_check_rel_diff": 0.003378982311785128,
+          "site_density_source": "crystal_structure",
+          "total_electron_density_m3": 2.650512420172802e+30
+        },
+        "host_material_used": "Nickel",
+        "margins_occurrence_anchored": false,
+        "observable_rate_model_id": "rate-model-v1|two_body|p(p,e+nu)d|maxwellian_sigmav|screening=constant_energy_shift|factors=legacy_enhancement_ex_screening|structure=none|units=reactions_per_m3_per_s|dag=flagged",
+        "observables": {
+          "excess_heat_watts": 0.0,
+          "helium4_rate": 0.0,
+          "neutron_rate": 0.0,
+          "reaction_rate": 0.0,
+          "tunneling_probability": 0.0
+        },
+        "occurrence_anchored": false,
+        "rate_status": "unsupported_channel",
+        "reaction_id": "p(p,e+nu)d"
+      },
+      "modules_at_cap": [
+        "electron_screening",
+        "hagelstein_phonon",
+        "iwamura_transmutation",
+        "vysotskii_ccs"
+      ],
+      "pipeline": {
+        "bare_reference": {
+          "enhancement": 1.0,
+          "log10_rate_per_m3_s": null,
+          "rate_per_m3_s": null,
+          "rate_status": "unsupported_channel",
+          "rate_value_status": "unsupported",
+          "screening_shift_eV": 0.0
+        },
+        "confidence": 0.4083333333333333,
+        "detector_ul_log10": null,
+        "determination_status": "RATE_BUDGET_DOES_NOT_CLOSE",
+        "discrimination_score": 0.5312653967432897,
+        "engine_rate": {
+          "enhancement": 100000.0,
+          "log10_rate_per_m3_s": null,
+          "rate_per_m3_s": null,
+          "rate_status": "unsupported_channel",
+          "rate_value_status": "unsupported",
+          "screening_shift_eV": 0.0
+        },
+        "enhancement_total": 100000.0,
+        "host_densities": {
+          "active_fraction": 1.0,
+          "bulk_site_density_m3": 9.140437875290508e+28,
+          "crystal_site_density_m3": 9.171323253193086e+28,
+          "crystal_structure": "fcc",
+          "host_site_density_m3": 9.171323253193086e+28,
+          "lattice_expansion_ratio": 1.0,
+          "loading_ratio": 0.9,
+          "mobile_electron_density_m3": 9.1e+28,
+          "occupied_interstitial_density_m3": 8.254190927873778e+28,
+          "porosity": 0.0,
+          "site_density_cross_check": "consistent",
+          "site_density_cross_check_rel_diff": 0.003378982311785128,
+          "site_density_source": "crystal_structure",
+          "total_electron_density_m3": 2.650512420172802e+30
+        },
+        "host_material_used": "Nickel",
+        "margins_occurrence_anchored": true,
+        "observable_rate_model_id": "rate-model-v1|two_body|p(p,e+nu)d|maxwellian_sigmav|screening=none|factors=composed_enhancement|structure=none|units=reactions_per_m3_per_s",
+        "observables": {
+          "excess_heat_watts": 2.14,
+          "helium4_rate": 562820000000.0,
+          "neutron_rate": 5.6282,
+          "reaction_rate": 0.0,
+          "tunneling_probability": 0.0
+        },
+        "occurrence_anchored": false,
+        "rate_status": "unsupported_channel",
+        "reaction_id": "p(p,e+nu)d"
+      },
+      "pipeline_watts": {
+        "miles_heat_helium": 1.0,
+        "non_equilibrium_thermo": 1.0,
+        "null_recombination": 0.060000000000000005,
+        "swartz_nanor": 0.08
+      },
+      "requested": {
+        "active_volume_m3": 1e-06,
+        "duty_fraction": 1.0,
+        "environmental": {
+          "pressure": 101325.0,
+          "temperature": 300.0
+        },
+        "lattice": {
+          "loading_ratio": 0.9
+        },
+        "material": {
+          "host_material": "nickel",
+          "reactant": "hydrogen"
+        },
+        "time_steps": 10,
+        "total_time": 1.0
+      },
+      "selected_theories": [
+        "casimir_confinement",
+        "chubb_ion_band",
+        "electron_screening",
+        "hagelstein_phonon",
+        "holmlid_udh",
+        "iwamura_transmutation",
+        "miles_heat_helium",
+        "non_equilibrium_thermo",
+        "null_recombination",
+        "schwinger_lattice",
+        "swartz_nanor",
+        "vysotskii_ccs"
+      ]
+    },
+    "pd_d_ambient": {
+      "legacy": {
+        "bare_reference": {
+          "enhancement": 1.0,
+          "log10_rate_per_m3_s": -235.82399121870813,
+          "rate_per_m3_s": 1.4997151589440097e-236,
+          "rate_status": "computed",
+          "rate_value_status": "finite",
+          "screening_shift_eV": 0.0
+        },
+        "confidence": 0.5333333333333333,
+        "detector_ul_log10": null,
+        "determination_status": "RATE_BUDGET_DOES_NOT_CLOSE",
+        "discrimination_score": 0.3906264494442809,
+        "engine_rate": {
+          "enhancement": 2.053662102545836,
+          "log10_rate_per_m3_s": -235.5114622298225,
+          "rate_per_m3_s": 3.079908186536818e-236,
+          "rate_status": "computed",
+          "rate_value_status": "finite",
+          "screening_shift_eV": 0.0
+        },
+        "enhancement_total": 2.053662102545836,
+        "host_densities": {
+          "active_fraction": 1.0,
+          "bulk_site_density_m3": 6.803626983412892e+28,
+          "crystal_site_density_m3": 6.795339939343777e+28,
+          "crystal_structure": "fcc",
+          "host_site_density_m3": 6.795339939343777e+28,
+          "lattice_expansion_ratio": 1.0,
+          "loading_ratio": 0.9,
+          "mobile_electron_density_m3": 6.8e+28,
+          "occupied_interstitial_density_m3": 6.1158059454093995e+28,
+          "porosity": 0.0,
+          "site_density_cross_check": "consistent",
+          "site_density_cross_check_rel_diff": 0.001218033276856323,
+          "site_density_source": "crystal_structure",
+          "total_electron_density_m3": 3.1870144315522316e+30
+        },
+        "host_material_used": "Palladium",
+        "margins_occurrence_anchored": true,
+        "observable_rate_model_id": "rate-model-v1|two_body|D(d,n)He3|maxwellian_sigmav|screening=constant_energy_shift|factors=legacy_enhancement_ex_screening|structure=none|units=reactions_per_m3_per_s|dag=flagged",
+        "observables": {
+          "excess_heat_watts": 1.7229688348846806e-14,
+          "helium4_rate": 0.004518954339815386,
+          "neutron_rate": 4.518954339860575e-14,
+          "reaction_rate": 3.615163471888461e+19,
+          "tunneling_probability": 0.0
+        },
+        "occurrence_anchored": false,
+        "rate_status": "computed",
+        "reaction_id": "D(d,n)He3"
+      },
+      "modules_at_cap": [
+        "electron_screening",
+        "hagelstein_phonon",
+        "iwamura_transmutation",
+        "vysotskii_ccs"
+      ],
+      "pipeline": {
+        "bare_reference": {
+          "enhancement": 1.0,
+          "log10_rate_per_m3_s": -235.82399121870813,
+          "rate_per_m3_s": 1.4997151589440097e-236,
+          "rate_status": "computed",
+          "rate_value_status": "finite",
+          "screening_shift_eV": 0.0
+        },
+        "confidence": 0.4083333333333333,
+        "detector_ul_log10": null,
+        "determination_status": "RATE_BUDGET_DOES_NOT_CLOSE",
+        "discrimination_score": 0.5312653967432897,
+        "engine_rate": {
+          "enhancement": 100000.0,
+          "log10_rate_per_m3_s": -230.82399121870813,
+          "rate_per_m3_s": 1.4997151589439382e-231,
+          "rate_status": "computed",
+          "rate_value_status": "finite",
+          "screening_shift_eV": 0.0
+        },
+        "enhancement_total": 100000.0,
+        "host_densities": {
+          "active_fraction": 1.0,
+          "bulk_site_density_m3": 6.803626983412892e+28,
+          "crystal_site_density_m3": 6.795339939343777e+28,
+          "crystal_structure": "fcc",
+          "host_site_density_m3": 6.795339939343777e+28,
+          "lattice_expansion_ratio": 1.0,
+          "loading_ratio": 0.9,
+          "mobile_electron_density_m3": 6.8e+28,
+          "occupied_interstitial_density_m3": 6.1158059454093995e+28,
+          "porosity": 0.0,
+          "site_density_cross_check": "consistent",
+          "site_density_cross_check_rel_diff": 0.001218033276856323,
+          "site_density_source": "crystal_structure",
+          "total_electron_density_m3": 3.1870144315522316e+30
+        },
+        "host_material_used": "Palladium",
+        "margins_occurrence_anchored": true,
+        "observable_rate_model_id": "rate-model-v1|two_body|D(d,n)He3|maxwellian_sigmav|screening=none|factors=composed_enhancement|structure=none|units=reactions_per_m3_per_s",
+        "observables": {
+          "excess_heat_watts": 2.14,
+          "helium4_rate": 562820000000.0,
+          "neutron_rate": 5.6282,
+          "reaction_rate": 1.4997151589439382e-231,
+          "tunneling_probability": 0.0
+        },
+        "occurrence_anchored": false,
+        "rate_status": "computed",
+        "reaction_id": "D(d,n)He3"
+      },
+      "pipeline_watts": {
+        "miles_heat_helium": 1.0,
+        "non_equilibrium_thermo": 1.0,
+        "null_recombination": 0.060000000000000005,
+        "swartz_nanor": 0.08
+      },
+      "requested": {
+        "active_volume_m3": 1e-06,
+        "duty_fraction": 1.0,
+        "environmental": {
+          "pressure": 101325.0,
+          "temperature": 300.0
+        },
+        "lattice": {
+          "loading_ratio": 0.9
+        },
+        "material": {
+          "host_material": "palladium",
+          "reactant": "deuterium"
+        },
+        "time_steps": 10,
+        "total_time": 1.0
+      },
+      "selected_theories": [
+        "casimir_confinement",
+        "chubb_ion_band",
+        "electron_screening",
+        "hagelstein_phonon",
+        "holmlid_udh",
+        "iwamura_transmutation",
+        "miles_heat_helium",
+        "non_equilibrium_thermo",
+        "null_recombination",
+        "schwinger_lattice",
+        "swartz_nanor",
+        "vysotskii_ccs"
+      ]
+    },
+    "pd_d_warm": {
+      "legacy": {
+        "bare_reference": {
+          "enhancement": 1.0,
+          "log10_rate_per_m3_s": -214.9580800514376,
+          "rate_per_m3_s": 1.10133628674785e-215,
+          "rate_status": "computed",
+          "rate_value_status": "finite",
+          "screening_shift_eV": 0.0
+        },
+        "confidence": 0.5333333333333333,
+        "detector_ul_log10": null,
+        "determination_status": "RATE_BUDGET_DOES_NOT_CLOSE",
+        "discrimination_score": 0.39011130985102305,
+        "engine_rate": {
+          "enhancement": 2.0055163042671005,
+          "log10_rate_per_m3_s": -214.65585385441716,
+          "rate_per_m3_s": 2.208747879553795e-215,
+          "rate_status": "computed",
+          "rate_value_status": "finite",
+          "screening_shift_eV": 0.0
+        },
+        "enhancement_total": 2.0055163042671005,
+        "host_densities": {
+          "active_fraction": 1.0,
+          "bulk_site_density_m3": 6.803626983412892e+28,
+          "crystal_site_density_m3": 6.795339939343777e+28,
+          "crystal_structure": "fcc",
+          "host_site_density_m3": 6.795339939343777e+28,
+          "lattice_expansion_ratio": 1.0,
+          "loading_ratio": 0.9,
+          "mobile_electron_density_m3": 6.8e+28,
+          "occupied_interstitial_density_m3": 6.1158059454093995e+28,
+          "porosity": 0.0,
+          "site_density_cross_check": "consistent",
+          "site_density_cross_check_rel_diff": 0.001218033276856323,
+          "site_density_source": "crystal_structure",
+          "total_electron_density_m3": 3.1870144315522316e+30
+        },
+        "host_material_used": "Palladium",
+        "margins_occurrence_anchored": true,
+        "observable_rate_model_id": "rate-model-v1|two_body|D(d,n)He3|maxwellian_sigmav|screening=constant_energy_shift|factors=legacy_enhancement_ex_screening|structure=none|units=reactions_per_m3_per_s|dag=flagged",
+        "observables": {
+          "excess_heat_watts": 1.8942171275557337e-14,
+          "helium4_rate": 0.00496809955920853,
+          "neutron_rate": 4.9680995592582114e-14,
+          "reaction_rate": 3.97447964740657e+19,
+          "tunneling_probability": 0.0
+        },
+        "occurrence_anchored": false,
+        "rate_status": "computed",
+        "reaction_id": "D(d,n)He3"
+      },
+      "modules_at_cap": [
+        "electron_screening",
+        "hagelstein_phonon",
+        "iwamura_transmutation",
+        "vysotskii_ccs"
+      ],
+      "pipeline": {
+        "bare_reference": {
+          "enhancement": 1.0,
+          "log10_rate_per_m3_s": -214.9580800514376,
+          "rate_per_m3_s": 1.10133628674785e-215,
+          "rate_status": "computed",
+          "rate_value_status": "finite",
+          "screening_shift_eV": 0.0
+        },
+        "confidence": 0.4083333333333333,
+        "detector_ul_log10": null,
+        "determination_status": "RATE_BUDGET_DOES_NOT_CLOSE",
+        "discrimination_score": 0.5312653967432897,
+        "engine_rate": {
+          "enhancement": 100000.0,
+          "log10_rate_per_m3_s": -209.9580800514376,
+          "rate_per_m3_s": 1.10133628674786e-210,
+          "rate_status": "computed",
+          "rate_value_status": "finite",
+          "screening_shift_eV": 0.0
+        },
+        "enhancement_total": 100000.0,
+        "host_densities": {
+          "active_fraction": 1.0,
+          "bulk_site_density_m3": 6.803626983412892e+28,
+          "crystal_site_density_m3": 6.795339939343777e+28,
+          "crystal_structure": "fcc",
+          "host_site_density_m3": 6.795339939343777e+28,
+          "lattice_expansion_ratio": 1.0,
+          "loading_ratio": 0.9,
+          "mobile_electron_density_m3": 6.8e+28,
+          "occupied_interstitial_density_m3": 6.1158059454093995e+28,
+          "porosity": 0.0,
+          "site_density_cross_check": "consistent",
+          "site_density_cross_check_rel_diff": 0.001218033276856323,
+          "site_density_source": "crystal_structure",
+          "total_electron_density_m3": 3.1870144315522316e+30
+        },
+        "host_material_used": "Palladium",
+        "margins_occurrence_anchored": true,
+        "observable_rate_model_id": "rate-model-v1|two_body|D(d,n)He3|maxwellian_sigmav|screening=none|factors=composed_enhancement|structure=none|units=reactions_per_m3_per_s",
+        "observables": {
+          "excess_heat_watts": 2.14,
+          "helium4_rate": 562820000000.0,
+          "neutron_rate": 5.6282,
+          "reaction_rate": 1.10133628674786e-210,
+          "tunneling_probability": 0.0
+        },
+        "occurrence_anchored": false,
+        "rate_status": "computed",
+        "reaction_id": "D(d,n)He3"
+      },
+      "pipeline_watts": {
+        "miles_heat_helium": 1.0,
+        "non_equilibrium_thermo": 1.0,
+        "null_recombination": 0.060000000000000005,
+        "swartz_nanor": 0.08
+      },
+      "requested": {
+        "active_volume_m3": 1e-06,
+        "duty_fraction": 1.0,
+        "environmental": {
+          "pressure": 101325.0,
+          "temperature": 380.0
+        },
+        "lattice": {
+          "loading_ratio": 0.9
+        },
+        "material": {
+          "host_material": "palladium",
+          "reactant": "deuterium"
+        },
+        "time_steps": 10,
+        "total_time": 1.0
+      },
+      "selected_theories": [
+        "casimir_confinement",
+        "chubb_ion_band",
+        "electron_screening",
+        "hagelstein_phonon",
+        "holmlid_udh",
+        "iwamura_transmutation",
+        "miles_heat_helium",
+        "non_equilibrium_thermo",
+        "null_recombination",
+        "schwinger_lattice",
+        "swartz_nanor",
+        "vysotskii_ccs"
+      ]
+    },
+    "unloaded_control": {
+      "legacy": {
+        "bare_reference": {
+          "enhancement": 1.0,
+          "log10_rate_per_m3_s": null,
+          "rate_per_m3_s": 0.0,
+          "rate_status": "computed",
+          "rate_value_status": "exact_zero",
+          "screening_shift_eV": 0.0
+        },
+        "confidence": 0.5333333333333333,
+        "detector_ul_log10": null,
+        "determination_status": "RATE_BUDGET_DOES_NOT_CLOSE",
+        "discrimination_score": 0.35416859925904104,
+        "engine_rate": {
+          "enhancement": 2.053662102545836,
+          "log10_rate_per_m3_s": null,
+          "rate_per_m3_s": 0.0,
+          "rate_status": "computed",
+          "rate_value_status": "exact_zero",
+          "screening_shift_eV": 0.0
+        },
+        "enhancement_total": 2.053662102545836,
+        "host_densities": {
+          "active_fraction": 1.0,
+          "bulk_site_density_m3": 6.803626983412892e+28,
+          "crystal_site_density_m3": 6.795339939343777e+28,
+          "crystal_structure": "fcc",
+          "host_site_density_m3": 6.795339939343777e+28,
+          "lattice_expansion_ratio": 1.0,
+          "loading_ratio": 0.0,
+          "mobile_electron_density_m3": 6.8e+28,
+          "occupied_interstitial_density_m3": 0.0,
+          "porosity": 0.0,
+          "site_density_cross_check": "consistent",
+          "site_density_cross_check_rel_diff": 0.001218033276856323,
+          "site_density_source": "crystal_structure",
+          "total_electron_density_m3": 3.1258563720981376e+30
+        },
+        "host_material_used": "Palladium",
+        "margins_occurrence_anchored": false,
+        "observable_rate_model_id": "rate-model-v1|two_body|D(d,n)He3|maxwellian_sigmav|screening=constant_energy_shift|factors=legacy_enhancement_ex_screening|structure=none|units=reactions_per_m3_per_s|dag=flagged",
+        "observables": {
+          "excess_heat_watts": 0.0,
+          "helium4_rate": 0.0,
+          "neutron_rate": 0.0,
+          "reaction_rate": 0.0,
+          "tunneling_probability": 0.0
+        },
+        "occurrence_anchored": false,
+        "rate_status": "computed",
+        "reaction_id": "D(d,n)He3"
+      },
+      "modules_at_cap": [
+        "electron_screening",
+        "iwamura_transmutation",
+        "vysotskii_ccs"
+      ],
+      "pipeline": {
+        "bare_reference": {
+          "enhancement": 1.0,
+          "log10_rate_per_m3_s": null,
+          "rate_per_m3_s": 0.0,
+          "rate_status": "computed",
+          "rate_value_status": "exact_zero",
+          "screening_shift_eV": 0.0
+        },
+        "confidence": 0.3388888888888889,
+        "detector_ul_log10": null,
+        "determination_status": "RATE_BUDGET_DOES_NOT_CLOSE",
+        "discrimination_score": 0.40557595703578797,
+        "engine_rate": {
+          "enhancement": 100000.0,
+          "log10_rate_per_m3_s": null,
+          "rate_per_m3_s": 0.0,
+          "rate_status": "computed",
+          "rate_value_status": "exact_zero",
+          "screening_shift_eV": 0.0
+        },
+        "enhancement_total": 100000.0,
+        "host_densities": {
+          "active_fraction": 1.0,
+          "bulk_site_density_m3": 6.803626983412892e+28,
+          "crystal_site_density_m3": 6.795339939343777e+28,
+          "crystal_structure": "fcc",
+          "host_site_density_m3": 6.795339939343777e+28,
+          "lattice_expansion_ratio": 1.0,
+          "loading_ratio": 0.0,
+          "mobile_electron_density_m3": 6.8e+28,
+          "occupied_interstitial_density_m3": 0.0,
+          "porosity": 0.0,
+          "site_density_cross_check": "consistent",
+          "site_density_cross_check_rel_diff": 0.001218033276856323,
+          "site_density_source": "crystal_structure",
+          "total_electron_density_m3": 3.1258563720981376e+30
+        },
+        "host_material_used": "Palladium",
+        "margins_occurrence_anchored": true,
+        "observable_rate_model_id": "rate-model-v1|two_body|D(d,n)He3|maxwellian_sigmav|screening=none|factors=composed_enhancement|structure=none|units=reactions_per_m3_per_s",
+        "observables": {
+          "excess_heat_watts": 2.06,
+          "helium4_rate": 541780000000.0,
+          "neutron_rate": 5.4178,
+          "reaction_rate": 0.0,
+          "tunneling_probability": 0.0
+        },
+        "occurrence_anchored": false,
+        "rate_status": "computed",
+        "reaction_id": "D(d,n)He3"
+      },
+      "pipeline_watts": {
+        "miles_heat_helium": 1.0,
+        "non_equilibrium_thermo": 1.0,
+        "null_recombination": 0.060000000000000005,
+        "phonon_coupling_legacy": 1.674451382254072e-22
+      },
+      "requested": {
+        "active_volume_m3": 1e-06,
+        "duty_fraction": 1.0,
+        "environmental": {
+          "pressure": 101325.0,
+          "temperature": 300.0
+        },
+        "lattice": {
+          "loading_ratio": 0.0
+        },
+        "material": {
+          "host_material": "palladium",
+          "reactant": "deuterium"
+        },
+        "time_steps": 10,
+        "total_time": 1.0
+      },
+      "selected_theories": [
+        "casimir_confinement",
+        "electron_screening",
+        "holmlid_udh",
+        "miles_heat_helium",
+        "non_equilibrium_thermo",
+        "null_recombination",
+        "phonon_coupling_legacy",
+        "shoulders_evo",
+        "vysotskii_ccs",
+        "widom_larsen"
+      ]
+    }
+  },
+  "data": {
+    "citation_keys": {
+      "method": "case-insensitive substring of the paper and ReferencesSection.jsx",
+      "resolved": 20,
+      "unresolved": [
+        "Assenbaum1987",
+        "CODATA_rydberg",
+        "assenbaum1993",
+        "berlinguette2019",
+        "brenner_sbsl_rev_mod_phys_2002",
+        "brillouin2012",
+        "casimir1948",
+        "chubb2004",
+        "cleanplanet2018",
+        "czerski2026",
+        "deninno1995",
+        "driven_beam_mh_null",
+        "flannigan_suslick_nature_2005",
+        "fleischmann1989",
+        "gamow1928",
+        "heisenberg_euler_1936",
+        "holmlid2013",
+        "holmlid2015",
+        "hylenr2026",
+        "iwamura2002",
+        "kim2009",
+        "mckubre2000",
+        "mckubre2008",
+        "miles_calorimetric_error_followon",
+        "mit1989replication",
+        "mosierboss2009",
+        "moss_ion_ceiling_jasa_1996",
+        "natcommun2026subkev",
+        "nature2025loading",
+        "nuclear_mass_tables",
+        "paper_2_4",
+        "paper_5A_1",
+        "paper_5A_2",
+        "paper_5A_3",
+        "paper_5A_4",
+        "paper_5A_5",
+        "pdg_fermi_constant",
+        "safire2020",
+        "schwinger_cold_fusion",
+        "schwinger_neal",
+        "shoulders1991",
+        "shoulders1996",
+        "taleyarkhan2002",
+        "valat2026"
+      ],
+      "used": 64
+    },
+    "curated_rows": 26,
+    "fields_with_field_provenance": 0,
+    "holdout": {
+      "assignments_sha256": "3ca1037e5c8ad318bfe6c889761c4e451c416ff1974dedde7369dbf7572209f9",
+      "min_computable_holdout_rows": 3,
+      "n_computable": 0,
+      "verdict": "insufficient_holdout_data"
+    },
+    "numeric_fields": 253,
+    "reviewer_packs": {
+      "cavitation_collapse_campaign": {
+        "git_sha": "43a1739cf6bc0dd9791ea8e9392b7c390d73e32e",
+        "n_experiments": 22
+      },
+      "celani_exploratory_moe": {
+        "git_sha": "b8b38c317550f802d29e2f3e5c7a225089d1dfe1",
+        "n_experiments": 1
+      },
+      "detector_weak_screen": {
+        "git_sha": "d632c9d315bc6611d3da4f1a8a3a428ba043dd86",
+        "n_experiments": 19
+      },
+      "driven_beam_metal_hydride_v1": {
+        "git_sha": "cf689969df12058c9b23ba23d3925759afb66e6e",
+        "n_experiments": 3
+      },
+      "high_prob_association_v1": {
+        "git_sha": "351fb01f7bc8541a4a3b902e6ff086735fb87bb7",
+        "n_experiments": 13
+      },
+      "iccf27_hydration": {
+        "git_sha": "b8b38c317550f802d29e2f3e5c7a225089d1dfe1",
+        "n_experiments": 14
+      },
+      "q_campaign_demo": {
+        "git_sha": "99114db41878dba280ce269633a3cfadb442efb1",
+        "n_experiments": 150
+      },
+      "smoke": {
+        "git_sha": null,
+        "n_experiments": 1
+      }
+    },
+    "rows_with_doi": 10,
+    "rows_with_import_source": 0,
+    "rows_with_moe_provenance": 7,
+    "rows_with_source_url": 12
+  },
+  "experiments": {
+    "coverage_matrix_present": false,
+    "modules_with_specific_falsifier": 17,
+    "modules_with_structured_falsifier": 11,
+    "modules_without_specific_falsifier": [
+      "casimir_confinement",
+      "chubb_ion_band",
+      "coherent_qed",
+      "czerski_thermal_spike",
+      "iwamura_transmutation",
+      "kasagi_radiant",
+      "letts_laser",
+      "liquid_phase_ni",
+      "non_equilibrium_thermo",
+      "phonon_coupling_legacy",
+      "piantelli_ni_h",
+      "swartz_nanor",
+      "vysotskii_ccs"
+    ],
+    "prediction_arithmetic": {
+      "PRED-03": {
+        "branch": 1e-11,
+        "recomputed_per_s_per_W": 2.63,
+        "stated": "< 1e-8 gamma/s/W at 23.8 MeV"
+      },
+      "PRED-04": {
+        "branch": 1e-09,
+        "document_stated": "< 0.26 atoms/s at 1 W (docs/TESTABLE_PREDICTIONS.md)",
+        "recomputed_per_s_per_W": 263.0,
+        "stated": "Tritium branching < 1e-9 relative to He-4"
+      }
+    },
+    "theory_modules": 30
+  },
+  "lenr_proved": false,
+  "reference_cases": {
+    "copper": {
+      "bare_reference": {
+        "enhancement": 1.0,
+        "log10_rate_per_m3_s": null,
+        "rate_per_m3_s": null,
+        "rate_status": "unsupported_channel",
+        "rate_value_status": "unsupported",
+        "screening_shift_eV": 0.0
+      },
+      "confidence": 0.5333333333333333,
+      "detector_ul_log10": null,
+      "determination_status": "RATE_BUDGET_DOES_NOT_CLOSE",
+      "discrimination_score": 0.5208352659257078,
+      "engine_rate": {
+        "enhancement": 2.053662102545836,
+        "log10_rate_per_m3_s": null,
+        "rate_per_m3_s": null,
+        "rate_status": "unsupported_channel",
+        "rate_value_status": "unsupported",
+        "screening_shift_eV": 0.0
+      },
+      "enhancement_total": 2.053662102545836,
+      "fault": null,
+      "host_densities": {
+        "active_fraction": 1.0,
+        "bulk_site_density_m3": 6.803626983412892e+28,
+        "crystal_site_density_m3": 6.795339939343777e+28,
+        "crystal_structure": "fcc",
+        "host_site_density_m3": 6.795339939343777e+28,
+        "lattice_expansion_ratio": 1.0,
+        "loading_ratio": 0.9,
+        "mobile_electron_density_m3": 6.8e+28,
+        "occupied_interstitial_density_m3": 6.1158059454093995e+28,
+        "porosity": 0.0,
+        "site_density_cross_check": "consistent",
+        "site_density_cross_check_rel_diff": 0.001218033276856323,
+        "site_density_source": "crystal_structure",
+        "total_electron_density_m3": 3.1870144315522316e+30
+      },
+      "host_material_used": "Copper",
+      "margins_occurrence_anchored": false,
+      "observable_rate_model_id": "rate-model-v1|two_body|p(p,e+nu)d|maxwellian_sigmav|screening=constant_energy_shift|factors=legacy_enhancement_ex_screening|structure=none|units=reactions_per_m3_per_s|dag=flagged",
+      "observables": {
+        "excess_heat_watts": 0.0,
+        "helium4_rate": 0.0,
+        "neutron_rate": 0.0,
+        "reaction_rate": 0.0,
+        "tunneling_probability": 0.0
+      },
+      "occurrence_anchored": false,
+      "rate_status": "unsupported_channel",
+      "reaction_id": "p(p,e+nu)d",
+      "requested": {
+        "active_volume_m3": 1e-06,
+        "duty_fraction": 1.0,
+        "environmental": {
+          "pressure": 101325.0,
+          "temperature": 300.0
+        },
+        "lattice": {
+          "loading_ratio": 0.9
+        },
+        "material": {
+          "host_material": "copper",
+          "reactant": "hydrogen"
+        },
+        "time_steps": 10,
+        "total_time": 1.0
+      }
+    },
+    "forced_solver_failure": {
+      "bare_reference": {
+        "enhancement": null,
+        "log10_rate_per_m3_s": null,
+        "rate_per_m3_s": null,
+        "rate_status": null,
+        "rate_value_status": null,
+        "screening_shift_eV": null
+      },
+      "confidence": 0.5333333333333333,
+      "detector_ul_log10": null,
+      "determination_status": "RATE_BUDGET_DOES_NOT_CLOSE",
+      "discrimination_score": 0.3906264494442809,
+      "engine_rate": {
+        "enhancement": null,
+        "log10_rate_per_m3_s": null,
+        "rate_per_m3_s": null,
+        "rate_status": null,
+        "rate_value_status": null,
+        "screening_shift_eV": null
+      },
+      "enhancement_total": 2.053662102545836,
+      "fault": "rate_engine_exception",
+      "host_densities": {
+        "active_fraction": 1.0,
+        "bulk_site_density_m3": 6.803626983412892e+28,
+        "crystal_site_density_m3": 6.795339939343777e+28,
+        "crystal_structure": "fcc",
+        "host_site_density_m3": 6.795339939343777e+28,
+        "lattice_expansion_ratio": 1.0,
+        "loading_ratio": 0.9,
+        "mobile_electron_density_m3": 6.8e+28,
+        "occupied_interstitial_density_m3": 6.1158059454093995e+28,
+        "porosity": 0.0,
+        "site_density_cross_check": "consistent",
+        "site_density_cross_check_rel_diff": 0.001218033276856323,
+        "site_density_source": "crystal_structure",
+        "total_electron_density_m3": 3.1870144315522316e+30
+      },
+      "host_material_used": "Palladium",
+      "margins_occurrence_anchored": true,
+      "observable_rate_model_id": "rate-model-v1|two_body|D(d,n)He3|maxwellian_sigmav|screening=constant_energy_shift|factors=legacy_enhancement_ex_screening|structure=none|units=reactions_per_m3_per_s|dag=flagged",
+      "observables": {
+        "excess_heat_watts": 1.7229688348846806e-14,
+        "helium4_rate": 0.004518954339815386,
+        "neutron_rate": 4.518954339860575e-14,
+        "reaction_rate": 3.615163471888461e+19,
+        "tunneling_probability": 0.0
+      },
+      "occurrence_anchored": false,
+      "rate_status": "computed",
+      "reaction_id": "D(d,n)He3",
+      "requested": {
+        "active_volume_m3": 1e-06,
+        "duty_fraction": 1.0,
+        "environmental": {
+          "pressure": 101325.0,
+          "temperature": 300.0
+        },
+        "lattice": {
+          "loading_ratio": 0.9
+        },
+        "material": {
+          "host_material": "palladium",
+          "reactant": "deuterium"
+        },
+        "time_steps": 10,
+        "total_time": 1.0
+      }
+    },
+    "missing_detector_efficiency": {
+      "bare_reference": {
+        "enhancement": 1.0,
+        "log10_rate_per_m3_s": -235.82399121870813,
+        "rate_per_m3_s": 1.4997151589440097e-236,
+        "rate_status": "computed",
+        "rate_value_status": "finite",
+        "screening_shift_eV": 0.0
+      },
+      "confidence": 0.5333333333333333,
+      "detector_ul_log10": -14.0,
+      "determination_status": "RATE_BUDGET_DOES_NOT_CLOSE",
+      "discrimination_score": 0.3906264494442809,
+      "engine_rate": {
+        "enhancement": 2.053662102545836,
+        "log10_rate_per_m3_s": -235.5114622298225,
+        "rate_per_m3_s": 3.079908186536818e-236,
+        "rate_status": "computed",
+        "rate_value_status": "finite",
+        "screening_shift_eV": 0.0
+      },
+      "enhancement_total": 2.053662102545836,
+      "fault": null,
+      "host_densities": {
+        "active_fraction": 1.0,
+        "bulk_site_density_m3": 6.803626983412892e+28,
+        "crystal_site_density_m3": 6.795339939343777e+28,
+        "crystal_structure": "fcc",
+        "host_site_density_m3": 6.795339939343777e+28,
+        "lattice_expansion_ratio": 1.0,
+        "loading_ratio": 0.9,
+        "mobile_electron_density_m3": 6.8e+28,
+        "occupied_interstitial_density_m3": 6.1158059454093995e+28,
+        "porosity": 0.0,
+        "site_density_cross_check": "consistent",
+        "site_density_cross_check_rel_diff": 0.001218033276856323,
+        "site_density_source": "crystal_structure",
+        "total_electron_density_m3": 3.1870144315522316e+30
+      },
+      "host_material_used": "Palladium",
+      "margins_occurrence_anchored": true,
+      "observable_rate_model_id": "rate-model-v1|two_body|D(d,n)He3|maxwellian_sigmav|screening=constant_energy_shift|factors=legacy_enhancement_ex_screening|structure=none|units=reactions_per_m3_per_s|dag=flagged",
+      "observables": {
+        "excess_heat_watts": 1.7229688348846806e-14,
+        "helium4_rate": 0.004518954339815386,
+        "neutron_rate": 4.518954339860575e-14,
+        "reaction_rate": 3.615163471888461e+19,
+        "tunneling_probability": 0.0
+      },
+      "occurrence_anchored": false,
+      "rate_status": "computed",
+      "reaction_id": "D(d,n)He3",
+      "requested": {
+        "active_volume_m3": 1e-06,
+        "duty_fraction": 1.0,
+        "environmental": {
+          "pressure": 101325.0,
+          "temperature": 300.0
+        },
+        "gamma_cps_ul": 0.001,
+        "gamma_efficiency": null,
+        "he4_atoms_per_s": 100000000000.0,
+        "lattice": {
+          "loading_ratio": 0.9
+        },
+        "material": {
+          "host_material": "palladium",
+          "reactant": "deuterium"
+        },
+        "time_steps": 10,
+        "total_time": 1.0
+      }
+    },
+    "ni_h_unsupported": {
+      "bare_reference": {
+        "enhancement": 1.0,
+        "log10_rate_per_m3_s": null,
+        "rate_per_m3_s": null,
+        "rate_status": "unsupported_channel",
+        "rate_value_status": "unsupported",
+        "screening_shift_eV": 0.0
+      },
+      "confidence": 0.4083333333333333,
+      "detector_ul_log10": null,
+      "determination_status": "RATE_BUDGET_DOES_NOT_CLOSE",
+      "discrimination_score": 0.5312653967432897,
+      "engine_rate": {
+        "enhancement": 100000.0,
+        "log10_rate_per_m3_s": null,
+        "rate_per_m3_s": null,
+        "rate_status": "unsupported_channel",
+        "rate_value_status": "unsupported",
+        "screening_shift_eV": 0.0
+      },
+      "enhancement_total": 100000.0,
+      "fault": null,
+      "host_densities": {
+        "active_fraction": 1.0,
+        "bulk_site_density_m3": 9.140437875290508e+28,
+        "crystal_site_density_m3": 9.171323253193086e+28,
+        "crystal_structure": "fcc",
+        "host_site_density_m3": 9.171323253193086e+28,
+        "lattice_expansion_ratio": 1.0,
+        "loading_ratio": 0.9,
+        "mobile_electron_density_m3": 9.1e+28,
+        "occupied_interstitial_density_m3": 8.254190927873778e+28,
+        "porosity": 0.0,
+        "site_density_cross_check": "consistent",
+        "site_density_cross_check_rel_diff": 0.003378982311785128,
+        "site_density_source": "crystal_structure",
+        "total_electron_density_m3": 2.650512420172802e+30
+      },
+      "host_material_used": "Nickel",
+      "margins_occurrence_anchored": true,
+      "observable_rate_model_id": "rate-model-v1|two_body|p(p,e+nu)d|maxwellian_sigmav|screening=none|factors=composed_enhancement|structure=none|units=reactions_per_m3_per_s",
+      "observables": {
+        "excess_heat_watts": 2.14,
+        "helium4_rate": 562820000000.0,
+        "neutron_rate": 5.6282,
+        "reaction_rate": 0.0,
+        "tunneling_probability": 0.0
+      },
+      "occurrence_anchored": false,
+      "rate_status": "unsupported_channel",
+      "reaction_id": "p(p,e+nu)d",
+      "requested": {
+        "active_volume_m3": 1e-06,
+        "duty_fraction": 1.0,
+        "environmental": {
+          "pressure": 101325.0,
+          "temperature": 300.0
+        },
+        "lattice": {
+          "loading_ratio": 0.9
+        },
+        "material": {
+          "host_material": "nickel",
+          "reactant": "hydrogen"
+        },
+        "time_steps": 10,
+        "total_time": 1.0,
+        "use_theory_pipeline": true
+      }
+    },
+    "pd_d": {
+      "bare_reference": {
+        "enhancement": 1.0,
+        "log10_rate_per_m3_s": -235.82399121870813,
+        "rate_per_m3_s": 1.4997151589440097e-236,
+        "rate_status": "computed",
+        "rate_value_status": "finite",
+        "screening_shift_eV": 0.0
+      },
+      "confidence": 0.5333333333333333,
+      "detector_ul_log10": null,
+      "determination_status": "RATE_BUDGET_DOES_NOT_CLOSE",
+      "discrimination_score": 0.3906264494442809,
+      "engine_rate": {
+        "enhancement": 2.053662102545836,
+        "log10_rate_per_m3_s": -235.5114622298225,
+        "rate_per_m3_s": 3.079908186536818e-236,
+        "rate_status": "computed",
+        "rate_value_status": "finite",
+        "screening_shift_eV": 0.0
+      },
+      "enhancement_total": 2.053662102545836,
+      "fault": null,
+      "host_densities": {
+        "active_fraction": 1.0,
+        "bulk_site_density_m3": 6.803626983412892e+28,
+        "crystal_site_density_m3": 6.795339939343777e+28,
+        "crystal_structure": "fcc",
+        "host_site_density_m3": 6.795339939343777e+28,
+        "lattice_expansion_ratio": 1.0,
+        "loading_ratio": 0.9,
+        "mobile_electron_density_m3": 6.8e+28,
+        "occupied_interstitial_density_m3": 6.1158059454093995e+28,
+        "porosity": 0.0,
+        "site_density_cross_check": "consistent",
+        "site_density_cross_check_rel_diff": 0.001218033276856323,
+        "site_density_source": "crystal_structure",
+        "total_electron_density_m3": 3.1870144315522316e+30
+      },
+      "host_material_used": "Palladium",
+      "margins_occurrence_anchored": true,
+      "observable_rate_model_id": "rate-model-v1|two_body|D(d,n)He3|maxwellian_sigmav|screening=constant_energy_shift|factors=legacy_enhancement_ex_screening|structure=none|units=reactions_per_m3_per_s|dag=flagged",
+      "observables": {
+        "excess_heat_watts": 1.7229688348846806e-14,
+        "helium4_rate": 0.004518954339815386,
+        "neutron_rate": 4.518954339860575e-14,
+        "reaction_rate": 3.615163471888461e+19,
+        "tunneling_probability": 0.0
+      },
+      "occurrence_anchored": false,
+      "rate_status": "computed",
+      "reaction_id": "D(d,n)He3",
+      "requested": {
+        "active_volume_m3": 1e-06,
+        "duty_fraction": 1.0,
+        "environmental": {
+          "pressure": 101325.0,
+          "temperature": 300.0
+        },
+        "lattice": {
+          "loading_ratio": 0.9
+        },
+        "material": {
+          "host_material": "palladium",
+          "reactant": "deuterium"
+        },
+        "time_steps": 10,
+        "total_time": 1.0
+      }
+    },
+    "zero_loading": {
+      "bare_reference": {
+        "enhancement": 1.0,
+        "log10_rate_per_m3_s": null,
+        "rate_per_m3_s": 0.0,
+        "rate_status": "computed",
+        "rate_value_status": "exact_zero",
+        "screening_shift_eV": 0.0
+      },
+      "confidence": 0.5333333333333333,
+      "detector_ul_log10": null,
+      "determination_status": "RATE_BUDGET_DOES_NOT_CLOSE",
+      "discrimination_score": 0.35416859925904104,
+      "engine_rate": {
+        "enhancement": 2.053662102545836,
+        "log10_rate_per_m3_s": null,
+        "rate_per_m3_s": 0.0,
+        "rate_status": "computed",
+        "rate_value_status": "exact_zero",
+        "screening_shift_eV": 0.0
+      },
+      "enhancement_total": 2.053662102545836,
+      "fault": null,
+      "host_densities": {
+        "active_fraction": 1.0,
+        "bulk_site_density_m3": 6.803626983412892e+28,
+        "crystal_site_density_m3": 6.795339939343777e+28,
+        "crystal_structure": "fcc",
+        "host_site_density_m3": 6.795339939343777e+28,
+        "lattice_expansion_ratio": 1.0,
+        "loading_ratio": 0.0,
+        "mobile_electron_density_m3": 6.8e+28,
+        "occupied_interstitial_density_m3": 0.0,
+        "porosity": 0.0,
+        "site_density_cross_check": "consistent",
+        "site_density_cross_check_rel_diff": 0.001218033276856323,
+        "site_density_source": "crystal_structure",
+        "total_electron_density_m3": 3.1258563720981376e+30
+      },
+      "host_material_used": "Palladium",
+      "margins_occurrence_anchored": false,
+      "observable_rate_model_id": "rate-model-v1|two_body|D(d,n)He3|maxwellian_sigmav|screening=constant_energy_shift|factors=legacy_enhancement_ex_screening|structure=none|units=reactions_per_m3_per_s|dag=flagged",
+      "observables": {
+        "excess_heat_watts": 0.0,
+        "helium4_rate": 0.0,
+        "neutron_rate": 0.0,
+        "reaction_rate": 0.0,
+        "tunneling_probability": 0.0
+      },
+      "occurrence_anchored": false,
+      "rate_status": "computed",
+      "reaction_id": "D(d,n)He3",
+      "requested": {
+        "active_volume_m3": 1e-06,
+        "duty_fraction": 1.0,
+        "environmental": {
+          "pressure": 101325.0,
+          "temperature": 300.0
+        },
+        "lattice": {
+          "loading_ratio": 0.0
+        },
+        "material": {
+          "host_material": "palladium",
+          "reactant": "deuterium"
+        },
+        "time_steps": 10,
+        "total_time": 1.0
+      }
+    }
+  },
+  "runtime": {
+    "app_version": "0.4.4-beta",
+    "contract_version": "v0.4.4-beta-science-gate-1",
+    "dataset_manifest_hash": "e7e14f6fd052a357876125cb707a48a0b911dfbad7f9a37ced14ffc91af150fc",
+    "engine_schema": "lenr-engine-schema-v1",
+    "eq_open_status": "all_five_OPEN",
+    "equation_ir_hash": "7f2e83c4fc8fe5d63607837a785e992b284f1cd1d73cbe297c13d07cea269302",
+    "frontend_artifact_id": "0.4.4-beta",
+    "git_sha": "3327559b1cc649e4947070a766923bc1c0cebfe2",
+    "lenr_proved": false,
+    "paper_hash": "5c7b8feeae8f0f5c3a2ba923cb8f927743808b87235c2ced6e0aa87cc609d1dd",
+    "run_export_schema": "lenr-run-export-v1",
+    "runtime_manifest_schema": "lenr-runtime-manifest-v1"
+  },
+  "schema": "lenr-v044-before-fix-snapshot-v1",
+  "source_rev": "3327559b1cc649e4947070a766923bc1c0cebfe2"
+}

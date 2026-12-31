@@ -1,0 +1,57 @@
+{
+  "schema": "lenr-app-dataset-v1",
+  "id": "screening_measured.v1",
+  "disclaimer": "Measured accelerator Ue values for hosts whose engine priors are estimates or theoretical. Engine screening_priors.v1.json was not rewritten. D-D metal Ue is not an H-H LENR prior.",
+  "records": [
+    {
+      "host": "nickel",
+      "reaction": "d(d,p)t",
+      "ue_ev": 450.0,
+      "uncertainty_ev": 80.0,
+      "sample": "deuterated_foil",
+      "citation_key": "raiola2002b",
+      "doi": "10.1016/S0370-2693(02)02774-0",
+      "locator": "Table 1"
+    },
+    {
+      "host": "nickel",
+      "reaction": "d(d,p)t",
+      "ue_ev": 290.0,
+      "uncertainty_ev": 70.0,
+      "sample": "single_crystal",
+      "citation_key": "raiola2002b",
+      "doi": "10.1016/S0370-2693(02)02774-0",
+      "locator": "footnote i"
+    },
+    {
+      "host": "carbon",
+      "reaction": "d(d,p)t",
+      "ue_ev": 52.0,
+      "uncertainty_ev": 20.0,
+      "sample": "semiconductor",
+      "citation_key": "raiola2002b",
+      "doi": "10.1016/S0370-2693(02)02774-0",
+      "locator": "Table 1"
+    },
+    {
+      "host": "iridium",
+      "reaction": "d(d,p)t",
+      "ue_ev": 330.0,
+      "uncertainty_ev": 30.0,
+      "sample": "deuterated_metal",
+      "citation_key": "raiola2002b",
+      "doi": "10.1016/S0370-2693(02)02774-0",
+      "locator": "Table 1"
+    },
+    {
+      "host": "lithium",
+      "reaction": "d(d,p)t",
+      "ue_upper_bound_ev": 150.0,
+      "point_value_reported": false,
+      "citation_key": "huke2008",
+      "locator": "Huke et al. 2008 table: Li at most 150 eV",
+      "source_url": "https://doi.org/10.1103/PhysRevC.78.015803",
+      "doi": "10.1103/PhysRevC.78.015803"
+    }
+  ]
+}

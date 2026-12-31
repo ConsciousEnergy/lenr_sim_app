@@ -3,6 +3,10 @@ import LenrFormal.Constants
 /-!
 Composition — EQ-COMP-01/02, EQ-BBL-COMP-01, EQ-PRED-01/02,
 and EQ-TUN-BAND-01.
+
+Pipeline selection uses confidence: unique max of
+`factor * max(confidence, 1e-6)`, eligibility first, unresolved ties
+withhold the group. Bubble-lattice composition remains a separate engine.
 -/
 
 namespace LenrFormal.Composition
@@ -52,6 +56,85 @@ theorem empty_compose_le :
   composeCapped_le_max []
 
 theorem cap_value : maxEnhancementFactor = 100000 := rfl
+
+/-! ### D8 confidence-weighted selection (EQ-COMP-01 / EQ-COMP-02)
+
+Confidence is stored in millionths. The selection floor is 1 (= 10^{-6}).
+A unique maximum of `factor * max(confidenceMicro, 1)` wins. A tied
+maximum withholds the group (`none`). Ineligible contributions are skipped.
+-/
+
+/-- Confidence floor in millionths, matching Python `max(confidence, 1e-6)`. -/
+def confidenceFloorMicro : Nat := 1
+
+structure Contribution where
+  factor : Nat
+  confidenceMicro : Nat
+  eligible : Bool
+  deriving DecidableEq, Repr
+
+def selectionScore (c : Contribution) : Nat :=
+  c.factor * Nat.max c.confidenceMicro confidenceFloorMicro
+
+def eligibleContributions (cs : List Contribution) : List Contribution :=
+  cs.filter (fun c => c.eligible)
+
+def maxSelectionScore : List Contribution → Nat
+  | [] => 0
+  | c :: rest =>
+      rest.foldl (fun m x => Nat.max m (selectionScore x)) (selectionScore c)
+
+def tiedWinners (cs : List Contribution) : List Contribution :=
+  let eligible := eligibleContributions cs
+  let best := maxSelectionScore eligible
+  eligible.filter (fun c => selectionScore c = best)
+
+/-- Unique winner factor, or `none` on an empty eligible set or a tie. -/
+def selectGroupFactor (cs : List Contribution) : Option Nat :=
+  match tiedWinners cs with
+  | [winner] => some winner.factor
+  | _ => none
+
+/-- Product of unique group winners. A withheld group is skipped (factor 1),
+    matching Python which continues without multiplying a tied group. -/
+def composeSelected (groups : List (List Contribution)) : Nat :=
+  let factors := groups.filterMap selectGroupFactor
+  composeCapped factors
+
+theorem confidence_floor_raises_zero :
+    selectionScore { factor := 10, confidenceMicro := 0, eligible := true }
+      = 10 := by
+  decide
+
+theorem unique_confidence_winner :
+    selectGroupFactor
+      [ { factor := 10, confidenceMicro := 500000, eligible := true }
+      , { factor := 8, confidenceMicro := 900000, eligible := true } ]
+      = some 8 := by
+  decide
+
+theorem tied_maximum_withholds :
+    selectGroupFactor
+      [ { factor := 4, confidenceMicro := 500000, eligible := true }
+      , { factor := 5, confidenceMicro := 400000, eligible := true } ]
+      = none := by
+  decide
+
+theorem ineligible_is_skipped :
+    selectGroupFactor
+      [ { factor := 100, confidenceMicro := 1000000, eligible := false }
+      , { factor := 3, confidenceMicro := 1000000, eligible := true } ]
+      = some 3 := by
+  decide
+
+theorem empty_group_undefined :
+    selectGroupFactor [] = none := rfl
+
+theorem selected_product_respects_cap :
+    composeSelected
+      [ [ { factor := 200000, confidenceMicro := 1000000, eligible := true } ] ]
+      = maxEnhancementFactor := by
+  decide
 
 /-- Mechanisms governed by the EQ-PRED-02 model-input bounds. -/
 inductive Mechanism where

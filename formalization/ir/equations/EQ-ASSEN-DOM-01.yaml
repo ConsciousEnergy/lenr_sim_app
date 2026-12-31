@@ -22,3 +22,59 @@ notes: >
   Strict < as machine-checkable stand-in for ≪; outside domain ⇒ formula not claimed.
   Python emits assenbaum_applicable / formula_claimed (same predicate). Distinct from
   RR-007 adiabatic gas-target floor (ADIABATIC_LIMIT_EV). Does not close EQ-OPEN-*.
+family: electron_screening
+fidelity_class: E3
+model_spec:
+  equation: assenbaumApplicable := U_e < E_kin
+  symbols:
+    U_e: screening energy
+    E_kin: projectile energy
+  si_units: eV
+  valid_domain: E_kin > 0; Assenbaum accuracy license 0 <= U_e/E_kin <= 0.1
+  inputs:
+  - name: U_e
+    unit: eV
+    provenance_class: LiteratureSummary
+  - name: E_kin
+    unit: eV
+    provenance_class: Simulated
+  - name: eta
+    unit: '1'
+    provenance_class: Simulated
+  outputs:
+  - name: f_screen
+    unit: '1'
+  assumptions:
+  - Material U_e comes from cited screening_data ranges, not a single 800 eV scalar.
+  - The theory-module Thomas-Fermi U_e is a parallel model and is not multiplied with the bubble kernel.
+  free_or_fitted_parameters:
+  - material screening energy U_e
+  lean_declaration:
+  - LenrFormal.Assenbaum.applicable
+  - LenrFormal.Assenbaum.not_applicable_implies_not_claimed
+  - LenrFormal.Assenbaum.formulaClaimed
+  - LenrFormal.Assenbaum.thermal_not_applicable
+  python_code_symbols:
+  - path: LENR_SIM_APP_v2/backend/app/physics_engine/screening_kernel.py
+    symbol: compute_screening_enhancement
+  - path: LENR_SIM_APP_v2/backend/app/physics_engine/unified_lenr_model/screening.py
+    symbol: calculate_electron_screening
+  - path: LENR_SIM_APP_v2/backend/app/physics_engine/unified_lenr_model/screening_data.py
+    symbol: get_screening_potential_range
+  dimensional_rule:
+    output: f_screen
+    expression: '1'
+  disagreements:
+  - electron_screening.py has no IR row of its own.
+  - screened_wkb and two_body_screening_shift_scan_v1 stay outside the rate product.
+  model_fidelity: core_pilot
+  empirical_support: not_a_closure_claim
+  source_domain_limits:
+  - E_kin > 0; Assenbaum accuracy license 0 <= U_e/E_kin <= 0.1
+  author_equations_vs_simulator_approximations:
+  - electron_screening.py has no IR row of its own.
+  - screened_wkb and two_body_screening_shift_scan_v1 stay outside the rate product.
+  equation_citations:
+  - Assenbaum1987
+  identifiability_warnings:
+  - material screening energy U_e

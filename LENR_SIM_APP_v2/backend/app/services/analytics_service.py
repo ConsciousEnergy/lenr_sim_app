@@ -39,6 +39,7 @@ from app.services.scientific_outcomes import (
     OUTCOME_INAPPLICABLE,
     OUTCOME_NULL,
     OUTCOME_POSITIVE,
+    OUTCOME_UNAVAILABLE,
     classify_experiment,
     tally_claim_tiers_from_experiment,
 )
@@ -99,6 +100,7 @@ def _empty_stats() -> Dict[str, Any]:
             OUTCOME_NULL: 0,
             OUTCOME_INAPPLICABLE: 0,
             OUTCOME_FAILED: 0,
+            OUTCOME_UNAVAILABLE: 0,
         },
         "claimTierCounts": {},
         "openQuestionCounts": {},
@@ -213,6 +215,7 @@ class AnalyticsService:
             OUTCOME_NULL: 0,
             OUTCOME_INAPPLICABLE: 0,
             OUTCOME_FAILED: 0,
+            OUTCOME_UNAVAILABLE: 0,
         }
         claim_tier_counts: Dict[str, int] = {}
         for experiment in experiments:
@@ -674,8 +677,8 @@ class AnalyticsService:
             is_baseline=kwargs.get('is_baseline', False),
             source=kwargs.get('source', 'User Simulation'),
             material=kwargs.get('material', MaterialType.PALLADIUM.value),
-            temperature_k=kwargs.get('temperature_k', 300.0),
-            pressure_bar=kwargs.get('pressure_bar', 1.0),
+            temperature_k=kwargs.get('temperature_k'),
+            pressure_bar=kwargs.get('pressure_bar'),
             loading_ratio=kwargs.get('loading_ratio'),
             defect_density=kwargs.get('defect_density'),
             driving_frequency_khz=kwargs.get('driving_frequency_khz'),
@@ -847,9 +850,14 @@ class AnalyticsService:
             'enhancement_factor', 'energy_output_kev', 'excess_heat_watts',
             'observation_status', 'usable_for_empirical_likelihood',
             'duration_seconds',
+            'fusion_rate', 'fusion_rate_status', 'fusion_rate_unit',
+            'fusion_rate_model_id', 'execution_id',
             'source', 'is_baseline', 'created_at'
         ]
         
+        def _csv_cell(value: Any) -> str:
+            return "" if value is None else str(value)
+
         # Build CSV
         lines = [','.join(columns)]
         
@@ -857,27 +865,45 @@ class AnalyticsService:
             results = exp.get('results') or {}
             observation = results.get('observation') or exp.get('observation') or {}
             heat = exp.get('excess_heat_watts')
-            heat_cell = '' if heat is None else str(heat)
+            heat_cell = _csv_cell(heat)
             obs_status = observation.get('status') or ''
             usable = results.get('usable_for_empirical_likelihood')
             if usable is None:
                 usable = exp.get('usable_for_empirical_likelihood')
             usable_cell = '' if usable is None else str(bool(usable)).lower()
+            typed_rate = (
+                ((results.get("quantity_results") or {}).get("quantities") or {}).get(
+                    "reaction_rate"
+                )
+                or {}
+            )
+            fusion_value = typed_rate.get("value") if typed_rate else exp.get("fusion_rate")
+            fusion_cell = _csv_cell(fusion_value)
+            quantity_block = results.get("quantity_results") or {}
             row = [
                 str(exp.get('id', '')),
                 f'"{exp.get("name", "")}"',
                 exp.get('type', ''),
                 exp.get('status', ''),
                 exp.get('material', ''),
-                str(exp.get('temperature_k', '')),
-                str(exp.get('pressure_bar', '')),
-                str(exp.get('loading_ratio', '') or ''),
-                str(exp.get('enhancement_factor', '') or ''),
-                str(exp.get('energy_output_kev', '') or ''),
+                _csv_cell(exp.get('temperature_k')),
+                _csv_cell(exp.get('pressure_bar')),
+                _csv_cell(exp.get('loading_ratio')),
+                _csv_cell(exp.get('enhancement_factor')),
+                _csv_cell(exp.get('energy_output_kev')),
                 heat_cell,
                 str(obs_status),
                 usable_cell,
-                str(exp.get('duration_seconds', '') or ''),
+                _csv_cell(exp.get('duration_seconds')),
+                fusion_cell,
+                str(typed_rate.get("status") or results.get("fusion_rate_status") or ""),
+                str(typed_rate.get("unit") or results.get("fusion_rate_unit") or ""),
+                str(typed_rate.get("model_id") or results.get("fusion_rate_model_id") or ""),
+                str(
+                    quantity_block.get("execution_id")
+                    or results.get("execution_id")
+                    or ""
+                ),
                 f'"{exp.get("source", "")}"',
                 str(exp.get('is_baseline', False)),
                 exp.get('created_at', ''),

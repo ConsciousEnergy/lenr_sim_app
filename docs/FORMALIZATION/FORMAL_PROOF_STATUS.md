@@ -1,6 +1,7 @@
 # Formal Proof Status — Unified LENR Theory
 
-**Updated:** 2026-12-09  
+**Updated:** 2026-12-30  
+**Current status (2026-12-30):** companion markers stay **`0.4.4-beta`**. The v0.4.4 closeout recorded shared E1–E3 equivalence tables and Lean/Python repairs as consistency checks only. `lenr_proved` stays **false**. All five `EQ-OPEN-*` obligations remain **OPEN**. Custom axiom count stays **two**.  
 **Epistemic scope:** Lean certifies *mathematical consistency* of tagged claims under stated definitions and axioms. It does **not** prove that LENR occurs in nature, that contested experiments are correct, or that §5A open challenges are solved. `lenr_proved` stays **false**; no `EQ-OPEN-*` closures in this pass.
 
 **RealShim / typed proxies (F01/F02 + Review 02 residual):** custom axiom count is **two** (`expZ_strict_mono`, `expZ_zero`) — not one. `expZ : Int → Int` cannot represent a positive probability at negative arguments (`expZ_negative_argument_not_positive`). Gamow `penetration` returns `TypedProxies.OrderingProxy` (non-probability / non-log-domain); **no** coercion into `TypedProxies.Probability`. Per-theorem axiom rows in `AxiomManifest.lean`; CI-generated `#print axioms` for every public theorem in `formalization/lean/axiom_manifest.json` (custom / `sorryAx` / `native_decide` flagged separately; 0 `sorryAx`, 0 `native_decide`). Full mathlib migration is **not** armed; optional `atten`/`pAny` sketch parked under `formalization/lean_mathlib/`. See [AXIOM_INVENTORY.md](AXIOM_INVENTORY.md).
@@ -37,8 +38,8 @@
 | EQ-LIQUID-PHASE-PD-NC-01 | Pd liquid-phase materials helper (no invented rate; zero watts; solid \(Z^*\) model assumption; liquid \(Z^*\) GAP refuse) ⇏ `lenr_proved` / any of Q1–Q5 | `LiquidPhaseHonesty` | **PROVED** (non-closure / honesty; does **not** close any `EQ-OPEN-*`) |
 | EQ-LIQUID-PHASE-NI-NC-01 | Ni liquid-phase materials helper (no invented rate; zero watts; solid \(Z^*\) model assumption; never blends Pd) ⇏ `lenr_proved` / any of Q1–Q5 | `LiquidPhaseHonesty` | **PROVED** (non-closure / honesty; does **not** close any `EQ-OPEN-*`) |
 | EQ-LIQUID-ZSTAR-NC-01 | Solid host–H total \(Z^*\) labelled model assumption ⇏ wattage / EQ-OPEN discharge; liquid \(Z^*\) GAP refuse | `LiquidPhaseHonesty` | **PROVED** (non-closure / honesty; does **not** close any `EQ-OPEN-*`) |
-| EQ-PHONON-N-01 | \(N=Q/(\hbar\omega)\) for 23.8 MeV / 50 meV | `Phonon` | **PROVED** |
-| EQ-NAIVE-GN-01 | Nat-floor of \((1/2)^n=0\) for \(n\ge 1\) | `Phonon` | **PROVED** |
+| EQ-PHONON-N-01 | \(N=Q/(\hbar\omega)\) at the 10 THz production default; paper 50 meV identity kept separate | `Phonon` | **PROVED** |
+| EQ-NAIVE-GN-01 | \(\log_{10}(g^N)\) at \(g=10^{-4}\) stays far below \(-100\) | `Phonon` | **PROVED** |
 | EQ-RATE-2B-NC-01 | Two-body \(\log_{10}N_{\mathrm{events}}=-40<0\) | `RateBudget` | **PROVED** |
 | EQ-RATE-COND-01 | Occupation/fusion would-close-if product bound | `RateBudget` | **PROVED** |
 | EQ-RATE-REPLACE-01 | Rival rate modes: max, not product | `RateBudget` | **PROVED** |

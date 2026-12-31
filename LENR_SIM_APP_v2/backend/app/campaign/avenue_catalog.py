@@ -17,13 +17,15 @@ OPEN_IDS: Tuple[str, ...] = (
 )
 
 # Phase A pack id (PR #299). Preferred ranking seed when present on disk.
-CAVITATION_PACK_ID = "cavitation_collapse_campaign"
-FALLBACK_PACK_ID = "q_campaign_demo"
+CAVITATION_PACK_ID = "cavitation_collapse_campaign.v044"
+FALLBACK_PACK_ID = "q_campaign_demo.v044"
 
-# Discovery order: prefer Phase A cavitation pack, else q_campaign_demo, else smoke.
+# Discovery order: prefer refreshed current-semantics packs (D6).
 DEFAULT_SEED_PACKS: Tuple[str, ...] = (
     CAVITATION_PACK_ID,
     FALLBACK_PACK_ID,
+    "cavitation_collapse_campaign",
+    "q_campaign_demo",
     "smoke",
 )
 

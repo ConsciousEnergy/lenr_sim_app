@@ -27,10 +27,11 @@ from app.physics_engine.bubble_lattice_interaction import (
 )
 from app.physics_engine.collapse_extrema import energy_balance, resolve_extrema, timed
 from app.physics_engine.constants import MAX_ENHANCEMENT_FACTOR
+from app.physics_engine.solver_switch_stability import SWITCH_AT, assess_solver_switch
 
 MODES = ("rayleigh_plesset", "keller_miksis")
 # Route-level RP -> KM auto-switch on engine-reported peak Mach (EQ-BBL-LIM-01).
-KM_AUTO_MACH_THRESHOLD = 0.3
+KM_AUTO_MACH_THRESHOLD = SWITCH_AT
 # Relative change between the two finest levels below which a metric is converged.
 CONVERGENCE_TOLERANCE = 1e-2
 # Each level tightens rtol and caps the step at a fraction of the drive period.
@@ -252,16 +253,19 @@ def compare_rp_km(
 
     rp_engine = models_report["rayleigh_plesset"]["engine_reported"]["peak_mach"]["value"]
     rp_resolved = models_report["rayleigh_plesset"]["refinement"][-1]["extrema"]["peak_mach"]["value"]
+    assessment = assess_solver_switch(sampled_mach=rp_engine, refined_mach=rp_resolved)
     solver_switch = {
         "threshold_peak_mach": KM_AUTO_MACH_THRESHOLD,
         "rp_engine_peak_mach": rp_engine,
         "rp_resolved_peak_mach": rp_resolved,
         "switches_on_engine_value": bool(rp_engine >= KM_AUTO_MACH_THRESHOLD),
         "switches_on_resolved_value": bool(rp_resolved >= KM_AUTO_MACH_THRESHOLD),
+        "sampled_mach": assessment["sampled_mach"],
+        "refined_mach": assessment["refined_mach"],
+        "branch_stable": assessment["branch_stable"],
+        "unqualified_comparison_allowed": assessment["unqualified_comparison_allowed"],
     }
-    solver_switch["decision_stable"] = (
-        solver_switch["switches_on_engine_value"] == solver_switch["switches_on_resolved_value"]
-    )
+    solver_switch["decision_stable"] = assessment["branch_stable"]
 
     return {
         "schema": "rp-km-comparison-v1",

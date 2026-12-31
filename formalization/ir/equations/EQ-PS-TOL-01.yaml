@@ -21,3 +21,47 @@ notes: >
   Tolerance is an explicit axiom for declaring approximate self-consistency.
   Never silently promote r≤τ to exact residual zero. Does not prove continuum
   convergence, deploy FEM, flip lenr_proved, or close EQ-OPEN-*.
+family: poisson_schrodinger
+fidelity_class: E4
+model_spec:
+  equation: approximatelySelfConsistent := (max(r_P, r_S) \le \tau);\quad \tau\text{ is an explicit tolerance
+    axiom (never silent promotion to }r=0\text{)}
+  symbols:
+    r_P: Poisson residual
+    r_S: Schrödinger residual
+    tau: explicit residual tolerance (model axiom; Nat bookkeeping)
+  si_units: dimensionless bookkeeping
+  valid_domain: aspirational continuum sketch; not deployed
+  inputs:
+  - name: rho
+    unit: C/m^3
+    provenance_class: Unknown
+  - name: eps
+    unit: F/m
+    provenance_class: Unknown
+  outputs:
+  - name: residual
+    unit: '1'
+  assumptions:
+  - Poisson-Schrodinger rows are paper-only.
+  free_or_fitted_parameters: []
+  lean_declaration:
+  - LenrFormal.PoissonSchrodinger.withinTolerance
+  - LenrFormal.PoissonSchrodinger.approximatelySelfConsistent
+  - LenrFormal.PoissonSchrodinger.exact_implies_within_any_tolerance
+  - LenrFormal.PoissonSchrodinger.approx_does_not_imply_exact
+  python_code_symbols: []
+  dimensional_rule:
+    output: residual
+    expression: '1'
+  disagreements:
+  - No production Python implementation.
+  model_fidelity: declared_gap
+  empirical_support: not_a_closure_claim
+  source_domain_limits:
+  - aspirational continuum sketch; not deployed
+  author_equations_vs_simulator_approximations:
+  - No production Python implementation.
+  equation_citations:
+  - model_assumption_poisson_schrodinger
+  identifiability_warnings: []

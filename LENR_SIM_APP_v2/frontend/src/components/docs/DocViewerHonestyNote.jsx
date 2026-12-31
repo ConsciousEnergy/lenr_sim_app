@@ -4,10 +4,8 @@
  */
 import React from 'react';
 import { Alert, AlertTitle, Typography } from '@mui/material';
-import {
-  CORPUS_MOE_COVERAGE,
-  SCIENCE_EVIDENCE_HONESTY,
-} from '../../config/unifiedTheoryScienceEvidence';
+import { SCIENCE_EVIDENCE_HONESTY } from '../../config/unifiedTheoryScienceEvidence';
+import useLiteratureCorpusMoeCoverage from '../../hooks/useLiteratureCorpusMoeCoverage';
 
 const OPEN_IDS = SCIENCE_EVIDENCE_HONESTY.open_ids;
 
@@ -20,8 +18,9 @@ export default function DocViewerHonestyNote({
   testIdPrefix = 'doc-viewer-honesty',
   slug = '',
 }) {
-  const eligible = CORPUS_MOE_COVERAGE.discovery_grade_eligible_count;
-  const nRecords = CORPUS_MOE_COVERAGE.n_records;
+  const { coverage } = useLiteratureCorpusMoeCoverage();
+  const eligible = coverage.discovery_grade_eligible_count;
+  const nRecords = coverage.n_records;
 
   return (
     <Alert

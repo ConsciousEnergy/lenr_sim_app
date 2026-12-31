@@ -1,34 +1,39 @@
 """Build the ICCF-27 hydration reviewer pack from live model-output campaign cells.
 
 Usage (from LENR_SIM_APP_v2/backend):
-    python -m app.scripts.build_iccf27_hydration_pack
+    python -m app.scripts.build_iccf27_hydration_pack --out <dir>
 
-Cite-gated Kasagi MoE (σ_Q=0.08, literature_reported) is copied from
-``literature_iccf27.v1.json`` onto hydrate envelopes — never invented.
-Null-σ ICCF companions stay null-σ. Does not prove LENR. EQ-OPEN-* stay OPEN.
-Does not rewrite q_campaign_demo.
+Cite-gated Kasagi MoE (σ_Q=0.08, literature_reported) is stored in a
+separate literature overlay with its own import_source. Simulation
+predictions are not overwritten. Pairing records land on this refreshed
+pack only. The frozen iccf27_hydration pack stays read-only.
+Does not prove LENR. EQ-OPEN-* stay OPEN.
 """
 
 from __future__ import annotations
 
 import asyncio
-import json
 import logging
 from pathlib import Path
 from typing import Any, Dict, List, Optional, Set
 
 from app.campaign.carbon_silicate import iter_carbon_silicate_uq_cases
 from app.campaign.iccf27 import iter_iccf27_grid_cases
-from app.campaign.runner import _simulate_payload
+from app.campaign.runner import _simulate_payload, campaign_input_record
 from app.api.routes.unified_simulation import run_unified_simulation
 from app.api.routes.physics import TheoryConditions, TheoryRunRequest, run_theories
-from app.data.dataset_io import datasets_root, iccf27_literature_records
+from app.data.dataset_io import iccf27_literature_records
 from app.services.literature_moe_persistence import (
     literature_moe_columns_from_record,
     merge_bayesian_into_results,
 )
-from app.services.reviewer_pack import PACK_SCHEMA, _git_sha, _load_invariants
-from app.services.simulation_persistence import DISCLAIMER
+from app.services.pack_refresh import (
+    apply_literature_overlay,
+    literature_overlay_block,
+    parse_out_dir,
+    stamp_cell_contract,
+    write_refreshed_pack,
+)
 
 logger = logging.getLogger(__name__)
 
@@ -95,11 +100,10 @@ def apply_corpus_moe_overlay(
     *,
     corpus_by_id: Optional[Dict[str, Dict[str, Any]]] = None,
 ) -> Dict[str, Any]:
-    """Copy corpus MoE onto a pack hydrate row — never invent σ_Q.
+    """Attach literature calorimetry as a separate overlay. Never invent σ_Q.
 
-    Kasagi pair: excess from corpus Q, σ=0.08, literature_reported, pairing,
-    s_heat locked, discovery_grade_eligible analytics-only, lenr_proved=false.
-    Other ICCF anchors: literature metadata only; sigma stays absent/null.
+    Simulation excess_heat_watts stays the model prediction. Kasagi overlay
+    carries corpus Q, σ=0.08, pairing_record, and literature_reported MoE.
     """
     lit_id = experiment.get("literature_id")
     if not lit_id:
@@ -117,15 +121,20 @@ def apply_corpus_moe_overlay(
     out["open_question_ids"] = list(
         record.get("open_question_ids") or out.get("open_question_ids") or []
     )
+    simulation_heat = out.get("excess_heat_watts")
+    simulation_enhancement = out.get("enhancement_factor")
 
     results = dict(out.get("results") or {})
     results["is_model_output"] = True
     results["lenr_proved"] = False
     results.setdefault("open_ids", list(OPEN_IDS))
+    out["results"] = results
 
     if str(lit_id) not in CITE_GATED_KASAGI_IDS:
-        # Null-σ honest completeness — do not copy or invent watt MoE.
-        out["results"] = results
+        overlay = literature_overlay_block(record, import_source="literature_iccf27.v1")
+        out = apply_literature_overlay(out, overlay)
+        out["excess_heat_watts"] = simulation_heat
+        out["enhancement_factor"] = simulation_enhancement
         out.pop("sigma_Q_W", None)
         out.pop("moe_provenance", None)
         out.pop("s_heat", None)
@@ -134,32 +143,19 @@ def apply_corpus_moe_overlay(
         return out
 
     columns = literature_moe_columns_from_record(record)
-    # Excess from corpus Q (not unified-sim 0).
-    corpus_q = record.get("excess_heat_watts")
-    if corpus_q is not None:
-        out["excess_heat_watts"] = float(corpus_q)
-
-    out["sigma_Q_W"] = columns.get("sigma_q_w")
-    out["sigma_Q_systematic_W"] = columns.get("sigma_q_systematic_w")
-    out["moe_provenance"] = columns.get("moe_provenance")
-    out["moe_citation_keys"] = columns.get("moe_citation_keys")
-    out["moe_notes"] = columns.get("moe_notes")
-    out["moe_sigma_q_pairing_verified"] = columns.get(
-        "moe_sigma_q_pairing_verified"
+    overlay = literature_overlay_block(
+        record,
+        import_source="literature_iccf27.v1",
+        columns=columns,
     )
-    out["s_heat"] = columns.get("s_heat")
-    # Analytics-only flag in the hydrate envelope (pack import still demotes
-    # discovery on SQL insert; seed path preserves for Experiment rows).
-    out["discovery_grade_eligible"] = bool(columns.get("discovery_grade_eligible"))
-
-    results = merge_bayesian_into_results(results, columns)
+    out = apply_literature_overlay(out, overlay)
+    out["excess_heat_watts"] = simulation_heat
+    out["enhancement_factor"] = simulation_enhancement
+    results = merge_bayesian_into_results(dict(out.get("results") or {}), columns)
     results["is_model_output"] = True
     results["lenr_proved"] = False
-    results["corpus_moe_overlay"] = True
-    results["corpus_moe_source"] = "literature_iccf27.v1"
+    results["literature_overlay"] = overlay
     results["open_ids"] = list(OPEN_IDS)
-    # Keep analytics eligibility visible in results for pack consumers.
-    results["discovery_grade_eligible"] = bool(columns.get("discovery_grade_eligible"))
     out["results"] = results
     return out
 
@@ -192,32 +188,32 @@ def _clamped_theory_inputs(case: Dict[str, Any]) -> Dict[str, Any]:
     }
 
 
-async def _run() -> tuple[List[Dict[str, Any]], List[Dict[str, Any]]]:
+async def _run() -> tuple[List[Dict[str, Any]], List[Dict[str, Any]], List[Dict[str, Any]]]:
     experiments: List[Dict[str, Any]] = []
     theory_runs: List[Dict[str, Any]] = []
+    payloads: List[Dict[str, Any]] = []
     corpus_by_id = _iccf27_by_id()
     used_slots: Set[int] = set()
     for index, case in enumerate(_cells(), start=1):
         pack_slot = _pack_slot_for_case(case, index)
         if pack_slot in used_slots:
             raise RuntimeError(
-                f"ICCF pack slot collision at iccf27-hyd-{pack_slot:02d} "
+                f"ICCF pack slot collision at iccf27-hyd-v044-{pack_slot:02d} "
                 f"(literature_id={case.get('literature_id')!r})"
             )
         used_slots.add(pack_slot)
         request = _simulate_payload(case, "iccf27_hydration", "carbon_silicate_uq")
         request.time_steps = 10
         request.total_time = 1.0
-        # Pack is a committed JSONL fixture; skip live SQL auto-persist.
         request.persist_session_id = None
         request.persist_source = None
         response = await run_unified_simulation(request)
         body = response.model_dump() if hasattr(response, "model_dump") else dict(response)
-        enhancement = body.get("enhancement") if isinstance(body.get("enhancement"), dict) else {}
-        observables = body.get("observables") if isinstance(body.get("observables"), dict) else {}
+        body["campaign_inputs"] = campaign_input_record(case)
+        payloads.append(body)
         uq = ((body.get("reaction_rate_engine") or {}).get("uncertainty") or {})
         exp = {
-            "id": f"iccf27-hyd-{pack_slot:02d}",
+            "id": f"iccf27-hyd-v044-{pack_slot:02d}",
             "name": f"ICCF27 hydration {case.get('tag')}",
             "type": "unified_theory",
             "status": "completed",
@@ -227,8 +223,6 @@ async def _run() -> tuple[List[Dict[str, Any]], List[Dict[str, Any]]]:
             "material": case["host_material"],
             "temperature_k": case["temperature"],
             "loading_ratio": case["loading_ratio"],
-            "enhancement_factor": float(enhancement.get("total") or 1.0),
-            "excess_heat_watts": float(observables.get("excess_heat_watts") or 0.0),
             "literature_id": case.get("literature_id"),
             "claim_tag": case.get("claim_tag"),
             "results": {
@@ -246,6 +240,12 @@ async def _run() -> tuple[List[Dict[str, Any]], List[Dict[str, Any]]]:
                 "open_ids": OPEN_IDS,
             },
         }
+        exp = stamp_cell_contract(
+            exp,
+            body,
+            requested_used=body["campaign_inputs"],
+            request_total_time=1.0,
+        )
         exp = apply_corpus_moe_overlay(exp, corpus_by_id=corpus_by_id)
         experiments.append(exp)
         theory_inputs = _clamped_theory_inputs(case)
@@ -261,82 +261,65 @@ async def _run() -> tuple[List[Dict[str, Any]], List[Dict[str, Any]]]:
             for row in per_theory
             if isinstance(row, dict) and row.get("theory_id")
         }
-        if scores:
-            theory_runs.append({
-                "id": f"iccf27-hyd-run-{pack_slot:02d}",
-                "experiment_id": exp["id"],
-                "temperature_k": theory_inputs["temperature_k"],
-                "loading_ratio": theory_inputs["loading_ratio"],
-                "conditions": theory_inputs["conditions"],
-                "theory_scores": scores,
-                "is_empirical_confidence": False,
-            })
+        theory_runs.append({
+            "id": f"iccf27-hyd-v044-run-{pack_slot:02d}",
+            "experiment_id": exp["id"],
+            "temperature_k": theory_inputs["temperature_k"],
+            "loading_ratio": theory_inputs["loading_ratio"],
+            "conditions": theory_inputs["conditions"],
+            "theory_scores": scores,
+            "combined_enhancement": theory_body.get("combined_enhancement") if scores else None,
+            "is_empirical_confidence": False,
+            "git_sha": exp.get("git_sha"),
+            "withheld": not bool(scores),
+        })
     experiments.sort(key=lambda row: str(row.get("id") or ""))
     theory_runs.sort(key=lambda row: str(row.get("id") or ""))
-    return experiments, theory_runs
+    return experiments, theory_runs, payloads
 
 
-def _write(experiments: List[Dict[str, Any]], runs: List[Dict[str, Any]]) -> Path:
-    out = datasets_root() / "reviewer_packs" / "iccf27_hydration"
-    out.mkdir(parents=True, exist_ok=True)
-    (out / "experiments.jsonl").write_text(
-        "\n".join(json.dumps(row) for row in experiments) + "\n",
-        encoding="utf-8",
-    )
-    (out / "theory_runs.jsonl").write_text(
-        "\n".join(json.dumps(row) for row in runs) + "\n",
-        encoding="utf-8",
-    )
-    histogram: Dict[str, int] = {}
-    for run in runs:
-        for rec in (run.get("theory_scores") or {}).values():
-            if isinstance(rec, dict) and rec.get("claim_tier"):
-                histogram[str(rec["claim_tier"])] = histogram.get(str(rec["claim_tier"]), 0) + 1
+def _write(
+    experiments: List[Dict[str, Any]],
+    runs: List[Dict[str, Any]],
+    *,
+    out_dir: Path,
+    payloads: Optional[List[Dict[str, Any]]] = None,
+) -> Path:
     lit_ids = sorted(
         {str(row["literature_id"]) for row in experiments if row.get("literature_id")}
     )
-    manifest = {
-        "schema": PACK_SCHEMA,
-        "disclaimer": DISCLAIMER,
-        "lenr_proved": False,
-        "empirical_claim_tiers_raised": False,
-        "git_sha": _git_sha(),
-        "preset": "iccf27_hydration",
-        "n_experiments": len(experiments),
-        "n_theory_runs": len(runs),
-        "claim_tier_histogram": histogram,
-        "source_class_counts": {"Campaign": len(experiments)},
-        "open_ids": OPEN_IDS,
-        "campaign_invariants": _load_invariants(),
-        "score_formula": "five_factor_gm_x_claim_tier",
-        "hosts": sorted({row["material"] for row in experiments}),
-        "literature_ids": lit_ids,
-        "cite_gated_moe_ids": sorted(CITE_GATED_KASAGI_IDS & set(lit_ids)),
-        "note": (
-            "Model-output hydration of Pd/Ni plus graphite/SiC UQ cells and "
-            "ICCF-27 literature anchors. Stable pack slots: hyd-10=Czerski-Zr, "
-            "hyd-11=HyLENR (pre-#479 identities); Kasagi-Ni=hyd-12. Cite-gated "
-            "Kasagi MoE (σ_Q=0.08, literature_reported) is copied from "
-            "literature_iccf27.v1 — never invented. Theory runs serialize "
-            "clamped temperature_k/loading_ratio/conditions for importer "
-            "fidelity. Null-σ companions stay null-σ. Does not replace "
-            "q_campaign_demo. Does not prove LENR."
-        ),
-    }
-    (out / "manifest.json").write_text(json.dumps(manifest, indent=2) + "\n", encoding="utf-8")
-    return out
+    return write_refreshed_pack(
+        out_dir,
+        experiments,
+        runs,
+        preset="iccf27_hydration",
+        invariant_payloads=payloads,
+        extra_manifest={
+            "frozen_predecessor": "iccf27_hydration",
+            "hosts": sorted({row["material"] for row in experiments}),
+            "literature_ids": lit_ids,
+            "cite_gated_moe_ids": sorted(CITE_GATED_KASAGI_IDS & set(lit_ids)),
+            "note": (
+                "Refreshed ICCF-27 hydration. Literature calorimetry is a separate "
+                "overlay with import_source literature_iccf27.v1. Pairing records "
+                "are on this pack only. Frozen iccf27_hydration stays read-only. "
+                "Does not prove LENR."
+            ),
+        },
+    )
 
 
-async def _async_main() -> int:
+async def _async_main(argv: Optional[list[str]] = None) -> int:
     logging.basicConfig(level=logging.INFO, format="%(levelname)s %(message)s")
-    experiments, runs = await _run()
-    out = _write(experiments, runs)
+    out_dir = parse_out_dir("iccf27_hydration", argv)
+    experiments, runs, payloads = await _run()
+    out = _write(experiments, runs, out_dir=out_dir, payloads=payloads)
     logger.info("Wrote %s (%s experiments)", out, len(experiments))
     return 0
 
 
-def main() -> int:
-    return asyncio.run(_async_main())
+def main(argv: Optional[list[str]] = None) -> int:
+    return asyncio.run(_async_main(argv))
 
 
 if __name__ == "__main__":

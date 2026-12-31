@@ -28,6 +28,7 @@ import {
 } from '../../config/unifiedTheoryScienceEvidence';
 import DiscoveryGradeGapChecklist from '../../components/science/DiscoveryGradeGapChecklist';
 import EqOpenAvenueLinkage from '../../components/science/EqOpenAvenueLinkage';
+import useLiteratureCorpusMoeCoverage from '../../hooks/useLiteratureCorpusMoeCoverage';
 import { CLAIM_TIERS } from '../../utils/theoryGovernance';
 
 function OpenIdChips({ ids }) {
@@ -73,6 +74,7 @@ export default function ScienceEvidenceSection({ embedded = false }) {
   const Wrapper = embedded ? Box : Paper;
   const wrapperSx = embedded ? { mb: 2 } : { p: 3, mb: 2 };
   const wrapperProps = embedded ? {} : { elevation: 1 };
+  const { coverage: corpusCoverage, source: coverageSource } = useLiteratureCorpusMoeCoverage();
 
   return (
     <Wrapper
@@ -259,7 +261,11 @@ export default function ScienceEvidenceSection({ embedded = false }) {
           Does not count: {DISCOVERY_GRADE_BAR.does_not_count.join('; ')}.
         </Typography>
       </Alert>
-      <DiscoveryGradeGapChecklist testIdPrefix="science-evidence-gap" />
+      <DiscoveryGradeGapChecklist
+        testIdPrefix="science-evidence-gap"
+        corpusMoeCoverage={corpusCoverage}
+        coverageSource={coverageSource}
+      />
 
       <Divider sx={{ my: 2 }} />
 

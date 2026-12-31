@@ -41,3 +41,64 @@ notes: >
   and physical_enhancement = null (physical_status omitted_not_licensed).
   Does not close EQ-OPEN-*. ε_ALR = 0.1 is a declared model assumption for ≪,
   not a lab calibration.
+family: electron_screening
+fidelity_class: E3
+model_spec:
+  equation: assenbaumAccuracyLicensed := (E_kin > 0) \land (10 \cdot U_e \le E_kin)
+  symbols:
+    U_e: screening energy (milli-eV in Lean; eV in Python)
+    E_kin: projectile / thermal energy (must be > 0)
+    epsilon_ALR: declared accuracy ceiling 0.1 (model assumption for ≪)
+  si_units: eV (ratio dimensionless; Lean Nat meV with E_kin > 0 and 10*U_e ≤ E; U_e ceil, E_kin floor)
+  valid_domain: E_kin > 0; Assenbaum accuracy license 0 <= U_e/E_kin <= 0.1
+  inputs:
+  - name: U_e
+    unit: eV
+    provenance_class: LiteratureSummary
+  - name: E_kin
+    unit: eV
+    provenance_class: Simulated
+  - name: eta
+    unit: '1'
+    provenance_class: Simulated
+  outputs:
+  - name: f_screen
+    unit: '1'
+  assumptions:
+  - Material U_e comes from cited screening_data ranges, not a single 800 eV scalar.
+  - The theory-module Thomas-Fermi U_e is a parallel model and is not multiplied with the bubble kernel.
+  free_or_fitted_parameters:
+  - material screening energy U_e
+  lean_declaration:
+  - LenrFormal.Assenbaum.accuracyLicensed
+  - LenrFormal.Assenbaum.physicalOutputLicensed
+  - LenrFormal.Assenbaum.not_accuracy_implies_no_physical_output
+  - LenrFormal.Assenbaum.accuracy_licensed_implies_applicable
+  - LenrFormal.Assenbaum.zero_energy_not_licensed
+  - LenrFormal.Assenbaum.zero_zero_physical_output_rejected
+  - LenrFormal.Assenbaum.algebraic_ok_accuracy_fails_example
+  - LenrFormal.Assenbaum.accuracy_boundary_licensed
+  python_code_symbols:
+  - path: LENR_SIM_APP_v2/backend/app/physics_engine/screening_kernel.py
+    symbol: compute_screening_enhancement
+  - path: LENR_SIM_APP_v2/backend/app/physics_engine/unified_lenr_model/screening.py
+    symbol: calculate_electron_screening
+  - path: LENR_SIM_APP_v2/backend/app/physics_engine/bubble_lattice_interaction.py
+    symbol: BubbleLatticeInteraction
+  dimensional_rule:
+    output: f_screen
+    expression: '1'
+  disagreements:
+  - electron_screening.py has no IR row of its own.
+  - screened_wkb and two_body_screening_shift_scan_v1 stay outside the rate product.
+  model_fidelity: core_pilot
+  empirical_support: not_a_closure_claim
+  source_domain_limits:
+  - E_kin > 0; Assenbaum accuracy license 0 <= U_e/E_kin <= 0.1
+  author_equations_vs_simulator_approximations:
+  - electron_screening.py has no IR row of its own.
+  - screened_wkb and two_body_screening_shift_scan_v1 stay outside the rate product.
+  equation_citations:
+  - Assenbaum1987
+  identifiability_warnings:
+  - material screening energy U_e

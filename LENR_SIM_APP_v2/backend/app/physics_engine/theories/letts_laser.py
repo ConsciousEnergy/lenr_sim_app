@@ -203,9 +203,9 @@ class LettsLaserTheory:
             is_applicable=True,
             confidence=confidence,
             references=[
-                "Letts D. & Cravens D. (2003) Proc. ICCF-10, 159",
-                "Letts D. (2006) Proc. ICCF-12, 159",
-                "Letts D. & Hagelstein P.L. (2009) Proc. ICCF-14, 265",
+                "Letts D. & Cravens D. (2003) Proc. ICCF-10, 159 — letts2003",
+                "Letts D. (2006) Proc. ICCF-12, 159 — letts2006",
+                "Letts D. & Hagelstein P.L. (2009) Proc. ICCF-14, 265 — letts2009",
             ],
         )
 
@@ -216,8 +216,8 @@ class LettsLaserTheory:
             description=self.description,
             configurable_parameters=self.configurable_parameters,
             references=[
-                "Letts D. & Cravens D. (2003) Proc. ICCF-10, 159",
-                "Letts D. & Hagelstein P.L. (2009) Proc. ICCF-14, 265",
+                "Letts D. & Cravens D. (2003) Proc. ICCF-10, 159 — letts2003",
+                "Letts D. & Hagelstein P.L. (2009) Proc. ICCF-14, 265 — letts2009",
             ],
             category="triggering",
         )

@@ -1,0 +1,96 @@
+{
+  "schema": "lenr-equivalence-table-v1",
+  "model": "yield",
+  "family": "heat_helium_yield",
+  "equation_ids": [
+    "EQ-YIELD-ACCT-01",
+    "EQ-YIELD-EFF-NC-01",
+    "EQ-YIELD-SIMULT-NC-01",
+    "EQ-YIELD-MILES-EMP-NC-01",
+    "EQ-WHEN-DUTY-01",
+    "EQ-MECH-PATH-01",
+    "EQ-MILES-CONV-01",
+    "EQ-QDD-01"
+  ],
+  "fidelity_classes": [
+    "E1",
+    "E2"
+  ],
+  "scale": "duty in hundredths; time in seconds; yield divided by 1e9; bridge time in ns",
+  "rounding": "floor division on licensed duty; duty above 100 is undefined",
+  "rows": [
+    {
+      "id": "zero_duty",
+      "kind": "zero",
+      "lean_prop": "LenrFormal.WhenHow.dutyCycleYield 20 0 = some 0",
+      "python": {
+        "check": "duty",
+        "total_time": 20.0,
+        "duty": 0.0,
+        "expected": 0.0
+      }
+    },
+    {
+      "id": "full_duty_edge",
+      "kind": "edge",
+      "lean_prop": "LenrFormal.WhenHow.dutyCycleYield 20 100 = some 20",
+      "python": {
+        "check": "duty",
+        "total_time": 20.0,
+        "duty": 1.0,
+        "expected": 20.0
+      }
+    },
+    {
+      "id": "duty_above_one_undefined",
+      "kind": "undefined",
+      "lean_prop": "LenrFormal.WhenHow.dutyCycleYield 10 101 = none",
+      "python": {
+        "check": "duty_unbounded_rejected"
+      }
+    },
+    {
+      "id": "half_duty_interior",
+      "kind": "interior",
+      "lean_prop": "LenrFormal.WhenHow.dutyCycleYield 20 50 = some 10",
+      "python": {
+        "check": "duty",
+        "total_time": 20.0,
+        "duty": 0.5,
+        "expected": 10.0
+      }
+    },
+    {
+      "id": "bridge_50_us",
+      "kind": "mutation",
+      "note": "Independently derived: 2 cycles at 20 kHz and 50% duty give 50 \u00b5s.",
+      "lean_prop": "LenrFormal.WhenHow.bridgeActiveNs = 50000",
+      "python": {
+        "check": "bridge",
+        "cycles": 2,
+        "frequency_hz": 20000,
+        "duty": 0.5,
+        "expected_s": 5e-05
+      }
+    },
+    {
+      "id": "neutron_q_is_not_heat_account",
+      "kind": "negative",
+      "lean_prop": "LenrFormal.YieldAccounting.channelQ_keV LenrFormal.YieldAccounting.YieldChannel.ddNHe3 \u2260 LenrFormal.YieldAccounting.channelQ_keV LenrFormal.YieldAccounting.YieldChannel.ddHe4Account",
+      "python": {
+        "check": "channel_q"
+      }
+    },
+    {
+      "id": "deposited_leq_released",
+      "kind": "edge",
+      "lean_prop": "LenrFormal.YieldAccounting.depositedEnergy 100 10 = some 10",
+      "python": {
+        "check": "deposited",
+        "eta": 1.0,
+        "released": 10.0,
+        "expected": 10.0
+      }
+    }
+  ]
+}

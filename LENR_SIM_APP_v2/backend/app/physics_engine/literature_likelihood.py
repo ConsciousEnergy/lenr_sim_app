@@ -13,11 +13,20 @@ from app.data.observation_typing import (
     measured_excess_heat_watts,
     usable_for_empirical_likelihood,
 )
+from app.physics_engine.theory_group_selection import UNCALIBRATED_SCALING_IDS
 from app.physics_engine.theory_protocol import TheoryContribution
 
 SCORE_MODE_FIVE_FACTOR = "five_factor"
 SCORE_MODE_PLUS_LITERATURE = "five_factor_plus_literature"
 VALID_SCORE_MODES = (SCORE_MODE_FIVE_FACTOR, SCORE_MODE_PLUS_LITERATURE)
+
+PRODUCT_FRACTION_KEYS = ("product_He4", "product_neutrons", "product_gamma")
+FRACTION_STATUS_DERIVED = "derived"
+FRACTION_STATUS_ASSUMED = "assumed"
+FRACTION_STATUS_UNKNOWN = "unknown"
+_VALID_FRACTION_STATUSES = frozenset(
+    {FRACTION_STATUS_DERIVED, FRACTION_STATUS_ASSUMED, FRACTION_STATUS_UNKNOWN}
+)
 
 # Approximate blend into experimental agreement only (Slice C A-C2).
 # Must not promote claim_tier or invent lenr_proved.
@@ -25,21 +34,72 @@ LITERATURE_HEURISTIC_WEIGHT = 0.7
 LITERATURE_CORPUS_WEIGHT = 0.3
 
 
-def _he4_fraction(contrib: TheoryContribution) -> float:
-    value = contrib.observables.get("product_He4", 0)
+def _explicit_fraction_status(contrib: TheoryContribution, key: str) -> str | None:
+    observables = contrib.observables or {}
+    raw = observables.get(f"{key}_status")
+    if isinstance(raw, str) and raw in _VALID_FRACTION_STATUSES:
+        return raw
+    provenance = getattr(contrib, "provenance", None) or {}
+    nested = provenance.get("product_fraction_status")
+    if isinstance(nested, dict):
+        stamped = nested.get(key)
+        if isinstance(stamped, str) and stamped in _VALID_FRACTION_STATUSES:
+            return stamped
+    return None
+
+
+def product_fraction_status(contrib: TheoryContribution, key: str) -> str:
+    """Classify a product fraction as derived, assumed, or unknown.
+
+    Missing keys are unknown. A present value without a derived stamp is
+    assumed, including hardcoded module fractions. Only derived values
+    may earn agreement credit.
+    """
+    observables = contrib.observables or {}
+    explicit = _explicit_fraction_status(contrib, key)
+    if explicit == FRACTION_STATUS_UNKNOWN:
+        return FRACTION_STATUS_UNKNOWN
+    if key not in observables or observables.get(key) is None:
+        return FRACTION_STATUS_UNKNOWN
+    if explicit == FRACTION_STATUS_DERIVED:
+        return FRACTION_STATUS_DERIVED
+    if explicit == FRACTION_STATUS_ASSUMED:
+        return FRACTION_STATUS_ASSUMED
+    return FRACTION_STATUS_ASSUMED
+
+
+def is_uncalibrated_scaling(contrib: TheoryContribution) -> bool:
+    """D17 free scalings stay inspectable and do not earn empirical score credit."""
+    if getattr(contrib, "theory_id", None) in UNCALIBRATED_SCALING_IDS:
+        return True
+    observables = contrib.observables or {}
+    if observables.get("uncalibrated_scaling") in (1, 1.0, True):
+        return True
+    provenance = getattr(contrib, "provenance", None) or {}
+    return provenance.get("uncalibrated_scaling") is True
+
+
+def derived_product_fraction(contrib: TheoryContribution, key: str) -> float | None:
+    """Return the fraction only when its status is derived."""
+    if product_fraction_status(contrib, key) != FRACTION_STATUS_DERIVED:
+        return None
     try:
-        return float(value or 0.0)
+        value = float((contrib.observables or {}).get(key))
     except (TypeError, ValueError):
-        return 0.0
+        return None
+    return value
+
+
+def _he4_fraction(contrib: TheoryContribution) -> float | None:
+    return derived_product_fraction(contrib, "product_He4")
 
 
 def _radiation_ok(contrib: TheoryContribution) -> bool:
-    neutrons = contrib.observables.get("product_neutrons", 0) or 0
-    gamma = contrib.observables.get("product_gamma", 0) or 0
-    try:
-        return float(neutrons) < 0.05 and float(gamma) < 0.1
-    except (TypeError, ValueError):
+    neutrons = derived_product_fraction(contrib, "product_neutrons")
+    gamma = derived_product_fraction(contrib, "product_gamma")
+    if neutrons is None or gamma is None:
         return False
+    return neutrons < 0.05 and gamma < 0.1
 
 
 def _ambient_heat_eligible(row: Dict[str, Any]) -> bool:
@@ -77,7 +137,8 @@ def literature_likelihood_score(contrib: TheoryContribution) -> float:
         and _ambient_heat_eligible(row)
     ]
 
-    if emp_heat and _he4_fraction(contrib) > 0.5:
+    he4 = _he4_fraction(contrib)
+    if emp_heat and he4 is not None and he4 > 0.5:
         score += 0.2
     if emp_heat and _radiation_ok(contrib):
         score += 0.15

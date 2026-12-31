@@ -91,6 +91,34 @@ def test_documentation_page_links_to_every_served_slug():
         assert f"'{slug}'" in source, f"{slug} is served but not linked anywhere"
 
 
+def test_eq_open_runway_copies_match():
+    """Local docs API prefers repo-root docs/; Docker serves app/served_docs.
+
+    The v0.3.9-beta academic copy is the third published twin. All three must
+    stay byte-identical so the served runway cannot drift from the draft.
+    """
+    from pathlib import Path
+
+    repo = Path(__file__).resolve().parents[4]
+    copies = [
+        repo / "docs" / "EQ_OPEN_CLOSURE_RUNWAY.md",
+        repo / "LENR_SIM_APP_v2" / "docs" / "v0.3.9-beta" / "EQ_OPEN_CLOSURE_RUNWAY.md",
+        repo
+        / "LENR_SIM_APP_v2"
+        / "backend"
+        / "app"
+        / "served_docs"
+        / "EQ_OPEN_CLOSURE_RUNWAY.md",
+    ]
+    missing = [str(path) for path in copies if not path.is_file()]
+    assert missing == [], f"EQ-OPEN runway copy missing: {missing}"
+    blobs = [path.read_bytes() for path in copies]
+    assert blobs[0] == blobs[1] == blobs[2], (
+        "EQ_OPEN_CLOSURE_RUNWAY.md copies differ: "
+        + ", ".join(str(path) for path in copies)
+    )
+
+
 def test_bundled_served_docs_mirror_covers_every_slug():
     """Docker images ship app/served_docs; keep it in sync with SLUG_TO_FILENAME."""
     from pathlib import Path
