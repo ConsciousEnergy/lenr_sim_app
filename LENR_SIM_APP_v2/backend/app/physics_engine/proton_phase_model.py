@@ -13,6 +13,7 @@ Based on the unified LENR theory framework sections:
 Author: Conscious Energies
 """
 
+import math
 import numpy as np
 from typing import Dict, Any, Optional, List
 from dataclasses import dataclass
@@ -22,6 +23,7 @@ import logging
 
 from app.physics_engine.constants import (
     MAX_ENHANCEMENT_FACTOR,
+    NUCLEAR_RADIUS_M,
     PD_D_LOADING_CORRELATION,
 )
 
@@ -31,6 +33,37 @@ from app.physics.weak_interaction import (
 )
 
 logger = logging.getLogger(__name__)
+
+# D8: one nuclear radius, matching constants.NUCLEAR_RADIUS_M and the paper.
+# The cubic proxy and the unlicensed screening factor stay labelled scenarios.
+_OVERLAP_SERIES_X = 1.0e-3
+
+
+def hydrogenic_1s_overlap(r0_m: float, a_m: float) -> float:
+    """Normalized hydrogenic 1s comparator P = 1 - e^{-2x}(1 + 2x + 2x^2).
+
+    x = r0 / a. Small x uses the series 4/3 x^3 - 4/3 x^4 + 4/5 x^5 so the
+    probability is not lost to cancellation. This comparator does not show
+    that the orbital exists in the material or that overlap starts a nuclear
+    process.
+    """
+    if r0_m <= 0.0 or a_m <= 0.0:
+        return 0.0
+    x = float(r0_m) / float(a_m)
+    if x < _OVERLAP_SERIES_X:
+        x2 = x * x
+        probability = x2 * x * (4.0 / 3.0 - x * (4.0 / 3.0 - x * (4.0 / 5.0)))
+    else:
+        probability = 1.0 - math.exp(-2.0 * x) * (1.0 + 2.0 * x + 2.0 * x * x)
+    return float(min(max(probability, 0.0), 1.0))
+
+
+def cubic_overlap_proxy(r0_m: float, a_m: float) -> float:
+    """Order-of-magnitude cubic proxy (r0/a)^3 exp(-2 r0/a). Not the comparator."""
+    if r0_m <= 0.0 or a_m <= 0.0:
+        return 0.0
+    x = float(r0_m) / float(a_m)
+    return float((x ** 3) * math.exp(-2.0 * x))
 
 
 class ProtonPhase(Enum):
@@ -109,6 +142,8 @@ class ProtonPhaseModel:
     def __init__(self, thresholds: Optional[PhaseThresholds] = None):
         self.thresholds = thresholds or PhaseThresholds()
         self.protons: List[ProtonState] = []
+        self.last_overlap_screening: Dict[str, Any] = {}
+        self.last_overlap_comparator: Dict[str, Any] = {}
         
     def initialize_protons(self, count: int, region_bounds: Dict[str, float] = None):
         """Initialize proton population with random positions."""
@@ -164,57 +199,68 @@ class ProtonPhaseModel:
         orbital_extension: float = 10.0  # in units of a0
     ) -> float:
         """
-        Calculate halo electron-nucleus overlap probability.
+        Calculate the D8 hydrogenic 1s overlap comparator.
 
-        The probability that a halo electron is found inside the nuclear volume,
-        obtained by integrating the hydrogenic s-state density over that volume:
+        Canonical probability, with ``a = orbital_extension * a_0`` and
+        ``r0 = NUCLEAR_RADIUS_M`` (5 fm):
 
-            P = integral_0^r0 |psi(r)|^2 4 pi r^2 dr
-              ~= (4/3) (r0/a)^3   for r0 << a
+            x = r0 / a
+            P_1s = 1 - exp(-2x) (1 + 2x + 2x^2)
 
-        where ``a = orbital_extension * a_0`` is the delocalised orbital radius
-        and ``r0`` is the nuclear radius.
-
-        The previous implementation returned ``(1/(pi a^3)) exp(-2 r0/a)``. That
-        leading term is ``|psi(0)|^2``, a probability *density* in m^-3, not a
-        probability: with ``a = 10 a_0`` it evaluates to ~2e27 and therefore always
-        clipped to the old 0.1 ceiling, making the result a constant independent of
-        temperature, screening and orbital extension. The normalised form below is
-        ~9e-18 for the same inputs, which is the physically expected magnitude for
-        a femtometre-scale target inside an angstrom-scale orbital.
+        At ``a = 10 a_0`` this is about 1.125e-15. The cubic proxy
+        ``(r0/a)^3 exp(-2 r0/a)`` and the unlicensed screening factor are
+        recorded separately and are not multiplied into the comparator.
+        The comparator does not show that this orbital exists in the material
+        or that overlap starts a nuclear process.
 
         Args:
-            screening_energy: Screening energy in eV.
-            temperature: Temperature in K.
+            screening_energy: Screening energy in eV, used only for the
+                labelled screening scenario.
+            temperature: Temperature in K, used only for the labelled
+                screening scenario.
             orbital_extension: Orbital radius in units of the Bohr radius.
 
         Returns:
-            Dimensionless probability in [0, 1].
+            Dimensionless comparator probability in [0, 1].
         """
         a = max(float(orbital_extension), 1e-6) * self.A0  # m
+        r0 = float(NUCLEAR_RADIUS_M)
+        comparator = hydrogenic_1s_overlap(r0, a)
+        cubic_proxy = cubic_overlap_proxy(r0, a)
 
-        # Nuclear core radius (~1-5 fm for light nuclei).
-        # NOTE: The original theoretical paper used r_0 = 0.1 nm which is the
-        # ionic/atomic radius, NOT the nuclear radius.  Using the correct
-        # nuclear radius reduces P_overlap by ~15 orders of magnitude, but
-        # this is the physically correct value.  See constants.NUCLEAR_RADIUS_M.
-        r0 = 1e-15  # ~1 fm (correct nuclear radius)
-
-        # Normalised overlap: fraction of the s-state density inside the nucleus.
-        P_base = (4.0 / 3.0) * (r0 / a) ** 3
-
-        # Screening enhancement factor
+        # Unlicensed sensitivity factor. Domain: kT > 0.001 eV, otherwise 1.
+        # The exponential has no Assenbaum accuracy license and is capped at
+        # 1e6. It is not a physical screening enhancement and is not applied
+        # to the canonical comparator.
         E_thermal = self.KB * temperature / self.E_CHARGE  # eV
         if E_thermal > 0.001:
             screening_factor = np.exp(screening_energy / (10 * E_thermal))
+            screening_status = "unlicensed_sensitivity"
         else:
             screening_factor = 1.0
+            screening_status = "thermal_floor_identity"
+        screening_capped = min(screening_factor, 1e6)
+        screening_scenario = float(min(comparator * screening_capped, 1.0))
 
-        P_overlap = P_base * min(screening_factor, 1e6)
-
-        # A probability, so bounded by 1. The old 0.1 clip was doing all the work
-        # and hid the units error above.
-        return float(min(P_overlap, 1.0))
+        self.last_overlap_screening = {
+            "status": screening_status,
+            "factor_raw": float(screening_factor),
+            "factor_applied": float(screening_capped),
+            "cap": 1e6,
+            "domain": "kT > 0.001 eV; otherwise the factor is 1",
+            "licensed": False,
+            "applied_to_comparator": False,
+            "scenario_probability": screening_scenario,
+        }
+        self.last_overlap_comparator = {
+            "comparator": "hydrogenic_1s",
+            "radius_m": r0,
+            "orbital_scale_m": float(a),
+            "probability": comparator,
+            "cubic_proxy": cubic_proxy,
+            "screening_scenario": screening_scenario,
+        }
+        return comparator
     
     def calculate_tunneling_enhancement(
         self,

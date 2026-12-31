@@ -1,0 +1,68 @@
+{
+  "schema": "lenr-equivalence-table-v1",
+  "model": "overlap",
+  "family": "overlap",
+  "equation_ids": [
+    "EQ-OVERLAP-01",
+    "EQ-OVERLAP-02"
+  ],
+  "fidelity_classes": [
+    "E3"
+  ],
+  "scale": "lengths in attometres; comparator scaled by 1e18",
+  "rounding": "floor division after converting fm and pm to attometres",
+  "rows": [
+    {
+      "id": "zero_radius",
+      "kind": "zero",
+      "lean_prop": "LenrFormal.Overlap.comparatorScaled_1e18 0 LenrFormal.Overlap.orbitalScale_am = some 0",
+      "python": {
+        "check": "overlap",
+        "r0_m": 0.0,
+        "a_m": 5.29e-10,
+        "expected": 0.0
+      }
+    },
+    {
+      "id": "paper_scale_comparator",
+      "kind": "interior",
+      "lean_prop": "LenrFormal.Overlap.comparatorScaled_1e18 LenrFormal.Overlap.nuclearRadius_am LenrFormal.Overlap.orbitalScale_am = some 1125",
+      "python": {
+        "check": "overlap",
+        "r0_m": 5e-15,
+        "a_m": 5.29e-10,
+        "expected_approx": 1.1258371524730307e-15
+      }
+    },
+    {
+      "id": "zero_orbital_undefined",
+      "kind": "undefined",
+      "lean_prop": "LenrFormal.Overlap.comparatorScaled_1e18 LenrFormal.Overlap.nuclearRadius_am 0 = none",
+      "python": {
+        "check": "overlap",
+        "r0_m": 5e-15,
+        "a_m": 0.0,
+        "expected": 0.0
+      }
+    },
+    {
+      "id": "units_converted_before_division",
+      "kind": "edge",
+      "lean_prop": "LenrFormal.Overlap.nuclearRadius_am = 5000 \u2227 LenrFormal.Overlap.orbitalScale_am = 529000000",
+      "python": {
+        "check": "overlap_radius",
+        "expected_m": 5e-15
+      }
+    },
+    {
+      "id": "cubic_proxy_is_not_comparator",
+      "kind": "negative",
+      "lean_prop": "LenrFormal.Overlap.comparatorScaled_1e18 LenrFormal.Overlap.nuclearRadius_am LenrFormal.Overlap.orbitalScale_am \u2260 LenrFormal.Overlap.cubicProxyScaled_1e18 LenrFormal.Overlap.nuclearRadius_am LenrFormal.Overlap.orbitalScale_am",
+      "python": {
+        "check": "overlap_not_cubic",
+        "r0_m": 5e-15,
+        "a_m": 5.29e-10
+      }
+    }
+  ]
+}

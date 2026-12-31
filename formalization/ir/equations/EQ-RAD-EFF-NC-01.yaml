@@ -22,3 +22,54 @@ lean_decls:
   - "LenrFormal.RadiationBounds.ineligible_detector_ul_does_not_close_q2"
   - "LenrFormal.RadiationBounds.bare_detector_ul_does_not_close_q2"
 notes: "AX honesty: EQ-OPEN-RAD-01 affirmative discharge needs time-correlated heat + γ with calibrated efficiency and documented geometry. Bare detector UL ingest / EQ-RAD-DET-01 flags alone do not underwrite Q2. Complements EQ-WH-FC-02 / EQ-RAD-DET-01. EQ-OPEN-RAD-01 stays OPEN; lenr_proved stays false."
+family: radiation_branching
+fidelity_class: E2
+model_spec:
+  equation: \neg\mathrm{Eligible}(\mathrm{DetectorUlProvenance})\nRightarrow q_2\mathrm{RadiationSuppressionClosed};\quad
+    \mathrm{bareUL}\nRightarrow\mathrm{efficiencyGeometry}
+  symbols:
+    DetectorUlProvenance: γ UL milli + efficiency/geometry/heat-coincidence flags
+    Eligible: efficiencyCalibrated ∧ geometryDocumented ∧ heatCoincidence ∧ ul>0
+    bareDetectorUl: UL ingest with no efficiency/geometry/coincidence
+  si_units: dimensionless (honesty / non-closure)
+  valid_domain: non-negative counts; zero He is undefined, not a zero branching ratio
+  inputs:
+  - name: n_gamma
+    unit: '1'
+    provenance_class: Simulated
+  - name: n_he
+    unit: '1'
+    provenance_class: Simulated
+  outputs:
+  - name: lattice_ratio
+    unit: '1'
+  assumptions:
+  - Detector upper limits are not gamma-suppression proof.
+  free_or_fitted_parameters:
+  - detector efficiency
+  lean_declaration:
+  - LenrFormal.RadiationBounds.DetectorUlProvenance
+  - LenrFormal.RadiationBounds.DetectorUlProvenance.Eligible
+  - LenrFormal.RadiationBounds.bareDetectorUl
+  - LenrFormal.RadiationBounds.bare_detector_ul_not_Eligible
+  - LenrFormal.RadiationBounds.ineligible_detector_ul_does_not_close_q2
+  - LenrFormal.RadiationBounds.bare_detector_ul_does_not_close_q2
+  python_code_symbols:
+  - path: LENR_SIM_APP_v2/backend/app/physics_engine/discovery_grade_gap.py
+    symbol: discovery_grade_gap_bookkeeping
+  - path: LENR_SIM_APP_v2/backend/app/physics_engine/many_body/branching_model.py
+    symbol: compute_branching_partition
+  dimensional_rule:
+    output: lattice_ratio
+    expression: n_gamma / n_he
+  disagreements: []
+  model_fidelity: core_pilot
+  empirical_support: not_a_closure_claim
+  source_domain_limits:
+  - non-negative counts; zero He is undefined, not a zero branching ratio
+  author_equations_vs_simulator_approximations: []
+  equation_citations:
+  - miles1993
+  - paper_5A_2
+  identifiability_warnings:
+  - detector efficiency

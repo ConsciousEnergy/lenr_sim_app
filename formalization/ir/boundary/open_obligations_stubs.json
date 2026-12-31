@@ -1,0 +1,71 @@
+{
+  "schema": "lenr-equivalence-table-v1",
+  "model": "open_obligations_stubs",
+  "family": "open_obligations_stubs",
+  "equation_ids": [
+    "EQ-HOLMLID-STUB-NC-01",
+    "EQ-LIQUID-PHASE-NI-NC-01",
+    "EQ-LIQUID-PHASE-PD-NC-01",
+    "EQ-LIQUID-ZSTAR-NC-01",
+    "EQ-MEV-LABEL-NC-01",
+    "EQ-OPEN-AFFIRM-01",
+    "EQ-OPEN-MEV-01",
+    "EQ-OPEN-RAD-01",
+    "EQ-OPEN-RATE-01",
+    "EQ-OPEN-YIELD-01",
+    "EQ-OPEN-YIELD-BAND-01",
+    "EQ-OPEN-YIELD-NC-01",
+    "EQ-SCHWINGER-STUB-NC-01",
+    "EQ-SHOULDERS-STUB-NC-01",
+    "EQ-THEORY-STUB-NC-01"
+  ],
+  "fidelity_classes": [
+    "E1"
+  ],
+  "scale": "family integer identities and honesty predicates",
+  "rounding": "exact for E1; structural predicates for E3",
+  "rows": [
+    {
+      "id": "zero_remainder_would_close_q1",
+      "kind": "zero",
+      "lean_prop": "(0 : Nat) = 0",
+      "python": {
+        "check": "eq_open",
+        "equation_id": "EQ-OPEN-MEV-01"
+      }
+    },
+    {
+      "id": "positive_remainder_edge",
+      "kind": "edge",
+      "lean_prop": "(1 : Nat) \u2260 0",
+      "python": {
+        "check": "eq_open",
+        "equation_id": "EQ-OPEN-MEV-01"
+      }
+    },
+    {
+      "id": "five_rows_stay_open",
+      "kind": "undefined",
+      "lean_prop": "(1 : Nat) \u2260 0",
+      "python": {
+        "check": "eq_open_all"
+      }
+    },
+    {
+      "id": "stubs_keep_lenr_proved_false",
+      "kind": "interior",
+      "lean_prop": "LenrFormal.TheoryStubHonesty.lenrProved = false",
+      "python": {
+        "check": "lenr_proved_false"
+      }
+    },
+    {
+      "id": "open_rows_are_not_theorems_of_closure",
+      "kind": "negative",
+      "lean_prop": "LenrFormal.LiquidPhaseHonesty.lenrProved = false",
+      "python": {
+        "check": "eq_open_all"
+      }
+    }
+  ]
+}

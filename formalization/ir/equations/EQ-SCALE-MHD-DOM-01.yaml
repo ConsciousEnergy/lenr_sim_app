@@ -15,3 +15,40 @@ lean_decls:
   - "LenrFormal.ScaleQED.formulaClaimed"
   - "LenrFormal.ScaleQED.nuclear_ha_not_claimed"
 notes: "Same honesty pattern as EQ-ASSEN-DOM-01."
+family: scale_qed
+fidelity_class: E3
+model_spec:
+  equation: MHD Ha/Rm claimed only for continuum scales; not at nuclear fm
+  symbols:
+    L: characteristic length
+    Ha: Hartmann number
+  si_units: m
+  valid_domain: declared MHD scale domain; QED He-4 remainder stays negative-control
+  inputs:
+  - name: L
+    unit: m
+    provenance_class: Simulated
+  outputs:
+  - name: L_out
+    unit: m
+  assumptions:
+  - Scale bridges are domain checks, not LENR proof.
+  free_or_fitted_parameters: []
+  lean_declaration:
+  - LenrFormal.ScaleQED.formulaClaimed
+  - LenrFormal.ScaleQED.nuclear_ha_not_claimed
+  python_code_symbols:
+  - path: LENR_SIM_APP_v2/backend/app/physics_engine/mhd/multiscale_bridge.py
+    symbol: MultiscaleBridge
+  dimensional_rule:
+    output: L_out
+    expression: L
+  disagreements: []
+  model_fidelity: core_pilot
+  empirical_support: not_a_closure_claim
+  source_domain_limits:
+  - declared MHD scale domain; QED He-4 remainder stays negative-control
+  author_equations_vs_simulator_approximations: []
+  equation_citations:
+  - model_assumption_mhd_domain
+  identifiability_warnings: []

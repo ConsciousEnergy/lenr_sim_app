@@ -51,3 +51,89 @@ lean_decls:
   - "LenrFormal.CalorimetrySignificance.lab_ask_proxies_do_not_discharge_eq_open"
   - "LenrFormal.CalorimetrySignificance.all_lab_asks_met_with_dual_kasagi_do_not_discharge"
 notes: "AX honesty (BDS-344/BDS-346/BDS-348/BDS-360/BDS-362/BDS-375): Miles + Celani instrument_precision and McKubre instrument_floor EMP rows are not discovery-grade. BDS-362 binds nonempty citations + verified pairing + non-seed as required DiscoveryGradeAnalytics conjuncts (Lean↔Python cite refuse); empty citations / unverified pairing / seed-scale Q alone block discovery underwriting; cite-gated DiscoveryGradeAnalytics still ⇏ EQ-OPEN-YIELD-01. Even dual Kasagi NiCu + Ni cleared analytics flags (corpus 2/26) do not set lenr_proved. BDS-346 binds DiscoveryGradeAnalytics ⇏ any of Q1–Q5 under open witnesses. BDS-348 binds LabAskProxies ⇏ EQ-OPEN discharge / lenr_proved. BDS-375 binds planned lenr-ara-daq-sample-v1 ingest ⇏ EQ-OPEN discharge. Soft chip analytics_gates_clear ≠ scientific ≥5σ discharge. Complements EQ-BBL-HEAT-NC-01 / EMP UX / OpenObligations."
+family: calorimetry
+fidelity_class: E3
+model_spec:
+  equation: \neg\mathrm{citationsNonempty}\lor\neg\mathrm{pairingVerified}\lor\mathrm{seedScale}\lor\mathrm{instrumentPrecision}\lor\mathrm{instrumentFloor}\Rightarrow\neg\,\mathrm{DiscoveryGradeAnalytics};\quad
+    \mathrm{DiscoveryGradeAnalytics}\nRightarrow q5IntegratedYieldClosed;\quad \mathrm{DiscoveryGradeAnalytics}^{\times
+    2}\nRightarrow\mathrm{lenrProved};\quad \mathrm{DiscoveryGradeAnalytics}\nRightarrow\bigwedge_{i=1}^{5}\neg
+    Q_i;\quad \mathrm{LabAskProxies}^{\wedge 5}\nRightarrow\mathrm{EQ\text{-}OPEN}\,\mathrm{discharge}
+  symbols:
+    DiscoveryGradeAnalytics: BDS-302 analytics flag (cite-gated + nonempty citations + pairing + non-seed
+      + S≥5)
+    citationsNonempty: moe_citation_keys nonempty (refuse fabricated lab uncertainty)
+    pairingVerified: moe_sigma_q_pairing_verified / same-results Q↔σ envelope
+    seedScale: simulation seed-scale Q (not measured peak)
+    instrumentPrecision: literature_reported_instrument_precision MoE provenance
+    instrumentFloor: literature_reported_instrument_floor MoE provenance
+    LabAskProxies: NEXT_LAB_MOE_TARGETS Bool proxies (ask receipt ≠ discharge)
+    labAskMetIsEqOpenDischarge: lab-ask met never equals EQ-OPEN / scientific discharge
+    daqSampleIngestPlannedNotAttested: lenr-ara-daq-sample-v1 ingest stays planned (non-attested)
+    daqSamplePlannedIsEqOpenDischarge: planned DAQ sample never equals EQ-OPEN / scientific discharge
+    lenrProved: global nature-proof token (stays false)
+    q5IntegratedYieldClosed: EQ-OPEN-YIELD-01 integrated-yield closure predicate
+    softChipIsScientificDischarge: UI soft chip never equals scientific ≥5σ / EQ-OPEN discharge
+  si_units: dimensionless (honesty / non-closure)
+  valid_domain: positive sigma_Q; signed residual Q / sigma_Q
+  inputs:
+  - name: Q_excess
+    unit: W
+    provenance_class: Measured
+  - name: sigma_Q
+    unit: W
+    provenance_class: Measured
+  outputs:
+  - name: S_heat
+    unit: '1'
+  assumptions:
+  - Discovery-grade arithmetic still requires provenance, citations, pairing, and non-seed Q.
+  free_or_fitted_parameters:
+  - exploratory SNR 3
+  - discovery bar 5 sigma
+  lean_declaration:
+  - LenrFormal.CalorimetrySignificance.MoeProvenance
+  - LenrFormal.CalorimetrySignificance.DiscoveryGradeAnalytics
+  - LenrFormal.CalorimetrySignificance.miles_exploratory_not_discovery_grade
+  - LenrFormal.CalorimetrySignificance.celani_exploratory_not_discovery_grade
+  - LenrFormal.CalorimetrySignificance.instrument_floor_not_discovery_eligible
+  - LenrFormal.CalorimetrySignificance.mckubre_instrument_floor_not_discovery_grade
+  - LenrFormal.CalorimetrySignificance.empty_citations_not_discovery_grade
+  - LenrFormal.CalorimetrySignificance.unverified_pairing_not_discovery_grade
+  - LenrFormal.CalorimetrySignificance.seed_scale_q_not_discovery_grade
+  - LenrFormal.CalorimetrySignificance.discovery_grade_analytics_does_not_prove_lenr
+  - LenrFormal.CalorimetrySignificance.high_s_heat_does_not_close_q5
+  - LenrFormal.CalorimetrySignificance.cite_gated_discovery_does_not_underwrite_q5_closure
+  - LenrFormal.CalorimetrySignificance.dual_kasagi_analytics_does_not_close_eq_open_or_lenr
+  - LenrFormal.CalorimetrySignificance.discovery_grade_analytics_does_not_close_any_eq_open
+  - LenrFormal.CalorimetrySignificance.dual_kasagi_analytics_does_not_close_any_eq_open_or_lenr
+  - LenrFormal.CalorimetrySignificance.soft_chip_not_scientific_discharge
+  - LenrFormal.CalorimetrySignificance.LabAskProxies
+  - LenrFormal.CalorimetrySignificance.lab_ask_met_is_not_eq_open_discharge
+  - LenrFormal.CalorimetrySignificance.daq_sample_ingest_is_planned_not_attested
+  - LenrFormal.CalorimetrySignificance.daq_sample_planned_is_not_eq_open_discharge
+  - LenrFormal.CalorimetrySignificance.lab_ask_proxies_do_not_discharge_eq_open
+  - LenrFormal.CalorimetrySignificance.all_lab_asks_met_with_dual_kasagi_do_not_discharge
+  python_code_symbols:
+  - path: LENR_SIM_APP_v2/backend/app/physics_engine/calorimetry_significance.py
+    symbol: s_heat
+  - path: LENR_SIM_APP_v2/backend/app/physics_engine/discovery_grade_gap.py
+    symbol: discovery_grade_gap_bookkeeping
+  dimensional_rule:
+    output: S_heat
+    expression: Q_excess / sigma_Q
+  disagreements:
+  - Study lineage and signed residuals are not fully formalized.
+  model_fidelity: core_pilot
+  empirical_support: not_a_closure_claim
+  source_domain_limits:
+  - positive sigma_Q; signed residual Q / sigma_Q
+  author_equations_vs_simulator_approximations:
+  - Study lineage and signed residuals are not fully formalized.
+  equation_citations:
+  - miles1993
+  - miles_calorimetric_error_followon
+  - celani2019
+  - kasagi2026
+  identifiability_warnings:
+  - exploratory SNR 3
+  - discovery bar 5 sigma

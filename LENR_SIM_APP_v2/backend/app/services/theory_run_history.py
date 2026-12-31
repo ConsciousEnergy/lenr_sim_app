@@ -17,6 +17,7 @@ from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.models.database_models import TheoryRun
+from app.physics_engine.theory_group_selection import UNCALIBRATED_SCALING_IDS
 from app.services.simulation_persistence import DISCLAIMER, SOURCE_CAMPAIGN
 
 HISTORY_SCHEMA = "lenr-theory-run-history-v1"
@@ -41,7 +42,8 @@ def empty_theory_run_history() -> Dict[str, Any]:
         "curated_edge_strength_unchanged": True,
         "disclaimer": DISCLAIMER,
         "skip_sensitivity_note": (
-            "Persisted parameter_sensitivity is 0.5 unless live scores are computed."
+            "Persisted parameter sensitivity is not computed. "
+            "The stored 0.5 is a neutral placeholder, not a measured sensitivity."
         ),
         "n_runs": 0,
         "n_theories": 0,
@@ -99,6 +101,7 @@ async def aggregate_theory_run_history(
             "sum_confidence": 0.0,
             "values": [],
             "claim_tiers": [],
+            "sensitivity_statuses": [],
             **{f"sum_{key}": 0.0 for key in _SUBSCORE_KEYS},
         }
     )
@@ -122,6 +125,9 @@ async def aggregate_theory_run_history(
             claim_tier = rec.get("claim_tier")
             if claim_tier:
                 bucket["claim_tiers"].append(str(claim_tier))
+            sensitivity_status = rec.get("parameter_sensitivity_status")
+            if sensitivity_status:
+                bucket["sensitivity_statuses"].append(str(sensitivity_status))
             for key in _SUBSCORE_KEYS:
                 bucket[f"sum_{key}"] += float(rec.get(key) or 0.0)
 
@@ -135,21 +141,42 @@ async def aggregate_theory_run_history(
                 set(bucket["claim_tiers"]),
                 key=bucket["claim_tiers"].count,
             )
+        uncalibrated = theory_id in UNCALIBRATED_SCALING_IDS
+        # Runs stored before the D17 exclusion must not keep score credit.
+        spread_lo = 0.0 if uncalibrated else _percentile(values, 2.5)
+        spread_hi = 0.0 if uncalibrated else _percentile(values, 97.5)
         entry = {
             "n": int(bucket["n"]),
-            "mean_score": bucket["sum_score"] / n,
-            "mean_final_score": bucket["sum_score"] / n,
+            "mean_score": 0.0 if uncalibrated else bucket["sum_score"] / n,
+            "mean_final_score": 0.0 if uncalibrated else bucket["sum_score"] / n,
+            "scoring_status": (
+                "uncalibrated_not_scored" if uncalibrated else "scored"
+            ),
             "mean_weighted_score": bucket["sum_weighted"] / n,
             "mean_enhancement": bucket["sum_enhancement"] / n,
             "mean_confidence": bucket["sum_confidence"] / n,
             "claim_tier": claim_tier,
-            "ci_lo": _percentile(values, 2.5),
-            "ci_hi": _percentile(values, 97.5),
+            "ci_lo": spread_lo,
+            "ci_hi": spread_hi,
             "ci_method": "percentile_2.5_97.5",
+            "spread_lo": spread_lo,
+            "spread_hi": spread_hi,
+            "interval_kind": "spread_across_runs",
+            "interval_label": "Spread across stored runs (not a confidence interval)",
+            "mean_parameter_sensitivity_status": (
+                "computed"
+                if not uncalibrated
+                and bucket["sensitivity_statuses"]
+                and all(item == "computed" for item in bucket["sensitivity_statuses"])
+                else "not_computed"
+            ),
             "score_formula": "five_factor_gm_x_claim_tier",
         }
         for key in _SUBSCORE_KEYS:
             entry[f"mean_{key}"] = bucket[f"sum_{key}"] / n
+        if uncalibrated:
+            entry.update({f"mean_{key}": 0.0 for key in _SUBSCORE_KEYS})
+            entry["mean_parameter_sensitivity"] = 0.5
         per_theory[theory_id] = entry
 
     ranked_theory_ids = sorted(
@@ -167,7 +194,8 @@ async def aggregate_theory_run_history(
         "curated_edge_strength_unchanged": True,
         "disclaimer": DISCLAIMER,
         "skip_sensitivity_note": (
-            "Persisted parameter_sensitivity is 0.5 unless live scores are computed."
+            "Persisted parameter sensitivity is not computed. "
+            "The stored 0.5 is a neutral placeholder, not a measured sensitivity."
         ),
         "n_runs": len(runs),
         "n_theories": len(per_theory),

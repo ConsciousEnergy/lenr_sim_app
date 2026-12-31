@@ -18,13 +18,13 @@ import {
   Typography,
 } from '@mui/material';
 import {
-  CORPUS_MOE_COVERAGE,
   DAQ_SAMPLE_PROVENANCE,
   EMP_EXPLORATORY_WHY_NOT_DISCOVERY,
   NEXT_LAB_MOE_TARGETS,
   REFUSED_FABRICATED_MOE_CAMPAIGNS,
 } from '../../config/unifiedTheoryScienceEvidence';
 import { CLAIM_TIERS } from '../../utils/theoryGovernance';
+import useLiteratureCorpusMoeCoverage from '../../hooks/useLiteratureCorpusMoeCoverage';
 
 /** Claim-tier chip beside quantitative EMP / lab-target claims (optics only). */
 function ClaimTierChip({ tier, testId }) {
@@ -51,7 +51,7 @@ function ClaimTierChip({ tier, testId }) {
 export default function EmpExploratoryWhyNotDiscovery({
   testIdPrefix = 'emp-why-not',
 }) {
-  const coverage = CORPUS_MOE_COVERAGE;
+  const { coverage } = useLiteratureCorpusMoeCoverage();
   const rows = EMP_EXPLORATORY_WHY_NOT_DISCOVERY;
 
   return (

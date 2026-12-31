@@ -1,7 +1,8 @@
 # Physics maturity ledger — v0.3.7-beta (+ v0.3.8 fidelity axes)
 
 **Narrative source of truth.** Machine twin: [`physics_maturity_ledger.json`](./physics_maturity_ledger.json).  
-**Hard line:** Lean / algebra proving non-closure or bounds ≠ proving LENR in nature (`lenr_proved: false`).
+**Hard line:** Lean / algebra proving non-closure or bounds ≠ proving LENR in nature (`lenr_proved: false`).  
+**Current status (2026-12-30):** companion markers stay **`0.4.4-beta`**. `lenr_proved` stays false. All five `EQ-OPEN-*` rows stay OPEN. The v0.4.4 closeout did not raise a claim tier and did not edit the JSON/YAML ledger twins. Historical review notes below that recorded markers `0.4.3-beta` stay as the record of those trains.
 
 **Closure runway (draft only):** what would later discharge or falsify each
 `EQ-OPEN-*` — rows stay **OPEN** — see
@@ -94,7 +95,7 @@ Verification of the constants these items lean on is in
 Those rows are marked **WOLFRAM PENDING**: only a local CODATA recomputation was
 possible, and one listing constant (`fmrev` = 4.77e4) differs from it by −0.45%.
 
-Hard locks: markers **`0.4.3-beta`**; `lenr_proved` false; all five `EQ-OPEN-*` OPEN; no claim tier raised; RH / theta never into scoring.
+Hard locks at that train: markers **`0.4.3-beta`**; `lenr_proved` false; all five `EQ-OPEN-*` OPEN; no claim tier raised; RH / theta never into scoring.
 
 ## Review 06/07 densify (tip-`dev` #638–#647; display honesty only)
 
@@ -107,4 +108,6 @@ tier and no JSON/YAML twin field changed. Nothing here is a new physics result.
 | ENG-RP-KM-01 (pressure) | Opt-in enhancement pressure choice `lenr-enhancement-pressure-choice-v1`: `reporting_proxy` (default) or `gas_law` (#639). Opt-in engine-only zero-drive diagnostic comparing no field, shipped E0 = 1e8 V/m (about 44,270.94 Pa Maxwell stress) and a hypothetical rebalanced gas inventory; the field scaling, sign and vacuum permittivity are code assumptions (#638). | No default numeric change. The 0.1 bar API floor stays. The diagnostic is not a prediction about any device. |
 | Display and export honesty (no engine row) | One shared stored-sample clock (#641); Illustration vs Inspect toggle (#642); completed runs frozen under a run ID (#643); preview/fallback output labelled and kept out of scientific exports (#644); CSV quoting and "unavailable" instead of 0 (#645); engine-driven chart titles, µs axis and "simulated, not laboratory" badges (#646); Export menu, blank-capture refusal, mobile layout and a11y wording (#647). | Wording, layout and file-naming only. Companion-software output stays model output, never an observation. |
 
-Hard locks: markers **`0.4.3-beta`**; `lenr_proved` false; all five `EQ-OPEN-*` OPEN; no claim tier raised; RH / theta never into scoring.
+Hard locks at that train: markers **`0.4.3-beta`**; `lenr_proved` false; all five `EQ-OPEN-*` OPEN; no claim tier raised; RH / theta never into scoring.
+
+Current hard locks (2026-12-30): markers **`0.4.4-beta`**; `lenr_proved` false; all five `EQ-OPEN-*` OPEN; no claim tier raised; RH / theta never into scoring.

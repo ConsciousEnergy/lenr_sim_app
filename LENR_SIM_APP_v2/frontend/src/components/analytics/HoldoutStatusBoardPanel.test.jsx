@@ -23,6 +23,9 @@ describe('HoldoutStatusBoardPanel', () => {
       'computable holdout: 0',
     );
     expect(screen.getByTestId('holdout-status-board-n-rows')).toHaveTextContent('rows: 19');
+    expect(screen.getByTestId('holdout-status-board-n-studies')).toHaveTextContent(
+      'holdout studies: 4',
+    );
     expect(screen.getByTestId('holdout-status-board-source')).toHaveTextContent('spa_freeze');
     expect(screen.getByTestId('holdout-status-board-honesty')).toHaveTextContent(
       /not a null result about nature/i,

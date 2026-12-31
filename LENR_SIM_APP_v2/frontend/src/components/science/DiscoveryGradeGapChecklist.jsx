@@ -1,9 +1,9 @@
 /**
  * Cite-gated ≥5σ missing-requirements checklist (BDS-302 / BDS-330).
  * Surfaces quantitative distance + corpus MoE coverage; never claims discovery.
- * Optional `corpusMoeCoverage` lets Analytics §5B pass live
+ * Optional `corpusMoeCoverage` lets Analytics §5B and Theory Paper pass live
  * GET /api/analytics/literature-corpus-moe-coverage counts; SPA freeze remains
- * the default for Theory Paper and offline callers.
+ * the default for offline callers.
  */
 import React from 'react';
 import {

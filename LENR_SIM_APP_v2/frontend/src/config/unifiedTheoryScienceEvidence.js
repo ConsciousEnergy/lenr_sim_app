@@ -752,7 +752,7 @@ export const CAMPAIGN_EVIDENCE = Object.freeze({
   title: 'Campaign / reviewer-pack evidence',
   preset: 'cavitation_collapse',
   pack_path:
-    'LENR_SIM_APP_v2/datasets/reviewer_packs/cavitation_collapse_campaign/',
+    'LENR_SIM_APP_v2/datasets/reviewer_packs/cavitation_collapse_campaign.v044/',
   simulation_evidence_path:
     'LENR_SIM_APP_v2/docs/v0.3.7-beta/paper/simulation_evidence.json',
   /** Mirrors simulation_evidence.json paper_revision (Review 03/07 honesty sync 2026-12-18). */
@@ -791,8 +791,9 @@ export const CAMPAIGN_EVIDENCE = Object.freeze({
     'toward ≥5σ discovery or EQ-OPEN discharge.',
   /** Theory-score bins from pack manifest — not lab corroboration counts (BDS-334 P2). */
   claim_tier_histogram: Object.freeze({
-    speculative_exploratory: 528,
-    empirical_lenr_correlation: 44,
+    speculative_exploratory: 594,
+    established_reference: 44,
+    empirical_lenr_correlation: 22,
   }),
   claim_tier_histogram_note:
     'Pack claim_tier_histogram EMP counts are theory-score bins on model rows — not lab ' +
@@ -977,7 +978,10 @@ export const FORMALIZATION_STATUS = Object.freeze({
     'bar at 5σ; EQ-HEAT-SIG-NC-01 proves DiscoveryGradeAnalytics never closes any of Q1–Q5 ' +
     '(MEV/RAD/RATE/EC/YIELD) under open witnesses, and high arithmetic S_heat alone never ' +
     'closes Q5. EQ-BBL-NR-01 / EQ-BBL-RP-DOM-01 are honesty / domain locks — not nature proofs. ' +
-    'EQ-RATE-CAP-GAP-01 marks SPEC-input gaps, not channel evidence.',
+    'EQ-RATE-CAP-GAP-01 marks SPEC-input gaps, not channel evidence. ' +
+    'On 2026-12-30 the companion train is 0.4.4-beta. Shared E1–E3 equivalence ' +
+    'tables and Lean/Python repairs are consistency checks only. They do not ' +
+    'prove LENR, do not close any EQ-OPEN-* obligation, and do not raise a claim tier.',
   items: Object.freeze([
     {
       id: 'EQ-BBL-LIM-01',

@@ -13,3 +13,42 @@ lean_target: "LenrFormal.WhenHow"
 lean_decls:
   - "LenrFormal.WhenHow.dutyCycleYield"
 notes: "Integrated-yield duty-cycle bookkeeping."
+family: working_hypothesis
+fidelity_class: E1
+model_spec:
+  equation: t_{\mathrm{duty}} = t_{\mathrm{total}} \cdot f_{\mathrm{duty}}
+  symbols:
+    f_duty: duty fraction in [0,1]
+  si_units: s
+  valid_domain: working-hypothesis bookkeeping; does not close EQ-OPEN rows
+  inputs:
+  - name: S
+    unit: '1'
+    provenance_class: Simulated
+  outputs:
+  - name: P_N
+    unit: '1'
+  assumptions:
+  - Working-hypothesis bounds are honesty locks.
+  free_or_fitted_parameters:
+  - Huang-Rhys S
+  - Dicke volume
+  lean_declaration:
+  - LenrFormal.WhenHow.dutyCycleYield
+  python_code_symbols:
+  - path: LENR_SIM_APP_v2/backend/app/physics_engine/open_questions.py
+    symbol: build_open_questions
+  dimensional_rule:
+    output: P_N
+    expression: '1'
+  disagreements: []
+  model_fidelity: core_pilot
+  empirical_support: not_a_closure_claim
+  source_domain_limits:
+  - working-hypothesis bookkeeping; does not close EQ-OPEN rows
+  author_equations_vs_simulator_approximations: []
+  equation_citations:
+  - paper_5A_5
+  identifiability_warnings:
+  - Huang-Rhys S
+  - Dicke volume

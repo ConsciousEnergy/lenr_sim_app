@@ -20,3 +20,46 @@ lean_decls:
   - "LenrFormal.PoissonSchrodinger.lenr_proved_false"
   - "LenrFormal.PoissonSchrodinger.public_beta_false_implies_not_true"
 notes: "Honesty invariant for aspirational FEM/PS. Research code in-repo ≠ VPS deployment. Does not close EQ-OPEN-*."
+family: poisson_schrodinger
+fidelity_class: E4
+model_spec:
+  equation: publicBetaDeployed = false; lenrProved = false
+  symbols:
+    publicBetaDeployed: whether COMSOL-class / PS continuum solvers run on public beta
+    lenrProved: nature-proof token (must remain false)
+  si_units: boolean honesty flags
+  valid_domain: aspirational continuum sketch; not deployed
+  inputs:
+  - name: rho
+    unit: C/m^3
+    provenance_class: Unknown
+  - name: eps
+    unit: F/m
+    provenance_class: Unknown
+  outputs:
+  - name: residual
+    unit: '1'
+  assumptions:
+  - Poisson-Schrodinger rows are paper-only.
+  free_or_fitted_parameters: []
+  lean_declaration:
+  - LenrFormal.PoissonSchrodinger.publicBetaDeployed
+  - LenrFormal.PoissonSchrodinger.lenrProved
+  - LenrFormal.PoissonSchrodinger.not_public_beta_deployed
+  - LenrFormal.PoissonSchrodinger.lenr_proved_false
+  - LenrFormal.PoissonSchrodinger.public_beta_false_implies_not_true
+  python_code_symbols: []
+  dimensional_rule:
+    output: residual
+    expression: '1'
+  disagreements:
+  - No production Python implementation.
+  model_fidelity: declared_gap
+  empirical_support: not_a_closure_claim
+  source_domain_limits:
+  - aspirational continuum sketch; not deployed
+  author_equations_vs_simulator_approximations:
+  - No production Python implementation.
+  equation_citations:
+  - model_assumption_poisson_schrodinger
+  identifiability_warnings: []

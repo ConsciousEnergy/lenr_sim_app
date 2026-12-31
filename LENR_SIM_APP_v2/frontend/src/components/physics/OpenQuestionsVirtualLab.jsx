@@ -444,12 +444,30 @@ function WhenHowRow({ occurrence, when, how }) {
           data-testid="occurrence-anchored-chip"
         />
       )}
-      {when?.threshold_crossed != null && (
+      {when?.heat_bound_verdict && (
         <Chip
-          label={when.threshold_crossed ? 'Threshold crossed' : 'Threshold not crossed'}
-          color={when.threshold_crossed ? 'success' : 'warning'}
+          label={
+            when.heat_bound_verdict === 'cannot_meet'
+              ? 'Heat bound cannot meet target'
+              : when.heat_bound_verdict === 'inconclusive'
+                ? 'Heat bound inconclusive'
+                : when.heat_bound_verdict === 'withheld'
+                  ? 'Heat bound withheld'
+                  : `Heat bound ${when.heat_bound_verdict}`
+          }
+          color={when.heat_bound_verdict === 'cannot_meet' ? 'warning' : 'default'}
           size="small"
           sx={{ mr: 1, mb: 1 }}
+          data-testid="heat-bound-verdict-chip"
+        />
+      )}
+      {!when?.heat_bound_verdict && when?.threshold_crossed != null && (
+        <Chip
+          label={when.threshold_crossed ? 'Rate floor crossed' : 'Rate floor not crossed'}
+          color="default"
+          size="small"
+          sx={{ mr: 1, mb: 1 }}
+          data-testid="rate-floor-chip"
         />
       )}
       {when?.stimulation_active && (
@@ -491,6 +509,11 @@ function WhenHowRow({ occurrence, when, how }) {
       {when?.R_mode_per_m3_s == null && when?.heat_bound_verdict === 'withheld' && (
         <Typography variant="caption" color="text.secondary" display="block" data-testid="heat-rate-unavailable">
           Selected rate unavailable. Heat comparison is withheld; this is not a computed zero.
+        </Typography>
+      )}
+      {when?.nominal_volume_m3 != null && (
+        <Typography variant="caption" color="text.secondary" display="block" data-testid="nominal-volume">
+          Nominal volume used: {Number(when.nominal_volume_m3).toExponential(3)} m³.
         </Typography>
       )}
       {when?.heat_bound_verdict === 'inconclusive' && (
@@ -608,10 +631,25 @@ function PaperBenchmarkPanel({
           />
           <TextField
             size="small"
+            type="number"
             label="Drive cycles"
             value={basis?.duration ?? ''}
             onChange={(event) => onBasisChange({ ...basis, duration: event.target.value })}
-            inputProps={{ 'data-testid': 'time-basis-duration' }}
+            inputProps={{
+              'data-testid': 'time-basis-duration',
+              min: 1,
+              max: 10,
+              step: 1,
+            }}
+            error={Boolean(
+              basis?.duration
+              && !/^\s*\d+\s*$/.test(String(basis.duration)),
+            )}
+            helperText={
+              basis?.duration && !/^\s*\d+\s*$/.test(String(basis.duration))
+                ? 'Drive cycles must be a whole number from 1 to 10.'
+                : 'Whole number from 1 to 10.'
+            }
           />
           {onRecompute && (
             <Button size="small" variant="outlined" onClick={onRecompute} data-testid="recompute-expected-events">
@@ -787,6 +825,15 @@ export default function OpenQuestionsVirtualLab({
       <QuestionRow title="Q2 Radiation suppression" block={oq.q_radiation} />
       <QuestionRow title="Q3 Statistical feasibility" block={oq.q_statistical}>
         <RateGateHonesty underwrite={oq.q_statistical?.affirmative_underwrite} />
+        <Typography variant="caption" color="text.secondary" display="block" data-testid="q3-scenario-basis">
+          Q3 uses the named 23.8 MeV helium-4 scenario
+          {oq.when?.helium4_scenario_q_mev != null
+            ? ` (Q = ${Number(oq.when.helium4_scenario_q_mev).toFixed(1)} MeV)`
+            : ''}
+          . That scenario is not the selected-branch heat ledger
+          {oq.when?.duty_applied_once === false ? '' : ', and duty is not reapplied inside the Q3 scenario rate'}
+          .
+        </Typography>
       </QuestionRow>
       <QuestionRow title="Q4 Electron capture" block={oq.q_electron_capture} dimmed>
         <ElectronCaptureDetails block={oq.q_electron_capture} />

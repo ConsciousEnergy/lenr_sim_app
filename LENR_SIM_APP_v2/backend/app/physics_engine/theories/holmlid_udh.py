@@ -21,8 +21,8 @@ from app.physics_engine.theory_protocol import TheoryContribution, TheoryMetadat
 logger = logging.getLogger(__name__)
 
 _PRIMARY = [
-    "Holmlid L. (2013) arXiv:1302.2781 — Direct observation of particles >10 MeV/u from ultra-dense deuterium",
-    "Holmlid L. (2015) arXiv:1508.01332 — Neutral multi-MeV/u particles from laser-induced processes in D(0)",
+    "Holmlid L. (2013) arXiv:1302.2781 — Direct observation of particles >10 MeV/u from ultra-dense deuterium — holmlid2013",
+    "Holmlid L. (2015) arXiv:1508.01332 — Neutral multi-MeV/u particles from laser-induced processes in D(0) — holmlid2015",
 ]
 
 

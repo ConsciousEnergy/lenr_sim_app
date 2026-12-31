@@ -34,7 +34,12 @@ from typing import Any, Dict, Optional
 from scipy import constants as const
 
 from app.physics_engine.theory_protocol import TheoryContribution, TheoryMetadata
-from app.physics_engine.constants import MAX_ENHANCEMENT_FACTOR
+from app.physics_engine.gamow_log import (
+    display_enhancement,
+    linear_gamow_probability,
+    log10_gamow_probability,
+    stamp_observables,
+)
 
 logger = logging.getLogger(__name__)
 
@@ -160,17 +165,18 @@ class IwamuraTransmutationTheory:
         # Tunnelling through screened barrier
         mu = MD * Z_target * MP / (MD + Z_target * MP)  # reduced mass (approx)
         eta = Z_target * ALPHA * math.sqrt(mu * C**2 / (2.0 * max(E_thermal, 1e-30)))
-        eta = min(eta, 250.0)
-        P_tunnel = math.exp(-2.0 * math.pi * eta)
+        gamow_exponent = 2.0 * math.pi * eta
+        P_tunnel, p_status = linear_gamow_probability(gamow_exponent)
 
         # Multi-body concentration factor: (n_D / n_ref)^n_deuterons
         n_ref = 6.8e28  # reference D density
         conc_factor = (n_D_local / max(n_ref, 1.0))**min(n_deuterons, 4)
         conc_factor = min(conc_factor, 1e20)
 
-        # Enhancement
-        enhancement = max(1.0, conc_factor * 1e6)  # CaO concentration effect
-        enhancement = min(enhancement, MAX_ENHANCEMENT_FACTOR)
+        # D17: conc_factor * 1e6 is an uncalibrated model assumption.
+        raw_enhancement = max(1.0, conc_factor * 1e6)
+        cap = display_enhancement(raw_enhancement)
+        enhancement = cap["enhancement_factor"]
 
         # Transmutation rate estimate
         sigma_nuclear = 1e-28  # 1 barn (rough nuclear cross-section)
@@ -188,7 +194,7 @@ class IwamuraTransmutationTheory:
             enhancement_factor=enhancement,
             reaction_rate_modifier=enhancement,
             energy_output_watts=0.0,
-            observables={
+            observables=stamp_observables({
                 "target_Z": Z_target,
                 "product_Z": rxn["product_Z"],
                 "product_name": 0.0,  # numeric only
@@ -197,14 +203,20 @@ class IwamuraTransmutationTheory:
                 "n_D_local_per_m3": n_D_local,
                 "V_coulomb_screened_eV": V_screened_eV,
                 "V_coulomb_bare_eV": V_coulomb_eV,
+                "eta": eta,
+                "gamow_exponent": gamow_exponent,
                 "P_tunnel": P_tunnel,
+                "log10_P_tunnel": log10_gamow_probability(gamow_exponent),
+                "P_tunnel_status": p_status,
                 "concentration_factor": conc_factor,
+                "uncalibrated_scaling": 1.0,
+                "scaling_is_model_assumption": 1.0,
                 "transmutation_rate_per_m2_s": rate_per_m2,
                 "product_He4": 0.0,
                 "product_neutrons": 0.0,
                 "product_gamma": 0.0,
                 "product_transmutation": 1.0,
-            },
+            }, cap),
             parameters_used={
                 "temperature": T,
                 "loading_ratio": loading,
@@ -216,10 +228,16 @@ class IwamuraTransmutationTheory:
             is_applicable=True,
             confidence=confidence,
             references=[
-                "Iwamura Y. et al. (2002) Jpn. J. Appl. Phys. 41, 4642",
-                "Iwamura Y. et al. (2004) Proc. ICCF-11, 339",
-                "Higashizono Y. et al. (2009) Proc. ICCF-15, 435",
+                "Iwamura Y. et al. (2002) Jpn. J. Appl. Phys. 41, 4642 — iwamura2002",
+                "Iwamura Y. et al. (2004) Proc. ICCF-11, 339 — iwamura2004",
+                "Higashizono Y. et al. (2009) Proc. ICCF-15, 435 — higashizono2009",
             ],
+            provenance={
+                "uncalibrated_scaling": True,
+                "scaling_kind": "model_assumption",
+                "scaling_rule": "conc_factor * 1e6",
+                "primary_composition": False,
+            },
         )
 
     def get_metadata(self) -> TheoryMetadata:
@@ -229,8 +247,8 @@ class IwamuraTransmutationTheory:
             description=self.description,
             configurable_parameters=self.configurable_parameters,
             references=[
-                "Iwamura Y. et al. (2002) Jpn. J. Appl. Phys. 41, 4642",
-                "Iwamura Y. et al. (2004) Proc. ICCF-11, 339",
+                "Iwamura Y. et al. (2002) Jpn. J. Appl. Phys. 41, 4642 — iwamura2002",
+                "Iwamura Y. et al. (2004) Proc. ICCF-11, 339 — iwamura2004",
             ],
             category="mechanism",
         )

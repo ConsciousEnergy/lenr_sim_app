@@ -18,3 +18,40 @@ lean_decls:
   - "LenrFormal.OpenObligations.q1MeVEnergyGapClosed"
   - "LenrFormal.OpenObligations.positive_remainder_implies_q1_not_closed"
 notes: "This obligation remains open. Named Hagelstein/Dicke/BEC hypotheses in OpenQuestionBounds are labels, not theorems. There is no proof of occurrence. Affirmative would-close-if densification lives in companion EQ-OPEN-AFFIRM-01 (Q1AffirmativeUnderwrite: remainder=0 AND constrained matrix+occupation; legacy q1WouldCloseIf alone is not Eligible). EQ-MEV-MATRIX-NC-01 (BDS-396) densifies that WH / phonon→nuclear channel labels and unconstrained |M|² / Bernoulli occupation never inhabit ConstrainedMevMatrixDischarge (WorkingHypothesis; distinct from EQ-MEV-LABEL-NC-01). EQ-MEV-COLLAPSE-NC-01 (BDS-401) densifies that collapse / bubble / ENC hydro heat never inhabit MevRemainderAllocatorDischarge (MeVRemainderCaps; ≠ LABEL / ≠ MATRIX). BOUNDED companion EQ-WH-MEV-CAP-01 (MeVRemainderCaps): positive remainder floor under engine caps; collapse/ENC hydro allocate none of the remainder."
+family: open_obligations_stubs
+fidelity_class: E1
+model_spec:
+  equation: Q_1\text{ closed} \iff E_{\mathrm{open\ remainder}} = 0
+  symbols:
+    E_open_remainder: unallocated nuclear-scale energy remainder
+  si_units: integer-scaled energy
+  valid_domain: honesty and non-closure; EQ-OPEN rows stay OPEN
+  inputs:
+  - name: flag
+    unit: '1'
+    provenance_class: Simulated
+  outputs:
+  - name: open_flag
+    unit: '1'
+  assumptions:
+  - Stub modules invent no wattage and do not flip lenr_proved.
+  free_or_fitted_parameters: []
+  lean_declaration:
+  - LenrFormal.OpenObligations.q1MeVEnergyGapClosed
+  - LenrFormal.OpenObligations.positive_remainder_implies_q1_not_closed
+  python_code_symbols:
+  - path: LENR_SIM_APP_v2/backend/app/physics_engine/open_questions.py
+    symbol: build_open_questions
+  dimensional_rule:
+    output: open_flag
+    expression: '1'
+  disagreements: []
+  model_fidelity: core_pilot
+  empirical_support: not_a_closure_claim
+  source_domain_limits:
+  - honesty and non-closure; EQ-OPEN rows stay OPEN
+  author_equations_vs_simulator_approximations: []
+  equation_citations:
+  - hagelstein2025
+  - paper_5A_1
+  identifiability_warnings: []

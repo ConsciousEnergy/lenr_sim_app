@@ -218,6 +218,11 @@ export function framesToStreamPreview(frames) {
     source: 'bubble_lattice_stream',
   });
 
+  // Stream frames carry each row's screening saturation cell (applied factor
+  // and physical status) but not the peak provenance record. Surface the peak
+  // frame's cell so the preview reports omitted vs applied screening.
+  const peakScreeningCell = peakFrame.enhancement_breakdown?.saturation?.mechanisms?.screening;
+
   const lastIndex = frames.length - 1;
   return {
     source: 'bubble_lattice_stream',
@@ -237,6 +242,23 @@ export function framesToStreamPreview(frames) {
         ?? Math.max(...frames.map((f) => Number(f.temperature_k) || 0)),
       max_pressure_bar: maxPressure?.value
         ?? Math.max(...frames.map((f) => Number(f.pressure_bar) || 0)),
+      ...(peakScreeningCell
+        ? {
+          mechanism_provenance: {
+            screening: {
+              physical_status: peakScreeningCell.physical_status ?? null,
+              physical_enhancement: peakScreeningCell.entered_product
+                ? peakScreeningCell.applied_value ?? null
+                : null,
+              accuracy_licensed: peakScreeningCell.physical_status !== 'omitted_not_licensed',
+              approximation_license: peakScreeningCell.physical_status === 'omitted_not_licensed'
+                ? 'approximation_not_licensed'
+                : 'licensed',
+              provenance_source: 'stream_frame_saturation_cell',
+            },
+          },
+        }
+        : {}),
     },
     stream_preview: {
       label: 'Analytic envelope · live stream preview',

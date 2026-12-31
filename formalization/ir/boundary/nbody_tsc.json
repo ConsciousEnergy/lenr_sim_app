@@ -1,0 +1,74 @@
+{
+  "schema": "lenr-equivalence-table-v1",
+  "model": "nbody_tsc",
+  "family": "nbody_tsc",
+  "equation_ids": [
+    "EQ-3B-MASS-DOM-01",
+    "EQ-3B-SEQ-01",
+    "EQ-COLL-LIN-01",
+    "EQ-NBODY-FGR-01",
+    "EQ-TRAP-DEF-01",
+    "EQ-TRAP-FNUC-01",
+    "EQ-TRAP-SEP-01",
+    "EQ-TRAP-TAU-01",
+    "EQ-TSC-CH-01",
+    "EQ-TSC-GEOM-01",
+    "EQ-TSC-GEOM-02",
+    "EQ-TSC-OCC-01",
+    "EQ-TSC-Q-01",
+    "EQ-TSC-STOP-01"
+  ],
+  "fidelity_classes": [
+    "E3"
+  ],
+  "scale": "family integer identities and honesty predicates",
+  "rounding": "exact for E1; structural predicates for E3",
+  "rows": [
+    {
+      "id": "collective_zero",
+      "kind": "zero",
+      "lean_prop": "LenrFormal.NBody.collective 0 = 0",
+      "python": {
+        "check": "collective",
+        "n": 0,
+        "expected": 0
+      }
+    },
+    {
+      "id": "collective_cap_edge",
+      "kind": "edge",
+      "lean_prop": "LenrFormal.NBody.collective 1000001 = 1000000",
+      "python": {
+        "check": "collective",
+        "n": 1000001,
+        "expected": 1000000
+      }
+    },
+    {
+      "id": "trap_tau_anchor",
+      "kind": "undefined",
+      "lean_prop": "LenrFormal.Constants.trapLifetime_zeptoseconds = 10",
+      "python": {
+        "check": "trap_sep",
+        "expected_pm": 25
+      }
+    },
+    {
+      "id": "q4d_two_qdd",
+      "kind": "interior",
+      "lean_prop": "(2 : Nat) * LenrFormal.Constants.qDD_He4_keV = 47600",
+      "python": {
+        "check": "q4d"
+      }
+    },
+    {
+      "id": "fcc_neq_trap",
+      "kind": "negative",
+      "lean_prop": "LenrFormal.NBody.fcc_dDD_pm \u2260 LenrFormal.NBody.trapSep_pm",
+      "python": {
+        "check": "trap_sep",
+        "expected_pm": 25
+      }
+    }
+  ]
+}

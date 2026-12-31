@@ -1,0 +1,71 @@
+{
+  "schema": "lenr-equivalence-table-v1",
+  "model": "working_hypothesis",
+  "family": "working_hypothesis",
+  "equation_ids": [
+    "EQ-WH-BOUND-01",
+    "EQ-WH-CAP-01",
+    "EQ-WH-DICKE-01",
+    "EQ-WH-DICKE-N-01",
+    "EQ-WH-ENP-01",
+    "EQ-WH-FC-01",
+    "EQ-WH-FLOOR-01",
+    "EQ-WH-NONCLOSE-01",
+    "EQ-WH-NONCLOSE-02",
+    "EQ-WH-PART-01",
+    "EQ-WH-PART-02",
+    "EQ-WH-STOP-01",
+    "EQ-WHEN-THRESH-01",
+    "EQ-MEV-MATRIX-NC-01"
+  ],
+  "fidelity_classes": [
+    "E1",
+    "E3"
+  ],
+  "scale": "family integer identities and honesty predicates",
+  "rounding": "exact for E1; structural predicates for E3",
+  "rows": [
+    {
+      "id": "derived_zero",
+      "kind": "zero",
+      "lean_prop": "LenrFormal.WorkingHypothesis.derivedKeV = 0",
+      "python": {
+        "check": "wh_remainder"
+      }
+    },
+    {
+      "id": "remainder_positive_edge",
+      "kind": "edge",
+      "lean_prop": "0 < LenrFormal.WorkingHypothesis.openRemainderKeV",
+      "python": {
+        "check": "wh_remainder"
+      }
+    },
+    {
+      "id": "q1_undefined_closure",
+      "kind": "undefined",
+      "lean_prop": "LenrFormal.WorkingHypothesis.openRemainderKeV \u2260 0",
+      "python": {
+        "check": "eq_open",
+        "equation_id": "EQ-OPEN-MEV-01"
+      }
+    },
+    {
+      "id": "two_alpha_q",
+      "kind": "interior",
+      "lean_prop": "(2 : Nat) * LenrFormal.WorkingHypothesis.alphaKeV = 47600",
+      "python": {
+        "check": "q4d"
+      }
+    },
+    {
+      "id": "naive_gn_does_not_close",
+      "kind": "negative",
+      "lean_prop": "LenrFormal.Phonon.naiveGNLog10Milli LenrFormal.Phonon.defaultLog10gMilli LenrFormal.Phonon.phononOrderN < -100000",
+      "python": {
+        "check": "phonon_naive",
+        "omega_hz": 10000000000000.0
+      }
+    }
+  ]
+}

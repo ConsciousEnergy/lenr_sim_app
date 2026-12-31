@@ -179,9 +179,9 @@ class CoherentQEDTheory:
             is_applicable=True,
             confidence=confidence,
             references=[
-                "Del Giudice & Preparata (1998), J. Biol. Phys. 24, 121-137",
-                "Preparata G. (1995) QED Coherence in Matter, World Scientific",
-                "Del Giudice E. et al. (2005), Electromagnetic Biology and Medicine",
+                "Del Giudice & Preparata (1998), J. Biol. Phys. 24, 121-137 — delgiudice1998",
+                "Preparata G. (1995) QED Coherence in Matter, World Scientific — preparata1995",
+                "Del Giudice E. et al. (2005), Electromagnetic Biology and Medicine — delgiudice2005",
             ],
         )
 
@@ -192,8 +192,8 @@ class CoherentQEDTheory:
             description=self.description,
             configurable_parameters=self.configurable_parameters,
             references=[
-                "Del Giudice & Preparata (1998), J. Biol. Phys. 24, 121-137",
-                "Preparata G. (1995) QED Coherence in Matter, World Scientific",
+                "Del Giudice & Preparata (1998), J. Biol. Phys. 24, 121-137 — delgiudice1998",
+                "Preparata G. (1995) QED Coherence in Matter, World Scientific — preparata1995",
             ],
             category="primary",
         )

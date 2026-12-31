@@ -7,6 +7,114 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Fixed
+- Theory-paper tritium and neutron branching arithmetic in §5.2.2. At the
+  document's \(2.63\times 10^{11}\) events/s per watt and a stated \(1\,\mathrm{W}\)
+  reference, \(10^5\)–\(10^7\) tritium atoms/hr is about \(10^{-10}\)–\(10^{-8}\),
+  and \(<10^3\) neutrons/s is about \(3.8\times 10^{-9}\). The text now matches
+  PRED-04 (\(263\) atoms/s/W at a \(10^{-9}\) branch) and PRED-03 (\(2.63\) γ/s/W
+  at a \(10^{-11}\) branch). Markers stay **0.4.4-beta**. `lenr_proved` stays
+  false; `EQ-OPEN-*` stay OPEN.
+
+### Added
+- Laboratory experiment coverage matrix with repaired testable predictions,
+  structured falsifiers, provisional margin-of-error assessments, and a
+  read-only `/lab-experiments` view. Thresholds stay `recommended_provisional`.
+  Scenario-only ranges withhold the numeric threshold. Markers stay
+  **0.4.4-beta**. `lenr_proved` stays false; `EQ-OPEN-*` stay OPEN.
+
+- Computational comparison table across the existing simulation engines.
+  Dependent engines are grouped, disagreements and open tests stay visible,
+  and a solver-switch withhold is not scored or ranked as a usable
+  comparison. `GET /api/physics/computational-comparison` serves the table.
+  Markers stay **0.4.4-beta**. `lenr_proved` stays false; `EQ-OPEN-*` stay OPEN.
+
+### Changed
+- Status-only docs sync for the v0.4.4-beta closeout. Formalization, traceability,
+  equation-verification, maturity-ledger, and proof-matrix status lines now
+  record markers **0.4.4-beta**, `lenr_proved` false, and five `EQ-OPEN-*` rows
+  still OPEN. The root, v0.3.9-beta, and `app/served_docs/` copies of
+  `EQ_OPEN_CLOSURE_RUNWAY.md` match. Each issue in the framework issue ledger
+  has a current status line. The frontend formalization summary states that
+  equivalence-table and Lean/Python repairs are consistency checks only.
+  Markers stay **0.4.4-beta**. `lenr_proved` stays false; `EQ-OPEN-*` stay OPEN.
+
+- CI runs dataset, contract, and Lean-Python agreement checks whenever an
+  affected path changes. A skipped agreement job is not evidence that those
+  checks passed. Remaining xfails stay visible. Markers stay **0.4.4-beta**.
+  `lenr_proved` stays false; `EQ-OPEN-*` stay OPEN.
+
+- Equivalence-table coverage loads equation IR without PyYAML, so the Python
+  3.11 backend test job runs the same E1–E3 coverage assertion as 3.12.
+  Markers stay **0.4.4-beta**. `lenr_proved` stays false; `EQ-OPEN-*` stay OPEN.
+
+- Model-spec checks load equation IR without PyYAML, so the Python 3.11
+  backend test job runs the same symbol and checker assertions as 3.12.
+  Markers stay **0.4.4-beta**. `lenr_proved` stays false; `EQ-OPEN-*` stay OPEN.
+
+- Equation IR rows now carry a unit-checked model specification: family,
+  fidelity class E1–E4, SI inputs and outputs, provenance class, Lean
+  declaration, and Python symbols. D8 composition eligibility, tie rule, and
+  confidence definition are recorded on the composition rows. Overlap uses
+  the hydrogenic 1s comparator at 5 fm; the cubic proxy and unlicensed
+  screening factor stay labelled separately. Theory modules with no IR row
+  are inventoried in the declared-gap catalog. Lean mismatch repairs stay
+  with the later fidelity slice. Markers stay **0.4.4-beta**. `lenr_proved`
+  stays false; `EQ-OPEN-*` stay OPEN.
+
+- Stored runs keep observables provenance, reaction identity records, and the
+  typed result block, so a saved fusion rate retains its model ID and rate
+  status. Analytics leaves missing fusion rate, temperature, and pressure
+  missing and shows the fusion-rate unit. Stored-run details load from
+  `GET /api/analytics/experiments/{experiment_id}`. Exports carry runtime
+  provenance, the backend git SHA, an execution ID, a parent link, and the
+  seed actually used. The default benchmark export is a template with no
+  computed results and no claim tier. CSV and JSON keep null, zero, and very
+  small rates distinct. Markers stay **0.4.4-beta**. `lenr_proved` stays
+  false; `EQ-OPEN-*` stay OPEN.
+
+- Curated literature rows now carry field-level provenance, a study id, and a
+  citation registry. Holdout scoring reads a frozen source snapshot. Q and
+  sigma pairing requires an explicit boolean and a pairing record. Catalog
+  defect-density fractions are not seeded as m⁻³. Markers stay **0.4.4-beta**.
+  `lenr_proved` stays false; `EQ-OPEN-*` stay OPEN.
+
+- Unknown and copper hosts are no longer treated as palladium. Unified
+  simulate withholds the physical rate and ranking for an unsupported host.
+  Bubble-lattice rejects that host before lattice lookup. Theory Testbed
+  keeps the pressure-quantity label, so an acoustic drive is not read as
+  H2 partial pressure. Markers stay **0.4.4-beta**. `lenr_proved` stays
+  false; `EQ-OPEN-*` stay OPEN.
+
+- Canonical nuclear heat, He-4, and neutrons come from the channel-consistent
+  event ledger. Pipeline and legacy watts stay labelled scenarios. Unsupported
+  Ni-H reports no derived nuclear products. The 23.8 MeV deposition account is
+  a named scenario and is not merged into the selected D(d,n)He3 heat. Stored
+  heat does not substitute pipeline watts. Saturated display enhancement no
+  longer invents an uncapped log. Analytics association means exclude D17
+  modules, including older stored runs. Markers stay **0.4.4-beta**.
+  `lenr_proved` stays false; `EQ-OPEN-*` stay OPEN.
+- Theory scores credit only derived product fractions. Assumed hardcoded
+  fractions and missing keys earn no agreement credit, and missing is
+  unknown rather than zero. `branch_Dd_pT` is no longer counted as He-4.
+  Generic falsifier fallback is a placeholder stating that the shared
+  registry adds no falsifier. Skipped sensitivity is labelled not computed.
+  Stored-run percentiles and heuristic score widths are labelled as spread
+  across runs and heuristic width, not 95% confidence intervals. Analytics
+  history keeps unavailable, exact-zero, and underflow fusion rates
+  distinct. D17 uncalibrated scalings stay inspectable and earn no
+  association-score credit. Markers stay **0.4.4-beta**. `lenr_proved`
+  stays false; `EQ-OPEN-*` stay OPEN.
+
+### Added
+- Unified simulate returns an additive `quantity_results` block
+  (`quantity-results-v1`, semantics `v044-finalization-1`). The primary
+  reaction rate is the bare two-body reference. Unavailable, exact zero,
+  and underflow stay distinct through the response, storage, and CSV/JSON
+  export. A failed rate engine leaves the primary rate unavailable.
+  Nuclear heat and product rates stay unavailable until the event ledger.
+  Markers stay **0.4.4-beta**. `lenr_proved` stays false; `EQ-OPEN-*` stay OPEN.
+
 ### Changed
 - Collapse uncertainty is labelled as conditional model ranges tied to a
   named quantity, model, and run. The electrolyte-adjusted headline factor
@@ -18,6 +126,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   `lenr_proved` stays false; `EQ-OPEN-*` stay OPEN.
 
 ### Fixed
+- Theory modules no longer clamp Gamow exponents. Tunneling probabilities
+  stay in log space, D17 uncalibrated scalings are labelled and kept out
+  of primary composition, group-selection ties are order-independent, and
+  a saturated display total no longer reports a zero saturation residual
+  from the capped value. Markers stay **0.4.4-beta**. `lenr_proved` stays
+  false; `EQ-OPEN-*` stay OPEN.
 - Frontend dependency bumps clear the open npm advisories on `dev`:
   `axios` 1.21.1 → 1.22.0, `postcss-selector-parser` 6.1.5 → 6.1.6,
   `semver` 6.3.1 → 6.3.2 and 7.8.5 → 7.8.6, and the leftover `css-what`

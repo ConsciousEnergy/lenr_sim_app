@@ -137,8 +137,11 @@ def inventory_rows() -> List[Dict[str, Any]]:
             "item": "lenr-run-export-v1 server envelope",
             "status": "delivered",
             "files": "json/lenr-run-export-v1_default.json",
-            "note": "Built via server build_run_export (same contract as POST /api/unified/export).",
-            "honesty_class": "model_output_exploratory",
+            "note": (
+                "Template envelope with no computed results and no claim tier. "
+                "Live SPA Export JSON uses POST /api/unified/export."
+            ),
+            "honesty_class": "template_not_computed",
             "eq_open_stress": list(REQUIRED_OPEN_IDS),
         },
         {
@@ -217,33 +220,25 @@ def _priority_descriptor(
 
 
 def _default_export_envelope() -> Dict[str, Any]:
-    """Atomic ``lenr-run-export-v1`` without re-running heavy ODE.
+    """Template ``lenr-run-export-v1`` with no computed results (X01).
 
-    Uses a compact, claim-tier-bearing results stub so the pack always
-    carries the locked schema. Live SPA Export JSON still hits
-    ``POST /api/unified/export`` for a full simulate+envelope.
+    The pack always carries the locked schema. This envelope is a template
+    record: it does not claim a computed physical result or a claim tier.
+    Live SPA Export JSON still hits ``POST /api/unified/export``.
     """
     results = {
-        "contract_version": f"{settings.APP_VERSION}-science-gate-1",
+        "contract_version": f"v{settings.APP_VERSION}-science-gate-1",
         "open_questions": {
             "open_ids": list(REQUIRED_OPEN_IDS),
             "status": "OPEN",
             "lenr_proved": False,
         },
-        "observables": {
-            "excess_heat_watts": 0.0,
-            "note": "Default unified path often reports zero heat — not lab calorimetry.",
-        },
-        "reaction_rate_engine": {
-            "rate": {
-                "mode": "two_body",
-                "claim_tier": "validated_lenr_mechanism",
-                "references": ["raiola2002"],
-            }
-        },
         "provenance": {
             "pack_slice": "umlenr-p1-p6-v1/default-export",
-            "note": "Pack-embedded envelope; SPA Export JSON uses live /api/unified/export.",
+            "note": (
+                "Template envelope only. No simulation was executed. "
+                "SPA Export JSON uses live /api/unified/export."
+            ),
         },
     }
     params = {
@@ -261,12 +256,14 @@ def _default_export_envelope() -> Dict[str, Any]:
         results=results,
         environment=getattr(settings.ENVIRONMENT, "value", str(settings.ENVIRONMENT)),
         system_preset="palladium_deuterium",
-        seed=5,
+        seed=None,
         model_version=settings.APP_VERSION,
+        record_kind="template",
         extra_provenance={
             "pack_id": DEFAULT_PACK_ID,
-            "honesty_class": "model_output_not_laboratory",
+            "honesty_class": "template_not_computed",
             "lenr_proved": False,
+            "record_kind": "template",
             **runtime_provenance_block(),
         },
     )

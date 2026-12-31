@@ -40,3 +40,67 @@ notes: >
   Approximate governance weights only. Claim-tier multiply and W_* sum locks
   do not prove LENR, do not raise empirical claim tiers, and do not discharge
   any EQ-OPEN-*. Literature blend must not rewrite claim_tier.
+family: weights_scoring
+fidelity_class: E3
+model_spec:
+  equation: final\_score = raw\_score\_pre\_tier \times CLAIM\_TIER\_MULTIPLIER[claim\_tier];\quad \sum_i
+    W_i=1
+  symbols:
+    CLAIM_TIER_MULTIPLIER: validated/established 1.00, empirical 0.90, speculative 0.30, cross-regime
+      0.20
+    W_i: five-factor geometric-mean weights (0.25, 0.25, 0.15, 0.15, 0.20)
+    raw_score_pre_tier: weighted geometric mean of five sub-scores (with floor)
+    final_score: claim-tier-downweighted model association score
+  si_units: dimensionless (Lean stores multipliers/weights as Nat percent)
+  valid_domain: claim-tier multipliers in the declared table
+  inputs:
+  - name: raw_score
+    unit: '1'
+    provenance_class: Simulated
+  outputs:
+  - name: weighted_score
+    unit: '1'
+  assumptions:
+  - Scenario scores stay separate from empirical updates.
+  free_or_fitted_parameters:
+  - claim-tier multipliers
+  lean_declaration:
+  - LenrFormal.WeightHonesty.tierValidatedPct
+  - LenrFormal.WeightHonesty.tierEstablishedPct
+  - LenrFormal.WeightHonesty.tierEmpiricalPct
+  - LenrFormal.WeightHonesty.tierSpeculativePct
+  - LenrFormal.WeightHonesty.tierCrossRegimePct
+  - LenrFormal.WeightHonesty.speculative_strictly_below_validated
+  - LenrFormal.WeightHonesty.cross_regime_strictly_below_speculative
+  - LenrFormal.WeightHonesty.tier_validated_bounded
+  - LenrFormal.WeightHonesty.tier_established_bounded
+  - LenrFormal.WeightHonesty.tier_empirical_bounded
+  - LenrFormal.WeightHonesty.tier_speculative_bounded
+  - LenrFormal.WeightHonesty.tier_cross_regime_bounded
+  - LenrFormal.WeightHonesty.speculative_downweights_vs_validated
+  - LenrFormal.WeightHonesty.wPhysicalPct
+  - LenrFormal.WeightHonesty.wExperimentalPct
+  - LenrFormal.WeightHonesty.wSensitivityPct
+  - LenrFormal.WeightHonesty.wCrossTheoryPct
+  - LenrFormal.WeightHonesty.wCompletenessPct
+  - LenrFormal.WeightHonesty.five_factor_weights_sum_to_100
+  - LenrFormal.WeightHonesty.finalScoreMilli
+  - LenrFormal.WeightHonesty.final_score_uses_claim_tier
+  python_code_symbols:
+  - path: LENR_SIM_APP_v2/backend/app/physics_engine/theory_scoring.py
+    symbol: compute_theory_scores
+  dimensional_rule:
+    output: weighted_score
+    expression: '1'
+  disagreements:
+  - Product-fraction scoring is unmapped.
+  model_fidelity: core_pilot
+  empirical_support: not_a_closure_claim
+  source_domain_limits:
+  - claim-tier multipliers in the declared table
+  author_equations_vs_simulator_approximations:
+  - Product-fraction scoring is unmapped.
+  equation_citations:
+  - model_assumption_theory_weights
+  identifiability_warnings:
+  - claim-tier multipliers

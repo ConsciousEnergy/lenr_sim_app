@@ -19,3 +19,41 @@ adopted_value:
   n_prin: 10
   E_n_eV: -0.136
 notes: "Exact rational: -136/1000 = -0.136 for n=10."
+family: casimir_rydberg_field
+fidelity_class: E3
+model_spec:
+  equation: E_n = -13.6 eV / n_prin^2
+  symbols:
+    E_n: Rydberg level energy (eV)
+    n_prin: principal quantum number
+  si_units: eV
+  valid_domain: principal quantum number n_prin >= 1
+  inputs:
+  - name: n_prin
+    unit: '1'
+    provenance_class: LiteratureSummary
+  outputs:
+  - name: E_n
+    unit: eV
+  assumptions:
+  - Hydrogenic Rydberg levels E_n = -13.6 eV / n_prin^2.
+  free_or_fitted_parameters: []
+  lean_declaration:
+  - LenrFormal.Rydberg.absLevel_meV
+  - LenrFormal.Rydberg.E_n_meV
+  - LenrFormal.Rydberg.E_at_10_meV
+  python_code_symbols:
+  - path: LENR_SIM_APP_v2/backend/app/physics/rydberg_matter.py
+    symbol: calculate_rydberg_energy
+  dimensional_rule:
+    output: E_n
+    expression: eV / n_prin^2
+  disagreements: []
+  model_fidelity: core_pilot
+  empirical_support: not_a_closure_claim
+  source_domain_limits:
+  - principal quantum number n_prin >= 1
+  author_equations_vs_simulator_approximations: []
+  equation_citations:
+  - CODATA_rydberg
+  identifiability_warnings: []

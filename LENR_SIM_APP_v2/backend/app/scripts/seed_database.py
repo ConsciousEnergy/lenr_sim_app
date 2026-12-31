@@ -113,7 +113,7 @@ async def seed_baseline_experiments(session: AsyncSession, force: bool = False) 
             temperature_k=exp_data.get('temperature_k', 300.0),
             pressure_bar=exp_data.get('pressure_bar', 1.0),
             loading_ratio=exp_data.get('loading_ratio'),
-            defect_density=exp_data.get('defect_density'),
+            defect_density=exp_data.get('defect_density'),  # None when catalog fraction is unusable as m^-3
             driving_frequency_khz=exp_data.get('driving_frequency_khz'),
             parameters_json=exp_data.get('parameters', {}),
             enhancement_factor=exp_data.get('enhancement_factor'),
@@ -221,7 +221,7 @@ async def hydrate_demo_pack(session: AsyncSession) -> dict:
     from app.data.dataset_io import datasets_root
     from app.services.reviewer_pack import import_pack_rows
 
-    pack_dir = datasets_root() / "reviewer_packs" / "q_campaign_demo"
+    pack_dir = datasets_root() / "reviewer_packs" / "q_campaign_demo.v044"
     logger.info("Hydrating demo pack from %s", pack_dir)
     return await import_pack_rows(session, pack_dir)
 
@@ -229,8 +229,8 @@ async def hydrate_demo_pack(session: AsyncSession) -> dict:
 # High-prob EMP / open-review packs (Kasagi/Miles/association/iccf27 + F08 MH).
 # Never fabricates σ_Q; import demotes discovery; lenr_proved stays false.
 HIGH_PROB_PACK_DIRS = (
-    "high_prob_association_v1",
-    "iccf27_hydration",
+    "high_prob_association_v1.v044",
+    "iccf27_hydration.v044",
     "driven_beam_metal_hydride_v1",
     "celani_exploratory_moe",
 )
@@ -324,7 +324,19 @@ async def seed_cite_gated_kasagi_moe(
             temperature_k=record.get("temperature_k", 1100.0),
             pressure_bar=record.get("pressure_bar", 0.003),
             loading_ratio=record.get("loading_ratio"),
-            parameters_json=record.get("parameters") or {},
+            parameters_json={
+                **(record.get("parameters") or {}),
+                **{
+                    key: record[key]
+                    for key in (
+                        "pairing_record",
+                        "study_id",
+                        "import_source",
+                        "field_provenance",
+                    )
+                    if record.get(key) is not None
+                },
+            },
             enhancement_factor=record.get("enhancement_factor"),
             energy_output_kev=record.get("energy_output_kev"),
             excess_heat_watts=record.get("excess_heat_watts"),
@@ -471,13 +483,13 @@ if __name__ == "__main__":
     parser.add_argument(
         "--hydrate-demo",
         action="store_true",
-        help="Import datasets/reviewer_packs/q_campaign_demo after seeding (model outputs, 150 experiments / 132 theory_runs)",
+        help="Import datasets/reviewer_packs/q_campaign_demo.v044 after seeding (refreshed model-output pack; frozen q_campaign_demo stays read-only)",
     )
     parser.add_argument(
         "--hydrate-high-prob",
         action="store_true",
         help=(
-            "Import high_prob_association_v1 + iccf27_hydration + "
+            "Import high_prob_association_v1.v044 + iccf27_hydration.v044 + "
             "driven_beam_metal_hydride_v1 + celani_exploratory_moe "
             "(cite-gated / model-output only; never fabricates σ_Q)"
         ),

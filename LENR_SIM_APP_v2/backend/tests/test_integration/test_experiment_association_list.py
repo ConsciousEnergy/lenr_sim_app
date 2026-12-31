@@ -52,6 +52,20 @@ def test_association_from_scores_prefers_final_score() -> None:
     assert empty_top is None
 
 
+def test_association_from_scores_excludes_d17_modules() -> None:
+    mean, top = association_from_scores(
+        {
+            "electron_screening": {"final_score": 0.8},
+            "swartz_nanor": {"final_score": 0.0, "score": 0.9},
+            "hagelstein_phonon": {"final_score": 0.4},
+            "iwamura_transmutation": {"score": 0.7},
+            "non_equilibrium_thermo": {"final_score": 0.0},
+        }
+    )
+    assert mean == 0.8
+    assert top == "electron_screening"
+
+
 def test_enrich_experiment_dict_is_additive() -> None:
     row = enrich_experiment_dict(
         {

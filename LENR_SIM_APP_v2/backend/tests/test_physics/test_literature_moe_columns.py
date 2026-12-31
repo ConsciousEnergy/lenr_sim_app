@@ -285,8 +285,8 @@ def test_results_envelope_sigma_preferred_over_parameter_sigma() -> None:
     assert columns["s_heat"] == 0.4 / 0.2  # not 0.4/0.01 = 40
     assert columns["moe_provenance"] == "literature_reported"
     assert columns["moe_citation_keys"] == ["kasagi2026"]
-    assert columns["bayesian_summary"]["moe_sigma_q_pairing_verified"] is True
-    # S_heat=2 < 5 → analytics flag stays false (pairing ok, bar not met)
+    # Same-envelope Q+σ is no longer inferred pairing. A pairing record is required.
+    assert columns["bayesian_summary"]["moe_sigma_q_pairing_verified"] is False
     assert columns["discovery_grade_eligible"] is False
 
 
@@ -528,6 +528,7 @@ def test_merge_rebuilds_gap_after_eligibility_downgrade() -> None:
             "moe_provenance": "literature_reported",
             "moe_citation_keys": ["kasagi2026"],
             "moe_sigma_q_pairing_verified": True,
+            "pairing_record": {"run_or_condition_id": "merge-gap-fixture"},
         }
     )
     assert columns["discovery_grade_eligible"] is True
@@ -618,6 +619,10 @@ def test_enrich_keeps_honest_closure_not_met_when_discovery_flag_true() -> None:
         discovery_grade_eligible=True,
         bayesian_summary=columns["bayesian_summary"],
         excess_heat_watts=1.1,
+        parameters_json={
+            "pairing_record": {"run_or_condition_id": "kasagi-nicu-radiant-fig5-summary"},
+        },
+        results_json={"q_ex_w": 1.1, "sigma_Q_W": 0.08},
     )
     enriched = enrich_experiment_dict(experiment.to_dict())
     assert enriched["discovery_grade_eligible"] is True

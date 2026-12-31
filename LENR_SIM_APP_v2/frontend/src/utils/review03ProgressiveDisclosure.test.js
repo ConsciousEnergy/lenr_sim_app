@@ -56,6 +56,35 @@ describe('review03ProgressiveDisclosure', () => {
     expect(conclusion.showRate).toBe(true);
   });
 
+  test('does not treat null or exact zero as below display range', () => {
+    const missing = {
+      ...PD_UNDERFLOW,
+      reaction_rate_engine: {
+        rate: {
+          mode: 'two_body',
+          rate_status: 'computed',
+          rate_per_m3_s: null,
+          provenance: { rate_value_status: 'missing' },
+        },
+      },
+    };
+    const exactZero = {
+      ...PD_UNDERFLOW,
+      reaction_rate_engine: {
+        rate: {
+          mode: 'two_body',
+          rate_status: 'computed',
+          rate_per_m3_s: 0,
+          provenance: { rate_value_status: 'exact_zero' },
+        },
+      },
+    };
+    expect(deriveFirstResultConclusion(missing, { reactant: 'deuterium' }, {}).sentences)
+      .not.toContain(TWO_BODY_BELOW_DISPLAY);
+    expect(deriveFirstResultConclusion(exactZero, { reactant: 'deuterium' }, {}).sentences)
+      .not.toContain(TWO_BODY_BELOW_DISPLAY);
+  });
+
   test('omits below-display copy when the two-body rate is finite', () => {
     const finite = {
       ...PD_UNDERFLOW,

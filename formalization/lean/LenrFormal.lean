@@ -32,6 +32,7 @@ import LenrFormal.WorkingHypothesis
 import LenrFormal.WorkingHypothesisBounds
 import LenrFormal.MeVRemainderCaps
 import LenrFormal.AxiomManifest
+import LenrFormal.EquivalenceBoundary
 import LenrFormal.PaperCrosswalk
 
 /-!

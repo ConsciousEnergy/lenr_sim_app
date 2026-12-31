@@ -39,7 +39,6 @@ import {
   generateFusionTimeSteps,
   SCHEMATIC_FALLBACK_PROVENANCE,
 } from '../utils/mockData';
-import { analyticsApi } from '../services/analyticsApi';
 // Note: These imports are kept for future use in full implementation
 // import { useNavigate } from 'react-router-dom';
 // import { useTheme } from '@mui/material/styles';
@@ -349,13 +348,7 @@ function FusionSimulationPage() {
       console.error('Simulation error:', err);
       setError('Failed to run simulation: ' + (err.message || 'Unknown error'));
       setShowError(true);
-      analyticsApi.saveFailedRun({
-        name: `FAILED ${parameters.reactionType} Fusion`,
-        experiment_type: 'fusion',
-        material: parameters.latticeType,
-        temperature_k: parameters.temperature,
-        error: err.message,
-      }).catch(() => {});
+      // Legacy fusion runs stay off canonical Analytics saves.
     } finally {
       setIsLoading(false);
     }
@@ -472,68 +465,6 @@ function FusionSimulationPage() {
     }
   }, [parameters, configName, configDescription, configsList]);
   
-  // Save simulation results to analytics database (v0.2.3-beta)
-  const saveToAnalytics = useCallback(async () => {
-    if (!simulationData || !parameters) {
-      setError('No simulation data to save. Run a simulation first.');
-      return;
-    }
-    
-    setIsSaving(true);
-    setError(null);
-    
-    try {
-      const experimentData = {
-        name: `${parameters.reactionType.toUpperCase()} Fusion - ${parameters.latticeType}`,
-        experiment_type: 'fusion',
-        status: 'completed',
-        material: parameters.latticeType,
-        temperature_k: parameters.temperature,
-        pressure_bar: 1.0, // Standard pressure for fusion simulations
-        loading_ratio: parameters.loadingRatio,
-        parameters: {
-          reaction_type: parameters.reactionType,
-          lattice_dimension: parameters.latticeDimension,
-          defect_density: parameters.defectDensity,
-          diffusion_coefficient: parameters.diffusionCoefficient,
-          initial_flux: parameters.initialFlux,
-          time_step_size: parameters.timeStepSize,
-          total_simulation_time: parameters.totalSimulationTime,
-        },
-        enhancement_factor: simulationData.timeSteps?.[simulationData.timeSteps.length - 1]?.enhancementFactor || 1,
-        fusion_rate: simulationData.timeSteps?.[simulationData.timeSteps.length - 1]?.fusionRate || 0,
-        energy_output_kev: simulationData.metrics?.peakFusionRate ? simulationData.metrics.peakFusionRate * 17.6 : 0, // D-D fusion energy
-        duration_seconds: parameters.totalSimulationTime || 10,
-        results: {
-          time_steps_count: simulationData.timeSteps?.length || 0,
-          final_metrics: simulationData.metrics,
-          lawson_progress: simulationData.lawsonProgress,
-        },
-      };
-      
-      const saved = await analyticsApi.saveExperiment(experimentData);
-      if (saved?.local_only) {
-        setError('Shared Analytics unreachable — this run was kept in browser storage only (not shared History).');
-      } else {
-        const id = saved?.id || saved?.data?.id || '';
-        setSuccessMessage(
-          id
-            ? `Simulation saved to analytics! ID: ${String(id).substring(0, 8)}...`
-            : 'Simulation saved to analytics.',
-        );
-      }
-    } catch (err) {
-      console.error('Failed to save to analytics:', err);
-      const status = err.statusCode ?? err.status;
-      if (status === 403 || status === 401) {
-        setError('Shared Analytics writes are operator-gated on the public API (HTTP 403). This run was not saved.');
-      } else {
-        setError('Failed to save to analytics database. Data saved locally.');
-      }
-    } finally {
-      setIsSaving(false);
-    }
-  }, [simulationData, parameters]);
   
   // Set comparison configuration
   const setComparisonMode = useCallback(async (configId) => {
@@ -905,6 +836,8 @@ function FusionSimulationPage() {
           <strong>Legacy Simulation:</strong> This page is deprecated. Please use the new{' '}
           <a href="/unified-theory" style={{ color: 'inherit', fontWeight: 600 }}>Unified Theory</a>{' '}
           simulation for improved physics accuracy and visualization.
+          Schematic rates stay on this page and are excluded from canonical
+          Analytics saves, ranking, and evidence.
         </Typography>
       </Alert>
 
@@ -977,17 +910,6 @@ function FusionSimulationPage() {
             Run Simulation
           </Button>
           
-          {simulationData && (
-            <Button 
-              variant="outlined" 
-              color="secondary"
-              startIcon={isSaving ? <CircularProgress size={20} /> : <SaveIcon />}
-              onClick={saveToAnalytics}
-              disabled={isSaving || isLoading}
-            >
-              {isSaving ? 'Saving...' : 'Save to Analytics'}
-            </Button>
-          )}
         </Box>
       </Box>
       

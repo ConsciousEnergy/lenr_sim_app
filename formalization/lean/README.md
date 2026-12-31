@@ -46,15 +46,16 @@ separately; the last two must stay empty. Prefer `decide` / `omega` over
 | `AxiomManifest` | — | Per-theorem custom-axiom honesty rows (RealShim family) |
 | `Assenbaum` | EQ-ASSEN-* | Domain predicate; accuracy license needs \(E_{\mathrm{kin}}>0\) (L01); licensed ⇒ applicable |
 | `AssenbaumBoundary` | EQ-ASSEN-DOM/ACC-01 | **Generated** from `formalization/ir/boundary/assenbaum_accuracy.json` (`gen_assenbaum_boundary.py`); same rows as the backend pytest |
-| `Composition` | EQ-COMP-*, EQ-BBL-COMP-01, EQ-PRED-* | Cap ≤ 1e5; intra-group max; bubble prediction envelope |
+| `EquivalenceBoundary` | E1–E3 shared tables | **Generated** from `formalization/ir/boundary/*.json` (`gen_equivalence_boundary.py`); pytest reads the same rows |
+| `Composition` | EQ-COMP-*, EQ-BBL-COMP-01, EQ-PRED-* | Cap ≤ 1e5; confidence-weighted unique max; tie withholds; bubble prediction envelope |
 | `Miles` | EQ-QDD/MILES-CONV | Conversion identity band |
-| `Phonon` | EQ-PHONON-N-01, EQ-NAIVE-GN-01 | Phonon order identity; naive \(g^N\) fails |
+| `Phonon` | EQ-PHONON-N-01, EQ-NAIVE-GN-01 | 10 THz order identity; paper 50 meV identity kept separate; naive \(g^N\) in log10-milli |
 | `RateBudget` | EQ-RATE-* | Two-body does-not-close; rival modes |
 | `NBody` | EQ-TSC-*, EQ-TRAP-*, EQ-3B-*, EQ-NBODY-* | Geometry, FGR/trap bookkeeping (volumetric + linear collective), ULM domain |
-| `Overlap` | EQ-OVERLAP-01, EQ-OVERLAP-02 | Halo overlap \((r_0/a)^3\) DEF; ensemble count ≠ nuclear rate |
+| `Overlap` | EQ-OVERLAP-01, EQ-OVERLAP-02 | Hydrogenic 1s small-x comparator; cubic skeleton labelled proxy; ensemble count ≠ nuclear rate |
 | `ScaleQED` | EQ-SCALE-MHD-DOM-01, EQ-QED-HE-NEG-01 | MHD domain; HE ≈ 1 |
-| `Decision` | EQ-UQ-PRIOR-01, EQ-UQ-BF-01 | Skeptical priors; Bayes-factor bookkeeping |
-| `WhenHow` / `Branching` | EQ-WHEN-*, EQ-MECH-PATH-01, EQ-BRANCH-* | Threshold/duty/path definitions |
+| `Decision` | EQ-UQ-PRIOR-01, EQ-UQ-BF-01 | Five hypotheses including phonon_cascade prior 0; Bayes-factor bookkeeping |
+| `WhenHow` / `Branching` | EQ-WHEN-*, EQ-MECH-PATH-01, EQ-BRANCH-* | Duty licensed on [0, 1]; branching upper bound in log10 or undefined |
 | `RadiationBounds` | EQ-WH-FC-02, EQ-RAD-DET-01 | FC class bound \(S^N/N!<10^{-11}\) over the licensed \(S\)/\(N\) domain; \(e^{-S}\le1\) bridge; detector-UL flag mirrors; alias `harmonic_dos_non_closure`; does **not** close `EQ-OPEN-RAD-01` |
 | `CollapseBounds` | EQ-BBL-LIM-01, EQ-BBL-BOUND-01, EQ-BBL-UQ-01, EQ-BBL-RP-DOM-01, EQ-BBL-CR-CAP-01 | Pointwise clamp; literature ceilings; UQ defs; RP/KM domain; CR hard-core cap |
 | `PoissonSchrodinger` | EQ-PS-01, EQ-PS-POISSON-01, EQ-PS-SCHROD-01, EQ-PS-COUPLE-01, EQ-PS-DOM-01, EQ-PS-TOL-01, EQ-PS-NONDEPLOY-01 | Continuum PS DEF parent + discrete residual / domain / tolerance / non-deployment honesty (`ENG-ASPIRATIONAL-FEM-01`); **not** continuum FEM proof |

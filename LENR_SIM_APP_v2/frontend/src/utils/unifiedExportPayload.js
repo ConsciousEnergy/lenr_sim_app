@@ -37,6 +37,8 @@ export function buildUnifiedExportPayload(parameters, options = {}) {
     seedRaw === '' || seedRaw === null || seedRaw === undefined
       ? null
       : Number(seedRaw);
+  const volume = Number(options.activeVolumeM3);
+  const duty = Number(options.dutyFraction);
 
   const lattice = {
     loading_ratio: suppliedNumber(parameters.loadingRatio, 0.9),
@@ -64,7 +66,7 @@ export function buildUnifiedExportPayload(parameters, options = {}) {
     lattice.radiant_calorimetry = true;
   }
 
-  return {
+  const payload = {
     material: {
       host_material: parameters.hostMaterial,
       reactant: parameters.reactant,
@@ -90,7 +92,22 @@ export function buildUnifiedExportPayload(parameters, options = {}) {
     include_uncertainty: Boolean(options.includeUncertainty),
     uncertainty_samples: suppliedNumber(options.uncertaintySamples, 256),
     random_seed: Number.isFinite(randomSeed) ? randomSeed : null,
+    parent_execution_id: options.parentExecutionId || null,
   };
+  // Ledger heat needs the supplied active volume. Grain volume is not inferred.
+  if (Number.isFinite(volume) && volume > 0) {
+    payload.active_volume_m3 = volume;
+  }
+  if (
+    options.dutyFraction !== ''
+    && options.dutyFraction != null
+    && Number.isFinite(duty)
+    && duty >= 0
+    && duty <= 1
+  ) {
+    payload.duty_fraction = duty;
+  }
+  return payload;
 }
 
 export const UNIFIED_EXPORT_ENDPOINT = '/api/unified/export';

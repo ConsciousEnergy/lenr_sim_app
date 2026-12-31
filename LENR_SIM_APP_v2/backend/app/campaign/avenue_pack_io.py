@@ -41,7 +41,7 @@ def discover_seed_packs(
 def prefer_ranking_packs(
     pack_ids: Optional[Sequence[str]] = None,
 ) -> List[str]:
-    """Prefer Phase A cavitation pack; else ``q_campaign_demo``; else discovered.
+    """Prefer refreshed cavitation pack; else refreshed demo; else discovered.
 
     Explicit ``pack_ids`` still go through existence filtering only.
     """
@@ -52,6 +52,10 @@ def prefer_ranking_packs(
         return [CAVITATION_PACK_ID]
     if FALLBACK_PACK_ID in found:
         return [FALLBACK_PACK_ID]
+    if "cavitation_collapse_campaign" in found:
+        return ["cavitation_collapse_campaign"]
+    if "q_campaign_demo" in found:
+        return ["q_campaign_demo"]
     return found
 
 

@@ -30,6 +30,8 @@ from app.physics_engine.mhd.nuclear_force_coupling import (
 )
 
 REACTION_SPEC_SCHEMA = "reaction-spec-v1"
+PAIR_FACTOR_UNIT = "m^-6"
+PAIR_FACTOR_FORMULA = "n1*n2/(1+delta12)"
 
 #: Neutral-atom masses, matching the deuterium mass the S-factor path already
 #: used. Bare-nucleus masses are lower by Z·m_e (2.7e-4 relative for D).
@@ -153,13 +155,27 @@ class ReactionSpec:
             self.z1 * self.z2 * const.alpha * math.sqrt(rest_energy_ev / (2.0 * energy))
         )
 
-    def pair_density_m3(
+    def pair_factor_m_minus_6(
         self, n1_m3: Optional[float], n2_m3: Optional[float]
     ) -> Optional[float]:
-        """Distinct pairs per volume; None when either population is unknown."""
+        """Pair factor ``n1 n2 / (1 + δ12)`` in m⁻⁶.
+
+        Identical reactants use δ12 = 1, so the factor is n²/2. The value is
+        the same number previously returned as ``pair_density_m3``. None when
+        either population is unknown.
+        """
         if n1_m3 is None or n2_m3 is None or not self.has_kinematics:
             return None
         return float(n1_m3) * float(n2_m3) / (1.0 + self.kronecker_delta)
+
+    def pair_density_m3(
+        self, n1_m3: Optional[float], n2_m3: Optional[float]
+    ) -> Optional[float]:
+        """Deprecated alias of :meth:`pair_factor_m_minus_6`.
+
+        The historical name says m⁻³. The quantity is a pair factor in m⁻⁶.
+        """
+        return self.pair_factor_m_minus_6(n1_m3, n2_m3)
 
     def as_dict(self) -> Dict[str, Any]:
         energy_range = self.s_factor_energy_range_kev
@@ -173,6 +189,8 @@ class ReactionSpec:
             "reduced_mass_amu": self.reduced_mass_amu,
             "identical_particles": self.identical_particles,
             "kronecker_delta": self.kronecker_delta,
+            "pair_factor_unit": PAIR_FACTOR_UNIT,
+            "pair_factor_formula": PAIR_FACTOR_FORMULA,
             "branch": self.branch,
             "status": self.status,
             "status_reason": self.status_reason,
