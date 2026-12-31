@@ -25,3 +25,62 @@ lean_decls:
   - "LenrFormal.CollapseBounds.temperature_bound_supersonic"
   - "LenrFormal.CollapseBounds.temperature_bound_km_subsonic"
 notes: "Integer-scaled literature ceilings mirrored in Lean. Regime selection is bookkeeping, not a hydrodynamics theorem. Related domain row: EQ-BBL-RP-DOM-01. Does not close EQ-OPEN-* or set lenr_proved."
+family: collapse_dynamics
+fidelity_class: E3
+model_spec:
+  equation: T_{\mathrm{bound}}\in\{1.5\times10^{4},\,2\times10^{6}\}\,\mathrm{K};\; P_{\mathrm{shock}}\le
+    10^{10}\,\mathrm{Pa};\; \mathrm{Ma}_{\mathrm{th}}=0.3
+  symbols:
+    emission_band_upper_K: Flannigan & Suslick emission-band upper (K)
+    moss_ion_ceiling_K: Moss et al. peak ion temperature ceiling (K)
+    shock_pressure_ceiling_Pa: Sonoluminescence shock-pressure literature bound (Pa)
+    compressibility_mach_threshold: RP→KM compressibility threshold (Mach)
+  si_units: K, Pa, dimensionless Mach
+  valid_domain: declared collapse validity bands; ODE itself stays E4
+  inputs:
+  - name: T_peak
+    unit: K
+    provenance_class: Simulated
+  - name: P_peak
+    unit: Pa
+    provenance_class: Simulated
+  outputs:
+  - name: bound_ok
+    unit: '1'
+  assumptions:
+  - Mapped rows are bounds, not a proof of the Rayleigh-Plesset trajectory.
+  free_or_fitted_parameters:
+  - collapse temperature and pressure caps
+  lean_declaration:
+  - LenrFormal.CollapseBounds.emissionBandUpper_K
+  - LenrFormal.CollapseBounds.mossIonCeiling_K
+  - LenrFormal.CollapseBounds.shockPressureCeiling_Pa
+  - LenrFormal.CollapseBounds.compressibilityMachThreshold_x10
+  - LenrFormal.CollapseBounds.temperatureBound_K
+  - LenrFormal.CollapseBounds.temperature_bound_rp_subsonic
+  - LenrFormal.CollapseBounds.temperature_bound_supersonic
+  - LenrFormal.CollapseBounds.temperature_bound_km_subsonic
+  python_code_symbols:
+  - path: LENR_SIM_APP_v2/backend/app/physics_engine/collapse_calculated_bounds.py
+    symbol: build_reporting_limits
+  dimensional_rule:
+    output: bound_ok
+    expression: '1'
+  disagreements:
+  - collapse_extrema_readout.py, rp_km_comparison.py, waveform_decision.py, kgrp_phase_lock.py, and interval_contract.py
+    are unmapped.
+  - EQ-RP-01 and EQ-KGRP-01 remain outside the core Lean pilot.
+  model_fidelity: core_pilot
+  empirical_support: not_a_closure_claim
+  source_domain_limits:
+  - declared collapse validity bands; ODE itself stays E4
+  author_equations_vs_simulator_approximations:
+  - collapse_extrema_readout.py, rp_km_comparison.py, waveform_decision.py, kgrp_phase_lock.py, and interval_contract.py
+    are unmapped.
+  - EQ-RP-01 and EQ-KGRP-01 remain outside the core Lean pilot.
+  equation_citations:
+  - moss_ion_ceiling_jasa_1996
+  - flannigan_suslick_nature_2005
+  - brenner_sbsl_rev_mod_phys_2002
+  identifiability_warnings:
+  - collapse temperature and pressure caps

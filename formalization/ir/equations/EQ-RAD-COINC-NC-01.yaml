@@ -26,3 +26,59 @@ lean_decls:
   - "LenrFormal.RadiationBounds.bare_ul_without_coincidence_does_not_close_q2"
   - "LenrFormal.RadiationBounds.gamma_br_discharge_does_not_flip_lenr"
 notes: "AX honesty (BDS-398): bare detector UL without efficiency/geometry/time-coincidence provenance never supplies GammaBrDischarge and never closes EQ-OPEN-RAD-01 / flips lenr_proved. Densifies EQ-OPEN-RAD-01 still_missing on coincidence / γ-BR evidence kinds. Distinct from EQ-RAD-EFF-NC-01 (DetectorUlProvenance eligibility) and EQ-RAD-CR39-NC-01 (track-etch confounders). Complements EQ-RAD-DET-01 / EQ-WH-FC-02. EQ-OPEN-RAD-01 stays OPEN."
+family: radiation_branching
+fidelity_class: E2
+model_spec:
+  equation: \mathrm{bareDetectorUl}\lor\mathrm{efficiencyOnly}\lor\mathrm{geometryOnly}\nRightarrow\mathrm{GammaBrDischarge};\quad\nRightarrow
+    q_2\mathrm{RadiationSuppressionClosed}
+  symbols:
+    RadCoincidenceEvidenceKind: bare UL / efficiency-only / geometry-only / time-coincidence heat+γ
+    GammaBrDischarge: bag of time-correlated heat+γ with calibrated efficiency and documented geometry
+      only
+    bareDetectorUl: detector γ UL ingest with no efficiency/geometry/coincidence
+    timeCoincidenceHeatGamma: time-correlated heat+γ with calibrated efficiency and documented geometry
+  si_units: dimensionless (provenance tag)
+  valid_domain: non-negative counts; zero He is undefined, not a zero branching ratio
+  inputs:
+  - name: n_gamma
+    unit: '1'
+    provenance_class: Simulated
+  - name: n_he
+    unit: '1'
+    provenance_class: Simulated
+  outputs:
+  - name: lattice_ratio
+    unit: '1'
+  assumptions:
+  - Detector upper limits are not gamma-suppression proof.
+  free_or_fitted_parameters:
+  - detector efficiency
+  lean_declaration:
+  - LenrFormal.RadiationBounds.RadCoincidenceEvidenceKind
+  - LenrFormal.RadiationBounds.GammaBrDischarge
+  - LenrFormal.RadiationBounds.bare_detector_ul_does_not_entail_gamma_br_discharge
+  - LenrFormal.RadiationBounds.efficiency_only_does_not_entail_gamma_br_discharge
+  - LenrFormal.RadiationBounds.geometry_only_does_not_entail_gamma_br_discharge
+  - LenrFormal.RadiationBounds.bare_detector_ul_alone_keeps_rad_open
+  - LenrFormal.RadiationBounds.bare_ul_with_partial_provenance_keeps_rad_open
+  - LenrFormal.RadiationBounds.bare_ul_without_coincidence_does_not_close_q2
+  - LenrFormal.RadiationBounds.gamma_br_discharge_does_not_flip_lenr
+  python_code_symbols:
+  - path: LENR_SIM_APP_v2/backend/app/physics_engine/many_body/branching_model.py
+    symbol: compute_branching_partition
+  - path: LENR_SIM_APP_v2/backend/app/physics_engine/discovery_grade_gap.py
+    symbol: discovery_grade_gap_bookkeeping
+  dimensional_rule:
+    output: lattice_ratio
+    expression: n_gamma / n_he
+  disagreements: []
+  model_fidelity: core_pilot
+  empirical_support: not_a_closure_claim
+  source_domain_limits:
+  - non-negative counts; zero He is undefined, not a zero branching ratio
+  author_equations_vs_simulator_approximations: []
+  equation_citations:
+  - miles1993
+  - paper_5A_2
+  identifiability_warnings:
+  - detector efficiency

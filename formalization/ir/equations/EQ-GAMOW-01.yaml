@@ -19,3 +19,58 @@ lean_decls:
   - "LenrFormal.Gamow.penetration_strict_anti_mono"
   - "LenrFormal.Gamow.penetrationRank_strict_anti_mono"
 notes: "penetration returns TypedProxies.OrderingProxy (F01 quarantine); monotonicity in eta is the Lean THM; not a Probability; full WKB integral is out of pilot."
+family: gamow_wkb
+fidelity_class: E3
+model_spec:
+  equation: eta = Z1 Z2 e^2 / (4 pi eps0 hbar v); P = exp(-2 pi eta)
+  symbols:
+    eta: Sommerfeld parameter (dimensionless)
+    P: Gamow penetration factor
+    E_kin: center-of-mass kinetic energy (not E_field)
+  si_units: dimensionless
+  valid_domain: E_kin > 0; Gamow exponent finite in log space
+  inputs:
+  - name: Z1
+    unit: '1'
+    provenance_class: LiteratureSummary
+  - name: Z2
+    unit: '1'
+    provenance_class: LiteratureSummary
+  - name: v
+    unit: m/s
+    provenance_class: Simulated
+  outputs:
+  - name: P_gamow
+    unit: '1'
+  assumptions:
+  - P = exp(-2 pi eta) is a penetration factor, not a thermal <sigma v>.
+  - Constant S0 is a labelled approximation beside the Bosch-Hale range.
+  free_or_fitted_parameters:
+  - S-factor S(E)
+  lean_declaration:
+  - LenrFormal.Gamow.penetration
+  - LenrFormal.Gamow.penetrationRank
+  - LenrFormal.Gamow.penetration_strict_anti_mono
+  - LenrFormal.Gamow.penetrationRank_strict_anti_mono
+  python_code_symbols:
+  - path: LENR_SIM_APP_v2/backend/app/physics_engine/unified_lenr_model/cross_sections.py
+    symbol: _bare_gamow_factor
+  - path: LENR_SIM_APP_v2/backend/app/physics/wkb_tunneling.py
+    symbol: WKBTunnelingCalculator
+  dimensional_rule:
+    output: P_gamow
+    expression: '1'
+  disagreements:
+  - Thermal <sigma v> in thermal_sigmav.py is not yet an IR row.
+  - Lean Gamow is an ordering proxy, not a floating-point probability.
+  model_fidelity: core_pilot
+  empirical_support: not_a_closure_claim
+  source_domain_limits:
+  - E_kin > 0; Gamow exponent finite in log space
+  author_equations_vs_simulator_approximations:
+  - Thermal <sigma v> in thermal_sigmav.py is not yet an IR row.
+  - Lean Gamow is an ordering proxy, not a floating-point probability.
+  equation_citations:
+  - gamow1928
+  identifiability_warnings:
+  - S-factor S(E)

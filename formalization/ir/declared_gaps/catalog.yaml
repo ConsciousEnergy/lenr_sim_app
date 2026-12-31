@@ -1,0 +1,187 @@
+schema: declared-gaps-v1
+note: E4 inventory for theory modules with no IR row, plus comparison models kept outside the product.
+entries:
+- id: GAP-THEORY-bubble_mhd_confinement
+  kind: theory_module
+  theory_id: bubble_mhd_confinement
+  fidelity_class: E4
+  python_path: LENR_SIM_APP_v2/backend/app/physics_engine/theories/bubble_mhd_confinement.py
+  lean_declaration: []
+  verification: Python tests carry the verification; no new Lean in this slice.
+  notes: No IR row of its own. One module is not the result; disagreements stay visible.
+- id: GAP-THEORY-chubb_ion_band
+  kind: theory_module
+  theory_id: chubb_ion_band
+  fidelity_class: E4
+  python_path: LENR_SIM_APP_v2/backend/app/physics_engine/theories/chubb_ion_band.py
+  lean_declaration: []
+  verification: Python tests carry the verification; no new Lean in this slice.
+  notes: No IR row of its own. One module is not the result; disagreements stay visible.
+- id: GAP-THEORY-coherent_qed
+  kind: theory_module
+  theory_id: coherent_qed
+  fidelity_class: E4
+  python_path: LENR_SIM_APP_v2/backend/app/physics_engine/theories/coherent_qed.py
+  lean_declaration: []
+  verification: Python tests carry the verification; no new Lean in this slice.
+  notes: No IR row of its own. One module is not the result; disagreements stay visible.
+- id: GAP-THEORY-czerski_thermal_spike
+  kind: theory_module
+  theory_id: czerski_thermal_spike
+  fidelity_class: E4
+  python_path: LENR_SIM_APP_v2/backend/app/physics_engine/theories/czerski_thermal_spike.py
+  lean_declaration: []
+  verification: Python tests carry the verification; no new Lean in this slice.
+  notes: No IR row of its own. One module is not the result; disagreements stay visible.
+- id: GAP-THEORY-electron_screening
+  kind: theory_module
+  theory_id: electron_screening
+  fidelity_class: E3
+  python_path: LENR_SIM_APP_v2/backend/app/physics_engine/theories/electron_screening.py
+  lean_declaration: []
+  verification: Python tests carry the verification; no new Lean in this slice.
+  notes: No IR row of its own. One module is not the result; disagreements stay visible.
+- id: GAP-THEORY-hydroton
+  kind: theory_module
+  theory_id: hydroton
+  fidelity_class: E4
+  python_path: LENR_SIM_APP_v2/backend/app/physics_engine/theories/hydroton.py
+  lean_declaration: []
+  verification: Python tests carry the verification; no new Lean in this slice.
+  notes: Legacy module gated by ENABLE_LEGACY_HYDROTON. No IR row of its own. One module is not the result.
+- id: GAP-THEORY-iwamura_transmutation
+  kind: theory_module
+  theory_id: iwamura_transmutation
+  fidelity_class: E4
+  python_path: LENR_SIM_APP_v2/backend/app/physics_engine/theories/iwamura_transmutation.py
+  lean_declaration: []
+  verification: Python tests carry the verification; no new Lean in this slice.
+  notes: No IR row of its own. One module is not the result; disagreements stay visible.
+- id: GAP-THEORY-kasagi_radiant
+  kind: theory_module
+  theory_id: kasagi_radiant
+  fidelity_class: E4
+  python_path: LENR_SIM_APP_v2/backend/app/physics_engine/theories/kasagi_radiant.py
+  lean_declaration: []
+  verification: Python tests carry the verification; no new Lean in this slice.
+  notes: No IR row of its own. One module is not the result; disagreements stay visible.
+- id: GAP-THEORY-kim_bec
+  kind: theory_module
+  theory_id: kim_bec
+  fidelity_class: E4
+  python_path: LENR_SIM_APP_v2/backend/app/physics_engine/theories/kim_bec.py
+  lean_declaration: []
+  verification: Python tests carry the verification; no new Lean in this slice.
+  notes: No IR row of its own. One module is not the result; disagreements stay visible.
+- id: GAP-THEORY-letts_laser
+  kind: theory_module
+  theory_id: letts_laser
+  fidelity_class: E4
+  python_path: LENR_SIM_APP_v2/backend/app/physics_engine/theories/letts_laser.py
+  lean_declaration: []
+  verification: Python tests carry the verification; no new Lean in this slice.
+  notes: No IR row of its own. One module is not the result; disagreements stay visible.
+- id: GAP-THEORY-matsumoto_enc
+  kind: theory_module
+  theory_id: matsumoto_enc
+  fidelity_class: E4
+  python_path: LENR_SIM_APP_v2/backend/app/physics_engine/theories/matsumoto_enc.py
+  lean_declaration: []
+  verification: Python tests carry the verification; no new Lean in this slice.
+  notes: No IR row of its own. One module is not the result; disagreements stay visible.
+- id: GAP-THEORY-miles_heat_helium
+  kind: theory_module
+  theory_id: miles_heat_helium
+  fidelity_class: E2
+  python_path: LENR_SIM_APP_v2/backend/app/physics_engine/theories/miles_heat_helium.py
+  lean_declaration: []
+  verification: Python tests carry the verification; no new Lean in this slice.
+  notes: No IR row of its own. One module is not the result; disagreements stay visible.
+- id: GAP-THEORY-nae_model
+  kind: theory_module
+  theory_id: nae_model
+  fidelity_class: E4
+  python_path: LENR_SIM_APP_v2/backend/app/physics_engine/theories/nae_model.py
+  lean_declaration: []
+  verification: Python tests carry the verification; no new Lean in this slice.
+  notes: No IR row of its own. One module is not the result; disagreements stay visible.
+- id: GAP-THEORY-non_equilibrium_thermo
+  kind: theory_module
+  theory_id: non_equilibrium_thermo
+  fidelity_class: E4
+  python_path: LENR_SIM_APP_v2/backend/app/physics_engine/theories/non_equilibrium_thermo.py
+  lean_declaration: []
+  verification: Python tests carry the verification; no new Lean in this slice.
+  notes: No IR row of its own. One module is not the result; disagreements stay visible.
+- id: GAP-THEORY-null_recombination
+  kind: theory_module
+  theory_id: null_recombination
+  fidelity_class: E4
+  python_path: LENR_SIM_APP_v2/backend/app/physics_engine/theories/null_recombination.py
+  lean_declaration: []
+  verification: Python tests carry the verification; no new Lean in this slice.
+  notes: No IR row of its own. One module is not the result; disagreements stay visible.
+- id: GAP-THEORY-phonon_coupling_legacy
+  kind: theory_module
+  theory_id: phonon_coupling_legacy
+  fidelity_class: E4
+  python_path: LENR_SIM_APP_v2/backend/app/physics_engine/theories/phonon_coupling_legacy.py
+  lean_declaration: []
+  verification: Python tests carry the verification; no new Lean in this slice.
+  notes: No IR row of its own. One module is not the result; disagreements stay visible.
+- id: GAP-THEORY-piantelli_ni_h
+  kind: theory_module
+  theory_id: piantelli_ni_h
+  fidelity_class: E4
+  python_path: LENR_SIM_APP_v2/backend/app/physics_engine/theories/piantelli_ni_h.py
+  lean_declaration: []
+  verification: Python tests carry the verification; no new Lean in this slice.
+  notes: No IR row of its own. One module is not the result; disagreements stay visible.
+- id: GAP-THEORY-quantum_tunneling
+  kind: theory_module
+  theory_id: quantum_tunneling
+  fidelity_class: E3
+  python_path: LENR_SIM_APP_v2/backend/app/physics_engine/theories/quantum_tunneling_theory.py
+  lean_declaration: []
+  verification: Python tests carry the verification; no new Lean in this slice.
+  notes: No IR row of its own. One module is not the result; disagreements stay visible.
+- id: GAP-THEORY-stellar_scaling_mhd
+  kind: theory_module
+  theory_id: stellar_scaling_mhd
+  fidelity_class: E4
+  python_path: LENR_SIM_APP_v2/backend/app/physics_engine/theories/stellar_scaling_mhd.py
+  lean_declaration: []
+  verification: Python tests carry the verification; no new Lean in this slice.
+  notes: No IR row of its own. One module is not the result; disagreements stay visible.
+- id: GAP-THEORY-swartz_nanor
+  kind: theory_module
+  theory_id: swartz_nanor
+  fidelity_class: E4
+  python_path: LENR_SIM_APP_v2/backend/app/physics_engine/theories/swartz_nanor.py
+  lean_declaration: []
+  verification: Python tests carry the verification; no new Lean in this slice.
+  notes: No IR row of its own. One module is not the result; disagreements stay visible.
+- id: GAP-THEORY-vysotskii_ccs
+  kind: theory_module
+  theory_id: vysotskii_ccs
+  fidelity_class: E4
+  python_path: LENR_SIM_APP_v2/backend/app/physics_engine/theories/vysotskii_ccs.py
+  lean_declaration: []
+  verification: Python tests carry the verification; no new Lean in this slice.
+  notes: No IR row of its own. One module is not the result; disagreements stay visible.
+- id: GAP-COMPARE-screened-wkb
+  kind: comparison_model
+  theory_id: null
+  fidelity_class: E4
+  python_path: LENR_SIM_APP_v2/backend/app/physics_engine/screened_wkb/report.py
+  lean_declaration: []
+  verification: Comparison only; outside the rate product.
+  notes: D12 comparison panel stays deferred.
+- id: GAP-COMPARE-shift-scan
+  kind: comparison_model
+  theory_id: null
+  fidelity_class: E4
+  python_path: LENR_SIM_APP_v2/backend/app/physics_engine/unified_lenr_model/uq_scenarios.py
+  lean_declaration: []
+  verification: Labelled constant-shift scenario; not the primary rate.
+  notes: two_body_screening_shift_scan_v1 stays outside the product.

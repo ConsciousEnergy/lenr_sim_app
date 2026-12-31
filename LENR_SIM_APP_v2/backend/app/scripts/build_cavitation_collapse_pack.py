@@ -1,30 +1,37 @@
 """Build the cavitation/collapse reviewer pack from live model-output cells.
 
 Usage (from LENR_SIM_APP_v2/backend):
-    python -m app.scripts.build_cavitation_collapse_pack
+    python -m app.scripts.build_cavitation_collapse_pack --out <dir>
 
-Does not prove LENR. EQ-OPEN-* stay OPEN. Does not rewrite q_campaign_demo.
+Theory rows are scored with compute_theory_scores. Frozen
+cavitation_collapse_campaign bytes stay read-only.
+Does not prove LENR. EQ-OPEN-* stay OPEN.
 """
 
 from __future__ import annotations
 
 import asyncio
-import json
 import logging
 from pathlib import Path
-from typing import Any, Dict, List
+from typing import Any, Dict, List, Optional
 
-from app.api.routes.physics import TheoryConditions, TheoryRunRequest, run_theories
+from fastapi import HTTPException
+
 from app.api.routes.unified_simulation import run_bubble_lattice_simulation
 from app.campaign.cavitation_collapse import iter_cavitation_collapse_cases
-from app.campaign.runner import _bubble_lattice_payload
-from app.data.dataset_io import datasets_root
+from app.campaign.runner import _bubble_lattice_payload, campaign_input_record
 from app.physics_engine.discovery_grade_gap import (
     corpus_discovery_grade_gap,
     honest_closure_bookkeeping,
 )
-from app.services.reviewer_pack import PACK_SCHEMA, _git_sha, _load_invariants
-from app.services.simulation_persistence import DISCLAIMER
+from app.physics_engine.theory_scoring import compute_theory_scores
+from app.services.pack_refresh import (
+    parse_out_dir,
+    stamp_cell_contract,
+    withheld_cell_contract,
+    withheld_invariant_payload,
+    write_refreshed_pack,
+)
 
 logger = logging.getLogger(__name__)
 
@@ -97,20 +104,48 @@ def _collapse_summary(body: Dict[str, Any]) -> Dict[str, Any]:
     }
 
 
-async def _run() -> tuple[List[Dict[str, Any]], List[Dict[str, Any]]]:
+def _score_case(case: Dict[str, Any]) -> Dict[str, Any]:
+    conditions = {
+        "temperature": min(max(float(case["temperature"]), 1.0), 2000.0),
+        "loading_ratio": min(max(float(case.get("loading_ratio") or 0.9), 0.0), 1.0),
+        "host_material": case.get("host_material"),
+    }
+    try:
+        scores = compute_theory_scores(conditions, skip_sensitivity=True)
+    except Exception:
+        return {}
+    enriched: Dict[str, Any] = {}
+    for theory_id, entry in scores.items():
+        if not isinstance(entry, dict):
+            continue
+        row = dict(entry)
+        row["score_formula"] = "five_factor_gm_x_claim_tier"
+        enriched[theory_id] = row
+    return enriched
+
+
+async def _run() -> tuple[List[Dict[str, Any]], List[Dict[str, Any]], List[Dict[str, Any]]]:
     experiments: List[Dict[str, Any]] = []
     theory_runs: List[Dict[str, Any]] = []
+    payloads: List[Dict[str, Any]] = []
     for index, case in enumerate(_cells(), start=1):
-        request = _bubble_lattice_payload(case, session_id=None, preset=PRESET)
-        response = await run_bubble_lattice_simulation(request)
-        body = response.model_dump() if hasattr(response, "model_dump") else dict(response)
         bubble = case.get("bubble") or {}
-        summary = _collapse_summary(body)
-        # Campaign rows are model-output: gap/closure envelopes stay not_met.
         discovery_gap = corpus_discovery_grade_gap()
         honest_closure = honest_closure_bookkeeping(discovery_gap)
+        body: Dict[str, Any] = {}
+        withheld_reason = None
+        try:
+            request = _bubble_lattice_payload(case, session_id=None, preset=PRESET)
+            response = await run_bubble_lattice_simulation(request)
+            body = response.model_dump() if hasattr(response, "model_dump") else dict(response)
+            body["campaign_inputs"] = campaign_input_record(case)
+            payloads.append(body)
+        except HTTPException as exc:
+            withheld_reason = str(exc.detail)
+            payloads.append(withheld_invariant_payload(withheld_reason))
+        summary = _collapse_summary(body) if body else {}
         exp = {
-            "id": f"cav-collapse-{index:02d}",
+            "id": f"cav-collapse-v044-{index:02d}",
             "name": f"Cavitation collapse {case.get('tag')}",
             "type": "bubble_fusion",
             "status": "completed",
@@ -120,8 +155,6 @@ async def _run() -> tuple[List[Dict[str, Any]], List[Dict[str, Any]]]:
             "material": case["host_material"],
             "temperature_k": case["temperature"],
             "loading_ratio": case["loading_ratio"],
-            "enhancement_factor": float(summary.get("peak_enhancement") or 1.0),
-            "excess_heat_watts": 0.0,
             "literature_id": case.get("literature_id"),
             "claim_tag": case.get("claim_tag"),
             "discovery_grade_eligible": False,
@@ -151,51 +184,62 @@ async def _run() -> tuple[List[Dict[str, Any]], List[Dict[str, Any]]]:
                 "citation_key": case.get("citation_key"),
             },
         }
-        experiments.append(exp)
-        loading = min(max(float(case.get("loading_ratio") or 0.9), 0.0), 1.0)
-        theory_body = await run_theories(
-            TheoryRunRequest(
-                conditions=TheoryConditions(
-                    temperature=min(max(float(case["temperature"]), 1.0), 2000.0),
-                    loading_ratio=loading,
-                    host_material=case.get("host_material"),
-                ),
+        if body:
+            exp = stamp_cell_contract(
+                exp,
+                body,
+                requested_used=body.get("campaign_inputs"),
             )
-        )
-        per_theory = theory_body.get("per_theory") or []
-        scores = {
-            row["theory_id"]: row
-            for row in per_theory
-            if isinstance(row, dict) and row.get("theory_id")
-        }
+        else:
+            contract = withheld_cell_contract(withheld_reason or "unsupported_host")
+            exp["results"].update(contract)
+            exp.update({k: contract[k] for k in (
+                "rate_status", "simulated_duration_s", "physical_status", "git_sha",
+                "reaction_identity", "interval_contract", "requested_versus_used", "heat_source",
+            )})
+            exp["excess_heat_watts"] = None
+            exp["enhancement_factor"] = None
+        experiments.append(exp)
+        scores = _score_case(case)
         if scores:
             theory_runs.append(
                 {
-                    "id": f"cav-collapse-run-{index:02d}",
+                    "id": f"cav-collapse-v044-run-{index:02d}",
                     "experiment_id": exp["id"],
+                    "temperature_k": case["temperature"],
+                    "loading_ratio": min(max(float(case.get("loading_ratio") or 0.9), 0.0), 1.0),
                     "theory_scores": scores,
                     "is_empirical_confidence": False,
+                    "git_sha": exp.get("git_sha"),
+                    "combined_enhancement": None,
+                    "top_theory_score": max(
+                        (float(row.get("final_score")) for row in scores.values() if row.get("final_score") is not None),
+                        default=None,
+                    ),
                 }
             )
-    return experiments, theory_runs
+        else:
+            # Keep a scored-or-withheld theory row so pack counts stay aligned.
+            theory_runs.append(
+                {
+                    "id": f"cav-collapse-v044-run-{index:02d}",
+                    "experiment_id": exp["id"],
+                    "theory_scores": {},
+                    "is_empirical_confidence": False,
+                    "withheld": True,
+                    "git_sha": exp.get("git_sha"),
+                }
+            )
+    return experiments, theory_runs, payloads
 
 
-def _write(experiments: List[Dict[str, Any]], runs: List[Dict[str, Any]]) -> Path:
-    out = datasets_root() / "reviewer_packs" / PACK_DIRNAME
-    out.mkdir(parents=True, exist_ok=True)
-    (out / "experiments.jsonl").write_text(
-        "\n".join(json.dumps(row) for row in experiments) + "\n",
-        encoding="utf-8",
-    )
-    (out / "theory_runs.jsonl").write_text(
-        "\n".join(json.dumps(row) for row in runs) + "\n",
-        encoding="utf-8",
-    )
-    histogram: Dict[str, int] = {}
-    for run in runs:
-        for rec in (run.get("theory_scores") or {}).values():
-            if isinstance(rec, dict) and rec.get("claim_tier"):
-                histogram[str(rec["claim_tier"])] = histogram.get(str(rec["claim_tier"]), 0) + 1
+def _write(
+    experiments: List[Dict[str, Any]],
+    runs: List[Dict[str, Any]],
+    *,
+    out_dir: Path,
+    payloads: Optional[List[Dict[str, Any]]] = None,
+) -> Path:
     hosts = sorted({row["material"] for row in experiments})
     dynamics_modes = sorted(
         {
@@ -207,50 +251,38 @@ def _write(experiments: List[Dict[str, Any]], runs: List[Dict[str, Any]]) -> Pat
     literature_ids = sorted(
         {str(row["literature_id"]) for row in experiments if row.get("literature_id")}
     )
-    manifest = {
-        "schema": PACK_SCHEMA,
-        "disclaimer": DISCLAIMER,
-        "lenr_proved": False,
-        "empirical_claim_tiers_raised": False,
-        "git_sha": _git_sha(),
-        "preset": PRESET,
-        "n_experiments": len(experiments),
-        "n_theory_runs": len(runs),
-        "claim_tier_histogram": histogram,
-        "source_class_counts": {"Campaign": len(experiments)},
-        "open_ids": OPEN_IDS,
-        "campaign_invariants": _load_invariants(),
-        "score_formula": "five_factor_gm_x_claim_tier",
-        "hosts": hosts,
-        "dynamics_modes": dynamics_modes,
-        "literature_ids": literature_ids,
-        "note": (
-            "Model-output cavitation/collapse campaign: bubble-lattice cells "
-            "varying host, loading, acoustic drive, and dynamics_mode with "
-            "include_uncertainty. Contested Taleyarkhan sonofusion literature "
-            "anchor and Pyyhtiä 2026 (pyyhtia-cr39-cavitation-2026) electrolytic "
-            "CR-39 cavitation / detector-confounder peer included; not nuclear "
-            "proof. BDS-329 adds EC/MEV avenue-stress cells; every row carries "
-            "discovery_grade_gap + honest_closure envelopes with overall_status "
-            "not_met (no cite-gated σ_Q discovery). Does not prove LENR; "
-            "EQ-OPEN-* stay OPEN. Additional runs do not raise empirical claim "
-            "tiers or meet ≥5σ discovery-grade closure."
-        ),
-    }
-    (out / "manifest.json").write_text(json.dumps(manifest, indent=2) + "\n", encoding="utf-8")
-    return out
+    return write_refreshed_pack(
+        out_dir,
+        experiments,
+        runs,
+        preset=PRESET,
+        invariant_payloads=payloads,
+        extra_manifest={
+            "frozen_predecessor": PACK_DIRNAME,
+            "hosts": hosts,
+            "dynamics_modes": dynamics_modes,
+            "literature_ids": literature_ids,
+            "uq_samples": PACK_UQ_SAMPLES,
+            "note": (
+                "Refreshed cavitation/collapse campaign. Theory rows are scored. "
+                "Unsupported hosts are withheld rather than substituted. Frozen "
+                "cavitation_collapse_campaign stays read-only. Does not prove LENR."
+            ),
+        },
+    )
 
 
-async def _async_main() -> int:
+async def _async_main(argv: Optional[list[str]] = None) -> int:
     logging.basicConfig(level=logging.INFO, format="%(levelname)s %(message)s")
-    experiments, runs = await _run()
-    out = _write(experiments, runs)
+    out_dir = parse_out_dir(PACK_DIRNAME, argv)
+    experiments, runs, payloads = await _run()
+    out = _write(experiments, runs, out_dir=out_dir, payloads=payloads)
     logger.info("Wrote %s (%s experiments, %s theory_runs)", out, len(experiments), len(runs))
     return 0
 
 
-def main() -> int:
-    return asyncio.run(_async_main())
+def main(argv: Optional[list[str]] = None) -> int:
+    return asyncio.run(_async_main(argv))
 
 
 if __name__ == "__main__":

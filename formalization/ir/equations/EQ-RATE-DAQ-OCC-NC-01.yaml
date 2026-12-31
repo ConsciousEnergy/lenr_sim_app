@@ -23,3 +23,54 @@ lean_decls:
   - "LenrFormal.RateBudget.planned_daq_rate_occupancy_not_Eligible"
   - "LenrFormal.RateBudget.unconstrained_occupancy_product_keeps_ineligible"
 notes: "AX honesty: EQ-OPEN-RATE-01 affirmative discharge needs experimentally constrained n_occ / f_nuc — not free engine caps and not invented DAQ occupation numbers. Planned lenr-ara-daq-sample-v1 (BDS-375) exposes no occupancy/collective observables; plannedDaqRateOccupancy stays ineligible. EQ-RATE-COND-01 Nat product bookkeeping under an ineligible witness does not flip eligibility or close Q3. OpenObligations twins: ineligible_daq_occupancy_does_not_close_q3 / planned_daq_occupancy_does_not_close_q3. Complements EQ-RATE-2B-NC-01 / EQ-RATE-CAP-* / EQ-BBL-NR-01. EQ-OPEN-RATE-01 stays OPEN; lenr_proved stays false."
+family: two_body_rate
+fidelity_class: E3
+model_spec:
+  equation: \neg\mathrm{Eligible}(\mathrm{plannedDaqRateOccupancy})\land\mathrm{would\_close\_if}\nRightarrow
+    q_3\mathrm{RateBudgetClosed};\quad \mathrm{daqSampleV1ExposesOccupancyObservables}=\mathrm{false}
+  symbols:
+    RateOccupancyUnderwrite: n_occ / f_nuc witness with experimental-constraint + DAQ-attestation flags
+    Eligible: experimentallyConstrained ∧ daqSchemaAttested
+    plannedDaqRateOccupancy: planned lenr-ara-daq-sample-v1 sketch (always ineligible)
+    daqSampleV1ExposesOccupancyObservables: Bool lock — sample-v1 has no occupancy fields
+  si_units: dimensionless (honesty / non-closure)
+  valid_domain: non-negative densities; unavailable rate cannot yield a successful comparison
+  inputs:
+  - name: n
+    unit: m^-3
+    provenance_class: Simulated
+  - name: sigmav
+    unit: m^3/s
+    provenance_class: Simulated
+  outputs:
+  - name: R_rate
+    unit: m^-3/s
+  assumptions:
+  - Pair counting uses n1 n2 / (1 + delta12).
+  - Primary physical rate is the unshifted two-body reference (D15).
+  free_or_fitted_parameters: []
+  lean_declaration:
+  - LenrFormal.RateBudget.RateOccupancyUnderwrite
+  - LenrFormal.RateBudget.RateOccupancyUnderwrite.Eligible
+  - LenrFormal.RateBudget.daqSampleV1ExposesOccupancyObservables
+  - LenrFormal.RateBudget.daq_sample_v1_has_no_occupancy_observables
+  - LenrFormal.RateBudget.plannedDaqRateOccupancy
+  - LenrFormal.RateBudget.planned_daq_rate_occupancy_not_Eligible
+  - LenrFormal.RateBudget.unconstrained_occupancy_product_keeps_ineligible
+  python_code_symbols:
+  - path: LENR_SIM_APP_v2/backend/app/physics_engine/discovery_grade_gap.py
+    symbol: discovery_grade_gap_bookkeeping
+  dimensional_rule:
+    output: R_rate
+    expression: n * n * sigmav
+  disagreements:
+  - rate_evaluator.py, reaction_spec.py, rate_availability.py, and rate_factor_dag.py are not yet IR rows.
+  model_fidelity: core_pilot
+  empirical_support: not_a_closure_claim
+  source_domain_limits:
+  - non-negative densities; unavailable rate cannot yield a successful comparison
+  author_equations_vs_simulator_approximations:
+  - rate_evaluator.py, reaction_spec.py, rate_availability.py, and rate_factor_dag.py are not yet IR rows.
+  equation_citations:
+  - model_assumption_RR001
+  identifiability_warnings: []

@@ -12,11 +12,7 @@ import {
   TableRow,
   Typography,
 } from '@mui/material';
-
-function formatPct(value) {
-  if (!Number.isFinite(value)) return '—';
-  return `${(value * 100).toFixed(0)}%`;
-}
+import { formatAssociationScore, isUncalibratedScore } from './analyticsFormatters';
 
 function formatCi(lo, hi) {
   if (!Number.isFinite(lo) || !Number.isFinite(hi)) return '—';
@@ -69,7 +65,7 @@ export default function AssociationRankPanel({ overlay }) {
                   <TableCell>Theory</TableCell>
                   <TableCell align="right">Association</TableCell>
                   <TableCell align="right">N</TableCell>
-                  <TableCell align="right">CI</TableCell>
+                  <TableCell align="right">Spread across runs</TableCell>
                   <TableCell>claim_tier</TableCell>
                 </TableRow>
               </TableHead>
@@ -79,9 +75,13 @@ export default function AssociationRankPanel({ overlay }) {
                   return (
                     <TableRow key={tid} data-testid={`association-rank-row-${tid}`}>
                       <TableCell>{String(tid).replace(/_/g, ' ')}</TableCell>
-                      <TableCell align="right">{formatPct(rec.mean_final_score)}</TableCell>
+                      <TableCell align="right">{formatAssociationScore(rec.mean_final_score, { ...rec, theory_id: tid })}</TableCell>
                       <TableCell align="right">{rec.n ?? '—'}</TableCell>
-                      <TableCell align="right">{formatCi(rec.ci_lo, rec.ci_hi)}</TableCell>
+                      <TableCell align="right">
+                        {isUncalibratedScore(tid, rec)
+                          ? '—'
+                          : formatCi(rec.spread_lo ?? rec.ci_lo, rec.spread_hi ?? rec.ci_hi)}
+                      </TableCell>
                       <TableCell>{rec.claim_tier || '—'}</TableCell>
                     </TableRow>
                   );

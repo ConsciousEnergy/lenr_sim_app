@@ -9,6 +9,20 @@ SNR / significance honesty:
 - Paper discovery bar is S_heat = Q/σ_Q ≥ 5 — see
   ``calorimetry_significance.DISCOVERY_GRADE_SIGMA`` /
   ``discovery_grade_eligible`` (analytics flag only; never closes EQ-OPEN-*).
+
+Evidence-independence honesty (v0.4.4 finalization, E04–E06):
+- ``occurrence_anchored`` needs heat and ⁴He observations whose
+  ``observation_lineage`` shows two distinct, non-derived, non-simulated
+  sources. Heat and ⁴He without lineage stay a scenario input.
+- ``oracle_b`` is always the exploratory scenario score under the default or
+  user priors. ``ANCHORED_PRIORS`` appear only in the separate
+  ``empirical_update`` block, and only when lineage, shared calibration, and a
+  prior frozen before viewing the data are all recorded.
+- Only an observation (heat, ⁴He, gamma UL, p₄) counts as lab data; an
+  uncertainty alone does not. The heat SNR keeps its sign.
+- A zero-sum prior is rejected and a zero prior keeps zero posterior weight.
+- ``rate_mode`` / ``hagelstein_enabled`` / ``kgrp_locked`` bonuses are
+  disclosed as scenario weights; ``next_measurement`` is a fixed list.
 """
 from __future__ import annotations
 
@@ -61,6 +75,25 @@ MECHANISM_STATUS_MAP = {
     "three_body": "MECHANISM_PATH_THREE_BODY",
 }
 
+# Keys that carry a measurement. ``sigma_Q_W`` and ``gamma_efficiency`` describe
+# an instrument and are not observations by themselves.
+OBSERVATION_KEYS: Tuple[str, ...] = (
+    "excess_power_W",
+    "he4_atoms_per_s",
+    "gamma_cps_ul",
+    "p_4_occupation",
+)
+# Lineage ``import_source`` values that mark model output rather than a measurement.
+SIMULATED_IMPORT_SOURCES = frozenset({"simulated", "model", "model_output", "derived"})
+LINEAGE_KEY = "observation_lineage"
+
+# Log-evidence bonuses that depend on run toggles, not on data (scenario weights).
+SCENARIO_WEIGHT_BONUSES: Dict[str, float] = {
+    "rate_mode_matches_hypothesis": 0.5,
+    "hagelstein_enabled_phonon_cascade": 0.8,
+    "kgrp_locked_phonon_cascade": 0.5,
+}
+
 
 def log_bayes_factor(log_evidence_i: float, log_evidence_j: float) -> float:
     """EQ-UQ-BF-01 log-evidence difference (Lean ``logBayesFactor`` mirror)."""
@@ -75,14 +108,84 @@ def approx_bayes_factor(log_evidence_i: float, log_evidence_j: float) -> float:
     return float(math.exp(log_bayes_factor(log_evidence_i, log_evidence_j)))
 
 
+def _lineage_entry(observations: Mapping[str, Any], key: str) -> Optional[Mapping[str, Any]]:
+    lineage = observations.get(LINEAGE_KEY)
+    if not isinstance(lineage, Mapping):
+        return None
+    entry = lineage.get(key)
+    return entry if isinstance(entry, Mapping) else None
+
+
+def _is_measured_source(entry: Optional[Mapping[str, Any]]) -> bool:
+    if entry is None or not entry.get("source_id"):
+        return False
+    source = str(entry.get("import_source") or "").strip().lower()
+    return bool(source) and source not in SIMULATED_IMPORT_SOURCES
+
+
+def heat_helium_lineage(observations: Mapping[str, Any]) -> Dict[str, Any]:
+    """Classify the heat and ⁴He pair: independent measurements or one origin.
+
+    Independent requires both values, a lineage record for each, measured
+    (non-simulated) sources with distinct ``source_id``, and neither value
+    derived from the other or from a shared parent.
+    """
+    power = observations.get("excess_power_W")
+    he4 = observations.get("he4_atoms_per_s")
+    heat_entry = _lineage_entry(observations, "excess_power_W")
+    he4_entry = _lineage_entry(observations, "he4_atoms_per_s")
+    reasons: List[str] = []
+    if power is None or he4 is None:
+        reasons.append("heat_or_helium_missing")
+    if heat_entry is None or he4_entry is None:
+        reasons.append("lineage_missing")
+    else:
+        if not (_is_measured_source(heat_entry) and _is_measured_source(he4_entry)):
+            reasons.append("simulated_or_unsourced_value")
+        if heat_entry.get("source_id") == he4_entry.get("source_id"):
+            reasons.append("single_source")
+        derived = {heat_entry.get("derived_from"), he4_entry.get("derived_from")} - {None}
+        if derived & {"excess_power_W", "he4_atoms_per_s"} or (
+            heat_entry.get("derived_from") is not None
+            and heat_entry.get("derived_from") == he4_entry.get("derived_from")
+        ):
+            reasons.append("derived_from_same_origin")
+    independent = not reasons
+    shared_calibration = bool(
+        independent
+        and heat_entry is not None
+        and he4_entry is not None
+        and heat_entry.get("calibration_id")
+        and heat_entry.get("calibration_id") == he4_entry.get("calibration_id")
+    )
+    return {
+        "independent": independent,
+        "reasons": reasons,
+        "shared_calibration": shared_calibration,
+        "prior_frozen_before_data": observations.get("prior_frozen_before_data") is True,
+    }
+
+
 def occurrence_anchored(observations: Mapping[str, Any]) -> bool:
-    """True when Miles-band heat–He data anchor occurrence (EMP, not mechanism)."""
+    """True when independent Miles-band heat–He measurements anchor occurrence.
+
+    EMP occurrence anchor only, never a mechanism claim. Heat and ⁴He that
+    share one origin (for example model ⁴He derived from model heat) or carry
+    no lineage do not anchor.
+    """
     power = observations.get("excess_power_W")
     he4 = observations.get("he4_atoms_per_s")
     if power is None or he4 is None:
         return False
+    if not heat_helium_lineage(observations)["independent"]:
+        return False
     q = miles_q_mev(float(power), float(he4))
     return q is not None and MILES_MEV_MIN <= q <= MILES_MEV_MAX
+
+
+def observation_present(observations: Mapping[str, Any]) -> bool:
+    """True when at least one measured observable is supplied (uncertainty alone is not)."""
+    return any(observations.get(key) is not None for key in OBSERVATION_KEYS)
 
 
 def _normalize_priors(
@@ -90,14 +193,19 @@ def _normalize_priors(
     *,
     anchored: bool,
 ) -> Dict[str, float]:
+    """Normalize priors over ``HYPOTHESES``; zero weights stay zero.
+
+    Raises ``ValueError`` when the resulting prior sums to zero.
+    """
     base = dict(ANCHORED_PRIORS if anchored else DEFAULT_PRIORS)
     if priors:
         for key, value in priors.items():
             if key in base and value is not None:
                 base[key] = max(float(value), 0.0)
-    total = sum(base.values()) or 1.0
+    total = sum(base.values())
+    if not total > 0.0:
+        raise ValueError("prior weights sum to zero; at least one hypothesis needs weight")
     return {k: v / total for k, v in base.items()}
-
 
 def miles_q_mev(excess_power_w: float, he4_atoms_per_s: float) -> Optional[float]:
     """Q (MeV/He) from simultaneous heat and helium rates. None if undefined."""
@@ -138,7 +246,7 @@ def _log_evidence(
     elif hypothesis == "trapped_state":
         score -= 2.0
         if rate_mode == "trapped_state":
-            score += 0.5
+            score += SCENARIO_WEIGHT_BONUSES["rate_mode_matches_hypothesis"]
         if q_mev is not None and MILES_MEV_MIN <= q_mev <= MILES_MEV_MAX:
             score += 1.5
         if unphysical:
@@ -146,9 +254,9 @@ def _log_evidence(
     elif hypothesis == "phonon_cascade":
         score -= 1.5
         if hagelstein_enabled:
-            score += 0.8
+            score += SCENARIO_WEIGHT_BONUSES["hagelstein_enabled_phonon_cascade"]
         if kgrp_locked:
-            score += 0.5
+            score += SCENARIO_WEIGHT_BONUSES["kgrp_locked_phonon_cascade"]
         if q_mev is not None and MILES_MEV_MIN <= q_mev <= MILES_MEV_MAX:
             score += 1.0
         if branching_inconsistent:
@@ -156,7 +264,7 @@ def _log_evidence(
     else:  # three_body
         score -= 2.5
         if rate_mode == "three_body":
-            score += 0.5
+            score += SCENARIO_WEIGHT_BONUSES["rate_mode_matches_hypothesis"]
         if q_mev is not None and MILES_MEV_MIN <= q_mev <= MILES_MEV_MAX:
             score += 0.8
         if unphysical:
@@ -167,11 +275,47 @@ def _log_evidence(
 
 
 def _softmax(log_scores: Mapping[str, float], priors: Mapping[str, float]) -> Dict[str, float]:
-    weighted = {h: log_scores[h] + math.log(max(priors[h], 1e-300)) for h in HYPOTHESES}
+    """Posterior weights; a hypothesis with zero prior keeps zero weight."""
+    active = [h for h in HYPOTHESES if priors[h] > 0.0]
+    if not active:
+        raise ValueError("prior weights sum to zero; at least one hypothesis needs weight")
+    weighted = {h: log_scores[h] + math.log(priors[h]) for h in active}
     m = max(weighted.values())
-    exps = {h: math.exp(weighted[h] - m) for h in HYPOTHESES}
-    z = sum(exps.values()) or 1.0
-    return {h: exps[h] / z for h in HYPOTHESES}
+    exps = {h: math.exp(weighted[h] - m) for h in active}
+    z = sum(exps.values())
+    return {h: (exps[h] / z if h in exps else 0.0) for h in HYPOTHESES}
+
+
+def _empirical_update(
+    *,
+    lineage: Mapping[str, Any],
+    log_ev: Mapping[str, float],
+    anchored: bool,
+) -> Dict[str, Any]:
+    """Separate empirical block; evaluated only with full independent lineage."""
+    requirements = {
+        "independent_heat_helium_lineage": bool(lineage.get("independent")),
+        "shared_calibration_recorded": bool(lineage.get("shared_calibration")),
+        "prior_frozen_before_data": bool(lineage.get("prior_frozen_before_data")),
+    }
+    eligible = all(requirements.values())
+    block: Dict[str, Any] = {
+        "evaluated": eligible,
+        "requirements": requirements,
+        "occurrence_anchored": bool(anchored),
+        "kind": "empirical_update" if eligible else "not_evaluated",
+        "note": (
+            "Empirical update needs heat and 4He from independent measured "
+            "sources, a shared calibration record, and a prior frozen before "
+            "the data were viewed. Scenario scores never feed this block."
+        ),
+    }
+    if eligible:
+        frozen = _normalize_priors(None, anchored=anchored)
+        block["priors_frozen"] = frozen
+        block["priors_source"] = "occurrence_anchored" if anchored else "default_skeptical"
+        block["posterior"] = _softmax(log_ev, frozen)
+    return block
 
 
 def _best_mechanism_path(posterior: Mapping[str, float]) -> str:
@@ -196,8 +340,11 @@ def evaluate_determination(
 ) -> Dict[str, Any]:
     """RORO: when/how determination under named conditions. Never sets lenr_occurs."""
     obs = dict(observations or {})
+    lineage = heat_helium_lineage(obs)
     anchored = occurrence_anchored(obs)
-    pi = _normalize_priors(priors, anchored=anchored)
+    # Scenario score: default or user priors only. Occurrence never swaps the
+    # priors here; the anchored prior set lives in ``empirical_update``.
+    pi = _normalize_priors(priors, anchored=False)
     mode = (rate_mode or "two_body").strip().lower()
     if mode not in {"two_body", "trapped_state", "three_body"}:
         mode = "two_body"
@@ -217,7 +364,13 @@ def evaluate_determination(
                 "note": "UNAVAILABLE on local_fallback",
             },
             "oracle_emp": {"miles_band_gate": None, "evaluated": False},
+            "empirical_update": {
+                "evaluated": False,
+                "kind": "not_evaluated",
+                "note": "local_fallback: no empirical update.",
+            },
             "next_measurement": [],
+            "next_measurement_kind": "fixed_list",
             "forbidden": list(FORBIDDEN_STATUS),
             "disclaimer": (
                 "When/how under named conditions. Not LENR_PROVED. "
@@ -254,16 +407,16 @@ def evaluate_determination(
         return approx_bayes_factor(log_ev[num], log_ev[den])
 
     miles_in_band = q_mev is not None and MILES_MEV_MIN <= q_mev <= MILES_MEV_MAX
-    has_lab = any(
-        obs.get(k) is not None
-        for k in ("excess_power_W", "he4_atoms_per_s", "sigma_Q_W", "gamma_cps_ul")
-    )
+    # Only a measured observable counts as lab data; sigma_Q_W alone is an
+    # instrument description, not an observation.
+    has_lab = observation_present(obs)
     p4 = obs.get("p_4_occupation")
     sigma_q_f = float(sigma_q) if sigma_q is not None else None
     power_w = float(power) if power is not None else None
     snr = None
     if sigma_q_f is not None and sigma_q_f > 0 and power_w is not None:
-        snr = abs(power_w) / sigma_q_f
+        # Signed: a negative residual is not excess heat.
+        snr = power_w / sigma_q_f
     # Exploratory SNR≥3 (Oracle B). Distinct from discovery-grade S_heat≥5
     # in calorimetry_significance — do not treat this as ≥5σ proof.
     null_excess_falsified = (
@@ -287,6 +440,10 @@ def evaluate_determination(
         status = "THRESHOLD_CROSSED_UNDER_HYPOTHESIS"
     elif threshold_crossed is False and has_lab:
         status = "THRESHOLD_NOT_CROSSED"
+    elif not has_lab and sigma_q is not None:
+        # An uncertainty without an observation: detectable only if excess
+        # heat is later measured. Never a threshold verdict.
+        status = "WOULD_BE_DETECTABLE_IF"
     elif mode in {"trapped_state", "three_body"} and not has_lab:
         status = "PRIOR_SENSITIVE_SPEC"
     elif mode == "trapped_state" and has_lab and p4 is None:
@@ -299,8 +456,6 @@ def evaluate_determination(
         status = "EMP_CONSISTENT_NUCLEAR_ASH"
     elif has_lab:
         status = "SPEC_SCENARIO_ODDS"
-    elif sigma_q is not None:
-        status = "WOULD_BE_DETECTABLE_IF"
     else:
         status = "INCONCLUSIVE"
 
@@ -329,6 +484,25 @@ def evaluate_determination(
             "rationale": "Constrains EQ-TSC-OCC-OPEN; never auto-flips two_body default.",
         },
     ]
+    for item in ig:
+        item["kind"] = "fixed_list"
+
+    scenario_weights = {
+        "kind": "scenario_weight",
+        "is_evidence": False,
+        "bonuses_log": dict(SCENARIO_WEIGHT_BONUSES),
+        "active": {
+            "rate_mode": mode,
+            "hagelstein_enabled": bool(hagelstein_enabled),
+            "kgrp_locked": bool(kgrp_locked),
+        },
+        "note": (
+            "Bonuses for the selected rate_mode and the hagelstein_enabled / "
+            "kgrp_locked toggles are scenario weights chosen by the run "
+            "configuration. They are not observations and earn no evidence."
+        ),
+    }
+    empirical_update = _empirical_update(lineage=lineage, log_ev=log_ev, anchored=anchored)
 
     ln10 = math.log(10.0)
     hypotheses_out = [
@@ -366,10 +540,9 @@ def evaluate_determination(
         "oracle_b": {
             "hypotheses": hypotheses_out,
             "priors": pi,
-            "priors_source": (
-                "occurrence_anchored" if anchored and not priors
-                else ("user" if priors else "default_skeptical")
-            ),
+            "priors_source": "user" if priors else "default_skeptical",
+            "score_kind": "exploratory_scenario",
+            "scenario_weights": scenario_weights,
             "best_mechanism_path": best_path,
             "bayes_factor_trapped_vs_two_body": bayes_factor("trapped_state", "two_body"),
             "bayes_factor_phonon_vs_two_body": bayes_factor("phonon_cascade", "two_body"),
@@ -379,15 +552,27 @@ def evaluate_determination(
             "method": "approximate_log_evidence_softmax",
             "engine_fusion_probability_is_not_the_prior": True,
             "occurrence_anchored": anchored,
+            "heat_snr_signed": snr,
         },
         "oracle_emp": {
-            "evaluated": q_mev is not None,
+            # Evaluated only for heat and 4He with independent measured lineage.
+            "evaluated": bool(lineage["independent"]) and q_mev is not None,
             "q_mev_per_he4": q_mev,
+            "q_mev_kind": (
+                None if q_mev is None
+                else ("independent_measurements" if lineage["independent"] else "single_origin_scenario")
+            ),
+            "lineage": lineage,
             "miles_band_gate": miles_in_band if q_mev is not None else None,
             "miles_band_mev": [MILES_MEV_MIN, MILES_MEV_MAX],
-            "note": "Miles conversion is THM; heat-He correlation is EMP occurrence anchor.",
+            "note": (
+                "Miles conversion is THM; heat-He correlation is EMP occurrence "
+                "anchor only when heat and 4He are independent measurements."
+            ),
         },
+        "empirical_update": empirical_update,
         "next_measurement": ig,
+        "next_measurement_kind": "fixed_list",
         "forbidden": list(FORBIDDEN_STATUS),
         "disclaimer": (
             "When/how under named conditions and optional user data. "

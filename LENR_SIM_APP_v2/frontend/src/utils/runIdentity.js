@@ -117,6 +117,7 @@ export function buildCommittedRunSnapshot({
   simulationData,
   physicalClockSelection,
   routeMode,
+  backendGitSha,
 }) {
   return {
     schema: RUN_SNAPSHOT_SCHEMA,
@@ -146,6 +147,7 @@ export function buildCommittedRunSnapshot({
       app_version: APP_VERSION,
       frontend_build_id: FRONTEND_BUILD_ID,
       contract_version: simulationData?.contract_version || null,
+      backend_git_sha: backendGitSha || null,
     },
   };
 }
@@ -196,6 +198,7 @@ export function buildSaveThisRunArtifact(committedRun) {
       app_version: APP_VERSION,
       frontend_build_id: FRONTEND_BUILD_ID,
       contract_version: committedRun.response?.contract_version || null,
+      backend_git_sha: committedRun.model_revision?.backend_git_sha || null,
     },
   };
 }

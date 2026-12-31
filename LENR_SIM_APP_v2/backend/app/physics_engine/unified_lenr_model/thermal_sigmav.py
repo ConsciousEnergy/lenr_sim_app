@@ -86,6 +86,10 @@ _N_COARSE = 4001
 _N_FINE = 2001
 _KEEP_NEPERS = 60.0
 _WINDOW_NEPERS = 10.0
+# Step-halving above this (natural log) is a failed refinement, not a rate.
+_CONVERGENCE_NEPERS = 1e-4
+FAULT_INVALID_INTEGRAND = "invalid_integrand"
+FAULT_FAILED_CONVERGENCE = "failed_convergence"
 
 
 def value_status_for_rate_status(rate_status: str) -> str:
@@ -103,6 +107,7 @@ class LogMaxwellianIntegral:
     ln_step_halving_delta: Optional[float]
     n_nodes: int
     at_grid_edge: bool
+    fault: Optional[str] = None
 
 
 def _ln_trapezoid(ln_f: np.ndarray, step: float) -> float:
@@ -128,6 +133,10 @@ def log_maxwellian_integral(
     """
     u = np.linspace(math.log(_X_MIN), math.log(max(_X_MAX_FLOOR, 50.0 * x_peak_hint)), _N_COARSE)
     h = _ln_integrand_u(u, ln_sigma_of_x)
+    if np.any(np.isnan(h)):
+        return LogMaxwellianIntegral(
+            math.nan, None, None, None, _N_COARSE, False, FAULT_INVALID_INTEGRAND
+        )
     if not np.any(np.isfinite(h)):
         return LogMaxwellianIntegral(-math.inf, None, None, None, _N_COARSE, False)
     keep = np.flatnonzero(h >= np.max(h) - _KEEP_NEPERS)
@@ -135,19 +144,33 @@ def log_maxwellian_integral(
     lo, hi = max(int(keep[0]) - 1, 0), min(int(keep[-1]) + 1, len(u) - 1)
     u_fine = np.linspace(u[lo], u[hi], _N_FINE)
     h_fine = _ln_integrand_u(u_fine, ln_sigma_of_x)
+    if np.any(np.isnan(h_fine)):
+        return LogMaxwellianIntegral(
+            math.nan, None, None, None, _N_FINE, at_edge, FAULT_INVALID_INTEGRAND
+        )
     step = float(u_fine[1] - u_fine[0])
     ln_value = _ln_trapezoid(h_fine, step)
     ln_half = _ln_trapezoid(h_fine[::2], 2.0 * step)
+    if not math.isfinite(ln_value) or not math.isfinite(ln_half):
+        fault = FAULT_INVALID_INTEGRAND if math.isnan(ln_value) or math.isnan(ln_half) else None
+        if fault:
+            return LogMaxwellianIntegral(
+                math.nan, None, None, None, _N_FINE, at_edge, fault
+            )
+        return LogMaxwellianIntegral(-math.inf, None, None, None, _N_FINE, at_edge)
+    delta = abs(ln_value - ln_half)
     ln_energy_integrand = h_fine - u_fine
     peak = int(np.argmax(ln_energy_integrand))
     inside = np.flatnonzero(ln_energy_integrand >= ln_energy_integrand[peak] - _WINDOW_NEPERS)
+    fault = FAULT_FAILED_CONVERGENCE if delta > _CONVERGENCE_NEPERS else None
     return LogMaxwellianIntegral(
         ln_value=ln_value,
         x_peak=float(math.exp(u_fine[peak])),
         x_window=(float(math.exp(u_fine[inside[0]])), float(math.exp(u_fine[inside[-1]]))),
-        ln_step_halving_delta=abs(ln_value - ln_half),
+        ln_step_halving_delta=delta,
         n_nodes=_N_FINE,
         at_grid_edge=at_edge,
+        fault=fault,
     )
 
 
@@ -171,7 +194,10 @@ def _ln_sigma_gamow(params: Dict[str, float], e_gamow_j: float, kt_j: float, shi
         s_kev_b = _s_factor_kev_b(params, e_eff / _J_PER_KEV)
         with np.errstate(divide="ignore", invalid="ignore"):
             out = np.log(s_kev_b * KEV_BARN_TO_J_M2) - np.log(e_eff) - np.sqrt(e_gamow_j / e_eff)
-        return np.where((s_kev_b > 0.0) & (e_eff > 0.0), out, -np.inf)
+        finite = np.isfinite(s_kev_b) & np.isfinite(e_eff)
+        positive = finite & (s_kev_b > 0.0) & (e_eff > 0.0)
+        # NaN S(E) or energy is invalid; a finite non-positive S is a true zero.
+        return np.where(positive, out, np.where(finite, -np.inf, np.nan))
 
     return ln_sigma
 
@@ -282,6 +308,8 @@ def maxwellian_sigmav(
         "s_factor_form": S_FORM_CONSTANT if is_constant else S_FORM_POLYNOMIAL,
         "s_factor_energy_range_kev": spec.s_factor_energy_range_kev,
     }
+    if integral.fault:
+        return ThermalSigmaV(VALUE_INVALID, integral.fault, **common)
     if not math.isfinite(integral.ln_value):
         return ThermalSigmaV(VALUE_EXACT_ZERO, "S(E) <= 0 over the integration range", **common)
 

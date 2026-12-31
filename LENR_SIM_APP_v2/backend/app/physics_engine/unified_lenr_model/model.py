@@ -180,6 +180,9 @@ class UnifiedLENRModel:
             heating_mode=heating_mode,
             coupled_heat_he=coupled["bridge"],
         )
+        observables_bridge["time_series_kind"] = "schematic"
+        observables_bridge["legacy_heat_is_scenario"] = True
+        observables_bridge["volumetric_heat_basis"] = self._volumetric_heat_basis()
         return UnifiedSimulationResult(
             total_enhancement=total_enhancement,
             enhancement_breakdown=enhancements_list,
@@ -240,7 +243,30 @@ class UnifiedLENRModel:
             "electrolyte_species": self.config.electrolyte_species,
             "electrolyte_molarity_mol_l": self.config.electrolyte_molarity_mol_l,
             "host_material": (self.config.host_material.name or "palladium").lower().replace(" ", "_"),
+            "host_lattice_constant_m": float(self.config.host_material.lattice_constant),
+            "host_debye_temperature_k": float(self.config.host_material.debye_temperature),
+            "host_atomic_number": float(self.config.host_material.atomic_number),
+            "host_atomic_mass": float(self.config.host_material.atomic_mass),
+            "material_system": (
+                f"{(self.config.host_material.name or 'palladium').lower().replace(' ', '_')}"
+                f"_{(self.config.reactant.name or 'deuterium').lower()}"
+            ),
+            "pressure_quantity": self.config.pressure_quantity or "unspecified_ambient",
         }
+        from app.physics_engine.unified_lenr_model.host_support import (
+            module_allowed_on_host,
+            route_pressure_conditions,
+        )
+
+        conditions = route_pressure_conditions(conditions)
+        enabled = self.config.enabled_theories
+        if enabled is None:
+            enabled = list(pipeline.registered_ids)
+        enabled = [
+            theory_id
+            for theory_id in enabled
+            if module_allowed_on_host(theory_id, conditions.get("host_material"))
+        ]
         if self.config.beam_energy_kev is not None:
             conditions["beam_energy_kev"] = float(self.config.beam_energy_kev)
         if self.config.molecular_beam_species:
@@ -266,7 +292,7 @@ class UnifiedLENRModel:
             conditions["P_photonic"] = float(self.config.p_photonic_watts)
         pipeline_result = pipeline.run(
             conditions=conditions,
-            enabled_theories=self.config.enabled_theories,
+            enabled_theories=enabled,
             theory_configs=self.config.theory_configs,
         )
         self._last_pipeline_result = pipeline_result
@@ -349,26 +375,47 @@ class UnifiedLENRModel:
             "temperature_optimal": 200 < self.config.temperature < 1000,
         }
 
+    def _selected_branch_q_joules(self) -> Optional[float]:
+        from app.physics_engine.unified_lenr_model.reaction_identity import (
+            resolve_reaction_identity,
+        )
+
+        identity = resolve_reaction_identity(self.config)
+        q_mev = identity.spec.q_value_mev
+        if identity.rate_status != "computed" or q_mev is None or float(q_mev) <= 0.0:
+            return None
+        return float(q_mev) * 1e6 * 1.602176634e-19
+
+    def _volumetric_heat_basis(self) -> Dict[str, Any]:
+        """Legacy volumetric diagnostic. Grain volume is not the ledger volume."""
+        return {
+            "volume_basis": "grain_size_cubed",
+            "volume_m3": float(self.config.grain_size) ** 3,
+            "q_basis": "selected_branch_q",
+            "six_mev_withheld": self.config.reactant.name != "Deuterium",
+            "deposition_23p8_mev": "scenario_only",
+            "canonical": False,
+        }
+
     def _calculate_excess_heat(self, reaction_rate: float) -> float:
-        # D+D → ⁴He + lattice: 23.8 MeV (paper §5.2); volumetric rate is per m³.
-        if self.config.reactant.name == "Deuterium":
-            Q_reaction = 23.8e6 * 1.602e-19
-        else:
-            Q_reaction = 6e6 * 1.602e-19
-        V = self.config.grain_size**3  # m³
-        return reaction_rate * Q_reaction * V
+        # Selected-branch Q only. 23.8 MeV and the unsourced 6 MeV stay out.
+        q_joules = self._selected_branch_q_joules()
+        if q_joules is None:
+            return 0.0
+        volume = self.config.grain_size**3
+        return reaction_rate * q_joules * volume
 
     def _calculate_helium4_rate(self, reaction_rate: float) -> float:
-        # LENR-like branching (paper §5.2.2): He-4 dominant; neutron ≲ 10⁻¹¹.
-        # Not hot-plasma D-D 50/50. Claim-tier: empirical correlation / scenario.
-        branch_ratio = (1.0 - 1e-11) if self.config.reactant.name == "Deuterium" else 0.0
-        V = self.config.grain_size**3
-        return reaction_rate * branch_ratio * V
+        # D(d,n)He3 produces no He-4. Assumed He-4 branching is scenario-only.
+        return 0.0
 
     def _calculate_neutron_rate(self, reaction_rate: float) -> float:
-        branch_ratio = 1e-11 if self.config.reactant.name == "Deuterium" else 0.0
-        V = self.config.grain_size**3
-        return reaction_rate * branch_ratio * V
+        if self._selected_branch_q_joules() is None:
+            return 0.0
+        if self.config.reactant.name != "Deuterium":
+            return 0.0
+        volume = self.config.grain_size**3
+        return reaction_rate * volume
 
     def _generate_time_series(self, base_heat: float, base_enhancement: float
     ) -> Tuple[List[float], List[float], List[float]]:

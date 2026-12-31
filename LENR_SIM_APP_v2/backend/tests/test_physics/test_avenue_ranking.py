@@ -48,7 +48,7 @@ def test_collapse_uq_summary_is_conditional_proxy_scenario() -> None:
     assert summary["peak_temperature_width_k"] >= 0.0
     if payload["phase_a_pack_present"]:
         assert summary.get("source") == "pack_embedded_collapse_uq"
-        assert payload["preferred_pack"] == "cavitation_collapse_campaign"
+        assert payload["preferred_pack"] == "cavitation_collapse_campaign.v044"
     else:
         assert summary.get("source") in {"live_collapse_uq", None}
     cav = next(row for row in payload["avenues"] if row["id"] == "cavitation_collapse_uq")

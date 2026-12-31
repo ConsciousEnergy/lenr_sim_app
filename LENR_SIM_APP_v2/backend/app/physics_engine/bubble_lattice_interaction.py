@@ -279,20 +279,20 @@ class LatticeParameters:
                 "bulk_modulus": 1.60e11,        # Pa (model assumption)
             },
         }
-        mat_key = (material or "").strip().lower()
-        aliases = {
-            "carbon": "graphite",
-            "sic": "silicon_carbide",
-            "zr": "zirconium",
-            "constantan_cu55ni44mn1": "constantan",
-            "cu55ni44mn1": "constantan",
-        }
-        mat_key = aliases.get(mat_key, mat_key)
-        if mat_key in material_data:
-            data = material_data[mat_key].copy()
-        else:
-            # Generic/custom fallback: use Pd-like structure, work function 5.0 eV
-            data = {**material_data["palladium"], "work_function": 5.0}
+        from app.physics_engine.unified_lenr_model.host_support import (
+            HOST_ALIASES,
+            LATTICE_GAPS,
+        )
+
+        mat_key = (material or "palladium").strip().lower().replace(" ", "_")
+        mat_key = HOST_ALIASES.get(mat_key, mat_key)
+        if mat_key not in material_data:
+            gap = LATTICE_GAPS.get(mat_key)
+            raise ValueError(
+                gap
+                or f"Host {material!r} has no lattice mapping; palladium is not substituted."
+            )
+        data = material_data[mat_key].copy()
         return cls(host_material=material, **data)
 
 
@@ -1203,9 +1203,9 @@ class BubbleLatticeInteraction:
         each additionally gated on the loading ratio required for that phase.
 
         Note: ``ProtonPhaseModel.calculate_overlap_probability`` is deliberately not
-        used as the capture gate. Even after the density-form units fix (~9e-18
-        for a 10 a0 orbital), the nuclear-volume overlap is many orders below any
-        useful threshold, so the field criterion from the same theory section
+        used as the capture gate. The D8 hydrogenic 1s comparator is about
+        1.13e-15 at 5 fm and a 10 a0 orbital, many orders below the historical
+        1e-3 phase threshold, so the field criterion from the same theory section
         remains the capture gate. Overlap is still computed on the
         ``ProtonPhaseModel`` path for diagnostics.
 

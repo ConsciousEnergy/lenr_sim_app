@@ -37,6 +37,11 @@ PACK_ROLES: Dict[str, str] = {
     "celani_exploratory_moe": "campaign",
     "high_prob_association_v1": "campaign",
     "driven_beam_metal_hydride_v1": "campaign",
+    "q_campaign_demo.v044": "demo_hydrate",
+    "cavitation_collapse_campaign.v044": "campaign",
+    "detector_weak_screen.v044": "campaign",
+    "iccf27_hydration.v044": "campaign",
+    "high_prob_association_v1.v044": "campaign",
 }
 
 

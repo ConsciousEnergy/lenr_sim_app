@@ -49,7 +49,42 @@ def _dump(obj: Any) -> Dict[str, Any]:
     return {}
 
 
-def _pa_to_bar(pressure_pa: float) -> float:
+def optional_float(value: Any) -> Optional[float]:
+    """Return a float only when a numeric value was actually supplied."""
+    if value is None:
+        return None
+    if isinstance(value, str) and not value.strip():
+        return None
+    try:
+        return float(value)
+    except (TypeError, ValueError):
+        return None
+
+
+def supplied_fields(obj: Any, field: str) -> Dict[str, Any]:
+    """Return only the nested fields the caller set, without schema defaults."""
+    if obj is None:
+        return {}
+    fields_set = getattr(obj, "model_fields_set", None)
+    if fields_set is not None:
+        nested = getattr(obj, field, None)
+        if field not in fields_set:
+            nested_set = getattr(nested, "model_fields_set", None)
+            if not nested_set:
+                return {}
+        if hasattr(nested, "model_dump"):
+            dumped = nested.model_dump(exclude_unset=True)
+            return dumped if isinstance(dumped, dict) else {}
+        if isinstance(nested, dict):
+            return nested
+        return {}
+    nested = _dump(obj).get(field) or {}
+    return nested if isinstance(nested, dict) else {}
+
+
+def _pa_to_bar(pressure_pa: Optional[float]) -> Optional[float]:
+    if pressure_pa is None:
+        return None
     return float(pressure_pa) / 1.0e5
 
 
@@ -90,6 +125,9 @@ def _compact_results(
         "contract_version": response.get("contract_version"),
         "confidence": response.get("confidence"),
         "observables": response.get("observables") or {},
+        "observables_provenance": response.get("observables_provenance") or {},
+        "reaction_identity_records": response.get("reaction_identity_records") or {},
+        "quantity_results": response.get("quantity_results") or {},
         "open_question_status": _open_question_status(open_questions),
         "validation": response.get("validation") or {},
     }
@@ -188,8 +226,8 @@ async def persist_best_effort(
     experiment_type: str,
     name: str,
     material: str,
-    temperature_k: float,
-    pressure_bar: float,
+    temperature_k: Optional[float],
+    pressure_bar: Optional[float],
     loading_ratio: Optional[float],
     enhancement_factor: Optional[float],
     fusion_rate: Optional[float],
@@ -241,8 +279,8 @@ async def persist_best_effort(
                 is_baseline=False,
                 source=source,
                 material=(material or "palladium").lower(),
-                temperature_k=float(temperature_k),
-                pressure_bar=float(pressure_bar),
+                temperature_k=optional_float(temperature_k),
+                pressure_bar=optional_float(pressure_bar),
                 loading_ratio=loading_ratio,
                 parameters_json=to_json_safe(parameters),
                 enhancement_factor=enhancement_factor,
@@ -280,9 +318,13 @@ async def persist_best_effort(
                 theory_run = TheoryRun(
                     id=str(uuid.uuid4()),
                     session_id=session_id,
-                    temperature_k=float(temperature_k),
+                    temperature_k=optional_float(temperature_k),
                     loading_ratio=float(loading_ratio or 0.9),
-                    pressure_pa=float(pressure_bar) * 1.0e5,
+                    pressure_pa=(
+                        None
+                        if pressure_bar is None
+                        else float(pressure_bar) * 1.0e5
+                    ),
                     conditions=to_json_safe(cond),
                     enabled_theories=enabled,
                     theory_scores=to_json_safe(scores),

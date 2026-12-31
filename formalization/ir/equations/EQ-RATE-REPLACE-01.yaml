@@ -14,3 +14,46 @@ lean_target: "LenrFormal.RateBudget"
 lean_decls:
   - "LenrFormal.RateBudget.rival_modes_not_product"
 notes: "Modes replace; they never multiply. TSC enhancement is not a trapped_state factor."
+family: two_body_rate
+fidelity_class: E1
+model_spec:
+  equation: two_body, trapped_state, three_body are alternative formalisms; max < product
+  symbols:
+    rate_mode: dispatch, not a factor
+  si_units: dimensionless
+  valid_domain: non-negative densities; unavailable rate cannot yield a successful comparison
+  inputs:
+  - name: n
+    unit: m^-3
+    provenance_class: Simulated
+  - name: sigmav
+    unit: m^3/s
+    provenance_class: Simulated
+  outputs:
+  - name: R_rate
+    unit: m^-3/s
+  assumptions:
+  - Pair counting uses n1 n2 / (1 + delta12).
+  - Primary physical rate is the unshifted two-body reference (D15).
+  free_or_fitted_parameters: []
+  lean_declaration:
+  - LenrFormal.RateBudget.rival_modes_not_product
+  python_code_symbols:
+  - path: LENR_SIM_APP_v2/backend/app/physics_engine/unified_lenr_model/reaction_rate_engine.py
+    symbol: compute_reaction_rate
+  - path: LENR_SIM_APP_v2/backend/app/physics_engine/open_questions.py
+    symbol: build_open_questions
+  dimensional_rule:
+    output: R_rate
+    expression: n * n * sigmav
+  disagreements:
+  - rate_evaluator.py, reaction_spec.py, rate_availability.py, and rate_factor_dag.py are not yet IR rows.
+  model_fidelity: core_pilot
+  empirical_support: not_a_closure_claim
+  source_domain_limits:
+  - non-negative densities; unavailable rate cannot yield a successful comparison
+  author_equations_vs_simulator_approximations:
+  - rate_evaluator.py, reaction_spec.py, rate_availability.py, and rate_factor_dag.py are not yet IR rows.
+  equation_citations:
+  - model_assumption_RR006
+  identifiability_warnings: []

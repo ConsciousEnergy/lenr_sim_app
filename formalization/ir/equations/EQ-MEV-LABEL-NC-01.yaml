@@ -22,3 +22,49 @@ lean_decls:
   - "LenrFormal.OpenQuestionBounds.ineligible_mev_channel_does_not_close_q1"
   - "LenrFormal.OpenQuestionBounds.labeled_hypothesis_does_not_close_q1"
 notes: "AX honesty: EQ-OPEN-MEV-01 still_missing is constrained phonon-nuclear matrix element and occupation probability. Named MeVGapHypothesis constructors are labels only — labeledHypothesisOnly stays ineligible and does not close Q1. Complements EQ-WH-MEV-CAP-01 (remainder floor under caps). EQ-OPEN-MEV-01 stays OPEN; lenr_proved stays false."
+family: open_obligations_stubs
+fidelity_class: E1
+model_spec:
+  equation: \mathrm{MeVGapHypothesis}\land\neg\mathrm{matrixElementConstrained}\land\neg\mathrm{occupationConstrained}\nRightarrow
+    q_1\mathrm{MeVEnergyGapClosed}
+  symbols:
+    MeVGapHypothesis: Named Hagelstein / Dicke / BEC label (not a theorem of nature)
+    MeVChannelUnderwrite: hypothesis + matrixElementConstrained + occupationConstrained
+    Eligible: matrixElementConstrained ∧ occupationConstrained
+  si_units: dimensionless (honesty / non-closure)
+  valid_domain: honesty and non-closure; EQ-OPEN rows stay OPEN
+  inputs:
+  - name: flag
+    unit: '1'
+    provenance_class: Simulated
+  outputs:
+  - name: open_flag
+    unit: '1'
+  assumptions:
+  - Stub modules invent no wattage and do not flip lenr_proved.
+  free_or_fitted_parameters: []
+  lean_declaration:
+  - LenrFormal.OpenQuestionBounds.MeVChannelUnderwrite
+  - LenrFormal.OpenQuestionBounds.MeVChannelUnderwrite.Eligible
+  - LenrFormal.OpenQuestionBounds.labeledHypothesisOnly
+  - LenrFormal.OpenQuestionBounds.labeled_hypothesis_not_Eligible
+  - LenrFormal.OpenQuestionBounds.ineligible_mev_channel_does_not_close_q1
+  - LenrFormal.OpenQuestionBounds.labeled_hypothesis_does_not_close_q1
+  python_code_symbols:
+  - path: LENR_SIM_APP_v2/backend/app/physics_engine/open_questions.py
+    symbol: build_open_questions
+  - path: LENR_SIM_APP_v2/backend/app/physics_engine/discovery_grade_gap.py
+    symbol: discovery_grade_gap_bookkeeping
+  dimensional_rule:
+    output: open_flag
+    expression: '1'
+  disagreements: []
+  model_fidelity: core_pilot
+  empirical_support: not_a_closure_claim
+  source_domain_limits:
+  - honesty and non-closure; EQ-OPEN rows stay OPEN
+  author_equations_vs_simulator_approximations: []
+  equation_citations:
+  - hagelstein2025
+  - paper_5A_1
+  identifiability_warnings: []

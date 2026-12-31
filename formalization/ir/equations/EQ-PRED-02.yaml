@@ -16,3 +16,52 @@ lean_decls:
   - "LenrFormal.Composition.mechanismPhysicsBound"
   - "LenrFormal.Composition.respectsPhysicsBound"
 notes: "Bounds are literature/model caps distinct from MAX_ENHANCEMENT_FACTOR governance ceiling."
+family: composition
+fidelity_class: E3
+model_spec:
+  equation: 'b_i \in \{\text{screening}: 10^5, \text{phonon}: 10^2, \text{qed}: 2, \text{compression}:
+    10^6, \text{casimir}: 10^6, \text{rydberg}: 10, \text{loading}: 3\}'
+  symbols:
+    b_i: per-mechanism physics bound before claim-tier clamp
+  si_units: dimensionless
+  valid_domain: eligible contributions only; unique group winner or an unresolved tie
+  inputs:
+  - name: f_i
+    unit: '1'
+    provenance_class: Simulated
+  - name: c_i
+    unit: '1'
+    provenance_class: Simulated
+  outputs:
+  - name: f_total
+    unit: '1'
+  assumptions:
+  - 'Eligibility: applicable, not a D17 uncalibrated scaling, not omitted, finite non-negative factor.'
+  - Confidence is the rubric weighted_score. Selection uses max(confidence, 1e-6).
+  - A tied maximum withholds the group multiplier and lists every tied theory.
+  - Pipeline and bubble-lattice totals are separate engines and must not be multiplied.
+  free_or_fitted_parameters:
+  - MAX_ENHANCEMENT_FACTOR = 1e5
+  lean_declaration:
+  - LenrFormal.Composition.mechanismPhysicsBound
+  - LenrFormal.Composition.respectsPhysicsBound
+  python_code_symbols:
+  - path: LENR_SIM_APP_v2/backend/app/physics_engine/bubble_mechanism_composition.py
+    symbol: compose_governed_product
+  dimensional_rule:
+    output: f_total
+    expression: '1'
+  disagreements:
+  - EQ-COMP-03 still records the illegal product of two capped engines.
+  model_fidelity: core_pilot
+  empirical_support: not_a_closure_claim
+  source_domain_limits:
+  - eligible contributions only; unique group winner or an unresolved tie
+  author_equations_vs_simulator_approximations:
+  - EQ-COMP-03 still records the illegal product of two capped engines.
+  equation_citations:
+  - assenbaum1993
+  - mckubre2000
+  - model_assumption_RR001
+  identifiability_warnings:
+  - MAX_ENHANCEMENT_FACTOR = 1e5

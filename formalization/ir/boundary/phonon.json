@@ -1,0 +1,66 @@
+{
+  "schema": "lenr-equivalence-table-v1",
+  "model": "phonon",
+  "family": "phonon_mev_gap",
+  "equation_ids": [
+    "EQ-PHONON-N-01",
+    "EQ-NAIVE-GN-01",
+    "EQ-WH-MEV-CAP-01",
+    "EQ-MEV-COLLAPSE-NC-01"
+  ],
+  "fidelity_classes": [
+    "E2",
+    "E3"
+  ],
+  "scale": "phonon energy in nano-eV; order in phonons; naive product in log10-milli",
+  "rounding": "N = floor(Q_eV * 1e9 / E_neV); Python N agrees within one phonon",
+  "rows": [
+    {
+      "id": "zero_energy_undefined",
+      "kind": "undefined",
+      "lean_prop": "LenrFormal.Phonon.phononOrderFromEnergy_neV 0 = none",
+      "python": {
+        "check": "phonon_zero_energy"
+      }
+    },
+    {
+      "id": "default_10thz_order",
+      "kind": "interior",
+      "lean_prop": "LenrFormal.Phonon.phononOrderN = 575481439",
+      "python": {
+        "check": "phonon_order",
+        "omega_hz": 10000000000000.0,
+        "expected": 575481439.6162105,
+        "tol": 1.0
+      }
+    },
+    {
+      "id": "paper_50mev_identity",
+      "kind": "edge",
+      "lean_prop": "LenrFormal.Phonon.paperFiftyMeVOrderN = 476000000",
+      "python": {
+        "check": "phonon_paper_50mev",
+        "expected": 476000000
+      }
+    },
+    {
+      "id": "naive_product_log_space",
+      "kind": "zero",
+      "lean_prop": "LenrFormal.Phonon.naiveGNLog10Milli LenrFormal.Phonon.defaultLog10gMilli LenrFormal.Phonon.phononOrderN < -100000",
+      "python": {
+        "check": "phonon_naive",
+        "omega_hz": 10000000000000.0
+      }
+    },
+    {
+      "id": "nat_floor_is_not_the_product",
+      "kind": "negative",
+      "note": "Python g^N at N=1 and g=1e-4 is 1e-4, not the Nat floor of 1/2.",
+      "lean_prop": "LenrFormal.Phonon.naiveGNLog10Milli (-4000) 1 = -4000",
+      "python": {
+        "check": "phonon_naive_n1",
+        "expected": 0.0001
+      }
+    }
+  ]
+}

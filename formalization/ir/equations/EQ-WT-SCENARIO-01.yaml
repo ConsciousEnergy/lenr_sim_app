@@ -27,3 +27,52 @@ notes: >
   scores. High final_score / SQL means / avenue informativeness are
   model-output association aids, never laboratory posteriors that prove LENR
   or flip EQ-OPEN-*.
+family: weights_scoring
+fidelity_class: E3
+model_spec:
+  equation: kind = scenario\_table\_not\_posterior;\quad lenr\_proved = false;\quad \neg(final\_score
+    \Rightarrow LENR)
+  symbols:
+    kind: avenue / oracle / pack ranking envelope label
+    final_score: model association score (not P(LENR))
+    lenr_proved: nature-proof token; stays false
+  si_units: Bool / String honesty locks
+  valid_domain: claim-tier multipliers in the declared table
+  inputs:
+  - name: raw_score
+    unit: '1'
+    provenance_class: Simulated
+  outputs:
+  - name: weighted_score
+    unit: '1'
+  assumptions:
+  - Scenario scores stay separate from empirical updates.
+  free_or_fitted_parameters:
+  - claim-tier multipliers
+  lean_declaration:
+  - LenrFormal.WeightHonesty.lenrProved
+  - LenrFormal.WeightHonesty.lenr_proved_false
+  - LenrFormal.WeightHonesty.scenarioTableKind
+  - LenrFormal.WeightHonesty.scenario_table_kind_lock
+  - LenrFormal.WeightHonesty.high_score_does_not_prove_lenr
+  - LenrFormal.WeightHonesty.scenario_table_keeps_lenr_unproved
+  python_code_symbols:
+  - path: LENR_SIM_APP_v2/backend/app/campaign/avenue_ranking.py
+    symbol: rank_avenues
+  - path: LENR_SIM_APP_v2/backend/app/physics_engine/decision_oracle.py
+    symbol: evaluate_determination
+  dimensional_rule:
+    output: weighted_score
+    expression: '1'
+  disagreements:
+  - Product-fraction scoring is unmapped.
+  model_fidelity: core_pilot
+  empirical_support: not_a_closure_claim
+  source_domain_limits:
+  - claim-tier multipliers in the declared table
+  author_equations_vs_simulator_approximations:
+  - Product-fraction scoring is unmapped.
+  equation_citations:
+  - model_assumption_scenario_table
+  identifiability_warnings:
+  - claim-tier multipliers

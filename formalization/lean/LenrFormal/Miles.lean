@@ -34,4 +34,12 @@ theorem conversion_band :
 theorem code_matches_conversion_rounding :
     milesRate_div_1e9 = 263 := rfl
 
+/-- Governance 2.63×10^11 is 263 on the 10^9 scale. The independent
+    conversion 2627×10^8 rounds to that governance integer:
+    2627 / 10 = 262 remainder 7, and 7 ≥ 5. -/
+theorem conversion_rounds_to_governance :
+    conversionMilliRate / 10 = 262 ∧ conversionMilliRate % 10 = 7
+      ∧ milesRate_div_1e9 = 263 := by
+  decide
+
 end LenrFormal.Miles

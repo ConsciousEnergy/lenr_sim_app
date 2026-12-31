@@ -17,3 +17,46 @@ lean_decls:
   - "LenrFormal.WorkingHypothesis.dicke_unlicensed_and_engine_linear"
   - "LenrFormal.WorkingHypothesis.same_cluster_fgr_uses_linear_collective"
 notes: "Constraint only. Engine collective remains linear min(N,1e6) (EQ-COLL-LIN-01); same-cluster FGR inherits that clamp. Does not discharge EQ-OPEN-MEV-01 / RAD-01 / RATE-01."
+family: working_hypothesis
+fidelity_class: E1
+model_spec:
+  equation: R_{\mathrm{domain}}>R_{\mathrm{dicke}}\Rightarrow N^{2}\ \mathrm{not\ licensed}
+  symbols:
+    R_domain: paper coherent-domain radius
+    R_dicke: cooperation radius lambda/(2 pi)
+  si_units: pm
+  valid_domain: working-hypothesis bookkeeping; does not close EQ-OPEN rows
+  inputs:
+  - name: S
+    unit: '1'
+    provenance_class: Simulated
+  outputs:
+  - name: P_N
+    unit: '1'
+  assumptions:
+  - Working-hypothesis bounds are honesty locks.
+  free_or_fitted_parameters:
+  - Huang-Rhys S
+  - Dicke volume
+  lean_declaration:
+  - LenrFormal.WorkingHypothesis.dickeN2Licensed
+  - LenrFormal.WorkingHypothesis.paper_domain_not_dicke_licensed
+  - LenrFormal.WorkingHypothesis.dicke_unlicensed_and_engine_linear
+  - LenrFormal.WorkingHypothesis.same_cluster_fgr_uses_linear_collective
+  python_code_symbols:
+  - path: LENR_SIM_APP_v2/backend/app/physics_engine/working_hypothesis.py
+    symbol: compute_working_hypothesis
+  dimensional_rule:
+    output: P_N
+    expression: '1'
+  disagreements: []
+  model_fidelity: core_pilot
+  empirical_support: not_a_closure_claim
+  source_domain_limits:
+  - working-hypothesis bookkeeping; does not close EQ-OPEN rows
+  author_equations_vs_simulator_approximations: []
+  equation_citations:
+  - hagelstein2025
+  identifiability_warnings:
+  - Huang-Rhys S
+  - Dicke volume

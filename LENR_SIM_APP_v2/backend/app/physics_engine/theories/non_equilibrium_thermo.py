@@ -23,6 +23,7 @@ from __future__ import annotations
 import logging
 from typing import Any, Dict, List, Optional
 
+from app.physics_engine.gamow_log import display_enhancement, stamp_observables
 from app.physics_engine.theory_protocol import (
     TheoryContribution,
     TheoryMetadata,
@@ -97,8 +98,10 @@ class NonEquilibriumThermoTheory:
                 loading_rate=loading * 1e-4,
             )
 
-            # COP as enhancement factor (≥1 means excess heat detected)
-            enhancement = max(1.0, epa.cop)
+            # D17: COP reported as enhancement is an uncalibrated model assumption.
+            raw_enhancement = max(1.0, epa.cop)
+            cap = display_enhancement(raw_enhancement)
+            enhancement = cap["enhancement_factor"]
 
             # Confidence based on how anomalous the excess is
             confidence = 0.0
@@ -111,8 +114,10 @@ class NonEquilibriumThermoTheory:
                 enhancement_factor=enhancement,
                 reaction_rate_modifier=1.0,  # Thermo is diagnostic, not rate-modifying
                 energy_output_watts=epa.excess_power,
-                observables={
+                observables=stamp_observables({
                     "cop": epa.cop,
+                    "uncalibrated_scaling": 1.0,
+                    "scaling_is_model_assumption": 1.0,
                     "excess_power_W": epa.excess_power,
                     "efficiency": epa.efficiency,
                     "is_anomalous": 1.0 if epa.is_anomalous else 0.0,
@@ -121,7 +126,7 @@ class NonEquilibriumThermoTheory:
                     "product_He4": 1.0 if epa.is_anomalous else 0.0,
                     "product_neutrons": 0.0,
                     "product_gamma": 0.0,
-                },
+                }, cap),
                 parameters_used={
                     "temperature": T,
                     "loading_ratio": loading,
@@ -131,9 +136,15 @@ class NonEquilibriumThermoTheory:
                 is_applicable=True,
                 confidence=confidence,
                 references=[
-                    "de Groot S.R. & Mazur P. (1962) Non-Equilibrium Thermodynamics",
-                    "Fleischmann M. & Pons S. (1989) J. Electroanal. Chem. 261, 301",
+                    "de Groot S.R. & Mazur P. (1962) Non-Equilibrium Thermodynamics — degroot1962",
+                    "Fleischmann M. & Pons S. (1989) J. Electroanal. Chem. 261, 301 — fleischmann1989",
                 ],
+                provenance={
+                    "uncalibrated_scaling": True,
+                    "scaling_kind": "model_assumption",
+                    "scaling_rule": "COP reported as enhancement",
+                    "primary_composition": False,
+                },
             )
 
         except Exception as exc:
@@ -147,8 +158,8 @@ class NonEquilibriumThermoTheory:
             description=self.description,
             configurable_parameters=self.configurable_parameters,
             references=[
-                "de Groot S.R. & Mazur P. (1962) Non-Equilibrium Thermodynamics",
-                "Fleischmann M. & Pons S. (1989) J. Electroanal. Chem. 261, 301",
+                "de Groot S.R. & Mazur P. (1962) Non-Equilibrium Thermodynamics — groot1962",
+                "Fleischmann M. & Pons S. (1989) J. Electroanal. Chem. 261, 301 — fleischmann1989",
             ],
             category="measurement",
         )

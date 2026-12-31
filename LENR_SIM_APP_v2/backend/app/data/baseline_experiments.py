@@ -10,6 +10,7 @@ from datetime import datetime, timedelta
 from typing import Any, Dict, List
 
 from app.data.dataset_io import literature_baselines, literature_records, stable_baseline_id
+from app.data.field_provenance import defect_density_for_persistence
 
 _RUNTIME_KEYS = (
     "name",
@@ -42,6 +43,11 @@ _RUNTIME_KEYS = (
     "moe_provenance",
     "moe_citation_keys",
     "moe_notes",
+    "study_id",
+    "import_source",
+    "field_provenance",
+    "pairing_record",
+    "engine_representability",
 )
 
 # Copied into parameters_json on seed (seed_database only persists parameters/results extras).
@@ -77,6 +83,8 @@ def get_baseline_experiments() -> List[Dict[str, Any]]:
         for key in _RUNTIME_KEYS:
             if key in record:
                 row[key] = record[key]
+        if "defect_density" in row:
+            row["defect_density"] = defect_density_for_persistence(record)
         params = dict(row.get("parameters") or {})
         params.setdefault("literature_id", literature_id)
         if record.get("claim_tag"):
@@ -88,6 +96,15 @@ def get_baseline_experiments() -> List[Dict[str, Any]]:
         for moe_key in _MOE_PARAM_KEYS:
             if moe_key in row and row[moe_key] is not None:
                 params.setdefault(moe_key, row[moe_key])
+        for extra_key in (
+            "study_id",
+            "import_source",
+            "field_provenance",
+            "pairing_record",
+            "engine_representability",
+        ):
+            if extra_key in row and row[extra_key] is not None:
+                params.setdefault(extra_key, row[extra_key])
         row["parameters"] = params
         experiments.append(row)
     return experiments

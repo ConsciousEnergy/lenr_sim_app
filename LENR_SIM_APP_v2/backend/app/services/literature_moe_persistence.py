@@ -5,7 +5,7 @@ Honesty:
 - ``discovery_grade_eligible`` never sets ``lenr_proved``
 - never close any ``EQ-OPEN-*``
 - Miles ``instrument_precision`` stays non-discovery
-- Q and σ_Q must share an envelope for implicit pairing
+- Q and σ_Q pairing requires a boolean True flag and a pairing record
 """
 
 from __future__ import annotations
@@ -283,19 +283,20 @@ def literature_moe_columns_from_record(
             pairing_raw = bag.get("moe_sigma_q_pairing_verified")
             break
 
-    moe_sigma_q_pairing_verified = (
-        bool(pairing_raw) if pairing_raw is not None else None
+    from app.physics_engine.pairing_record import (
+        is_explicit_pairing_verified,
+        strict_pairing_flag,
     )
 
-    # Block implicit pairing when selected σ ≠ results envelope σ for results Q.
-    if (
-        moe_sigma_q_pairing_verified is None
-        and q_source == "results.q_ex_w"
-        and results_sigma is not None
-        and sigma_q_w is not None
-        and abs(float(sigma_q_w) - float(results_sigma)) > 1e-12
-    ):
-        moe_sigma_q_pairing_verified = False
+    parsed_pairing = strict_pairing_flag(pairing_raw) if pairing_raw is not None else None
+    pairing_probe = dict(record)
+    if parsed_pairing is not None:
+        pairing_probe["moe_sigma_q_pairing_verified"] = parsed_pairing
+    moe_sigma_q_pairing_verified = (
+        True if is_explicit_pairing_verified(pairing_probe) else (
+            False if pairing_raw is not None or q_source == "results.q_ex_w" else None
+        )
+    )
 
     sigma_q_statistical_w = _first_present_float(
         record.get("sigma_Q_statistical_W"),
@@ -337,6 +338,13 @@ def literature_moe_columns_from_record(
         significance_record["moe_sigma_q_pairing_verified"] = (
             moe_sigma_q_pairing_verified
         )
+    pairing_record = record.get("pairing_record")
+    if not isinstance(pairing_record, dict):
+        pairing_record = results.get("pairing_record") if isinstance(results, dict) else None
+    if not isinstance(pairing_record, dict):
+        pairing_record = params.get("pairing_record") if isinstance(params, dict) else None
+    if isinstance(pairing_record, dict):
+        significance_record["pairing_record"] = dict(pairing_record)
 
     summary = discovery_grade_from_literature_record(significance_record)
     summary["lenr_proved"] = False
@@ -346,6 +354,9 @@ def literature_moe_columns_from_record(
         }
     # Cite-gated ≥5σ gap + honest closure envelopes for Analytics / export.
     summary = attach_discovery_grade_envelopes(summary)
+    identity = record.get("run_id") or record.get("id")
+    if identity is not None and str(identity).strip():
+        summary["run_id"] = str(identity).strip()
 
     return {
         "literature_id": literature_id,
@@ -362,9 +373,7 @@ def literature_moe_columns_from_record(
         "moe_citation_keys": moe_citation_keys,
         "moe_notes": moe_notes,
         "moe_sigma_q_pairing_verified": (
-            bool(summary.get("moe_sigma_q_pairing_verified"))
-            if summary.get("moe_sigma_q_pairing_verified") is not None
-            else moe_sigma_q_pairing_verified
+            summary.get("moe_sigma_q_pairing_verified") is True
         ),
         "s_heat": summary.get("s_heat"),
         "discovery_grade_eligible": bool(

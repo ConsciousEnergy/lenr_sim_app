@@ -1,0 +1,76 @@
+{
+  "schema": "lenr-equivalence-table-v1",
+  "model": "collapse_dynamics",
+  "family": "collapse_dynamics",
+  "equation_ids": [
+    "EQ-BBL-BOUND-01",
+    "EQ-BBL-CR-CAP-01",
+    "EQ-BBL-HEAT-NC-01",
+    "EQ-BBL-LIM-01",
+    "EQ-BBL-NR-01",
+    "EQ-BBL-RP-DOM-01",
+    "EQ-BBL-UQ-01"
+  ],
+  "fidelity_classes": [
+    "E3"
+  ],
+  "scale": "family integer identities and honesty predicates",
+  "rounding": "exact for E1; structural predicates for E3",
+  "rows": [
+    {
+      "id": "clamp_zero",
+      "kind": "zero",
+      "lean_prop": "LenrFormal.CollapseBounds.clamped 0 10 = 0",
+      "python": {
+        "check": "clamp",
+        "raw": 0,
+        "bound": 10,
+        "expected": 0
+      }
+    },
+    {
+      "id": "clamp_at_bound",
+      "kind": "edge",
+      "lean_prop": "LenrFormal.CollapseBounds.clamped 10 10 = 10",
+      "python": {
+        "check": "clamp",
+        "raw": 10,
+        "bound": 10,
+        "expected": 10
+      }
+    },
+    {
+      "id": "clamp_undefined_above",
+      "kind": "undefined",
+      "lean_prop": "LenrFormal.CollapseBounds.clamped 11 10 = 10",
+      "python": {
+        "check": "clamp",
+        "raw": 11,
+        "bound": 10,
+        "expected": 10
+      }
+    },
+    {
+      "id": "clamp_interior",
+      "kind": "interior",
+      "lean_prop": "LenrFormal.CollapseBounds.clamped 7 10 = 7",
+      "python": {
+        "check": "clamp",
+        "raw": 7,
+        "bound": 10,
+        "expected": 7
+      }
+    },
+    {
+      "id": "raw_above_bound_is_saturated",
+      "kind": "negative",
+      "lean_prop": "(10 : Nat) < 11",
+      "python": {
+        "check": "clamp",
+        "raw": 11,
+        "bound": 10,
+        "expected": 10
+      }
+    }
+  ]
+}

@@ -1,0 +1,115 @@
+{
+  "source_rev": "3327559b1cc649e4947070a766923bc1c0cebfe2",
+  "cases": {
+    "R01": {
+      "state": "passing"
+    },
+    "R02": {
+      "state": "passing"
+    },
+    "R03": {
+      "state": "passing"
+    },
+    "R04": {
+      "state": "passing"
+    },
+    "R05": {
+      "state": "passing"
+    },
+    "R06": {
+      "state": "passing"
+    },
+    "R07": {
+      "state": "passing"
+    },
+    "R08": {
+      "state": "passing"
+    },
+    "H01": {
+      "state": "passing"
+    },
+    "H02": {
+      "state": "passing"
+    },
+    "H03": {
+      "state": "passing"
+    },
+    "H04": {
+      "state": "passing"
+    },
+    "H05": {
+      "state": "passing"
+    },
+    "H06": {
+      "state": "passing"
+    },
+    "E01": {
+      "state": "passing"
+    },
+    "E02": {
+      "state": "passing"
+    },
+    "E03": {
+      "state": "pending_decision",
+      "decision": "D4"
+    },
+    "E04": {
+      "state": "passing"
+    },
+    "E05": {
+      "state": "passing"
+    },
+    "E06": {
+      "state": "passing"
+    },
+    "E07": {
+      "state": "passing"
+    },
+    "E08": {
+      "state": "passing"
+    },
+    "T01": {
+      "state": "expected_failure",
+      "owner": "p5-thresholds"
+    },
+    "T02": {
+      "state": "expected_failure",
+      "owner": "p5-thresholds"
+    },
+    "T03": {
+      "state": "pending_decision",
+      "decision": "D21"
+    },
+    "T04": {
+      "state": "partial",
+      "owner": "p5-thresholds"
+    },
+    "T05": {
+      "state": "expected_failure",
+      "owner": "p5-thresholds"
+    },
+    "T06": {
+      "state": "expected_failure",
+      "owner": "p5-thresholds"
+    },
+    "T07": {
+      "state": "passing"
+    },
+    "T08": {
+      "state": "partial",
+      "owner": "p5-thresholds"
+    },
+    "T09": {
+      "state": "passing"
+    },
+    "X01": {
+      "state": "passing"
+    },
+    "X02": {
+      "state": "passing"
+    },
+    "X03": {
+      "state": "passing"
+    }
+  }
+}

@@ -23,3 +23,59 @@ lean_decls:
   - "LenrFormal.CalorimetrySignificance.kasagiNiCuSHeatMilli"
   - "LenrFormal.CalorimetrySignificance.kasagiNiSHeatMilli"
 notes: "DEF / analytics-bar lock only. Integer milli-σ shortfall identities mirror Python DISCOVERY_GRADE_SIGMA=5.0. Kasagi NiCu + Ni control arithmetic examples (BDS-342/344) are bar locks only — do not certify laboratory calorimetry or flip lenr_proved. DiscoveryGradeAnalytics (EQ-HEAT-SIG-NC-01) additionally requires nonempty moe_citation_keys + verified pairing + non-seed Q (BDS-362)."
+family: calorimetry
+fidelity_class: E2
+model_spec:
+  equation: S_{\mathrm{heat}}=Q_{\mathrm{excess}}/\sigma_Q;\quad \mathrm{discoveryGradeSigma}=5;\quad
+    \mathrm{exploratoryNullFalsifySNR}=3
+  symbols:
+    S_heat: signed excess-power significance Q/σ_Q
+    discoveryGradeSigma: BDS-302 analytics discovery bar
+    exploratoryNullFalsifySNR: Oracle B null-falsify exploratory threshold
+  si_units: dimensionless (σ-equivalent)
+  valid_domain: positive sigma_Q; signed residual Q / sigma_Q
+  inputs:
+  - name: Q_excess
+    unit: W
+    provenance_class: Measured
+  - name: sigma_Q
+    unit: W
+    provenance_class: Measured
+  outputs:
+  - name: S_heat
+    unit: '1'
+  assumptions:
+  - Discovery-grade arithmetic still requires provenance, citations, pairing, and non-seed Q.
+  free_or_fitted_parameters:
+  - exploratory SNR 3
+  - discovery bar 5 sigma
+  lean_declaration:
+  - LenrFormal.CalorimetrySignificance.discoveryGradeSigma
+  - LenrFormal.CalorimetrySignificance.exploratoryNullFalsifySnr
+  - LenrFormal.CalorimetrySignificance.meetsDiscoveryArithmetic
+  - LenrFormal.CalorimetrySignificance.arithmeticShortfallMilli
+  - LenrFormal.CalorimetrySignificance.discovery_grade_sigma_is_five
+  - LenrFormal.CalorimetrySignificance.exploratory_snr_strictly_below_discovery
+  - LenrFormal.CalorimetrySignificance.kasagiNiCuSHeatMilli
+  - LenrFormal.CalorimetrySignificance.kasagiNiSHeatMilli
+  python_code_symbols:
+  - path: LENR_SIM_APP_v2/backend/app/physics_engine/calorimetry_significance.py
+    symbol: s_heat
+  - path: LENR_SIM_APP_v2/backend/app/physics_engine/sigma_distance.py
+    symbol: quantitative_distance_to_discovery
+  dimensional_rule:
+    output: S_heat
+    expression: Q_excess / sigma_Q
+  disagreements:
+  - Study lineage and signed residuals are not fully formalized.
+  model_fidelity: core_pilot
+  empirical_support: not_a_closure_claim
+  source_domain_limits:
+  - positive sigma_Q; signed residual Q / sigma_Q
+  author_equations_vs_simulator_approximations:
+  - Study lineage and signed residuals are not fully formalized.
+  equation_citations:
+  - miles1993
+  identifiability_warnings:
+  - exploratory SNR 3
+  - discovery bar 5 sigma

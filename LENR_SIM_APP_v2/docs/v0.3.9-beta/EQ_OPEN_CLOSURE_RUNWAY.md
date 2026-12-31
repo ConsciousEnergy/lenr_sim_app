@@ -1,5 +1,7 @@
 # EQ-OPEN closure / falsification runway (Phase F draft)
 
+**Current status (2026-12-30):** companion markers are `0.4.4-beta`. The v0.4.4 closeout did not discharge any `EQ-OPEN-*` row. `lenr_proved` stays `false`. All five obligations remain **OPEN**.
+
 **Status:** draft science note only — **does not** discharge any `EQ-OPEN-*`  
 **Train:** v0.3.9-beta academic companion (docs)  
 **Hard line:** every row below stays **OPEN**; ledger twin `lenr_proved` stays **`false`**  
