@@ -1,4 +1,4 @@
-# Agent and contributor current truth (tip-main / live Path B = v0.4.4-beta @ `98407b11` / #680; tip-dev markers = v0.4.4-beta @ `484e5c27` / #679; revert = Swarm v0.3.9-beta)
+# Agent and contributor current truth (tip-main / live Path B = v0.4.4-beta @ `98407b11` / #680; this promote carries tip-`dev` `0f86b577` / #690; markers stay v0.4.4-beta; revert = Swarm v0.3.9-beta)
 
 Short map for humans and Cursor agents. Prefer this over stale trackers.
 
@@ -6,8 +6,8 @@ Short map for humans and Cursor agents. Prefer this over stale trackers.
 
 | Branch | Markers must be | Role |
 |--------|-----------------|------|
-| `main` | **`0.4.4-beta`** | Public Swarm release line (Traefik SPA + API); ship / hotfix; tip **`98407b11`** (#680 promote of current 0.4.4-beta fixes); live Path B **`0.4.4-beta`** (`98407b11` / #680), shipped 2026-12-22; revert = Swarm v0.3.9-beta |
-| `dev` | **`0.4.4-beta`** | Integration tip **`484e5c27`** (#679); markers stay **0.4.4-beta**; **never** auto-deployed by `deploy.yml` |
+| `main` | **`0.4.4-beta`** | Public Swarm release line (Traefik SPA + API); ship / hotfix; current tip **`98407b11`** (#680); this promote carries tip-`dev` **`0f86b577`** / #690 (markers stay **0.4.4-beta**); live Path B **`0.4.4-beta`** (`98407b11` / #680), shipped 2026-12-22, until a separate Path B; revert = Swarm v0.3.9-beta |
+| `dev` | **`0.4.4-beta`** | Integration tip **`0f86b577`** (#690); markers stay **0.4.4-beta**; **never** auto-deployed by `deploy.yml` |
 
 Four markers (must match within a branch):
 
@@ -26,8 +26,8 @@ Branching policy: [`.github/BRANCHING.md`](.github/BRANCHING.md).
 | `https://api.conscious.energy` | Public Swarm API (Traefik on share manager `1280333` / `185.211.4.66`). Live **`0.4.4-beta`** (Path B tip-`main` @ **`98407b11`** / #680); revert = **0.3.9-beta**. |
 | `https://lenr-sim-beta.conscious.energy` | Same-origin Traefik SPA + API on the Swarm share host (Compose stack retired; keep Compose rollback tag/images ≥1 release). See [`LIVE_SHARE_STATUS.md`](LENR_SIM_APP_v2/docs/v0.3.7-beta/LIVE_SHARE_STATUS.md). |
 | `https://app.conscious.energy` | Cloudflare Pages SPA → API at `api.conscious.energy` (split-origin; apex/`www` stay WordPress). |
-| `main` | Tip markers **0.4.4-beta** after #680 promote (`98407b11`); Path B ship 2026-12-22; ship via Ansible / SSH — **not** auto from bare push. Markers stay **0.4.4-beta**. |
-| `dev` | Integration tip (`0.4.4-beta` markers, `484e5c27` / #679); **never** auto-deployed by `deploy.yml`. Live share is **0.4.4-beta** at `98407b11`. |
+| `main` | Tip markers **0.4.4-beta**; current tip **`98407b11`** / #680; this promote carries tip-`dev` **`0f86b577`** / #690; Path B ship 2026-12-22; ship via Ansible / SSH — **not** auto from bare push. Live Path B stays **`98407b11`** / **0.4.4-beta** until a separate Path B. |
+| `dev` | Integration tip (`0.4.4-beta` markers, `0f86b577` / #690); **never** auto-deployed by `deploy.yml`. Live share is **0.4.4-beta** at `98407b11`. |
 
 Self-hosted CI **online:** dedicated Hostinger KVM2 `2012566` / `45.93.100.251`
 (runner `lenr-ci-1`, labels `self-hosted,linux,x64,lenr-ci`). Share must keep
@@ -73,7 +73,7 @@ Do **not** close any `EQ-OPEN-*`.
 
 ## Dense PRs
 
-Short-lived branches → squash to **`dev`** (default) or `main` (0.4.4 hotfix).
+Short-lived branches → squash to **`dev`** (default) or `main` (0.4.4 hotfix; live share remains 0.4.4-beta at `98407b11` until a separate Path B).
 Prefer **one topic per PR**.
 
 - **CI / ops / onboarding** PRs: workflows, runner runbook, cutover docs — this track.
